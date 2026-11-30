@@ -54,6 +54,7 @@
   <div class="lobby">
     <header>
       <h1>FRONT<em>IER</em></h1>
+      <nav class="nav" id="nav" aria-label="로비 메뉴"><button type="button" data-pg="play" class="on">플레이</button><button type="button" data-pg="locker">보관함</button><button type="button" data-pg="shop">상점</button><button type="button" data-pg="pass">배틀패스</button></nav>
       <div class="me">
         <span class="ring" id="meRing"><b id="meLv"></b></span>
         <div class="mtxt">
@@ -61,9 +62,10 @@
           <div class="sum"><small id="meXpT"></small><small id="meSum"></small></div>
         </div>
       </div>
+      <span class="coins mono" aria-label="보유 코인">◆ 2,600</span>
       <div class="mebtn"><button type="button" id="meEdit" class="btn">이름 변경</button><button type="button" id="meCopy" class="btn">친구 코드 복사</button><button type="button" id="meStats" class="btn pri">전적</button></div>
     </header>
-    <div class="cols">
+    <div class="cols page" id="pgPlay">
       <section class="play panel">
         <div class="seg" id="tabs"><button type="button" data-tab="quick" class="on">빠른 매칭</button><button type="button" data-tab="custom">커스텀 방</button></div>
         <div id="paneQuick">
@@ -87,30 +89,13 @@
           </form>
         </div>
       </section>
-      <section class="kit panel">
-        <div class="ktabs">
-          <button type="button" class="kt on" data-lt="loadout" data-slot="0"><small>주무기 · Q</small><b id="kt0"></b></button>
-          <button type="button" class="kt" data-lt="loadout" data-slot="1"><small>보조무기 · E</small><b id="kt1"></b></button>
-          <button type="button" class="kt out" data-lt="outfit"><small>캐릭터</small><b>외형</b></button>
-        </div>
-        <div id="ltLoadout">
-          <div class="kitbody">
-            <div class="stage" id="stage">
-              <canvas id="wCanvas" role="img" aria-label="무기 3D 미리보기"></canvas>
-              <div id="wArt"></div>
-              <div class="wname"><b id="wName"></b><small id="wCls"></small></div>
-              <div id="wStats"></div>
-              <span class="hint">끌어서 돌려 보기 · 더블클릭으로 되돌리기</span>
-            </div>
-            <div id="wList" role="listbox" aria-label="무기 목록"></div>
-          </div>
-          <div class="srow"><span>스킨</span><div id="skinRow"></div></div>
-          <div id="skillBox"></div>
-        </div>
-        <div id="ltOutfit" hidden><div id="outfitBox"></div></div>
+      <section class="center panel">
+        <div class="chead"><b>파티</b><span id="pCount" class="mono"></span><button type="button" id="pLeave" class="btn sm" hidden>파티 나가기</button></div>
+        <div class="pwrap"><canvas id="pCanvas" aria-hidden="true"></canvas><div class="pstage" id="pStage"></div></div>
+        <div class="loadsum" id="loadSum"></div>
       </section>
       <section class="social panel">
-        <div class="sblk"><h3>파티</h3><div id="partyBox"></div></div>
+        <div class="sblk" id="inviteBlk" hidden><h3>파티 초대</h3><div id="partyBox"></div></div>
         <div class="sblk grow">
           <h3>친구</h3>
           <form id="frAdd"><input type="text" id="frTag" placeholder="이름#1234" autocomplete="off" spellcheck="false" aria-label="친구 코드"><button type="submit" class="btn pri">추가</button></form>
@@ -123,9 +108,48 @@
         </div>
       </section>
     </div>
+    <div class="page lockerpage" id="pgLocker" hidden>
+      <section class="panel lk-left">
+        <div class="ktabs">
+          <button type="button" class="kt on" data-lt="loadout" data-slot="0"><small>주무기 · Q</small><b id="kt0"></b></button>
+          <button type="button" class="kt" data-lt="loadout" data-slot="1"><small>보조무기 · E</small><b id="kt1"></b></button>
+          <button type="button" class="kt out" data-lt="outfit"><small>캐릭터</small><b>외형</b></button>
+        </div>
+        <div id="wList" role="listbox" aria-label="무기 목록"></div>
+      </section>
+      <section class="panel lk-mid">
+        <div class="stage" id="stage">
+          <canvas id="wCanvas" role="img" aria-label="무기 3D 미리보기"></canvas>
+          <div id="wArt"></div>
+          <div class="wname"><b id="wName"></b><small id="wCls"></small></div>
+          <div id="wStats"></div>
+          <span class="hint">끌어서 돌려 보기 · 더블클릭으로 되돌리기</span>
+        </div>
+      </section>
+      <section class="panel lk-right">
+        <div id="ltLoadout">
+          <h3>스킨</h3>
+          <div id="skinRow"></div>
+          <h3>스킬</h3>
+          <div id="skillBox"></div>
+        </div>
+        <div id="ltOutfit" hidden><h3>캐릭터 외형</h3><div id="outfitBox"></div></div>
+      </section>
+    </div>
+    <div class="page shoppage" id="pgShop" hidden>
+      <div class="shophead"><h2>상점</h2><div class="filters"><button type="button" class="on">전체</button><button type="button">무기 스킨</button><button type="button">캐릭터 외형</button><button type="button">킬 이펙트</button></div><span class="note2">매일 오전 9시에 목록이 바뀝니다</span></div>
+      <div class="shopbody">
+        <div class="panel feat"><small>오늘의 추천</small><div class="sw" style="background:linear-gradient(135deg, #ffd24a, #c99a12)"></div><div class="fn"><b>골드 러시</b><span style="color:#8fb8ff">희귀</span></div><div class="fk">무기 스킨</div><button type="button" class="buy big">◆ 800 구매</button></div>
+        <div class="scards"><div class="scard"><div class="sw" style="background:repeating-linear-gradient(45deg, #3ddbc0 0 8px, #222839 8px 16px)"></div><div><b>네온 그리드</b><div class="sm"><span>무기 스킨</span><span style="color:#d4adff">영웅</span></div></div><button type="button" class="buy">◆ 1,500 구매</button></div><div class="scard"><div class="sw" style="background:linear-gradient(135deg, #c58bff, #3ddbc0)"></div><div><b>오로라</b><div class="sm"><span>무기 스킨</span><span style="color:#ffd24a">전설</span></div></div><button type="button" class="buy">◆ 2,400 구매</button></div><div class="scard"><div class="sw" style="background:linear-gradient(135deg, #6aa5ff, #3ddbc0)"></div><div><b>스카이 재킷</b><div class="sm"><span>캐릭터 외형</span><span style="color:#8fb8ff">희귀</span></div></div><button type="button" class="buy">◆ 900 구매</button></div><div class="scard"><div class="sw" style="background:linear-gradient(135deg, #222839, #6a8cff)"></div><div><b>야간 정찰대</b><div class="sm"><span>캐릭터 외형</span><span style="color:#d4adff">영웅</span></div></div><button type="button" class="buy">◆ 1,600 구매</button></div><div class="scard"><div class="sw" style="background:linear-gradient(135deg, #ff7a59, #ffd24a)"></div><div><b>불꽃</b><div class="sm"><span>킬 이펙트</span><span style="color:#d4adff">영웅</span></div></div><button type="button" class="buy">◆ 1,200 구매</button></div></div>
+      </div>
+    </div>
+    <div class="page passpage" id="pgPass" hidden>
+      <div class="panel pbanner"><div><small>시즌 1 · 종료까지 D-42</small><h2>배틀패스</h2></div><div class="plv"><span>레벨</span><b class="mono">7</b><span class="mono">/ 12</span></div><div class="pxp"><div class="pbar"><i style="width:62%"></i></div><span class="mono">1,240 / 2,000 XP</span></div><button type="button" class="buy prem">프리미엄 해금 · ◆ 1,000</button></div>
+      <div class="panel pgrid"><div></div><div class="pl">Lv 1</div><div class="pl">Lv 2</div><div class="pl">Lv 3</div><div class="pl">Lv 4</div><div class="pl">Lv 5</div><div class="pl">Lv 6</div><div class="pl cur">Lv 7</div><div class="pl">Lv 8</div><div class="pl">Lv 9</div><div class="pl">Lv 10</div><div class="pl">Lv 11</div><div class="pl">Lv 12</div><div class="rl">무료</div><div class="pt can"><i style="background:#ffd24a"></i><b>코인 100</b><button type="button" class="on">수령</button></div><div class="pt can"><i style="background:#6b79a3"></i><b>스프레이</b><button type="button" class="on">수령</button></div><div class="pt can"><i style="background:#ffd24a"></i><b>코인 150</b><button type="button" class="on">수령</button></div><div class="pt can"><i style="background:#6b79a3"></i><b>네임플레이트</b><button type="button" class="on">수령</button></div><div class="pt can"><i style="background:#ffd24a"></i><b>코인 200</b><button type="button" class="on">수령</button></div><div class="pt can"><i style="background:#6b79a3"></i><b>경험치 부스트</b><button type="button" class="on">수령</button></div><div class="pt can"><i style="background:#ffd24a"></i><b>코인 250</b><button type="button" class="on">수령</button></div><div class="pt"><i style="background:#6b79a3"></i><b>스프레이</b><button type="button" class="">잠김</button></div><div class="pt"><i style="background:#ffd24a"></i><b>코인 300</b><button type="button" class="">잠김</button></div><div class="pt"><i style="background:#6b79a3"></i><b>네임플레이트</b><button type="button" class="">잠김</button></div><div class="pt"><i style="background:#ffd24a"></i><b>코인 350</b><button type="button" class="">잠김</button></div><div class="pt"><i style="background:#6b79a3"></i><b>칭호</b><button type="button" class="">잠김</button></div><div class="rl pr">프리미엄</div><div class="pt"><i style="background:#ffd24a"></i><b>코인 300</b><button type="button" class="">프리미엄</button></div><div class="pt"><i style="background:#c58bff"></i><b>스프레이</b><button type="button" class="">프리미엄</button></div><div class="pt"><i style="background:#ffd24a"></i><b>코인 300</b><button type="button" class="">프리미엄</button></div><div class="pt"><i style="background:#c58bff"></i><b>외형 조각</b><button type="button" class="">프리미엄</button></div><div class="pt"><i style="background:#ffd24a"></i><b>코인 400</b><button type="button" class="">프리미엄</button></div><div class="pt"><i style="background:#c58bff"></i><b>킬 이펙트</b><button type="button" class="">프리미엄</button></div><div class="pt"><i style="background:#ffd24a"></i><b>코인 400</b><button type="button" class="">프리미엄</button></div><div class="pt"><i style="background:#c58bff"></i><b>외형 조각</b><button type="button" class="">잠김</button></div><div class="pt"><i style="background:#ffd24a"></i><b>코인 500</b><button type="button" class="">잠김</button></div><div class="pt"><i style="background:linear-gradient(135deg, #ff7a59, #ffd24a)"></i><b>시즌 1 챔피언 스킨</b><button type="button" class="">잠김</button></div><div class="pt"><i style="background:#ffd24a"></i><b>코인 500</b><button type="button" class="">잠김</button></div><div class="pt"><i style="background:#c58bff"></i><b>전설 외형</b><button type="button" class="">잠김</button></div></div>
+    </div>
     <div id="msg" role="status"></div>
   </div>
-  <div id="stats" class="modal" hidden><div class="mbox"><h3>전적</h3><div id="statsBody"></div><button type="button" id="statsClose">닫기</button></div></div>
+  <div id="stats" class="modal" hidden><div class="mbox" role="dialog" aria-label="전적"><div class="mh"><h3>전적</h3><button type="button" id="statsClose" aria-label="닫기">✕</button></div><div id="statsBody"></div></div></div>
 </div>
 
 <div class="overlay" id="pause">

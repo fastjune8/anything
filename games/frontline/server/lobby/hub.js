@@ -216,7 +216,7 @@ function leaveParty(s) {
 }
 function refreshParty(p) {
   if (!p) return;
-  const members = [...p.members].map(id => { const o = sessionOf(id); return o ? { ...publicCard(o.acc), status: statusOf(o) } : null; }).filter(Boolean);
+  const members = [...p.members].map(id => { const o = sessionOf(id); return o ? { ...publicCard(o.acc), status: statusOf(o), outfit: o.outfit, loadout: o.loadout } : null; }).filter(Boolean); // outfit·loadout: 로비 파티 무대가 파티원의 모습·주무기를 보여 준다
   for (const id of p.members) send(sessionOf(id), { t: 'party', party: { id: p.id, leader: p.leader, members } });
 }
 
