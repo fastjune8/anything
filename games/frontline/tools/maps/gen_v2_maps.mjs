@@ -6,10 +6,12 @@
 //   03 교차 동력실 (shiftcore): 180° 회전 대칭. BLUE = 서쪽, RED = 동쪽
 // 0팀 = BLUE, 1팀 = RED.
 // 지상 통행 영역(기획서의 연회색 바닥) 밖은 1m 격자로 채운 덩어리(외곽 건물·방파제·시설 벽)로 막는다.
+// 출력 시 x/z 좌표·치수를 0.88배로 축소한다. 높이·단높이·캐릭터 크기는 유지한다.
 // 높이는 기획서에 적힌 값(옥상 +3.5, 테라스 +3, 갤러리 +4, 하부 3.4, 신호탑 6, 종탑 4.5, 코어 6.2)을 쓰고,
 // 적히지 않은 높이(일반 건물·벽·엄폐물)는 블록아웃용으로 정했다 — 스튜디오 맵 에디터에서 고치면 된다
 // (이 스크립트를 다시 돌리면 덮어쓴다).
 import fs from 'node:fs';
+import { compactMap } from './compact.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildLayout } from '../../shared/maps/build.js';
@@ -46,7 +48,7 @@ function mirrorX(o) {
   if ((m.type === 'ramp' || m.type === 'stairs') && (m.dir === 'e' || m.dir === 'w')) m.dir = m.dir === 'e' ? 'w' : 'e';
   return m;
 }
-const r1 = v => Math.round(v * 100) / 100;
+const r1 = v => Math.round(v * 1e6) / 1e6;
 function tidy(o) { for (const k of ['x', 'z', 'y', 'w', 'd', 'h', 'at', 'from', 'to', 't', 'len']) if (typeof o[k] === 'number') o[k] = r1(o[k]); if (o.y === 0) delete o.y; return o; }
 
 // 점이 다각형 안인가 (짝-홀 규칙)
@@ -208,7 +210,10 @@ function aster() {
   const H = 62;
   const ground = [[-62, -23], [-62, -4], [-50, -4], [-48, 16], [-42, 31], [-30, 40], [-7, 45], [14, 42], [30, 37], [43, 28], [46, 19], [56, 24], [62, 23], [62, 4], [50, 4], [48, -16], [42, -31], [30, -40], [7, -45], [-14, -42], [-30, -37], [-43, -28], [-46, -19], [-56, -24]];
   const extra = [[-61, -43, -23, -5], [43, 61, 5, 23], [-52, -39, -29, -18], [39, 52, 18, 29]];
-  const isGround = (x, z) => inPoly(ground, x, z) || extra.some(R => inRect(R, x, z));
+  const shore = (x, z) => inPoly(ground, x, z) || extra.some(R => inRect(R, x, z));
+  // Polygon-edge ties in the 1m raster differed at five coastal cells. Union the rotated pair
+  // so both teams keep the open side of the boundary (no narrower passages).
+  const isGround = (x, z) => shore(x, z) || shore(-x, -z);
   const objects = [...outerWalls(H)];
   // 지상 밖: 방파제 (1.1m, 보이는 부분) + 그 위를 막는 보이지 않는 벽 — 바다 쪽 시야는 열어 두고 넘어가지는 못하게
   for (const r of fillOutside(H, (x, z) => (isGround(x, z) ? null : 's'))) {
@@ -339,10 +344,12 @@ function shiftcore() {
   return def;
 }
 
-const maps = [courtyard(), aster(), shiftcore()];
-for (const m of maps) save(m);
-// 맵 목록: 새 맵 셋을 앞에 (첫 번째 = 기본), 예전 맵은 뒤에 보관
-const idx = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/maps/index.json'), 'utf8'));
-const next = [...maps.map(m => m.id), ...idx.filter(id => !maps.some(m => m.id === id))];
-fs.writeFileSync(path.join(ROOT, 'content/maps/index.json'), JSON.stringify(next) + '\n');
-console.log('맵 목록:', next.join(', '));
+export const makeBlockouts = () => [courtyard(), aster(), shiftcore()];
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const maps = makeBlockouts();
+  for (const m of maps) save(compactMap(m));
+  const idx = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/maps/index.json'), 'utf8'));
+  const next = [...maps.map(m => m.id), ...idx.filter(id => !maps.some(m => m.id === id))];
+  fs.writeFileSync(path.join(ROOT, 'content/maps/index.json'), JSON.stringify(next) + '\n');
+  console.log('맵 목록:', next.join(', '));
+}
