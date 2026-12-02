@@ -352,5 +352,434 @@
         "bump": 0.3
       }
     }
+  },
+  {
+    "id": "courtyard",
+    "name": "골목극장 · 따뜻한 도시 오후",
+    "exposure": 0.72,
+    "sun": {
+      "elev": 48,
+      "azim": 138,
+      "color": "#fff1d1",
+      "intensity": 3.1
+    },
+    "sky": {
+      "turbidity": 3.2,
+      "rayleigh": 1.4,
+      "mie": 0.003,
+      "mieG": 0.8
+    },
+    "fill": {
+      "sky": "#d0d8cf",
+      "ground": "#8e9480",
+      "intensity": 0.85
+    },
+    "fog": {
+      "color": "#d4d8ca",
+      "density": 0.002
+    },
+    "env": 0.5,
+    "hills": "#89998a",
+    "leaves": [
+      "#5f8a3a",
+      "#4f7a32",
+      "#6f9a44"
+    ],
+    "materials": {
+      "ground": {
+        "style": "cleanPanel",
+        "base": "#94988c",
+        "accent": "#94988c",
+        "tile": 6,
+        "rough": 0.92,
+        "bump": 0,
+        "grime": 0.08,
+        "line": "#6e796c",
+        "cells": 2,
+        "rows": 3,
+        "cols": 3
+      },
+      "concrete": {
+        "style": "cleanPanel",
+        "base": "#cac4ae",
+        "line": "#8e998b",
+        "cells": 2,
+        "grime": 0.08,
+        "tile": 5,
+        "rough": 0.85,
+        "bump": 0.2
+      },
+      "concreteDark": {
+        "style": "cleanPanel",
+        "base": "#667064",
+        "line": "#414b42",
+        "cells": 2,
+        "grime": 0.08,
+        "trim": "#c6b379",
+        "tile": 4,
+        "rough": 0.8,
+        "bump": 0.2
+      },
+      "brick": {
+        "style": "blocks",
+        "base": "#b89b73",
+        "line": "#8c8b73",
+        "rows": 5,
+        "cols": 2,
+        "tile": 3,
+        "rough": 0.85,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "container": {
+        "style": "corrugated",
+        "base": "#ffffff",
+        "tile": 2.44,
+        "rough": 0.5,
+        "metal": 0.45,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "crate": {
+        "style": "crate",
+        "base": "#557a68",
+        "line": "#e8a33a",
+        "tile": 0,
+        "rough": 0.7,
+        "metal": 0.2,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "wood": {
+        "style": "planks",
+        "base": "#9d8255",
+        "tile": 2,
+        "rough": 0.85,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "sandbag": {
+        "style": "bag",
+        "base": "#82765a",
+        "line": "#564c38",
+        "tile": 0,
+        "rough": 1,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "metal": {
+        "style": "cleanPanel",
+        "base": "#9aab9c",
+        "line": "#4f4c47",
+        "tile": 2,
+        "rough": 0.58,
+        "metal": 0.6,
+        "bump": 0.08,
+        "grime": 0.08,
+        "cells": 2
+      },
+      "barrel": {
+        "style": "stripe",
+        "base": "#ffffff",
+        "accent": "#2b2f36",
+        "tile": 0,
+        "rough": 0.45,
+        "metal": 0.5,
+        "bump": 0.2,
+        "grime": 0.08
+      }
+    },
+    "envGround": 1,
+    "indoor": {
+      "ambient": 0.55,
+      "color": "#fff3e2",
+      "intensity": 1.5
+    }
+  },
+  {
+    "id": "aster",
+    "name": "아스테르 · 해안의 밝은 석재",
+    "exposure": 0.72,
+    "sun": {
+      "elev": 56,
+      "azim": 138,
+      "color": "#fff7e3",
+      "intensity": 3.1
+    },
+    "sky": {
+      "turbidity": 3.2,
+      "rayleigh": 1.4,
+      "mie": 0.003,
+      "mieG": 0.8
+    },
+    "fill": {
+      "sky": "#d0d8cf",
+      "ground": "#8e9480",
+      "intensity": 0.85
+    },
+    "fog": {
+      "color": "#d4e0d6",
+      "density": 0.0025
+    },
+    "env": 0.5,
+    "hills": "#89998a",
+    "leaves": [
+      "#5f8a3a",
+      "#4f7a32",
+      "#6f9a44"
+    ],
+    "materials": {
+      "ground": {
+        "style": "blocks",
+        "base": "#b4ad94",
+        "accent": "#b4ad94",
+        "tile": 5,
+        "rough": 0.92,
+        "bump": 0,
+        "grime": 0.08,
+        "line": "#9e9c86",
+        "cells": 2,
+        "rows": 3,
+        "cols": 3
+      },
+      "concrete": {
+        "style": "plain",
+        "base": "#d8d3be",
+        "line": "#8e998b",
+        "cells": 2,
+        "grime": 0.08,
+        "tile": 5,
+        "rough": 0.85,
+        "bump": 0.2
+      },
+      "concreteDark": {
+        "style": "cleanPanel",
+        "base": "#798477",
+        "line": "#414b42",
+        "cells": 2,
+        "grime": 0.08,
+        "trim": "#c6b379",
+        "tile": 4,
+        "rough": 0.8,
+        "bump": 0.2
+      },
+      "brick": {
+        "style": "plain",
+        "base": "#cec4a5",
+        "line": "#8c8b73",
+        "rows": 5,
+        "cols": 2,
+        "tile": 4,
+        "rough": 0.85,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "container": {
+        "style": "corrugated",
+        "base": "#ffffff",
+        "tile": 2.44,
+        "rough": 0.5,
+        "metal": 0.45,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "crate": {
+        "style": "crate",
+        "base": "#557a68",
+        "line": "#e8a33a",
+        "tile": 0,
+        "rough": 0.7,
+        "metal": 0.2,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "wood": {
+        "style": "planks",
+        "base": "#b09668",
+        "tile": 2,
+        "rough": 0.85,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "sandbag": {
+        "style": "bag",
+        "base": "#82765a",
+        "line": "#564c38",
+        "tile": 0,
+        "rough": 1,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "metal": {
+        "style": "cleanPanel",
+        "base": "#879b86",
+        "line": "#4f4c47",
+        "tile": 2,
+        "rough": 0.58,
+        "metal": 0.6,
+        "bump": 0.08,
+        "grime": 0.08,
+        "cells": 2
+      },
+      "barrel": {
+        "style": "stripe",
+        "base": "#ffffff",
+        "accent": "#2b2f36",
+        "tile": 0,
+        "rough": 0.45,
+        "metal": 0.5,
+        "bump": 0.2,
+        "grime": 0.08
+      }
+    },
+    "envGround": 1,
+    "indoor": {
+      "ambient": 0.55,
+      "color": "#fff3e2",
+      "intensity": 1.5
+    }
+  },
+  {
+    "id": "shiftcore",
+    "name": "교차 동력실 · 산업 시설",
+    "exposure": 0.72,
+    "sun": {
+      "elev": 62,
+      "azim": 138,
+      "color": "#edf2de",
+      "intensity": 3.1
+    },
+    "sky": {
+      "turbidity": 3.2,
+      "rayleigh": 1.4,
+      "mie": 0.003,
+      "mieG": 0.8
+    },
+    "fill": {
+      "sky": "#d0d8cf",
+      "ground": "#8e9480",
+      "intensity": 0.85
+    },
+    "fog": {
+      "color": "#bcc7bd",
+      "density": 0.0018
+    },
+    "env": 0.5,
+    "hills": "#89998a",
+    "leaves": [
+      "#5f8a3a",
+      "#4f7a32",
+      "#6f9a44"
+    ],
+    "materials": {
+      "ground": {
+        "style": "cleanPanel",
+        "base": "#717e76",
+        "accent": "#717e76",
+        "tile": 6,
+        "rough": 0.92,
+        "bump": 0,
+        "grime": 0.08,
+        "line": "#6e796c",
+        "cells": 2,
+        "rows": 3,
+        "cols": 3
+      },
+      "concrete": {
+        "style": "cleanPanel",
+        "base": "#aeb9b0",
+        "line": "#8e998b",
+        "cells": 2,
+        "grime": 0.08,
+        "tile": 5,
+        "rough": 0.85,
+        "bump": 0.2
+      },
+      "concreteDark": {
+        "style": "cleanPanel",
+        "base": "#525f58",
+        "line": "#414b42",
+        "cells": 2,
+        "grime": 0.08,
+        "trim": "#c6b379",
+        "tile": 4,
+        "rough": 0.8,
+        "bump": 0.2
+      },
+      "brick": {
+        "style": "blocks",
+        "base": "#9ba99b",
+        "line": "#8c8b73",
+        "rows": 5,
+        "cols": 2,
+        "tile": 3,
+        "rough": 0.85,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "container": {
+        "style": "corrugated",
+        "base": "#ffffff",
+        "tile": 2.44,
+        "rough": 0.5,
+        "metal": 0.45,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "crate": {
+        "style": "crate",
+        "base": "#557a68",
+        "line": "#e8a33a",
+        "tile": 0,
+        "rough": 0.7,
+        "metal": 0.2,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "wood": {
+        "style": "planks",
+        "base": "#8e9879",
+        "tile": 2,
+        "rough": 0.85,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "sandbag": {
+        "style": "bag",
+        "base": "#82765a",
+        "line": "#564c38",
+        "tile": 0,
+        "rough": 1,
+        "bump": 0.2,
+        "grime": 0.08
+      },
+      "metal": {
+        "style": "cleanPanel",
+        "base": "#8e9e92",
+        "line": "#4f4c47",
+        "tile": 2,
+        "rough": 0.58,
+        "metal": 0.6,
+        "bump": 0.08,
+        "grime": 0.08,
+        "cells": 2
+      },
+      "barrel": {
+        "style": "stripe",
+        "base": "#ffffff",
+        "accent": "#2b2f36",
+        "tile": 0,
+        "rough": 0.45,
+        "metal": 0.5,
+        "bump": 0.2,
+        "grime": 0.08
+      }
+    },
+    "envGround": 1,
+    "indoor": {
+      "ambient": 0.55,
+      "color": "#fff3e2",
+      "intensity": 1.5
+    }
   }
 ]
