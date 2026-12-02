@@ -1,3 +1,4 @@
+import { dressLayout } from './dressing.js';
 // 맵 데이터(content/maps/*.json 의 objects 목록) → 박스·나무·충돌 박스로 펼친다.
 // 서버·클라이언트·에디터가 모두 이 함수를 쓰므로, 에디터에서 보이는 그대로 게임에서 나온다. (THREE 의존 없음)
 import { wallRun, building, container, crate, sandbags, barrier, barrel, tower, finishLayout } from './parts.js';
@@ -136,5 +137,5 @@ export function buildLayout(def) {
     const r = expandObject(o);
     boxes.push(...r.boxes); trees.push(...r.trees); assets.push(...r.assets);
   }
-  return { ...finishLayout(boxes, trees), assets }; // assets = 시각 모델 배치 목록 (서버는 안 쓴다)
+  return dressLayout({ ...finishLayout(boxes, trees), assets, presentation: def.presentation }, def.presentation); // assets = 시각 모델 배치 목록 (서버는 안 쓴다)
 }
