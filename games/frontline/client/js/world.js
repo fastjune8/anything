@@ -1,3 +1,4 @@
+import { createAmbience } from './world/ambience.js';
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -86,10 +87,11 @@ export function buildWorld(scene, renderer, look, opts = {}) {
   }
 
   // ── 구조물 / 나무: 맵마다 다르므로 setMap 으로 통째로 갈아 끼운다 ──
+  const ambience = createAmbience(scene);
   const mapGroup = new THREE.Group();
   scene.add(mapGroup);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 1 });
-  let lastLayout = null, current = null, groundMat = null;
+  let lastLayout = null, current = null, groundMat = null, environmentTarget = null;
 
   // 분위기 바꾸기: 빛·하늘·안개·재질을 다시 만들고, 올려 둔 맵을 다시 그린다
   // only: 다시 만들 재질 이름 목록 (없으면 전부, [] = 빛·하늘만). 분위기 에디터가 고친 것만 빨리 다시 그릴 때
@@ -115,8 +117,9 @@ export function buildWorld(scene, renderer, look, opts = {}) {
     envGround.material.color.set(lk.fill.ground).lerp(_grey, 0.55).multiplyScalar(lk.envGround ?? 0); envGround.visible = (lk.envGround ?? 0) > 0; // 반사 아래쪽 = 땅 (없으면 하늘 셰이더의 지평선 아래)
     scene.remove(sky); envScene.add(sky);
     const pmrem = new THREE.PMREMGenerator(renderer);
-    if (scene.environment) scene.environment.dispose();
-    scene.environment = pmrem.fromScene(envScene, 0, 1, 5000).texture;
+    if (environmentTarget) environmentTarget.dispose();
+    environmentTarget = pmrem.fromScene(envScene, 0, 1, 5000);
+    scene.environment = environmentTarget.texture;
     pmrem.dispose();
     envScene.remove(sky); scene.add(sky);
     scene.environmentIntensity = lk.env;
@@ -211,6 +214,7 @@ export function buildWorld(scene, renderer, look, opts = {}) {
 
   function setMap(layout) {
     lastLayout = layout;
+    ambience.setMap(layout);
     { let half = 0; for (const b of layout.boxes) if (!b.invisible && b.h >= 4) half = Math.max(half, Math.abs(b.x) - b.w / 2, Math.abs(b.z) - b.d / 2); paintGround(half > 20 ? half : 56); } // 외곽 벽 안쪽 면
     for (const child of [...mapGroup.children]) { // 이전 맵 치우기 (재질은 공유하므로 모양만 해제)
       mapGroup.remove(child);
@@ -311,6 +315,6 @@ export function buildWorld(scene, renderer, look, opts = {}) {
   }
 
   setLook(look);
-  const api = { setMap, setLook, sunDir, mapStats, beginShadowCull, shadowCull: true, shadowStats: { staticTotal: 0, staticOn: 0 }, get look() { return current; } };
+  const api = { setMap, setLook, ambienceStats: ambience.stats, sunDir, mapStats, beginShadowCull, shadowCull: true, shadowStats: { staticTotal: 0, staticOn: 0 }, get look() { return current; } };
   return api;
 }

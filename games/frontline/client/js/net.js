@@ -122,7 +122,7 @@ function startMatchState(m) {
   game.endsAt = performance.now() + (m.left || 0); game.overtime = !!m.ot; game.respawn = m.respawn || game.respawn;
   game.end = null; game.death = null; game.rematch = null;
   game.dom = m.dom ? { pts: m.dom.pts } : null;
-  setZones(m.dom ? m.dom.zones.map(([id, name, x, z, r]) => ({ id, name, x, z, r })) : []);
+  setZones(m.dom ? m.dom.zones.map(([id, name, x, z, r, y = 0, height = 4, below = 1]) => ({ id, name, x, z, r, y, height, below })) : []);
 }
 const setText = (id, v) => { $(id).textContent = v; setDisplay($(id), !!v); };
 
