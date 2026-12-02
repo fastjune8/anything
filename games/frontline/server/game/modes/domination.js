@@ -1,5 +1,5 @@
 // 점령전 (기획 7.2~7.8). 공통 규칙은 shared/sim/domination.js, 거점 개수·위치는 맵 데이터 (단일·복수 거점 모두).
-import { newPoint, stepPoint, scoreTick, judge } from '../../../shared/sim/domination.js';
+import { newPoint, stepPoint, scoreTick, judge, insideZone } from '../../../shared/sim/domination.js';
 
 const SEND_MS = 200;
 const DEFAULT_ZONE = { id: 'A', name: '거점', x: 0, z: 0, r: 6 };
@@ -8,8 +8,8 @@ export function createDomination(room) {
   const cfg = room.cfg.dom;
   const zones = room.map.zones && room.map.zones.length ? room.map.zones : [DEFAULT_ZONE];
   let pts, acc, sendAcc, lastKey;
-  const inside = (P, z) => P.alive && Math.hypot(P.ps.x - z.x, P.ps.z - z.z) <= z.r && P.ps.y >= (z.y || 0) - 1 && P.ps.y < (z.y || 0) + cfg.height;
-  const snap = () => ({ pts: pts.map(p => [p.owner, p.team, Math.round(p.prog * 1000) / 1000, p.contested ? 1 : 0, p.n[0], p.n[1]]), zones: zones.map(z => [z.id, z.name || z.id, z.x, z.z, z.r]) });
+  const inside = (P, z) => P.alive && insideZone(P.ps, z, cfg.height);
+  const snap = () => ({ pts: pts.map(p => [p.owner, p.team, Math.round(p.prog * 1000) / 1000, p.contested ? 1 : 0, p.n[0], p.n[1]]), zones: zones.map(z => [z.id, z.name || z.id, z.x, z.z, z.r, z.y || 0, z.height ?? cfg.height, z.below ?? 1]) });
   const rules = {
     zones,
     reset() { pts = zones.map(newPoint); acc = [0, 0]; sendAcc = 0; lastKey = ''; },
