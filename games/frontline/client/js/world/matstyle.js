@@ -18,6 +18,17 @@ function grime(g, S, r, amt, base) { // 위에서 흘러내린 옅은 때 + 모�
   speckle(g, S, r, 2500 * amt, [shade(base, -0.25), shade(base, 0.2)], 1, 2.5, 0.35);
 }
 const STYLE = {
+  cleanPanel(g, S, m) {
+    g.fillStyle = m.base; g.fillRect(0, 0, S, S);
+    const n = m.cells || 2, cell = S / n;
+    for (let i = 0; i < n; i++) {
+      g.fillStyle = m.line || shade(m.base, -0.15);
+      g.fillRect(i * cell, 0, 1.5, S); g.fillRect(0, i * cell, S, 1.5);
+      g.fillStyle = shade(m.base, 0.08);
+      g.fillRect(i * cell + 2, 2, 1, S - 2); g.fillRect(2, i * cell + 2, S - 2, 1);
+    }
+    if (m.trim) { g.fillStyle = m.trim; g.fillRect(0, S - 15, S, 7); }
+  },
   plain(g, S, m, r) {
     g.fillStyle = m.base; g.fillRect(0, 0, S, S);
     speckle(g, S, r, 4000, [shade(m.base, -0.06), shade(m.base, 0.06)], 1, 2, 0.4);
