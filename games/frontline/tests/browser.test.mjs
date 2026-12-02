@@ -23,6 +23,7 @@ try {
   check(await page.isVisible('#menu') && (await page.textContent('#meTag')).startsWith('#'), '로비: 내 이름·친구 코드·레벨');
   check(await page.locator('#modes .mode').count() === 3, '모드 3개 (점령전·팀 데스매치·개인전)');
   check(await page.locator('#wList .w').count() === 9, '출전 무기 9종(8종 + 듀얼 쿠나이)에서 고른다');
+  await page.click('#nav [data-pg="locker"]');
   await page.click('#wList .w:has-text("호넷 SMG")');
   check(await g(page, () => window.__g.loadout.wire[0].id) === 'mp5', '주무기를 SMG 로 바꾼다');
   await page.click('#wList .w:has-text("랜서 AR")');
@@ -32,6 +33,7 @@ try {
   check(await page.isVisible('#outfitBox select'), '외형 패널 (의상 색·피부·헤어/의상/액세서리)');
 
   console.log('[빠른 매칭 → 경기]');
+  await page.click('#nav [data-pg="play"]');
   await page.click('#modes .mode:has-text("점령전")');
   await page.click('#join');
   await page.waitForFunction(() => window.__g.joined && window.__g.me.alive && window.__g.remotes.size >= 5, null, { timeout: 20000 });
@@ -39,12 +41,12 @@ try {
   check(await page.locator('#zones .zp').count() === 3, '위쪽: 거점 A·B·C 소유 표시');
   await sleep(800);
   // 이동 (예측): 골목극장 서쪽 길(상점·카페와 큰 건물 사이)로 옮겨 북쪽으로 달린다
-  await g(page, () => window.__g.teleport(-46, 0, -22, Math.PI));
+  await g(page, () => window.__g.teleport(-46 * 0.88, 0, -22 * 0.88, Math.PI));
   await sleep(300);
   await g(page, () => { window.__g.input({ key: 'KeyW' }); window.__g.input({ key: 'ShiftLeft' }); });
   await sleep(1200);
   const run = await g(page, () => ({ z: window.__g.me.pos.z, sprint: window.__g.me.ps.sprinting }));
-  check(run.z > -20.5 && run.sprint, `달리기 (예측 이동, z=${run.z.toFixed(1)})`);
+  check(run.z > -18 && run.sprint, `달리기 (예측 이동, z=${run.z.toFixed(1)})`);
   await g(page, () => window.__g.input({ key: 'KeyC' }));
   await page.waitForFunction(() => window.__g.me.ps.slide > 0, null, { timeout: 2000 }).catch(() => {});
   check(await g(page, () => window.__g.me.ps.slide > 0), '달리다 C = 슬라이딩');

@@ -11,10 +11,11 @@ import { segProblem } from '../shared/sim/thread.js';
 import { respawnSim } from '../shared/sim/player.js';
 import { WEAPONS, calcDamage } from '../shared/weapons.js';
 
-const cs = getMap('courtyard').layout.colliders;
+const map = getMap('courtyard'), cs = map.layout.colliders;
+const metres = v => v * (map.presentation?.scale || 1); // authored x/z landmarks; heights and skill ranges remain metres
 const lo = makeLoadout([{ id: 'kunai' }, { id: 'revolver' }]);
 const N = Math.PI, E = -Math.PI / 2, Wd = Math.PI / 2;
-const sim = (x, z, yaw) => { const ps = newPlayerSim(1, lo, x, 0, z, yaw); ps.st.protect = 0; return ps; };
+const sim = (x, z, yaw) => { const ps = newPlayerSim(1, lo, metres(x), 0, metres(z), yaw); ps.st.protect = 0; return ps; };
 const run = (ps, n, c = {}) => { const evs = []; for (let i = 0; i < n; i++) evs.push(stepPlayer(ps, { fwd: 0, side: 0, btn: 0, yaw: ps.yaw, pitch: ps.pitch, slot: 0, ...(typeof c === 'function' ? c(i) : c) }, lo, cs, DT)); return evs; };
 const tap = (ps, btn, c = {}) => { run(ps, 1, { ...c, btn }); run(ps, 1, c); };
 // 서쪽 길 x = −46, z = −14: 서쪽 큰 건물 벽 x = −49, 동쪽 상점 벽 x = −43 (둘 다 3m)
@@ -31,9 +32,9 @@ console.log('[W1 좌우 독립 · 비행 · 앵커 · 회수]');
   tap(ps, BTN.fire, WEST);
   check(ps.ku[0].s === KS.FLY && ps.ku[1].s === KS.READY, '좌클릭 = 왼손만 던진다 (오른손은 그대로 준비)');
   run(ps, 10, WEST);
-  check(ps.ku[0].s === KS.ANCHOR && Math.abs(ps.ku[0].x + 49) < 0.1 && Math.abs(ps.ku[0].t - KUNAI.anchorLife) < 0.3, `벽에 닿으면 그 자리에 박힌다 (x ${ps.ku[0].x.toFixed(2)}, 남은 ${ps.ku[0].t.toFixed(1)}초)`);
+  check(ps.ku[0].s === KS.ANCHOR && Math.abs(ps.ku[0].x + metres(49)) < 0.1 && Math.abs(ps.ku[0].t - KUNAI.anchorLife) < 0.3, `벽에 닿으면 그 자리에 박힌다 (x ${ps.ku[0].x.toFixed(2)}, 남은 ${ps.ku[0].t.toFixed(1)}초)`);
   tap(ps, BTN.ads, EAST); run(ps, 10, EAST);
-  check(ps.ku[1].s === KS.ANCHOR && Math.abs(ps.ku[1].x + 43) < 0.1 && ps.ku[0].s === KS.ANCHOR, '한쪽이 박혀 있어도 다른 쪽을 따로 던진다 (우클릭 = 오른손)');
+  check(ps.ku[1].s === KS.ANCHOR && Math.abs(ps.ku[1].x + metres(43)) < 0.1 && ps.ku[0].s === KS.ANCHOR, '한쪽이 박혀 있어도 다른 쪽을 따로 던진다 (우클릭 = 오른손)');
   check(ps.adsT === 0, '쿠나이를 든 동안 우클릭은 정조준이 아니다');
   tap(ps, BTN.fire, EAST);
   check(ps.ku[0].s === KS.RETURN && ps.ku[1].s === KS.ANCHOR, '박힌 쪽을 다시 누르면 그쪽만 회수');
@@ -104,11 +105,11 @@ console.log('[W2 기동]');
 console.log('[줄 이동: 위도우메이커식 턱 넘기]');
 {
   // 문화관 옥상(+3.5m) 남쪽 모서리를 12m 앞에서 — 끝에서 턱을 넘겨 옥상 위에 선다
-  const P = Math.atan2(3.35 - 1.52, 12);
+  const P = Math.atan2(3.35 - 1.52, metres(12));
   const k = sim(-22, 5, N); run(k, 20, { pitch: P }); tap(k, BTN.fire, { pitch: P }); run(k, 20, { pitch: P });
   const ev = run(k, 1, { btn: BTN.sk1, pitch: P }); let pop = false; for (const e of run(k, 120, { pitch: P })) pop = pop || e.move.ledgePop;
-  check(pop && k.ground && Math.abs(k.y - 3.5) < 0.01 && k.z > 17.2, `쿠나이: 모서리에 박으면 끝에서 턱을 넘어 옥상에 선다 (y ${k.y.toFixed(2)})`, JSON.stringify(ev[0].kunaiFail || ''));
-  const glo = makeLoadout([{ id: 'awm', skill: 'grapple' }, { id: 'ar' }]), g = newPlayerSim(2, glo, -22, 0, 5, N); g.st.protect = 0;
+  check(pop && k.ground && Math.abs(k.y - 3.5) < 0.01 && k.z > metres(17.2), `쿠나이: 모서리에 박으면 끝에서 턱을 넘어 옥상에 선다 (y ${k.y.toFixed(2)})`, JSON.stringify(ev[0].kunaiFail || ''));
+  const glo = makeLoadout([{ id: 'awm', skill: 'grapple' }, { id: 'ar' }]), g = newPlayerSim(2, glo, metres(-22), 0, metres(5), N); g.st.protect = 0;
   const gs = (btn = 0) => stepPlayer(g, { fwd: 0, side: 0, btn, yaw: N, pitch: P, slot: 0 }, glo, cs, DT);
   for (let i = 0; i < 20; i++) gs(); gs(BTN.sk1);
   let v0 = Math.hypot(g.vx, g.vy, g.vz);
@@ -119,16 +120,16 @@ console.log('[줄 이동: 위도우메이커식 턱 넘기]');
 console.log('[W9 와이어 네트워크: 형태 · 노드 · 교차 · 영역]');
 {
   // 서쪽 길 (x −46, z −14): 왼손 = 서쪽 벽, 오른손 = 동쪽 상점 벽, 핀 = 바닥 (aimFloor 로 조준)
-  const aimFloor = (ps, x, z) => { const dx = x - ps.x, dz = z - ps.z; return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(-1.52, Math.hypot(dx, dz)) }; };
+  const aimFloor = (ps, x, z) => { const dx = metres(x) - ps.x, dz = metres(z) - ps.z; return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(-1.52, Math.hypot(dx, dz)) }; };
   const setup = () => { const ps = sim(-46, -14, Wd); run(ps, 30, WEST); tap(ps, BTN.fire, WEST); run(ps, 8, WEST); tap(ps, BTN.ads, EAST); run(ps, 8, EAST); tap(ps, BTN.mode); return ps; };
   // W9-1 형태: 바닥 핀 + 벽 높은 곳 쿠나이 → 기울어진/세로 와이어 (방향은 실제 좌표 그대로)
   const v = sim(-46, -14, Wd); run(v, 30); tap(v, BTN.fire, { yaw: Wd, pitch: 0.55 }); run(v, 8, { yaw: Wd }); tap(v, BTN.node, aimFloor(v, -48.3, -14)); tap(v, BTN.mode);
   let ev = run(v, 1, { btn: BTN.sk1 })[0]; run(v, 1);
   const [wa, wb] = [v.ku[0], v.pins[0]];
   check(ev.threadKind === 'line' && Math.abs(wa.y - wb.y) > Math.hypot(wa.x - wb.x, wa.z - wb.z), `세로에 가까운 와이어: 벽 위 쿠나이 ↔ 바닥 핀 (높이 차 ${Math.abs(wa.y - wb.y).toFixed(1)}m)`);
-  check(segProblem(cs, { x: -46, y: 1, z: -14 }, { x: -40, y: 1, z: -14 }) === '노드 사이가 막혀 있다', '설치 검사: 벽(상점)을 뚫는 와이어는 안 된다');
-  check(/까지/.test(segProblem(cs, { x: -46, y: 1, z: -14 }, { x: -46, y: 1, z: 20 }) || ''), `설치 검사: ${THREAD.maxLen}m 넘는 와이어는 안 된다`);
-  check(segProblem(cs, { x: -46, y: 1, z: -14 }, { x: -46, y: 1, z: -14.5 }) === '노드가 너무 가깝다', '설치 검사: 너무 짧은 와이어는 안 된다');
+  check(segProblem(cs, { x: metres(-46), y: 1, z: metres(-14) }, { x: metres(-40), y: 1, z: metres(-14) }) === '노드 사이가 막혀 있다', '설치 검사: 벽(상점)을 뚫는 와이어는 안 된다');
+  check(/까지/.test(segProblem(cs, { x: metres(-46), y: 1, z: metres(-14) }, { x: metres(-46), y: 1, z: metres(-14) + THREAD.maxLen + 1 }) || ''), `설치 검사: ${THREAD.maxLen}m 넘는 와이어는 안 된다`);
+  check(segProblem(cs, { x: metres(-46), y: 1, z: metres(-14) }, { x: metres(-46), y: 1, z: metres(-14.5) }) === '노드가 너무 가깝다', '설치 검사: 너무 짧은 와이어는 안 된다');
   // 핀 노드 (F): 충전식 2개
   const p = setup();
   tap(p, BTN.node, aimFloor(p, -43.6, -8));
@@ -138,7 +139,7 @@ console.log('[W9 와이어 네트워크: 형태 · 노드 · 교차 · 영역]')
   ev = run(p, 1, { btn: BTN.sk1 })[0]; run(p, 1);
   check(ev.threadKind === 'area' && p.wires.length === 3 && p.area && p.area.n.length === 3 && areaValid(p), '노드 3개 + 스킬 키 = 삼각 영역 (변 3개)');
   const sh = areaShape(p);
-  check(inArea(sh, -45.5, 0, -11) && !inArea(sh, -46, 0, -4) && !inArea(sh, -45.5, 6, -11), '영역 안/밖 판정 (위에서 본 다각형 + 높이 범위)');
+  check(inArea(sh, metres(-45.5), 0, metres(-11)) && !inArea(sh, metres(-46), 0, metres(-4)) && !inArea(sh, metres(-45.5), 6, metres(-11)), '영역 안/밖 판정 (위에서 본 다각형 + 높이 범위)');
   // 노드 4개: 사각 영역 / 교차 와이어
   tap(p, BTN.node, aimFloor(p, -48.4, -8)); run(p, 35); // 스킬 쿨타임 0.5초
   ev = run(p, 1, { btn: BTN.sk1 })[0]; run(p, 1);
@@ -160,7 +161,7 @@ console.log('[W9 와이어 네트워크: 형태 · 노드 · 교차 · 영역]')
   const r = setup(); tap(r, BTN.node, aimFloor(r, -46, -9)); run(r, 1, { btn: BTN.sk1 }); run(r, 1);
   run(r, Math.round(THREAD.pin.life * 60) + 2);
   check(!r.pins[0].on && !r.area && r.wires.length === 0, `핀은 ${THREAD.pin.life}초 뒤 사라지고, 걸린 선분·영역도 같이 정리 (앵커만 남는다)`);
-  respawnSim(q, lo, -46, 0, -14, 0);
+  respawnSim(q, lo, metres(-46), 0, metres(-14), 0);
   check(!q.wires.length && !q.area && !q.pins.some(x => x.on) && q.pinCh === THREAD.pin.charges, '죽고 다시 태어나면 노드·와이어·영역이 모두 정리된다');
   check(planThread(sim(-46, -14, 0), cs).fail, '노드가 없으면 미리보기에 이유가 나온다');
 }
@@ -190,7 +191,7 @@ try {
   const hold = (n, o) => Array.from({ length: n }, () => cmd({ ...o, vt: vt() }));
 
   console.log('[직접 명중 (서버 판정)]');
-  C.send({ t: 'tp', p: [-46, 0, 2], y: 0 }); D.send({ t: 'tp', p: [-46, 0, -10], y: N }); await sleep(250);
+  C.send({ t: 'tp', p: [metres(-46), 0, metres(2)], y: 0 }); D.send({ t: 'tp', p: [metres(-46), 0, metres(-10)], y: N }); await sleep(250);
   let body = null;
   for (let tries = 0; tries < 3 && !body; tries++) { // 회수가 끝난 왼손으로 다시 (부하로 한 번 빗나가도)
     await C.play([...hold(6, { pitch: -0.05 }), cmd({ pitch: -0.05, btn: BTN.fire, vt: vt() }), ...hold(30, { pitch: -0.05 })]);
@@ -209,7 +210,7 @@ try {
 
   console.log('[와이어 감지 · 느려짐 · 끊기]');
   await D.waitEvent('spawn', e => e.id === D.me, 3000); await sleep(3000); await unprotected(D);
-  C.send({ t: 'tp', p: [-46, 0, -14], y: Wd }); D.send({ t: 'tp', p: [-46, 0, -4], y: N }); await sleep(250);
+  C.send({ t: 'tp', p: [metres(-46), 0, metres(-14)], y: Wd }); D.send({ t: 'tp', p: [metres(-46), 0, metres(-4)], y: N }); await sleep(250);
   await C.play([cmd({ yaw: Wd, pitch: -0.16, btn: BTN.fire, vt: vt() }), ...hold(10, { yaw: Wd, pitch: -0.16 }),
     cmd({ yaw: E, pitch: -0.16, btn: BTN.ads, vt: vt() }), ...hold(10, { yaw: E, pitch: -0.16 }),
     cmd({ btn: BTN.mode }), cmd(), cmd({ btn: BTN.sk1 }), cmd()]);
@@ -217,39 +218,39 @@ try {
   const st = lastMe(C).ps;
   check(st.kmode === 1 && st.wires.length === 1 && st.wires[0].t > 7 && st.ku.every(k => k.s === KS.ANCHOR), '설치 모드 + 스킬 키 → 와이어 (서버 상태)');
   check(!!await D.waitEvent('ku', e => e.id === C.me && e.w.length === 1, 2000), '다른 사람에게도 와이어가 보인다 (ku 사건)');
-  C.send({ t: 'tp', p: [-46, 0, -21], y: N }); D.send({ t: 'tp', p: [-46, 0, -9], y: 0 }); await sleep(150);
+  C.send({ t: 'tp', p: [metres(-46), 0, metres(-21)], y: N }); D.send({ t: 'tp', p: [metres(-46), 0, metres(-9)], y: 0 }); await sleep(150);
   await D.play(Array.from({ length: 90 }, () => cmd({ fwd: 1, yaw: 0 }))); // D 가 남쪽으로 와이어를 지나간다
   const trip = await C.waitEvent('wtrip', e => e.id === D.me, 2000);
   check(!!trip, '적이 와이어를 지나가면 설치자에게 알리고 위치를 보낸다');
   check(!!await D.waitEvent('wslow', () => true, 1000), '지나간 적은 잠깐 느려진다');
   // D 가 북쪽에서 와이어를 쏴서 끊는다
   const wy = (st.ku[0].y + st.ku[1].y) / 2, wz = st.ku[0].z;
-  D.send({ t: 'tp', p: [-46, 0, wz + 6], y: 0 }); await sleep(250);
+  D.send({ t: 'tp', p: [metres(-46), 0, wz + 6], y: 0 }); await sleep(250);
   const pitch = Math.atan2(wy - 1.52, 6);
   await D.play([...Array.from({ length: 30 }, () => cmd({ yaw: 0, pitch, btn: BTN.ads })), cmd({ yaw: 0, pitch, btn: BTN.ads | BTN.fire }), ...Array.from({ length: 6 }, () => cmd({ yaw: 0, pitch, btn: BTN.ads }))]);
   check(!!await C.waitEvent('wcut', e => e.id === C.me, 2000), '총알이 와이어에 닿으면 끊긴다');
 
   console.log('[W9 영역 진입 · 이탈 (서버 판정)]');
-  C.send({ t: 'tp', p: [-46, 0, -14], y: Wd }); D.send({ t: 'tp', p: [-46, 0, -3], y: N }); await sleep(250);
+  C.send({ t: 'tp', p: [metres(-46), 0, metres(-14)], y: Wd }); D.send({ t: 'tp', p: [metres(-46), 0, metres(-3)], y: N }); await sleep(250);
   await C.play([cmd({ btn: BTN.reload }), ...hold(40, {}),
     cmd({ yaw: Wd, pitch: -0.16, btn: BTN.fire, vt: vt() }), ...hold(10, { yaw: Wd, pitch: -0.16 }),
     cmd({ yaw: E, pitch: -0.16, btn: BTN.ads, vt: vt() }), ...hold(10, { yaw: E, pitch: -0.16 }),
-    cmd({ yaw: N, pitch: Math.atan2(-1.52, 6), btn: BTN.node }), cmd({ yaw: N }), cmd({ btn: BTN.sk1 }), cmd(), ...hold(6, {})]);
+    cmd({ yaw: N, pitch: Math.atan2(-1.52, metres(6)), btn: BTN.node }), cmd({ yaw: N }), cmd({ btn: BTN.sk1 }), cmd(), ...hold(6, {})]);
   await sleep(200);
   const ar = lastMe(C).ps;
   check(ar.area && ar.area.n.length === 3 && ar.wires.length === 3, `쿠나이 2 + 핀 1 → 삼각 영역 (서버 상태)`);
   check(!!await D.waitEvent('ku', e => e.id === C.me && e.w.length === 3 && Array.isArray(e.ar), 2000), '다른 사람에게 노드·선분·영역이 간다 (ku 사건)');
-  C.send({ t: 'tp', p: [-46, 0, -24], y: N }); await sleep(150);
+  C.send({ t: 'tp', p: [metres(-46), 0, metres(-24)], y: N }); await sleep(150);
   await D.play(Array.from({ length: 200 }, () => cmd({ fwd: 1, yaw: 0 }))); // D 가 북쪽에서 남쪽으로 영역을 가로지른다 (z −3 → 약 −19, 영역은 z −8 ~ −14)
   const ent = await C.waitEvent('aenter', e => e.id === D.me, 2000);
-  check(!!ent && ent.p[2] < -7.5 && ent.p[2] > -14.5, `적이 영역에 들어오면 설치자에게 알리고 위치를 보낸다 (z ${ent && ent.p[2]})`);
+  check(!!ent && ent.p[2] < metres(-7.5) && ent.p[2] > metres(-14.5), `적이 영역에 들어오면 설치자에게 알리고 위치를 보낸다 (z ${ent && ent.p[2]})`);
   check(!!await C.waitEvent('aexit', e => e.id === D.me, 2000), '나가면 나갔다고 알린다');
   check(C.events('aenter', e => e.id === D.me).length === 1, '안에 있는 동안 계속 알리지 않는다 (들어올 때 한 번)');
   await C.play([cmd({ btn: BTN.reload }), ...hold(40, {})]);
 
   console.log('[W6 기동 중 부딪힘 공격]');
   await C.play([cmd({ btn: BTN.reload }), ...hold(40, {}), cmd({ btn: BTN.mode }), cmd()]);
-  C.send({ t: 'tp', p: [-46, 0, 8], y: N }); D.send({ t: 'tp', p: [-46, 0, 17], y: 0 }); await sleep(250);
+  C.send({ t: 'tp', p: [metres(-46), 0, metres(8)], y: N }); D.send({ t: 'tp', p: [metres(-46), 0, metres(17)], y: 0 }); await sleep(250);
   await C.play([cmd({ yaw: N, pitch: 0.06, btn: BTN.fire, vt: vt() }), ...hold(36, { yaw: N, pitch: 0.06 })]);
   const anc = lastMe(C).ps.ku[0];
   check(anc.s === KS.ANCHOR, `멀리 박는다 (z ${anc.z.toFixed(1)})`);

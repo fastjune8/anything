@@ -1,0 +1,82 @@
+// Real WebGL renders, map-switch resource checks and in-game height/capture checks.
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright-core';
+import { startServer, check, failed } from './helpers.mjs';
+const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+if (!fs.existsSync(CHROME)) throw new Error(`Chrome required: ${CHROME}`);
+const out = path.resolve(process.env.MAP_REVIEW_OUTPUT || 'tests/.map-review'); fs.mkdirSync(out, { recursive: true });
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const srv = await startServer({ BOT_FILL: '0' });
+const errors = [], samples = [];
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.route('**/__mapreview', r => r.fulfill({ contentType: 'text/html', body: `<!doctype html><style>body{margin:0}canvas{display:block}</style><canvas id="view"></canvas><script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>` }));
+  const baseline = process.env.MAP_BASELINE;
+  if (baseline) await page.route('**/baseline/*.json', r => r.fulfill({ contentType: 'application/json', body: fs.readFileSync(path.join(baseline, path.basename(new URL(r.request().url()).pathname)), 'utf8') }));
+  await page.goto(`http://localhost:${srv.port}/__mapreview`);
+  await page.evaluate(async () => {
+    const THREE = await import('three'), { buildWorld } = await import('/js/world.js');
+    const { getMap } = await import('/shared/maps/index.js'), { buildLayout } = await import('/shared/maps/build.js');
+    const { getLook } = await import('/shared/looks.js');
+    const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('canvas'), antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(1280, 720); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1280 / 720, 0.08, 1500);
+    const world = buildWorld(scene, renderer, getLook('courtyard'));
+    let loaded = '';
+    window.review = { scene, renderer, camera, world, async draw(id, before, view = 'overview') {
+      const map = before ? await (await fetch(`/baseline/${id}.json`)).json() : getMap(id);
+      const lk = before ? (await (await fetch('/baseline/looks.json')).json()).find(l => l.id === map.look) : getLook(map.look);
+      const key = id + ':' + before;
+      if (loaded !== key) { if (world.look !== lk) world.setLook(lk); world.setMap(map.layout || buildLayout(map)); loaded = key; }
+      const s = map.presentation?.scale || 1;
+      if (view === 'overview') { camera.position.set(-47 * s, 53, -66 * s); camera.lookAt(0, 0, 0); }
+      else if (id === 'courtyard') { camera.position.set(-23 * s, 1.52, 0); camera.lookAt(0, 2.8, 0); }
+      else if (id === 'aster') { camera.position.set(-23 * s, 1.52, -7 * s); camera.lookAt(0, 2.5, -3 * s); }
+      else { camera.position.set(-20 * s, 1.52, 0); camera.lookAt(0, 2.8, 0); }
+      world.beginShadowCull(camera); renderer.render(scene, camera);
+      return { id, before, view, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+        geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
+        map: { ...world.mapStats }, ambience: { ...world.ambienceStats } };
+    } };
+  });
+  for (const id of ['courtyard', 'aster', 'shiftcore']) {
+    for (const before of baseline ? [true, false] : [false]) {
+      for (const view of ['overview', 'ground']) {
+        const sample = await page.evaluate(({ id, before, view }) => window.review.draw(id, before, view), { id, before, view });
+        samples.push(sample);
+        await page.screenshot({ path: path.join(out, `${id}-${before ? 'before' : 'after'}-${view}.png`) });
+        check(sample.calls < 420, `${id} ${before ? 'before' : 'after'} ${view}: ${sample.calls} draw calls`);
+        if (!before) check(sample.ambience.particles <= 64 && sample.ambience.signs > 0, `${id}: bounded effects and readable signs`);
+      }
+    }
+  }
+  const memory = [];
+  for (let i = 0; i < 3; i++) {
+    for (const id of ['aster', 'shiftcore', 'courtyard']) await page.evaluate(id => window.review.draw(id, false), id);
+    memory.push(await page.evaluate(() => ({ ...window.review.renderer.info.memory })));
+  }
+  check(memory[2].geometries <= memory[0].geometries + 2 && memory[2].textures <= memory[0].textures + 1, 'Repeated map switching releases ambience geometry/textures', JSON.stringify(memory));
+  // Use the real client/server path too (including the wire format and HUD).
+  await page.goto(`http://localhost:${srv.port}/?nolock&auto=MapReview&map=aster&bots=0`);
+  await page.waitForFunction(() => window.__g?.joined && window.__g.me.alive, null, { timeout: 30000 });
+  const zones = await page.evaluate(() => window.__g.game.zones);
+  check(zones.length === 3 && zones.every(z => z.height === 2.4 && z.below === 0.25), 'Capture height arrives from server for all three zones');
+  await page.evaluate(() => {
+    const g = window.__g; g.teleport(4, 0, 0, 0);
+  });
+  await page.waitForTimeout(600);
+  check(await page.locator('#zonebox').isVisible(), 'Ground capture HUD is visible');
+  await page.evaluate(async () => {
+    const { insideZone } = await import('/shared/sim/domination.js');
+    const z = window.__g.game.zones.find(z => z.id === 'C');
+    window.reviewAbove = insideZone({ x: z.x, y: 3, z: z.z }, z);
+  });
+  check(await page.evaluate(() => !window.reviewAbove), 'Upper terrace cannot be counted as ground capture');
+  await page.screenshot({ path: path.join(out, 'aster-ingame.png') });
+  check(errors.length === 0, 'No browser, shader, or resource errors', errors.join('\n'));
+  fs.writeFileSync(path.join(out, 'render-stats.json'), JSON.stringify({ samples, memory, errors }, null, 2));
+} finally { await browser.close(); srv.stop(); }
+process.exit(failed() ? 1 : 0);
