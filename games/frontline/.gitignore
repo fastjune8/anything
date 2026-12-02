@@ -8,3 +8,6 @@ archive/pre-overhaul-*/
 tests/.last-browser.png
 data/
 tests/.last-netbrowser.png
+
+# Local map review captures
+tests/.map-review/
