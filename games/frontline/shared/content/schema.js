@@ -79,11 +79,12 @@ export const OBJECT_SCHEMAS = {
   } },
 };
 
-export const ZONE = obj('거점', { id: str('id'), name: str('이름', opt()), x: X, z: Z, r: num('반지름', { min: 1, max: 30, step: 0.5 }), y: num('바닥 높이 (m)', opt({ min: 0, max: 40, step: 0.1 })) });
+export const ZONE = obj('거점', { height: num('점령 유효 높이', opt({ min: 1, max: 20 })), below: num('바닥 아래 허용 높이', opt({ min: 0, max: 1 })), id: str('id'), name: str('이름', opt()), x: X, z: Z, r: num('반지름', { min: 1, max: 30, step: 0.5 }), y: num('바닥 높이 (m)', opt({ min: 0, max: 40, step: 0.1 })) });
 
 export const MAP_SCHEMA = obj('맵', {
   id: str('id', { pattern: '^[a-z0-9_]+$', hint: '영문 소문자·숫자·_ (파일 이름이 된다)' }),
   name: str('이름'),
+  presentation: obj('환경 연출', { theme: oneOf('테마', ['courtyard', 'aster', 'shiftcore']), scale: num('원본 대비 수평 크기', { min: 0.85, max: 1 }) }, opt()),
   half: num('맵 절반 크기 (m)', { min: 10, max: 250 }),
   spawns: obj('스폰 지점', {
     ffa: list('개인전 스폰', point('지점'), { minLen: 2 }),
@@ -168,7 +169,7 @@ export function checkModels(list) {
 }
 
 // ───────── 분위기 (content/looks.json): 빛·하늘·안개 + 재질(맵 물체 겉모습) 묶음. 맵마다 하나를 고른다 ─────────
-export const MAT_STYLES = ['classic', 'plain', 'panel', 'blocks', 'corrugated', 'crate', 'planks', 'plate', 'stripe', 'ground', 'bag'];
+export const MAT_STYLES = ['classic', 'plain', 'cleanPanel', 'panel', 'blocks', 'corrugated', 'crate', 'planks', 'plate', 'stripe', 'ground', 'bag'];
 export const LOOK_MATERIALS = ['ground', ...MATERIALS];
 export const MAT_PRESET_IDS = ['concrete', 'metal', 'paintedMetal', 'wood', 'fabric', 'glass', 'plastic', 'ground'];
 const MAT_LOOK = obj('재질', {
