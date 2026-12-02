@@ -47,3 +47,11 @@ export function judge(scores, goal, timeUp, overtime, overtimeOver) {
   if (overtimeOver) return { over: true, winner: -1, overtime: true };
   return { over: false, winner: -1, overtime: true };    // 동점: 연장전 (진행 상황 그대로, 점수가 갈리는 순간 끝)
 }
+
+// Shared by server capture and HUD: use feet height, so an upper gallery cannot capture ground.
+export function insideZone(position, zone, defaultHeight = 4) {
+  const floor = zone.y || 0;
+  return Math.hypot(position.x - zone.x, position.z - zone.z) <= zone.r
+    && position.y >= floor - (zone.below ?? 1)
+    && position.y < floor + (zone.height ?? defaultHeight);
+}
