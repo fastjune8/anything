@@ -1,3 +1,4 @@
+import { insideZone } from '/shared/sim/domination.js';
 // 위쪽 경기 정보: 팀 점수·시간·거점 소유, 점령 진행 상자, 가운데 알림(banner), 부활 보호 표시
 import { me, game, roster } from '../state.js';
 import { $, MODE_CFG, esc } from '../util.js';
@@ -39,7 +40,7 @@ export function updateMatchBar(dt) {
       const el = zoneEls[i];
       el.className = `zp ${teamCss(o)}${c ? ' c' : ''}${t >= 0 ? ' cap' : ''}`;
       el.children[1].style.width = `${p * 100}%`; el.children[1].className = teamCss(t);
-      if (Math.hypot(me.pos.x - z.x, me.pos.z - z.z) <= z.r && me.alive) inside = i;
+      if (insideZone(me.pos, z, MODE_CFG.dom?.height) && me.alive) inside = i;
     });
     if (inside >= 0) {
       const [o, t, p, c] = game.dom.pts[inside], z = game.zones[inside];
