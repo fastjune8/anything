@@ -17,12 +17,18 @@
 | 보내는 쪽 | 메시지 | 내용 |
 |---|---|---|
 | 브라우저 | `hello` `{ token?, name? }` | 손님 계정 로그인. 토큰이 없거나 모르는 토큰이면 새 계정 |
-| 서버 | `hi` `{ token, me, loadout, outfit, modes, maps }` | 토큰은 브라우저가 `localStorage.fd_token` 에 저장. `me` = 프로필(아래) |
+| 서버 | `hi` `{ token, me, loadout, outfit, skins, modes, maps }` | 토큰은 브라우저가 `localStorage.fd_token` 에 저장. `me` = 프로필(아래) |
 | 브라우저 | `name` `{ name }` | 이름 변경 → 서버 `profile` |
-| 브라우저 | `lo` `{ loadout?, outfit? }` | 출전 무기 2개와 자리별 스킬 `[{ id, skill }, { id, skill }]`, 외형. 서버가 정리해서 `lo` 로 돌려준다 (계정에 저장) |
+| 브라우저 | `lo` `{ loadout?, outfit?, skins? }` | 출전 무기 2개와 자리별 스킬 `[{ id, skill }, { id, skill }]`, 외형. 서버가 정리해서 `lo` 로 돌려준다 (계정에 저장). `skins` = 무기별 총기 스킨 `{ 무기id: 스킨 }`, 갖지 않은 것은 빠진다 |
+| 브라우저 | `shop` | 오늘의 상점 목록을 달라 |
+| 브라우저 | `buy` `{ id }` | 오늘 진열된 스킨을 산다. 값·코인은 서버가 판단 (`shared/shop.js`) |
+| 서버 | `shop` | `{ day, featured, list, endsIn(ms) }` |
+| 서버 | `bought` | `{ id }` (바로 앞에 `profile` 로 남은 코인·가진 스킨) |
+| 브라우저 | `passbuy` · `claim` `{ level, track: 'free'\|'premium' }` | 배틀패스 프리미엄 해금(코인) · 보상 수령. 서버가 `profile` 로 답한다 (`shared/pass.js`) |
+| 서버 | `claimed` `{ level, track }` | 보상을 지급함 |
 | 브라우저 | `stats` | 서버 `profile` |
 | 브라우저 | `ping` `{ c }` | 서버가 바로 `pong` `{ c, n }` 로 돌려준다 (c = 보낸 시각 그대로, n = 서버 tick). 로그인 전에도 된다. 클라이언트가 1초마다 보내 RTT 를 잰다 (F3) |
-| 서버 | `profile` `{ me }` | `me = { id, name, tag, level, xp, next, stats }` — stats: 플레이 시간·승/패/무·킬·데스·어시스트·점령·무기별 기록 |
+| 서버 | `profile` `{ me }` | `me = { id, name, tag, level, xp, next, stats, coins, owned, pass }` — owned: 가진 총기 스킨, pass: `{ season, xp, premium, claimed: { free, premium }, boost, endsIn(ms) }`, stats: 플레이 시간·승/패/무·킬·데스·어시스트·점령·무기별 기록 |
 | 브라우저 | `chat` `{ ch: 'lobby'\|'party'\|'room', text }` | 로비·파티 채팅 (경기 중에는 `room` = 방 전체) |
 | 서버 | `chat` `{ ch, from(계정 id), name, text, id?(방 안 번호) }` | |
 | 브라우저 | `fr+` `{ tag: '이름#1234' }` · `fra` `{ id, ok }` · `fr-` `{ id }` | 친구 요청 · 수락/거절 · 삭제 |
@@ -70,3 +76,5 @@
 
 ## 새 메시지를 추가할 때
 1. 위 표에 적는다. 2. 서버: 로비면 `hub.js` 의 `LOBBY`, 경기면 `room.js` 의 `handle`. 3. 브라우저: `client/js/net.js` 의 `onMessage`/`onEvent`. 4. `tests/server.test.mjs` 에 확인을 더한다.
+
+`welcome`·`pj` 의 players 항목에는 그 사람의 총기 스킨 `gs = { 무기id: 스킨 }` 이 들어 있고, `end` 의 `me` 에는 이번 경기에서 번 `coins` 와 배틀패스 `passXp`·`passUps`·`boosted` 가 있다.

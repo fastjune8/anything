@@ -16,7 +16,8 @@ import { $, V3, lerp, clamp, smooth } from './util.js';
 import { setDisplay } from './dom.js';
 import { setGunFx } from './gunmat.js';
 import { viewOf, bindSight, sightFor, defaultParts } from './weaponview.js';
-import { applySkin, SKINS } from './modelrules.js';
+import { applySkin } from './modelrules.js';
+import { skinPalette } from './gunskins.js';
 import { poseClip, hasClip, reloadMotion, resetClipPose } from './gunanim.js';
 import { sfx } from './sfx.js';
 import { createHands } from './viewmodel/hands.js';
@@ -101,7 +102,7 @@ const offhands = createOffhands({ guns, vm, newFlash });
 
 // 로비에서 고른 총기 스킨(loadout.js gunSkin)을 1인칭 총 모델에 입힌다. 오른손 총 · 팔이 드는 총 · 왼손 총이 모두 대상
 function applyGunSkins() {
-  const paint = (g, i) => { if (g) applySkin(g.group, SKINS[gunSkin.choice[WEAPONS[i].id]] || null); };
+  const paint = (g, i) => { if (g) applySkin(g.group, skinPalette(gunSkin.choice[WEAPONS[i].id])); };
   guns.forEach(paint); arms.guns.forEach(paint); offhands.each((wi, g) => paint(g, wi));
 }
 // 출전 무기·스킨을 바꾸면 손에 든 무기도 바꾼다

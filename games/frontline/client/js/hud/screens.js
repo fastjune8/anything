@@ -50,9 +50,11 @@ export function showEnd(m) {
   const tables = MODE_CFG.teams ? [me.team, 1 - me.team].map(t => `<div class="rt ${t === me.team ? 'a' : 'e'}"><h4>${t === me.team ? '우리 팀' : '상대 팀'} <b>${m.sc[t]}</b></h4><table>${head}${rows(team(t))}</table></div>`).join('')
     : `<div class="rt"><table>${head}${rows([...m.board].sort((a, b) => b.k - a.k))}</table></div>`;
   const xp = m.me && m.me.xp ? `<div class="xp">경험치 +${m.me.xp}${m.me.ups ? ` · <b>레벨 업!</b> Lv.${m.me.profile.level}` : ''}</div>` : '';
+  const coins = m.me && m.me.coins ? `<div class="xp">코인 +${m.me.coins}</div>` : '';
+  const pass = m.me && m.me.passXp ? `<div class="xp">배틀패스 +${m.me.passXp} XP${m.me.boosted ? ' (부스트)' : ''}${m.me.passUps ? ' · <b>단계 상승!</b> 보상을 받으세요' : ''}</div>` : '';
   endEl.innerHTML = `<div class="vic ${won}"><h1>${title}</h1>${MODE_CFG.teams ? `<div class="vs"><span class="a">${m.sc[me.team]}</span> : <span class="e">${m.sc[1 - me.team]}</span></div>` : ''}</div>
     <div class="res" hidden><h2>${title} <small>${fmt(m.dur)} 경기</small></h2>
-    <div class="mine">내 기록 · 킬 <b>${mine.k}</b> · 데스 <b>${mine.d}</b> · 어시스트 <b>${mine.a}</b> · 사용 무기 ${mine.w.map(id => esc((WEAPONS.find(w => w.id === id) || {}).name || id)).join(', ')}</div>${xp}
+    <div class="mine">내 기록 · 킬 <b>${mine.k}</b> · 데스 <b>${mine.d}</b> · 어시스트 <b>${mine.a}</b> · 사용 무기 ${mine.w.map(id => esc((WEAPONS.find(w => w.id === id) || {}).name || id)).join(', ')}</div>${xp}${coins}${pass}
     <div class="tables">${tables}</div>
     <div class="choose"><button type="button" id="btnRematch">재매치</button><button type="button" id="btnLobby">로비로</button><span id="resT"></span></div></div>`;
   $('btnRematch').onclick = () => { game.rematch = true; net.send({ t: 'rematch', v: true }); setClass($('btnRematch'), 'on', true); };

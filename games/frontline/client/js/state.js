@@ -44,7 +44,7 @@ export const game = {
   dom: null, zones: [], respawn: 5, respawnAt: 0, death: null, end: null, rematch: null, tick: 0,
 };
 export const roster = new Map(); // id → { id, name, bot, team, k, d, a, lvl }
-export const lobby = { me: null, friends: [], inc: [], party: null, rooms: [], chat: { lobby: [], party: [] }, invites: [] };
+export const lobby = { me: null, friends: [], inc: [], party: null, rooms: [], chat: { lobby: [], party: [] }, invites: [], shop: null, passUntil: 0 };
 
 export const isAlly = team => MODE_CFG.teams > 0 && team === me.team;
 

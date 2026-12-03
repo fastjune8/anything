@@ -5,8 +5,10 @@ import { MODES, DEFAULT_MODE } from '../../shared/modes.js';
 import { MAP_IDS } from '../../shared/maps/index.js';
 import { makeLoadout, loadoutWire } from '../../shared/sim/player.js';
 import { sanitizeOutfit } from '../../shared/cosmetics.js';
+import { sanitizeGunSkins, shopDay, shopEndsIn, dailyOffer } from '../../shared/shop.js';
+import { WEAPONS } from '../../shared/weapons.js';
 import { sanitizeChat, allowChat } from '../chat.js';
-import { login, rename, getAccount, byTag, profile, publicCard, saveSoon, recordMatch } from './accounts.js';
+import { login, rename, getAccount, byTag, profile, publicCard, saveSoon, recordMatch, buySkin, buyPremium, claimReward } from './accounts.js';
 import { Room } from '../game/room.js';
 import { matchMsFor } from '../config.js';
 import { perf } from '../perf.js';
@@ -24,6 +26,13 @@ export const rooms = new Set();
 const parties = new Map();           // 파티 id → { id, leader, members: Set(계정 id), invites: Set }
 let nextParty = 1, nextRoom = 1;
 
+const WEAPON_IDS = WEAPONS.map(w => w.id);
+const gunSkinsOf = (a, raw) => sanitizeGunSkins(raw, a.owned, WEAPON_IDS);
+const sendShop = s => { const now = Date.now(); send(s, { t: 'shop', ...dailyOffer(shopDay(now)), endsIn: shopEndsIn(now) }); };
+const BUY_FAIL = { not_offered: '오늘의 상점에 없는 상품입니다', owned: '이미 가진 스킨입니다', coins: '코인이 부족합니다' };
+
+const PASS_FAIL = { ended: '시즌이 끝났습니다', owned: '이미 프리미엄입니다', coins: '코인이 부족합니다', locked: '아직 그 단계에 이르지 못했습니다', premium: '프리미엄을 해금해야 받을 수 있습니다', claimed: '이미 받은 보상입니다', none: '받을 보상이 없습니다' };
+
 const send = (s, m) => { if (s && s.ws && s.ws.readyState === 1) s.ws.send(JSON.stringify(m)); };
 const sessionOf = id => sessions.get(id) || null;
 const statusOf = s => (!s ? 'offline' : s.room ? `match:${s.room.mode}` : s.queue ? 'queue' : 'lobby');
@@ -36,8 +45,9 @@ export function hello(ws, m) {
   const s = { id: acc.id, acc, ws, room: null, player: null, party: null, queue: null, chatTimes: [] };
   s.loadout = loadoutWire(makeLoadout(acc.loadout));
   s.outfit = sanitizeOutfit(acc.outfit);
+  s.skins = gunSkinsOf(acc, acc.skins);
   sessions.set(acc.id, s);
-  send(s, { t: 'hi', token: acc.token, me: profile(acc), loadout: s.loadout, outfit: s.outfit, modes: Object.keys(MODES), maps: MAP_IDS });
+  send(s, { t: 'hi', token: acc.token, me: profile(acc), loadout: s.loadout, outfit: s.outfit, skins: s.skins, modes: Object.keys(MODES), maps: MAP_IDS });
   pushFriends(s); notifyFriends(acc.id);
   return s;
 }
@@ -55,8 +65,18 @@ const LOBBY = {
   lo(s, m) { // 출전 무기·스킬, 외형 (매치 시작 전에 고른다, 기획 3.3)
     if (m.loadout) { const lo = makeLoadout(m.loadout); s.loadout = loadoutWire(lo); s.acc.loadout = s.loadout; }
     if (m.outfit) { s.outfit = sanitizeOutfit(m.outfit); s.acc.outfit = s.outfit; }
+    if (m.skins) { s.skins = gunSkinsOf(s.acc, m.skins); s.acc.skins = s.skins; }
     saveSoon();
-    send(s, { t: 'lo', loadout: s.loadout, outfit: s.outfit });
+    send(s, { t: 'lo', loadout: s.loadout, outfit: s.outfit, ...(m.skins ? { skins: s.skins } : {}) });
+    if (m.skins || m.loadout) refreshParty(s.party);
+  },
+  // 상점 (shared/shop.js)
+  shop(s) { sendShop(s); },
+  buy(s, m) {
+    const fail = buySkin(s.acc, m.id);
+    if (fail) { send(s, { t: 'note', text: BUY_FAIL[fail] }); sendShop(s); return; }
+    send(s, { t: 'profile', me: profile(s.acc) });
+    send(s, { t: 'bought', id: m.id });
   },
   chat(s, m) {
     const text = sanitizeChat(m.text);
@@ -157,6 +177,19 @@ const LOBBY = {
     room.joinGroup([s]);
     notifyFriends(s.id);
   },
+  // 배틀패스 (shared/pass.js). 결과는 항상 profile 로 알린다
+  passbuy(s) {
+    const fail = buyPremium(s.acc);
+    if (fail) send(s, { t: 'note', text: PASS_FAIL[fail] });
+    send(s, { t: 'profile', me: profile(s.acc) });
+    if (!fail) send(s, { t: 'note', text: '배틀패스 프리미엄을 해금했습니다' });
+  },
+  claim(s, m) {
+    const fail = claimReward(s.acc, m.level, m.track);
+    if (fail) send(s, { t: 'note', text: PASS_FAIL[fail] });
+    send(s, { t: 'profile', me: profile(s.acc) });
+    if (!fail) send(s, { t: 'claimed', level: m.level, track: m.track });
+  },
   stats(s) { send(s, { t: 'profile', me: profile(s.acc) }); },
 };
 
@@ -227,7 +260,7 @@ function leaveParty(s) {
 }
 function refreshParty(p) {
   if (!p) return;
-  const members = [...p.members].map(id => { const o = sessionOf(id); return o ? { ...publicCard(o.acc), status: statusOf(o), outfit: o.outfit, loadout: o.loadout } : null; }).filter(Boolean); // outfit·loadout: 로비 파티 무대가 파티원의 모습·주무기를 보여 준다
+  const members = [...p.members].map(id => { const o = sessionOf(id); return o ? { ...publicCard(o.acc), status: statusOf(o), outfit: o.outfit, loadout: o.loadout, skins: o.skins } : null; }).filter(Boolean); // outfit·loadout: 로비 파티 무대가 파티원의 모습·주무기를 보여 준다
   for (const id of p.members) send(sessionOf(id), { t: 'party', party: { id: p.id, leader: p.leader, members } });
 }
 

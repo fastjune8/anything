@@ -7,8 +7,11 @@ import { poolOf } from '/shared/maps/rotation.js';
 import { ITEMS, PALETTES, SKINS } from '/shared/cosmetics.js';
 import { lobby, net, game } from './state.js';
 import { loadout, equip, setSkill, skillChoices, outfit, equipOutfit, setOutfitChoice, onLoadoutChange, gunSkin, setGunSkin } from './loadout.js';
-import { weaponArt, skinColors, SKIN_NAMES } from './lobbyart.js';
+import { weaponArt, skinColors } from './lobbyart.js';
 import { createGunView } from './lobbyview.js';
+import { renderShop, openShop } from './lobbyshop.js';
+import { renderPass, openPass } from './lobbypass.js';
+import { FREE_SKINS, SHOP_SKINS, DEFAULT_SKIN, skinName, ownsSkin } from '/shared/shop.js';
 import { createCharStage } from './lobbychar.js';
 import { $, esc, MODE_CFG, setMode } from './util.js';
 import { setDisplay } from './dom.js';
@@ -30,6 +33,7 @@ function renderMe() {
   if (!m) return;
   $('meName').textContent = m.name; $('meTag').textContent = `#${m.tag}`;
   $('meLv').textContent = String(m.level);
+  $('meCoins').textContent = Number(m.coins || 0).toLocaleString('ko-KR');
   $('meRing').style.setProperty('--xp', `${Math.min(100, m.xp / m.next * 100)}%`);
   $('meXpT').textContent = `Lv.${m.level} · ${m.xp} / ${m.next} XP`;
   const s = m.stats;
@@ -81,7 +85,9 @@ function setPlayTab(t) {
 }
 
 // ───── 출전 무기 · 스킬 · 총기 스킨 (매치 시작 전에 고른다) ─────
-const skinOf = id => (SKIN_NAMES.includes(gunSkin.choice[id]) ? gunSkin.choice[id] : SKIN_NAMES[0]);
+const skinOf = id => { const k = gunSkin.choice[id]; return k && (FREE_SKINS.includes(k) || SHOP_SKINS.has(k)) ? k : DEFAULT_SKIN; };
+// 고를 수 있는 스킨: 기본 프리셋 + 산 것
+const mySkins = () => [...FREE_SKINS, ...[...SHOP_SKINS.keys()].filter(id => ownsSkin(lobby.me && lobby.me.owned, id))];
 const statRows = w => {
   const clamp = v => `${Math.round(Math.max(0, Math.min(1, v)) * 100)}%`;
   return [
@@ -107,13 +113,15 @@ function renderStage() {
   $('stage').classList.toggle('fallback', !ok);
   $('wArt').innerHTML = ok ? '' : weaponArt(w.id, c);
   const row = $('skinRow'); row.replaceChildren();
-  for (const name of SKIN_NAMES) {
+  for (const name of mySkins()) {
     const k = skinColors(name);
-    const b = el('button', `sw${name === skin ? ' on' : ''}`, `<i style="background:conic-gradient(${k.body} 0 34%, ${k.accent} 34% 67%, ${k.dark} 67% 100%)"></i>${esc(name)}`);
-    b.type = 'button'; b.setAttribute('aria-pressed', String(name === skin));
+    const b = el('button', `sw${name === skin ? ' on' : ''}`, `<i style="background:conic-gradient(${k.body} 0 34%, ${k.accent} 34% 67%, ${k.dark} 67% 100%)"></i>${esc(skinName(name))}`);
+    b.type = 'button'; b.dataset.skin = name; b.setAttribute('aria-pressed', String(name === skin));
     b.onclick = () => setGunSkin(w.id, name);
     row.append(b);
   }
+  const more = el('button', 'sw more', '+ 상점');
+  more.type = 'button'; more.onclick = () => setPage('shop'); row.append(more);
 }
 function renderLoadout() {
   for (const b of document.querySelectorAll('.kt')) b.classList.toggle('on', b.dataset.lt === 'outfit' ? kitTab === 'outfit' : kitTab === 'loadout' && Number(b.dataset.slot) === activeSlot);
@@ -217,15 +225,15 @@ function renderPartyStage() {
     const m = slots[i], col = m ? MEMBER_COL[others.indexOf(m) % MEMBER_COL.length] : ['', ''];
     return `<div class="pslot${m ? '' : ' empty'}" data-i="${i}"><div class="plate">${m ? esc(m.name) : '빈 자리'}</div>${figHtml(col[0], col[1], '#f1d9c4', FIG_SC[i], !m, '', !!(m && charStage))}<div class="pst${m ? ' on' : ''}">${m ? `${m.id === p.leader ? '파티장 · ' : ''}Lv.${m.level}` : '대기 중'}</div>${m ? '' : '<button type="button" class="btn sm inv">+ 초대</button>'}</div>`;
   };
-  const meHtml = `<div class="pslot me"><div class="plate lead"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 18l-1-11 5 4 4-7 4 7 5-4-1 11z"/></svg>${esc(me.name)}<span class="lv">Lv ${me.level}</span></div>${figHtml(palette.fabric || '#3d4868', palette.fabric2 || '#2c3550', skinCol, 1.1, false, charStage ? '' : `<div class="wpn" style="background:linear-gradient(135deg, ${gk.body}, ${gk.accent})"></div>`, !!charStage)}<div class="wtag"><b>${esc(w ? w.name : '')}</b><span> · ${esc(skinOf(loadout.wire[0].id))}</span></div></div>`;
+  const meHtml = `<div class="pslot me"><div class="plate lead"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 18l-1-11 5 4 4-7 4 7 5-4-1 11z"/></svg>${esc(me.name)}<span class="lv">Lv ${me.level}</span></div>${figHtml(palette.fabric || '#3d4868', palette.fabric2 || '#2c3550', skinCol, 1.1, false, charStage ? '' : `<div class="wpn" style="background:linear-gradient(135deg, ${gk.body}, ${gk.accent})"></div>`, !!charStage)}<div class="wtag"><b>${esc(w ? w.name : '')}</b><span> · ${esc(skinName(skinOf(loadout.wire[0].id)))}</span></div></div>`;
   st.innerHTML = `<div class="schips"><span class="chip2 b">${esc(modeLabel(mode))}</span><span class="chip2">${esc(mapLabel(mode))}</span><i></i><span class="chip2"><u></u>${count > 1 ? `파티 ${count}명 · 친구만 입장` : '솔로 · 친구를 초대해 보세요'}</span></div>${slotHtml(0)}${slotHtml(1)}${meHtml}${slotHtml(2)}${slotHtml(3)}`;
   if (charStage) {
     const wraps = [...st.querySelectorAll('.fwrap[data-real]')], YAW = { 0: -0.45, 1: -0.3, 2: 0.3, 3: 0.45 };
     const list = [];
     for (const el of wraps) {
       const slot = el.closest('.pslot');
-      if (slot.classList.contains('me')) list.push({ el, outfit: outfit.choice, weapon: loadout.wire[0].id, yaw: 0.12, k: 1.1 });
-      else { const i = Number(slot.dataset.i), m = slots[i]; list.push({ el, outfit: m.outfit, weapon: m.loadout && m.loadout[0] ? m.loadout[0].id : 'ar', yaw: YAW[i], k: FIG_SC[i] }); }
+      if (slot.classList.contains('me')) list.push({ el, outfit: outfit.choice, weapon: loadout.wire[0].id, skin: gunSkin.choice[loadout.wire[0].id], yaw: 0.12, k: 1.1 });
+      else { const i = Number(slot.dataset.i), m = slots[i]; const wid = m.loadout && m.loadout[0] ? m.loadout[0].id : 'ar'; list.push({ el, outfit: m.outfit, weapon: wid, skin: m.skins && m.skins[wid], yaw: YAW[i], k: FIG_SC[i] }); }
     }
     charStage.show(list);
   }
@@ -239,7 +247,7 @@ function renderPartyStage() {
 function renderLoadSum() {
   const box = $('loadSum'); box.replaceChildren();
   const nm = id => (WEAPONS.find(x => x.id === id) || {}).name || '';
-  const items = [['주무기', nm(loadout.wire[0].id), skinOf(loadout.wire[0].id), () => { activeSlot = 0; kitTab = 'loadout'; }], ['보조무기', nm(loadout.wire[1].id), skinOf(loadout.wire[1].id), () => { activeSlot = 1; kitTab = 'loadout'; }], ['캐릭터', '외형', outfit.choice.palette || '기본', () => { kitTab = 'outfit'; }]];
+  const items = [['주무기', nm(loadout.wire[0].id), skinName(skinOf(loadout.wire[0].id)), () => { activeSlot = 0; kitTab = 'loadout'; }], ['보조무기', nm(loadout.wire[1].id), skinName(skinOf(loadout.wire[1].id)), () => { activeSlot = 1; kitTab = 'loadout'; }], ['캐릭터', '외형', outfit.choice.palette || '기본', () => { kitTab = 'outfit'; }]];
   for (const [label, name, sub, pick] of items) {
     const b = el('button', 'ls', `<div><small>${label}</small><b>${esc(name)}</b><small>${esc(sub)}</small></div><span aria-hidden="true">›</span>`);
     b.type = 'button'; b.onclick = () => { pick(); setPage('locker'); };
@@ -247,9 +255,10 @@ function renderLoadSum() {
   }
 }
 function setPage(pg) {
+  lobbyNote('');
   for (const b of $('nav').children) { b.classList.toggle('on', b.dataset.pg === pg); b.setAttribute('aria-current', b.dataset.pg === pg ? 'page' : 'false'); }
   for (const [id, key] of [['pgPlay', 'play'], ['pgLocker', 'locker'], ['pgShop', 'shop'], ['pgPass', 'pass']]) $(id).hidden = key !== pg;
-  if (pg === 'locker') renderLoadout(); else if (pg === 'play') { renderPartyStage(); renderLoadSum(); }
+  if (pg === 'shop') openShop(); else if (pg === 'pass') openPass(); else if (pg === 'locker') renderLoadout(); else if (pg === 'play') { renderPartyStage(); renderLoadSum(); }
 }
 const statusClass = s => (s === 'offline' ? 'off' : s === 'lobby' ? 'on' : 'busy');
 const statusText = s => (s === 'offline' ? '오프라인' : s === 'lobby' ? '로비' : s === 'queue' ? '매칭 중' : s && s.startsWith('match:') ? `경기 중 (${(MODES[s.slice(6)] || {}).name || ''})` : '');
@@ -276,15 +285,16 @@ function renderChat() {
   for (const m of lobby.chat[chatTab] || []) { const d = el('div'); const b = el('b'); b.textContent = m.name; d.append(b, document.createTextNode(` ${m.text}`)); log.append(d); }
   log.scrollTop = log.scrollHeight;
 }
-function renderAll() { renderMe(); renderModes(); renderLoadout(); renderOutfit(); renderParty(); renderFriends(); renderChat(); renderRooms(); }
+function renderAll() { renderPass(); renderShop(); renderMe(); renderModes(); renderLoadout(); renderOutfit(); renderParty(); renderFriends(); renderChat(); renderRooms(); }
 export function lobbyUpdate(what) {
-  if (what === 'me') { renderMe(); renderParty(); if (!$('stats').hidden) renderStats(); }
+  if (what === 'shop') renderShop();
+  else if (what === 'me') { renderMe(); renderPass(); renderShop(); renderLoadout(); renderParty(); if (!$('stats').hidden) renderStats(); }
   else if (what === 'friends') renderFriends();
   else if (what === 'party') renderParty();
   else if (what === 'chat') renderChat();
   else if (what === 'rooms') renderRooms();
 }
-onLoadoutChange(() => { renderLoadout(); renderPartyStage(); });
+onLoadoutChange(() => { renderLoadout(); renderPartyStage(); renderShop(); });
 
 // ───── 버튼 ─────
 $('join').onclick = () => { if (!game.joined) net.send({ t: 'qm', mode: MODE_CFG.id }); };

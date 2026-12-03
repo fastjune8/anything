@@ -40,6 +40,7 @@ export const DEV_REMOTE = process.env.DEV_REMOTE === '1';       // 개발 서버
 export const WS_COMPRESS = process.env.WS_COMPRESS === '1';   // WebSocket 압축: 전송량은 크게 줄고 CPU·메모리를 더 쓴다 (docs/SERVER.md)
 export const BIND_HOST = process.env.BIND_HOST || '0.0.0.0';    // 프록시 뒤에서는 127.0.0.1
 export const PERSIST = process.env.PERSIST !== 'off';
+export const PASS_ENDS = Date.parse(process.env.PASS_ENDS || '') || 0; // 배틀패스 시즌 종료 시각 바꾸기 (0 = content/pass.json). 시험용
 // 입력 큐 (기본 켜짐): 받은 입력을 바로 몰아서 처리하지 않고 한 tick 에 1~2개씩 처리한다. 끄면 예전 방식 (시험 비교용)
 export const INPUT_QUEUE = process.env.INPUT_QUEUE !== 'off';
 export const PERF_LOG = process.env.PERF_LOG === '1'; // 1초마다 서버 성능 요약을 로그로 (개발·측정용)   // 테스트는 계정 파일을 쓰지 않는다

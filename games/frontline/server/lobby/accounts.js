@@ -3,7 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { DATA_DIR, PERSIST } from '../config.js';
+import { DATA_DIR, PERSIST, PASS_ENDS } from '../config.js';
+import { SEASON, PREMIUM_PRICE, BOOST_RATE, TIERS, MAX_LEVEL, XP_PER_LEVEL, newPass, passLevel, rewardState } from '../../shared/pass.js';
+import { START_COINS, SHOP_SKINS, shopDay, dailyOffer, matchCoins } from '../../shared/shop.js';
 
 const FILE = path.join(DATA_DIR, 'accounts.json');
 const byId = new Map(), byToken = new Map();
@@ -83,8 +85,67 @@ export function login(token, name) {
     a = { id: nextId++, token: crypto.randomBytes(18).toString('base64url'), name: cleanName(name) || `병사${nextId}`, tag: randomTag(), created: Date.now(), xp: 0, level: 1, stats: newStats(), friends: [], requests: [], loadout: null, outfit: null };
     byId.set(a.id, a); byToken.set(a.token, a); saveSoon();
   }
+  ensureWallet(a);
+  passOf(a);
   return a;
 }
+// 지갑이 없는 계정(새 계정, 상점이 생기기 전의 계정)에는 시작 코인을 준다
+function ensureWallet(a) {
+  if (Number.isInteger(a.coins) && Array.isArray(a.owned)) return;
+  a.coins = START_COINS; a.owned = []; a.skins = {}; saveSoon();
+}
+
+// ───── 상점 ─────
+// 오늘 진열된 스킨만 살 수 있다. 값은 서버의 목록에서 읽는다. 반환: null = 샀음, 아니면 못 산 이유
+export function buySkin(a, id, now = Date.now()) {
+  const item = typeof id === 'string' ? SHOP_SKINS.get(id) : null;
+  const offer = dailyOffer(shopDay(now));
+  if (!item || (offer.featured !== id && !offer.list.includes(id))) return 'not_offered';
+  if (a.owned.includes(id)) return 'owned';
+  if (a.coins < item.price) return 'coins';
+  a.coins -= item.price; a.owned.push(id); saveSoon();
+  return null;
+}
+// ───── 배틀패스 (shared/pass.js) ─────
+const seasonEnds = PASS_ENDS || SEASON.ends;
+// 이 계정의 이번 시즌 진행. 없거나 지난 시즌 것이면 새로 시작한다
+export function passOf(a) {
+  if (!a.pass || a.pass.season !== SEASON.id) { a.pass = newPass(); saveSoon(); }
+  return a.pass;
+}
+// 반환: null = 해금함, 아니면 못 한 이유
+export function buyPremium(a, now = Date.now()) {
+  const p = passOf(a);
+  if (now >= seasonEnds) return 'ended';
+  if (p.premium) return 'owned';
+  if (a.coins < PREMIUM_PRICE) return 'coins';
+  a.coins -= PREMIUM_PRICE; p.premium = true; saveSoon();
+  return null;
+}
+export function claimReward(a, level, track, now = Date.now()) {
+  const p = passOf(a);
+  if (now >= seasonEnds) return 'ended';
+  if (!Number.isInteger(level)) return 'none';
+  const state = rewardState(p, level, track);
+  if (state !== 'ready') return state;
+  const r = TIERS[level - 1][track];
+  if (r.type === 'coins') a.coins += r.amount;
+  else if (r.type === 'boost') p.boost += r.matches;
+  else if (!a.owned.includes(r.id)) a.owned.push(r.id);
+  p.claimed[track].push(level); saveSoon();
+  return null;
+}
+// 경기 한 판의 패스 경험치. 부스트가 남아 있으면 더 주고 한 경기를 쓴다
+function addPassXp(a, xp, sec, now) {
+  const p = passOf(a), before = passLevel(p.xp);
+  if (now >= seasonEnds || !(sec >= 60) || before >= MAX_LEVEL) return { passXp: 0, passUps: 0, boosted: false };
+  const boosted = p.boost > 0, gain = boosted ? Math.round(xp * (1 + BOOST_RATE)) : xp;
+  if (boosted) p.boost--;
+  p.xp = Math.min(p.xp + gain, (MAX_LEVEL - 1) * XP_PER_LEVEL);
+  return { passXp: gain, passUps: passLevel(p.xp) - before, boosted };
+}
+const passWire = a => { const p = passOf(a); return { ...p, claimed: { free: [...p.claimed.free], premium: [...p.claimed.premium] }, endsIn: Math.max(0, seasonEnds - Date.now()) }; };
+
 export function rename(a, name) { const n = cleanName(name); if (n) { a.name = n; saveSoon(); } return a.name; }
 
 // ───── 레벨 (기획 13.2: 경험치 양·레벨 곡선 미확정 → 임시) ─────
@@ -99,7 +160,7 @@ export function addXp(a, xp) {
 export const matchXp = r => Math.round(100 + r.kills * 25 + r.assists * 10 + r.caps * 40 + (r.result === 'win' ? 200 : r.result === 'draw' ? 80 : 0) + Math.min(r.sec, 900) / 6);
 
 // 경기 결과 기록. r = { sec, result: win|loss|draw, kills, deaths, assists, caps, weapons: { id: { kills, deaths, dmg, shots, hits, heads } } }
-export function recordMatch(a, r) {
+export function recordMatch(a, r, now = Date.now()) {
   const s = a.stats;
   s.playSec += Math.round(r.sec); s.matches++;
   if (r.result === 'win') s.wins++; else if (r.result === 'loss') s.losses++; else s.draws++;
@@ -108,10 +169,12 @@ export function recordMatch(a, r) {
     const t = s.weapons[id] || (s.weapons[id] = { uses: 0, kills: 0, deaths: 0, dmg: 0, shots: 0, hits: 0, heads: 0 });
     t.uses++; for (const k of ['kills', 'deaths', 'dmg', 'shots', 'hits', 'heads']) t[k] += Math.round(w[k] || 0);
   }
-  const xp = matchXp(r), ups = addXp(a, xp);
+  const xp = matchXp(r), ups = addXp(a, xp), coins = matchCoins(r);
+  a.coins += coins;
+  const pass = addPassXp(a, xp, r.sec, now);
   saveSoon();
-  return { xp, ups };
+  return { xp, ups, coins, ...pass };
 }
 // 브라우저에 보내는 내 정보 (토큰은 hello 응답에만)
-export const profile = a => ({ id: a.id, name: a.name, tag: a.tag, level: a.level, xp: a.xp, next: xpToNext(a.level), stats: a.stats });
+export const profile = a => ({ id: a.id, name: a.name, tag: a.tag, level: a.level, xp: a.xp, next: xpToNext(a.level), stats: a.stats, coins: a.coins, owned: [...a.owned], pass: passWire(a) });
 export const publicCard = a => ({ id: a.id, name: a.name, tag: a.tag, level: a.level });

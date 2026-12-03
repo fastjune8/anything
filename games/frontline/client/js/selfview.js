@@ -9,9 +9,10 @@ import { scene, camera, vm } from './scene.js';
 import { rpos } from './predict.js';
 import { dashView } from './dashfx.js';
 import { buildGun } from './guns.js';
+import { paintGun } from './gunpaint.js';
 import { TPAnimator, holdsGun, newCharState } from './charanim.js';
 import { dress, setOutfit } from './outfit.js';
-import { outfit, onOutfitChange } from './loadout.js';
+import { outfit, onOutfitChange, onLoadoutChange, gunSkin } from './loadout.js';
 import { viewOf } from './weaponview.js';
 import { me, wp, inp, game, eff, PITCH_MAX } from './state.js';
 import { params, BASE_FOV, lerp, clamp, smooth } from './util.js';
@@ -29,6 +30,8 @@ if (localTP.anim) {
   });
   localTP.outfit = dress(localTP.anim.inst, outfit.choice, { view: 'tp' });
   onOutfitChange(c => setOutfit(localTP.outfit, c));
+  const paint = () => localTP.guns.forEach((g, i) => paintGun(g, gunSkin.choice[WEAPONS[i].id]));
+  onLoadoutChange(paint); paint();
 }
 addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && localTP.anim && game.joined && !inp.chatOpen) localTP.view = !localTP.view; });
 

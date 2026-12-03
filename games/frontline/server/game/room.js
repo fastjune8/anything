@@ -97,7 +97,7 @@ export class Room {
     const c = this.custom;
     return { code: c.code, name: c.name, mode: this.mode, map: this.mapId, humans: this.humans().length, max: c.max, state: this.state, minutes: c.minutes, bots: c.bots, locked: !!c.pass };
   }
-  info(P) { return { id: P.id, name: P.name, bot: !!P.bot, team: P.team, k: P.kills, d: P.deaths, a: P.assists, alive: P.alive, hp: Math.ceil(P.hp), lo: loadoutWire(P.lo), ck: packOutfit(P.outfit), lvl: P.level || 0 }; }
+  info(P) { return { id: P.id, name: P.name, bot: !!P.bot, team: P.team, k: P.kills, d: P.deaths, a: P.assists, alive: P.alive, hp: Math.ceil(P.hp), lo: loadoutWire(P.lo), ck: packOutfit(P.outfit), gs: P.skins || {}, lvl: P.level || 0 }; }
   freeId() { for (let i = 0; i < 32; i++) if (!this.players.has(i)) return i; return -1; }
 
   // ───── 보내기 ─────
@@ -134,7 +134,7 @@ export class Room {
       const id = this.freeId();
       if (id < 0) { this.hub.toLobby(s); continue; }
       const P = this.newPlayer(id, s.acc.name, team, makeLoadout(s.loadout), s.outfit);
-      P.sess = s; P.level = s.acc.level; P.accId = s.id;
+      P.sess = s; P.level = s.acc.level; P.accId = s.id; P.skins = s.skins;
       s.room = this; s.player = P;
       this.players.set(id, P);
       this.welcome(P);

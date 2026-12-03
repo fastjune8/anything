@@ -1,8 +1,10 @@
 // 서버 통신: 연결 하나로 로비와 경기를 모두 (docs/PROTOCOL.md). 페이지를 열면 바로 접속해 손님 계정으로 로그인한다.
+import { skinName } from '/shared/shop.js';
+import { TIERS, rewardName } from '/shared/pass.js';
 import { WEAPONS } from '/shared/weapons.js';
 import { HEALTH } from '/shared/sim/config.js';
 import { me, inp, game, roster, net, lobby } from './state.js';
-import { fromServer } from './loadout.js';
+import { fromServer, setServerGunSkins } from './loadout.js';
 import { makeLoadout } from '/shared/sim/player.js';
 import { addChatLine, clearChat, closeChat } from './chat.js';
 import { impact, addTracer, spawnGrenade, explode, clearGrenades, clearImpacts } from './fx.js';
@@ -77,10 +79,10 @@ function onMessage(m) {
     // ───── 로비 ─────
     case 'hi':
       localStorage.setItem('fd_token', m.token);
-      lobby.me = m.me; me.name = m.me.name; fromServer(m.loadout);
+      lobby.me = m.me; lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; fromServer(m.loadout, m.skins); net.send({ t: 'shop' });
       lobbyUpdate('me'); lobbyNote('');
       break;
-    case 'profile': lobby.me = m.me; me.name = m.me.name; lobbyUpdate('me'); break;
+    case 'profile': lobby.me = m.me; if (m.me.pass) lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; lobbyUpdate('me'); break;
     case 'friends': lobby.friends = m.list; lobby.inc = m.inc; lobbyUpdate('friends'); break;
     case 'party': lobby.party = m.party; lobbyUpdate('party'); break;
     case 'pinv': lobby.invites = [...lobby.invites.filter(i => i.party !== m.party), m]; lobbyUpdate('party'); break;
@@ -88,7 +90,10 @@ function onMessage(m) {
     case 'queue': lobbyNote('매치를 찾는 중…'); break;
     case 'rooms': lobby.rooms = m.list; lobbyUpdate('rooms'); break;
     case 'denied': lobbyNote(DENIED[m.reason] || '들어갈 수 없습니다.'); break;
-    case 'lo': break;
+    case 'lo': if (m.skins) setServerGunSkins(m.skins); break;
+    case 'shop': lobby.shop = { ...m, until: Date.now() + m.endsIn }; lobbyUpdate('shop'); break;
+    case 'claimed': lobbyNote(`${rewardName(TIERS[m.level - 1][m.track])} 보상을 받았습니다`); break;
+    case 'bought': lobbyUpdate('shop'); lobbyNote(`${skinName(m.id)} 스킨을 샀습니다`); break;
     case 'lobby': lobby.me = m.me; toLobbyScreen(''); lobbyUpdate('me'); break;
     case 'kicked': lobbyNote('다른 곳에서 같은 계정으로 접속해 연결을 끊었습니다.'); net.ws = null; break;
     case 'chat':

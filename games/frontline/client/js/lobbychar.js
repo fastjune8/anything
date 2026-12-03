@@ -7,6 +7,7 @@ import { sanitizeOutfit } from '/shared/cosmetics.js';
 import { TPAnimator, holdsGun, newCharState } from './charanim.js';
 import { dress, setOutfit } from './outfit.js';
 import { buildGun } from './guns.js';
+import { paintGun } from './gunpaint.js';
 
 const HEIGHT_M = 3.3;     // 무대 높이가 몇 m 로 보일지 (머리 위 이름표·칩 자리 포함)
 
@@ -74,6 +75,7 @@ export function createCharStage(canvas, host, slotCount) {
       if (key2 !== rig.ok) { rig.ok = key2; setOutfit(rig.outfit, sanitizeOutfit(it.outfit)); }
       const wid = WEAPONS.some(x => x.id === it.weapon) ? it.weapon : WEAPONS[0].id;
       if (wid !== rig.wid) { rig.wid = wid; rig.anim.setGun(gunFor(rig, wid)); }
+      paintGun(rig.guns.get(wid), it.skin);
       rig.cs.rifle = holdsGun(WEAPONS.find(x => x.id === wid));
       rig.anim.update(dt, rig.cs);
     });
@@ -81,6 +83,6 @@ export function createCharStage(canvas, host, slotCount) {
   }
   requestAnimationFrame(frame);
 
-  // 자리마다 { el: 자리표시 칸, outfit, weapon: 무기 id, yaw, k } — 없는 자리는 숨긴다
+  // 자리마다 { el: 자리표시 칸, outfit, weapon: 무기 id, skin: 총기 스킨, yaw, k } — 없는 자리는 숨긴다
   return { show(list) { items = list; } };
 }

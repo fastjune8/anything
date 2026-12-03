@@ -11,6 +11,7 @@ import { clock } from './clock.js';
 import { sample, expectedTravel } from './interp.js';
 import { diag } from './netdiag.js';
 import { buildGun, buildSoldier } from './guns.js';
+import { paintGun } from './gunpaint.js';
 import { TPAnimator, holdsGun, newCharState } from './charanim.js';
 import { scene, camera } from './scene.js';
 import { flashTex } from './textures.js';
@@ -113,6 +114,7 @@ export function addRemote(info) {
   r.lo = Array.isArray(info.lo) ? info.lo : null;
   const ck = JSON.stringify(info.ck ?? null);
   if (r.rig.outfit && r.rig.ck !== ck) { setOutfit(r.rig.outfit, unpackOutfit(info.ck)); r.rig.ck = ck; }
+  if (info.gs) r.rig.guns.forEach((g, i) => paintGun(g, info.gs[WEAPONS[i].id])); // 그 사람이 고른 총기 스킨 (없으면 원래 색)
   if (typeof info.hp === 'number') r.hp = info.hp;
   r.team = info.team ?? -1;
   if (MODE_CFG.teams) {

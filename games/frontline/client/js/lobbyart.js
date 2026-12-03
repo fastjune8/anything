@@ -1,11 +1,10 @@
 // 로비의 무기 미리보기 그림 (단순화한 옆모습) + 총기 스킨 색.
 //   스킨 이름·색은 modelrules.js 의 SKINS 를 그대로 쓴다 (스튜디오 총 편집기와 같은 프리셋). 기본 = 모델 원래 색이라 로비 그림은 회색조로 대신한다.
 //   색 칸 이름은 총 모델의 칸과 같다: body · body2 · dark · metal · accent · core
-import { SKINS } from './modelrules.js';
+import { skinPalette } from './gunskins.js';
 
-export const SKIN_NAMES = Object.keys(SKINS);
 const DEFAULT_COLORS = { body: '#6a7078', body2: '#4d525a', dark: '#202327', metal: '#9aa0a8', accent: '#b8bdc4', core: '#ffb43a' };
-export const skinColors = name => ({ ...DEFAULT_COLORS, ...(SKINS[name] || {}) });
+export const skinColors = name => ({ ...DEFAULT_COLORS, ...(skinPalette(name) || {}) });
 
 const P = c => ({
   ar: `<polygon points="30,96 118,98 118,142 46,158 30,148" fill="${c.body2}"/><rect x="116" y="90" width="196" height="54" rx="7" fill="${c.body}"/><rect x="312" y="98" width="140" height="38" rx="5" fill="${c.body2}"/><rect x="452" y="110" width="110" height="11" fill="${c.metal}"/><rect x="562" y="105" width="30" height="21" rx="3" fill="${c.dark}"/><rect x="128" y="78" width="190" height="12" rx="2" fill="${c.dark}"/><rect x="196" y="58" width="40" height="20" rx="4" fill="${c.dark}"/><rect x="222" y="63" width="5" height="10" fill="${c.core}"/><polygon points="196,144 240,144 252,208 210,212" fill="${c.dark}"/><polygon points="134,144 164,144 156,198 128,194" fill="${c.dark}"/><path d="M170 146 q18 22 40 0" fill="none" stroke="${c.metal}" stroke-width="5"/><rect x="150" y="104" width="130" height="7" rx="3" fill="${c.accent}"/><circle cx="296" cy="124" r="6" fill="${c.core}"/><rect x="330" y="108" width="100" height="5" fill="${c.dark}" opacity=".5"/>`,

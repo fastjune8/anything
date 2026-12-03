@@ -29,7 +29,7 @@ games/frontline/
 │   ├── index.js · config.js · http.js · net.js(연결 = 세션, hello 뒤 hub 로)
 │   ├── lobby/
 │   │   ├── hub.js          세션·친구·파티·채팅·빠른 매칭·커스텀 방 (메시지를 방으로 넘김)
-│   │   └── accounts.js     손님 계정·레벨·경험치·전적 (data/accounts.json)
+│   │   └── accounts.js     손님 계정·레벨·경험치·전적·코인·산 스킨·배틀패스 (data/accounts.json)
 │   ├── game/
 │   │   ├── room.js         방: 60Hz 루프·cmd 처리·사격 판정·피해/처치/어시스트/낙사·부활·스냅샷·결과/재매치
 │   │   ├── lagcomp.js      자세 기록·되감기
@@ -128,6 +128,8 @@ games/frontline/
 | 랙 보정 한도·보간 지연 | `shared/sim/config.js` 의 `MAX_REWIND_TICKS`·`INTERP_TICKS` |
 | 봇 실력·행동 | `server/bots/brain.js` (`STYLE`, `skill`) |
 | 경험치·레벨 곡선 | `server/lobby/accounts.js` |
+| 상점 상품·가격·시작 코인 | `content/shop.json` (진열·코인 지급 규칙은 `shared/shop.js`) |
+| 배틀패스 시즌 기간·단계·보상·프리미엄 값 | `content/pass.json` (규칙은 `shared/pass.js`) |
 | 파티 인원·커스텀 방 옵션 | `server/lobby/hub.js` |
 | HUD·킬피드·결과 화면 | `client/js/hud.js`, 모양은 `client/css/style.css` 아래 "새 화면" |
 | 로비 화면 | `client/js/lobby.js`, `client/index.html` |

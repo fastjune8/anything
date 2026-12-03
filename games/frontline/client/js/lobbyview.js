@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildGun } from './guns.js';
-import { applySkin, SKINS } from './modelrules.js';
+import { applySkin } from './modelrules.js';
+import { skinPalette } from './gunskins.js';
 
 const PAIR = { akimbo: 0.2, kunai: 0.16 }; // 두 자루를 나란히 보여 주는 무기 (간격 m) — 실제로 양손에 하나씩 든다
 
@@ -80,12 +81,12 @@ export function createGunView(canvas, host) {
   frame();
 
   return {
-    // 무기 id 와 스킨 이름(modelrules.js SKINS 의 키)으로 보여 준다
+    // 무기 id 와 스킨(gunskins.js)으로 보여 준다
     show(id, skin) {
       const e = cache.get(id) || make(id);
       if (cur && cur !== e) cur.holder.visible = false;
       cur = e; e.holder.visible = true;
-      applySkin(e.holder, SKINS[skin] || null);
+      applySkin(e.holder, skinPalette(skin));
       fit();
     },
   };

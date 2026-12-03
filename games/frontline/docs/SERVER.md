@@ -31,7 +31,7 @@
 현재 Oracle Micro 의 한도(50Mbps)로는 압축 없이 100명이 빠듯하다. **Oracle 서버의 CPU 로는 재지 않았다** (CPU 가 1/8 OCPU 라 여유가 훨씬 적다). 켠 뒤 서버 안에서 `curl -s localhost:3000/perf` 로 `cpu`·`late` 를 확인한다.
 
 ## 계정 저장
-- `data/accounts.json`: 임시 파일에 쓴 뒤 교체한다. 종료(SIGTERM)할 때 남은 변경을 저장한다.
+- `data/accounts.json`: 전적과 함께 코인·산 스킨(상점)·배틀패스 진행도 여기에 있다. 임시 파일에 쓴 뒤 교체한다. 종료(SIGTERM)할 때 남은 변경을 저장한다.
 - `data/backups/accounts-날짜.json`: 하루 한 번, 최근 7일. **같은 서버 디스크**에 있으므로 서버 자체를 잃는 상황에는 대비가 안 된다 → 가끔 다른 컴퓨터로 복사한다.
 - 파일이 손상되면 서버가 켜지지 않는다(덮어쓰기 방지). 되살리기: 백업을 `data/accounts.json` 으로 복사하고 재시작.
 
