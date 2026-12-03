@@ -1,4 +1,6 @@
-// 모양까지 바꾸는 총기 스킨 (content/shop.json 의 model). 원래 총의 뼈대(부착 지점·손 위치·장전 클립)는 그대로 두고 겉모양만 바꾼다.
+// Model skins with authored clips replace the complete weapon rig. Removing a
+// skin restores the original model/controls; cached variants retain gun identity.
+// Legacy static skins below can still replace only their visual parts.
 //   스킨 .glb 의 물체: skin_body · skin_fx(그 밖의 skin_*) = 원래 총 좌표 그대로 붙인다, skin_mag = part_mag 의 모양을 대신한다 (원점이 같다)
 //   원래 총의 메시는 감추되, 장전 때 손이 당기는 노리쇠(part_bolt)는 남기고 스킨의 색(colors)을 입힌다
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -7,16 +9,18 @@ import { WEAPONS } from '/shared/weapons.js';
 import { applySkin } from './modelrules.js';
 import { skinPalette } from './gunskins.js';
 import { applyPattern } from './gunpattern.js';
+import { gunForModelRoot, captureGunVariant, createGunVariant, activateGunVariant } from './guns.js';
 
 const loaded = new Map(); // 스킨 id → 모델
 const loader = new GLTFLoader();
 await Promise.all(MODEL_SKINS.map(async s => {
-  try { loaded.set(s.id, (await loader.loadAsync(`/content/${s.model}`)).scene); }
+  try { const gltf=await loader.loadAsync(`/content/${s.model}`);gltf.scene.animations=gltf.animations;loaded.set(s.id,gltf.scene); }
   catch (e) { console.warn(`스킨 모델을 불러오지 못해 색만 입힙니다: ${s.model}`, e); }
 }));
 
 const MAGS = ['part_mag', 'discarded_part_mag']; // 모양을 skin_mag 로 바꾸는 것
 const worn = new WeakMap();                      // 총 모델 → { id, undo }
+const variants = new WeakMap(); // Stable gun -> base + cached authored variants.
 
 const inside = (o, root, name) => { for (let p = o; p && p !== root; p = p.parent) if (p.name === name) return true; return false; };
 
@@ -54,6 +58,19 @@ export function dressSkin(root, key) {
   const holders = [];
   root.traverse(o => { if (o.userData.gunModel) holders.push(o); });
   for (const h of holders) {
+    const gun=gunForModelRoot(h), src=loaded.get(key);
+    const authored=src?.animations?.some(a=>a.name==='reload');
+    if(gun && (authored || variants.has(gun))) {
+      let state=variants.get(gun);
+      if(!state){state={base:captureGunVariant(gun),cache:new Map(),id:null};variants.set(gun,state);}
+      const next=authored&&skin.weapon===gun.weaponId?key:null;
+      if(state.id!==next){
+        if(next&&!state.cache.has(next))state.cache.set(next,createGunVariant(gun,src,skin.model.split('/').at(-1).replace('.glb','')));
+        const variant=next?state.cache.get(next):state.base;
+        if(variant){activateGunVariant(gun,variant);state.id=next;}
+      }
+      continue;
+    }
     const now = worn.get(h), next = want === h.userData.gunModel ? key : null;
     if ((now?.id || null) === next) continue;
     now?.undo(); worn.delete(h);

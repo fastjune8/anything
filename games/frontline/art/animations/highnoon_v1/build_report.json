@@ -1,0 +1,2464 @@
+{
+  "source": "/Users/ggrim/Documents/Codex/2026-12-03/new-chat-7/outputs/HighNoon_WebGame",
+  "sourceSha256": "eb00b658e6904ed45e045e180d7a8a9c25730df3fcca4bb9aa36ac6561717bd0",
+  "basis": {
+    "scale": 0.1,
+    "origin": [
+      -2.450000047683716,
+      0.0,
+      1.6399999856948853
+    ],
+    "rotationZ": 90,
+    "negativeScale": false
+  },
+  "normalCornersRepaired": {
+    "body": 849,
+    "part_bolt": 0,
+    "ornament_sling": 0,
+    "ornament_chain": 540,
+    "part_mag": 0,
+    "part_scope": 25,
+    "fx_embers": 26
+  },
+  "components": {
+    "Antler central raised rib.003": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Antler central raised rib.002": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Antler lower forward tine.003": {
+      "part": "body",
+      "vertices": 10
+    },
+    "Antler lower forward tine.002": {
+      "part": "body",
+      "vertices": 10
+    },
+    "Antler lower pierced-looking recess.003": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Antler lower pierced-looking recess.002": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Antler polished perimeter.003": {
+      "part": "body",
+      "vertices": 90
+    },
+    "Antler polished perimeter.002": {
+      "part": "body",
+      "vertices": 90
+    },
+    "Antler rear upward tine.003": {
+      "part": "body",
+      "vertices": 10
+    },
+    "Antler rear upward tine.002": {
+      "part": "body",
+      "vertices": 10
+    },
+    "Barrel breech collar.001": {
+      "part": "body",
+      "vertices": 17
+    },
+    "Barrel fine collar.003": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Barrel fine collar.002": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Bolt bent handle.001": {
+      "part": "part_bolt",
+      "vertices": 27
+    },
+    "Bolt external silver slide.001": {
+      "part": "part_bolt",
+      "vertices": 21
+    },
+    "Bolt knob.001": {
+      "part": "part_bolt",
+      "vertices": 26
+    },
+    "Branching demon antler escutcheon.003": {
+      "part": "body",
+      "vertices": 150
+    },
+    "Branching demon antler escutcheon.002": {
+      "part": "body",
+      "vertices": 150
+    },
+    "Buckle tongue.003": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Buckle tongue.002": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Butt pad rear traction rib.023": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Butt pad rear traction rib.022": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Butt pad rear traction rib.021": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Butt pad rear traction rib.020": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Butt pad rear traction rib.019": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Butt pad rear traction rib.018": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Butt pad rear traction rib.017": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Butt pad rear traction rib.016": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Butt pad rear traction rib.015": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Butt pad rear traction rib.014": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Butt pad rear traction rib.013": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Butt pad rear traction rib.012": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Butt recoil pad.001": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Chain anchor eye.007": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Chain anchor eye.006": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Chain anchor eye.005": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Chain anchor eye.004": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Cheek rest edge piping.003": {
+      "part": "body",
+      "vertices": 39
+    },
+    "Cheek rest edge piping.002": {
+      "part": "body",
+      "vertices": 39
+    },
+    "Cheek rest hand saddle stitch.091": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.090": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.089": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.088": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.087": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.086": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.085": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.084": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.083": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.082": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.081": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.080": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.079": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.078": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.077": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.076": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.075": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.074": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.073": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.072": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.071": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.070": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.069": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.068": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.067": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.066": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.065": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.064": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.063": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.062": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.061": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.060": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.059": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.058": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.057": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.056": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.055": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.054": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.053": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.052": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.051": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.050": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.049": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.048": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.047": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Cheek rest hand saddle stitch.046": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Coal in glowing vent.079": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.078": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.077": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.076": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.075": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.074": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.073": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.072": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.071": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.070": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.069": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.068": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.067": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.066": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.065": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.064": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.063": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.062": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.061": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.060": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.059": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.058": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.057": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.056": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.055": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.054": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.053": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.052": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.051": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.050": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.049": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.048": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.047": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.046": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.045": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.044": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.043": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.042": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.041": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Coal in glowing vent.040": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Curved suspended leather sling.001": {
+      "part": "ornament_sling",
+      "vertices": 40
+    },
+    "Curved suspended leather sling rolled edge -1.001": {
+      "part": "ornament_sling",
+      "vertices": 42
+    },
+    "Curved suspended leather sling rolled edge 1.001": {
+      "part": "ornament_sling",
+      "vertices": 42
+    },
+    "Elevation knurl.039": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.038": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.037": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.036": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.035": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.034": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.033": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.032": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.031": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.030": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.029": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.028": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.027": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.026": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.025": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.024": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.023": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.022": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.021": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Elevation knurl.020": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Embossed leather stock panel.003": {
+      "part": "body",
+      "vertices": 16
+    },
+    "Embossed leather stock panel.002": {
+      "part": "body",
+      "vertices": 16
+    },
+    "Fore-end armored housing.001": {
+      "part": "body",
+      "vertices": 95
+    },
+    "Fore-end cap side screw.003": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Fore-end cap side screw slot.003": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Fore-end cap side screw slot.002": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Fore-end cap side screw.002": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Fore-end hanging chain -1 / link 00.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 01.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 02.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 03.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 04.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 05.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 06.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 07.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 08.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 09.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 10.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 11.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 12.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 13.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 14.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 15.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 16.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 17.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 18.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 19.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 20.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 21.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 22.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 23.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 24.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 25.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 26.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 27.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 28.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain -1 / link 29.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 00.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 01.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 02.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 03.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 04.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 05.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 06.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 07.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 08.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 09.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 10.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 11.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 12.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 13.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 14.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 15.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 16.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 17.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 18.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 19.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 20.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 21.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 22.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 23.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 24.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 25.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 26.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 27.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 28.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Fore-end hanging chain 1 / link 29.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Forward underslung lug.001": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Full uninterrupted long barrel.001": {
+      "part": "body",
+      "vertices": 23
+    },
+    "Furnace dark cavity.001": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Furnace molten bed.001": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Furnace recess border.001": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Grip bottom iron heel.001": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Grip leather grain.031": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.030": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.029": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.028": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.027": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.026": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.025": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.024": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.023": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.022": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.021": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.020": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.019": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.018": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.017": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather grain.016": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip leather scales.003": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Grip leather scales.002": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Grip scale border.003": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Grip scale border.002": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Grip screw.007": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip screw slot.007": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip screw slot.006": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip screw slot.005": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip screw slot.004": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip screw.006": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip screw.005": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip screw.004": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.039": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.038": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.037": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.036": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.035": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.034": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.033": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.032": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.031": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.030": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.029": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.028": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.027": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.026": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.025": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.024": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.023": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.022": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.021": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip sewn edge stitch.020": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Grip steel frame.001": {
+      "part": "body",
+      "vertices": 40
+    },
+    "Keeper border tooling.003": {
+      "part": "body",
+      "vertices": 27
+    },
+    "Keeper border tooling.002": {
+      "part": "body",
+      "vertices": 27
+    },
+    "Leather cheek rest.001": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Leather punched hole.011": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Leather punched hole.010": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Leather punched hole.009": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Leather punched hole.008": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Leather punched hole.007": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Leather punched hole.006": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Lens internal ember halo.003": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Lens internal ember halo.002": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Lower warm steel spine.001": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Magazine curved tooth 0.001": {
+      "part": "part_mag",
+      "vertices": 10
+    },
+    "Magazine curved tooth 1.001": {
+      "part": "part_mag",
+      "vertices": 10
+    },
+    "Magazine curved tooth 2.001": {
+      "part": "part_mag",
+      "vertices": 10
+    },
+    "Magazine curved tooth 3.001": {
+      "part": "part_mag",
+      "vertices": 10
+    },
+    "Magazine inset soot.003": {
+      "part": "part_mag",
+      "vertices": 8
+    },
+    "Magazine inset soot.002": {
+      "part": "part_mag",
+      "vertices": 8
+    },
+    "Magazine lower bronze rim.001": {
+      "part": "part_mag",
+      "vertices": 24
+    },
+    "Magazine relief vertical.007": {
+      "part": "part_mag",
+      "vertices": 8
+    },
+    "Magazine relief vertical.006": {
+      "part": "part_mag",
+      "vertices": 8
+    },
+    "Magazine relief vertical.005": {
+      "part": "part_mag",
+      "vertices": 8
+    },
+    "Magazine relief vertical.004": {
+      "part": "part_mag",
+      "vertices": 8
+    },
+    "Magazine shell.001": {
+      "part": "part_mag",
+      "vertices": 30
+    },
+    "Magazine side bordered panel.003": {
+      "part": "part_mag",
+      "vertices": 8
+    },
+    "Magazine side bordered panel.002": {
+      "part": "part_mag",
+      "vertices": 8
+    },
+    "Magazine upper rim.001": {
+      "part": "part_mag",
+      "vertices": 24
+    },
+    "Molten magazine sigil.003": {
+      "part": "part_mag",
+      "vertices": 12
+    },
+    "Molten magazine sigil.002": {
+      "part": "part_mag",
+      "vertices": 12
+    },
+    "Molten sigil branch.003": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Molten sigil branch.002": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Muzzle V4 \u2022 dark recessed visual face.001": {
+      "part": "body",
+      "vertices": 33
+    },
+    "Muzzle V4 \u2022 neck collar.001": {
+      "part": "body",
+      "vertices": 96
+    },
+    "Muzzle V4 \u2022 recessed ember.003": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Muzzle V4 \u2022 recessed ember.002": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Muzzle V4 \u2022 recessed slot.003": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Muzzle V4 \u2022 recessed slot.002": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Muzzle V4 \u2022 slim bronze front ring.001": {
+      "part": "body",
+      "vertices": 128
+    },
+    "Muzzle V4 \u2022 tapered round housing.001": {
+      "part": "body",
+      "vertices": 505
+    },
+    "Ocular red demon sigil.003": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Ocular red demon sigil.002": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Receiver chased line.003": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver chased line.002": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver dark inset.003": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Receiver dark inset.002": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Receiver draped chain -1 / link 00.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 01.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 02.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 03.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 04.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 05.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 06.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 07.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 08.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 09.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 10.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 11.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 12.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 13.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 14.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain -1 / link 15.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 00.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 01.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 02.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 03.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 04.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 05.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 06.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 07.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 08.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 09.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 10.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 11.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 12.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 13.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 14.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver draped chain 1 / link 15.001": {
+      "part": "ornament_chain",
+      "vertices": 24
+    },
+    "Receiver fastener.011": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver fastener slot.011": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver fastener slot.010": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver fastener slot.009": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver fastener slot.008": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver fastener slot.007": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver fastener slot.006": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver fastener.010": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver fastener.009": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver fastener.008": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver fastener.007": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver fastener.006": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Receiver rear brass seam.001": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Receiver rear end cap.001": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Receiver side bevel inlay.003": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Receiver side bevel inlay.002": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Receiver | beveled outer casting.001": {
+      "part": "body",
+      "vertices": 40
+    },
+    "Recessed ember vent core.009": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Recessed ember vent core.008": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Recessed ember vent core.007": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Recessed ember vent core.006": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Recessed ember vent core.005": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Right side bolt channel.001": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Right side bolt channel border.001": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Rosette inset hole.031": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.030": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.029": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.028": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.027": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.026": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.025": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.024": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.023": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.022": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.021": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.020": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.019": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.018": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.017": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rosette inset hole.016": {
+      "part": "body",
+      "vertices": 7
+    },
+    "Rune cut dark border.055": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.054": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.053": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune cut dark border.052": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.051": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.050": {
+      "part": "body",
+      "vertices": 9
+    },
+    "Rune cut dark border.049": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune cut dark border.048": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.047": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.046": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune cut dark border.045": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.044": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.043": {
+      "part": "body",
+      "vertices": 9
+    },
+    "Rune cut dark border.042": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune cut dark border.041": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.040": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.039": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune cut dark border.038": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.037": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.036": {
+      "part": "body",
+      "vertices": 9
+    },
+    "Rune cut dark border.035": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune cut dark border.034": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.033": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.032": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune cut dark border.031": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.030": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune cut dark border.029": {
+      "part": "body",
+      "vertices": 9
+    },
+    "Rune cut dark border.028": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune ember inlay.055": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.054": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.053": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune ember inlay.052": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.051": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.050": {
+      "part": "body",
+      "vertices": 9
+    },
+    "Rune ember inlay.049": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune ember inlay.048": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.047": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.046": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune ember inlay.045": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.044": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.043": {
+      "part": "body",
+      "vertices": 9
+    },
+    "Rune ember inlay.042": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune ember inlay.041": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.040": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.039": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune ember inlay.038": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.037": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.036": {
+      "part": "body",
+      "vertices": 9
+    },
+    "Rune ember inlay.035": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune ember inlay.034": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.033": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.032": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Rune ember inlay.031": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.030": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Rune ember inlay.029": {
+      "part": "body",
+      "vertices": 9
+    },
+    "Rune ember inlay.028": {
+      "part": "body",
+      "vertices": 15
+    },
+    "Scope bell ornamental finger.011": {
+      "part": "part_scope",
+      "vertices": 27
+    },
+    "Scope bell ornamental finger.010": {
+      "part": "part_scope",
+      "vertices": 27
+    },
+    "Scope bell ornamental finger.009": {
+      "part": "part_scope",
+      "vertices": 27
+    },
+    "Scope bell ornamental finger.008": {
+      "part": "part_scope",
+      "vertices": 27
+    },
+    "Scope bell ornamental finger.007": {
+      "part": "part_scope",
+      "vertices": 27
+    },
+    "Scope bell ornamental finger.006": {
+      "part": "part_scope",
+      "vertices": 27
+    },
+    "Scope clamp dark seam.003": {
+      "part": "part_scope",
+      "vertices": 36
+    },
+    "Scope clamp dark seam.002": {
+      "part": "part_scope",
+      "vertices": 36
+    },
+    "Scope clamping band.003": {
+      "part": "part_scope",
+      "vertices": 8
+    },
+    "Scope clamping band.002": {
+      "part": "part_scope",
+      "vertices": 8
+    },
+    "Scope continuous optical housing.001": {
+      "part": "part_scope",
+      "vertices": 74
+    },
+    "Scope curved red glass.003": {
+      "part": "part_scope",
+      "vertices": 26
+    },
+    "Scope curved red glass.002": {
+      "part": "part_scope",
+      "vertices": 26
+    },
+    "Scope elevation adjustment.001": {
+      "part": "part_scope",
+      "vertices": 17
+    },
+    "Scope elevation turret block.001": {
+      "part": "part_scope",
+      "vertices": 24
+    },
+    "Scope inner ruby retaining rim.003": {
+      "part": "part_scope",
+      "vertices": 36
+    },
+    "Scope inner ruby retaining rim.002": {
+      "part": "part_scope",
+      "vertices": 36
+    },
+    "Scope lathed trim.013": {
+      "part": "part_scope",
+      "vertices": 36
+    },
+    "Scope lathed trim.012": {
+      "part": "part_scope",
+      "vertices": 36
+    },
+    "Scope lathed trim.011": {
+      "part": "part_scope",
+      "vertices": 36
+    },
+    "Scope lathed trim.010": {
+      "part": "part_scope",
+      "vertices": 36
+    },
+    "Scope lathed trim.009": {
+      "part": "part_scope",
+      "vertices": 36
+    },
+    "Scope lathed trim.008": {
+      "part": "part_scope",
+      "vertices": 36
+    },
+    "Scope lathed trim.007": {
+      "part": "part_scope",
+      "vertices": 36
+    },
+    "Scope mount foot.003": {
+      "part": "part_scope",
+      "vertices": 24
+    },
+    "Scope mount foot.002": {
+      "part": "part_scope",
+      "vertices": 24
+    },
+    "Scope mount riser.003": {
+      "part": "part_scope",
+      "vertices": 24
+    },
+    "Scope mount riser.002": {
+      "part": "part_scope",
+      "vertices": 24
+    },
+    "Scope mount screw.007": {
+      "part": "part_scope",
+      "vertices": 6
+    },
+    "Scope mount screw slot.007": {
+      "part": "part_scope",
+      "vertices": 6
+    },
+    "Scope mount screw slot.006": {
+      "part": "part_scope",
+      "vertices": 6
+    },
+    "Scope mount screw slot.005": {
+      "part": "part_scope",
+      "vertices": 6
+    },
+    "Scope mount screw slot.004": {
+      "part": "part_scope",
+      "vertices": 6
+    },
+    "Scope mount screw.006": {
+      "part": "part_scope",
+      "vertices": 6
+    },
+    "Scope mount screw.005": {
+      "part": "part_scope",
+      "vertices": 6
+    },
+    "Scope mount screw.004": {
+      "part": "part_scope",
+      "vertices": 6
+    },
+    "Scope radial crown thorn.027": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope radial crown thorn.026": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope radial crown thorn.025": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope radial crown thorn.024": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope radial crown thorn.023": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope radial crown thorn.022": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope radial crown thorn.021": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope radial crown thorn.020": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope radial crown thorn.019": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope radial crown thorn.018": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope radial crown thorn.017": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope radial crown thorn.016": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope radial crown thorn.015": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope radial crown thorn.014": {
+      "part": "part_scope",
+      "vertices": 10
+    },
+    "Scope sun crown bronze bezel.003": {
+      "part": "part_scope",
+      "vertices": 36
+    },
+    "Scope sun crown bronze bezel.002": {
+      "part": "part_scope",
+      "vertices": 36
+    },
+    "Scope turret cap.001": {
+      "part": "part_scope",
+      "vertices": 17
+    },
+    "Scope windage dial.003": {
+      "part": "part_scope",
+      "vertices": 17
+    },
+    "Scope windage dial.002": {
+      "part": "part_scope",
+      "vertices": 17
+    },
+    "Scope windage inset.003": {
+      "part": "part_scope",
+      "vertices": 29
+    },
+    "Scope windage inset.002": {
+      "part": "part_scope",
+      "vertices": 29
+    },
+    "Side latch.003": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Side latch.002": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Sling brass rectangular buckle.003": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Sling brass rectangular buckle.002": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Sling keeper rivet.011": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Sling keeper rivet slot.011": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Sling keeper rivet slot.010": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Sling keeper rivet slot.009": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Sling keeper rivet slot.008": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Sling keeper rivet slot.007": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Sling keeper rivet slot.006": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Sling keeper rivet.010": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Sling keeper rivet.009": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Sling keeper rivet.008": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Sling keeper rivet.007": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Sling keeper rivet.006": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Sling swivel.003": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Sling swivel.002": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Spur rosette center.003": {
+      "part": "body",
+      "vertices": 18
+    },
+    "Spur rosette center.002": {
+      "part": "body",
+      "vertices": 18
+    },
+    "Spur rosette hub.003": {
+      "part": "body",
+      "vertices": 17
+    },
+    "Spur rosette hub.002": {
+      "part": "body",
+      "vertices": 17
+    },
+    "Stock border bronze bead.003": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Stock border bronze bead.002": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Stock carved frame.001": {
+      "part": "body",
+      "vertices": 50
+    },
+    "Stock fourteen-tooth spur rosette.003": {
+      "part": "body",
+      "vertices": 112
+    },
+    "Stock fourteen-tooth spur rosette.002": {
+      "part": "body",
+      "vertices": 112
+    },
+    "Stock looping saddle engraving.027": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock looping saddle engraving.026": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock looping saddle engraving.025": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock looping saddle engraving.024": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock looping saddle engraving.023": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock looping saddle engraving.022": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock looping saddle engraving.021": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock looping saddle engraving.020": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock looping saddle engraving.019": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock looping saddle engraving.018": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock looping saddle engraving.017": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock looping saddle engraving.016": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock looping saddle engraving.015": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock looping saddle engraving.014": {
+      "part": "body",
+      "vertices": 30
+    },
+    "Stock lower rail shadow.001": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Stock lower skeleton rail.001": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Stock ornamental sun filigree.011": {
+      "part": "body",
+      "vertices": 108
+    },
+    "Stock ornamental sun filigree.010": {
+      "part": "body",
+      "vertices": 108
+    },
+    "Stock ornamental sun filigree.009": {
+      "part": "body",
+      "vertices": 108
+    },
+    "Stock ornamental sun filigree.008": {
+      "part": "body",
+      "vertices": 108
+    },
+    "Stock ornamental sun filigree.007": {
+      "part": "body",
+      "vertices": 108
+    },
+    "Stock ornamental sun filigree.006": {
+      "part": "body",
+      "vertices": 108
+    },
+    "Stock panel rivet.011": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Stock panel rivet slot.011": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Stock panel rivet slot.010": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Stock panel rivet slot.009": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Stock panel rivet slot.008": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Stock panel rivet slot.007": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Stock panel rivet slot.006": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Stock panel rivet.010": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Stock panel rivet.009": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Stock panel rivet.008": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Stock panel rivet.007": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Stock panel rivet.006": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Stock upper exposed neck.001": {
+      "part": "body",
+      "vertices": 21
+    },
+    "Stock vertical sling keeper.003": {
+      "part": "body",
+      "vertices": 32
+    },
+    "Stock vertical sling keeper.002": {
+      "part": "body",
+      "vertices": 32
+    },
+    "Top shroud engraved border.003": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Top shroud engraved border.002": {
+      "part": "body",
+      "vertices": 6
+    },
+    "Top spine / scope base.001": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Trigger curved external silhouette.001": {
+      "part": "body",
+      "vertices": 39
+    },
+    "Trigger guard.001": {
+      "part": "body",
+      "vertices": 39
+    },
+    "Under shroud dark cutout.001": {
+      "part": "body",
+      "vertices": 8
+    },
+    "Under shroud open brace.001": {
+      "part": "body",
+      "vertices": 24
+    },
+    "Upper stock floral scroll.027": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Upper stock floral scroll.026": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Upper stock floral scroll.025": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Upper stock floral scroll.024": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Upper stock floral scroll.023": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Upper stock floral scroll.022": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Upper stock floral scroll.021": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Upper stock floral scroll.020": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Upper stock floral scroll.019": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Upper stock floral scroll.018": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Upper stock floral scroll.017": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Upper stock floral scroll.016": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Upper stock floral scroll.015": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Upper stock floral scroll.014": {
+      "part": "body",
+      "vertices": 42
+    },
+    "Vent bronze lip.019": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Vent bronze lip.018": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Vent bronze lip.017": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Vent bronze lip.016": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Vent bronze lip.015": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Vent bronze lip.014": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Vent bronze lip.013": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Vent bronze lip.012": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Vent bronze lip.011": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Vent bronze lip.010": {
+      "part": "body",
+      "vertices": 12
+    },
+    "Windage dial rim.003": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Windage dial rim.002": {
+      "part": "body",
+      "vertices": 36
+    },
+    "Fore-end end cap.001": {
+      "part": "body",
+      "vertices": 16
+    },
+    "Fore-end end cap face.001": {
+      "part": "body",
+      "vertices": 16
+    }
+  },
+  "triangles": 21009,
+  "meshes": 7,
+  "materials": 2,
+  "bytes": 2234032,
+  "animations": [
+    "reload:2.8",
+    "cycle:1.15"
+  ],
+  "sockets": {
+    "hand_r": [
+      0,
+      -0.096,
+      0.046
+    ],
+    "hand_l": [
+      0,
+      -0.034,
+      -0.39
+    ],
+    "ads": [
+      0,
+      0.078,
+      0.149
+    ],
+    "muzzle": [
+      0,
+      0,
+      -0.873
+    ]
+  },
+  "rigidParts": [
+    "body",
+    "part_scope",
+    "part_bolt",
+    "part_mag"
+  ],
+  "notes": [
+    "No master triangles exported",
+    "UV atlas preserved per corner",
+    "No skin weights on weapon",
+    "Only flame/chain/sling have bounded morph targets",
+    "Old and replacement magazine share geometry"
+  ]
+}

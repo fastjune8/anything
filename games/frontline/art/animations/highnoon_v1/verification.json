@@ -1,0 +1,1351 @@
+{
+  "date": "2026-12-04T02:48:57.402107+09:00",
+  "baseCommit": "a278f5e8605423e9d06f1972792fcc2c82f2b348",
+  "branch": "release/mannequin-integration",
+  "runtimeSkin": "desperado",
+  "weapon": "awm",
+  "defaultLongbowPreserved": true,
+  "gameplayReloadSeconds": 2.8,
+  "boltCycleSeconds": 1.15,
+  "assets": {
+    "content/guns/sr_highnoon_v_1.glb": {
+      "bytes": 2234032,
+      "sha256": "55cae10b706f599ccda3d8347651123bb7d509244b3d14a415e29b517d6ffc2e"
+    },
+    "art/animations/highnoon_v1/highnoon_animation.blend": {
+      "bytes": 1594237,
+      "sha256": "06259055095905617ca6a1907e529e458a7496bd9d7f263e3e30fbd8760e58ac"
+    },
+    "content/characters/mannequin_thirdperson_v_2.glb": {
+      "bytes": 2402972,
+      "sha256": "05f130a3768dd39cb024e8c5a01638c534bc4baece7439baa4192a95bbe549f9"
+    },
+    "content/characters/mannequin_viewmodel_v_2.glb": {
+      "bytes": 814532,
+      "sha256": "df33553fe05e5a3110035370b279789dd18d265af22ee5c03c4c67c8906cb722"
+    }
+  },
+  "runtimeCodeSha256": {
+    "client/js/guns.js": "93ac8b4e382c78ca7d174bfe1a4067333a41b03753f83a04d1ba139a6703fb9c",
+    "client/js/gunskinmodels.js": "3a078bc19e9869a9931bfd364b726718730d1f503a2de686f0bfa8091c364ffa",
+    "client/js/gunanim.js": "3256aa3d3334fd18fb2e26f35ab5eee522f4b2bdb4fb583948cbb7843b9e692e",
+    "client/js/gundecor.js": "72918ddd66b3824a0dc12f0bda373448bbce9ae11d7e2038cbdaef6a16ae584f",
+    "client/js/viewmodel.js": "01fdb5dd05a497e614f284128d0e9c1d5a65d42d628f5b2642622d2603909299",
+    "client/js/charanim.js": "89a13f15da85fe7840767af659644edabaea134501952231b96f814c962dfc6b",
+    "client/js/reloadrig.js": "c79b661c66aefe9773d727ab72e464798e4da4d434fdc194733938749c66a913",
+    "client/js/modelrules.js": "3a7ef4d62bd55288e2535fdaafc747136ac3bca7ec52a3d0d345d701c8a0edf0",
+    "client/js/gunmat.js": "b18f61d62e6af9661429dd0cfadf9e547d186e1923f8d1e8f5dc19d0069b3f76",
+    "client/js/playerfx.js": "cb67ab46682156e60f8e3de72676905da99467125e11c203938ea4af6f7b3ec6",
+    "client/js/remotes.js": "18924d16c6a147d5f26857d9435d20beee334318970b42c74a60315ff453b1c8",
+    "client/js/net.js": "21390e104503a9a64fa2e1e5a29e0ee270843216f648826b4f34637d40ff7889"
+  },
+  "checks": {
+    "check-integrated.log": {
+      "result": "passed",
+      "sha256": "aa07de50ffa0fcd61c6ca6469ca485d74b839885f2ec94276238b55a06523151"
+    },
+    "browser-integrated.log": {
+      "result": "passed",
+      "sha256": "9ed23e31a69fe6bd558a611c639ec08c0f0040b2f1b581938c01c78d34742b9c"
+    },
+    "animation-final.log": {
+      "result": "passed",
+      "sha256": "9fe024d51d61be2b76ce04ac29482a6d80e32738696cc812930c2b9f688e6f3a"
+    },
+    "review-integrated.log": {
+      "result": "passed",
+      "sha256": "bc5978df38da93a7f5841db87d90329f18955e0511650c944245ad87c8c24811"
+    },
+    "audit-final.log": {
+      "result": "passed",
+      "sha256": "9d59d3b5874e20677672a99c14d794de794d36c1c1c222dc3e8c339a372b6f98"
+    },
+    "blender-save.log": {
+      "result": "passed",
+      "sha256": "eb3785ef4a7163d04c53d3414e12159a4854841a469ba91fca46a9cbfb526897"
+    },
+    "blender-export-final.log": {
+      "result": "passed",
+      "sha256": "6f90ca2adf37664d1c57c4191ea9c72621e9d3566003808f7979c26d97f0cd72"
+    }
+  },
+  "assetAudit": {
+    "source": {
+      "tris": 21009,
+      "meshes": 2,
+      "materials": 1,
+      "bytes": 1445592,
+      "badNormalCorners": 727,
+      "uvCornerHash": "5d79d71c015601e3e622c387448b1770748cac70f2cf3945a3711675541ffe44",
+      "images": [
+        {
+          "bytes": 1298,
+          "sha256": "5c7963a34a9b969388d8cdaed3d27775a80de27bcf2953ce161296fa9157bfdd"
+        },
+        {
+          "bytes": 200178,
+          "sha256": "0feee72c789d6b12851173da91c2ebea48a35d02b4cd009ad8883decb909f018"
+        },
+        {
+          "bytes": 355558,
+          "sha256": "8976df5e384425329ebe991aebe759f36dfc05f66a514be3c8f54f260d270e05"
+        },
+        {
+          "bytes": 1748,
+          "sha256": "427f5e4881fb22d9b6f080baacd79598d3674b678fe9a15619470ef1f695916b"
+        }
+      ]
+    },
+    "integrated": {
+      "tris": 21009,
+      "meshes": 7,
+      "materials": 2,
+      "bytes": 2234032,
+      "badNormalCorners": 0,
+      "uvCornerHash": "5d79d71c015601e3e622c387448b1770748cac70f2cf3945a3711675541ffe44",
+      "images": [
+        {
+          "bytes": 1298,
+          "sha256": "5c7963a34a9b969388d8cdaed3d27775a80de27bcf2953ce161296fa9157bfdd"
+        },
+        {
+          "bytes": 200178,
+          "sha256": "0feee72c789d6b12851173da91c2ebea48a35d02b4cd009ad8883decb909f018"
+        },
+        {
+          "bytes": 355558,
+          "sha256": "8976df5e384425329ebe991aebe759f36dfc05f66a514be3c8f54f260d270e05"
+        },
+        {
+          "bytes": 1748,
+          "sha256": "427f5e4881fb22d9b6f080baacd79598d3674b678fe9a15619470ef1f695916b"
+        }
+      ]
+    },
+    "performance": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "viewport": [
+        1280,
+        720
+      ],
+      "isolatedWeapon": true,
+      "shadows": false,
+      "synchronization": "1-pixel readback; includes readback/driver overhead, not gameplay FPS",
+      "rows": {
+        "old": {
+          "calls": 55,
+          "triangles": 4750,
+          "medianMs": 38.90000009536743,
+          "p95Ms": 103,
+          "samples": 12
+        },
+        "original": {
+          "calls": 2,
+          "triangles": 21009,
+          "medianMs": 103.19999980926514,
+          "p95Ms": 136.90000009536743,
+          "samples": 12
+        },
+        "final": {
+          "calls": 7,
+          "triangles": 21009,
+          "medianMs": 99.30000019073486,
+          "p95Ms": 116.40000009536743,
+          "samples": 12
+        }
+      }
+    }
+  },
+  "blender": {
+    "scene": "HighNoon_Animation",
+    "objects": 51,
+    "meshObjects": 8,
+    "uniqueMeshes": 7,
+    "rigidSkins": 0,
+    "tracks": {
+      "cycle": [
+        {
+          "object": "part_bolt",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "part_mag",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_gun",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_hand_l",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_hand_r",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_pole_l",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_pole_r",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_grip",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Index1",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Index2",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Index3",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Middle1",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Middle2",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Middle3",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Ring1",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Ring2",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Ring3",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Little1",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Little2",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Little3",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Thumb1",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Thumb2",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Thumb3",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Index1",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Index2",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Index3",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Middle1",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Middle2",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Middle3",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Ring1",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Ring2",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Ring3",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Little1",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Little2",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Little3",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Thumb1",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Thumb2",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Thumb3",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_mag_contact",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "anim_mag_visibility",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        },
+        {
+          "object": "discarded_part_mag",
+          "action": "cycle",
+          "frames": [
+            0.0,
+            69.0
+          ]
+        }
+      ],
+      "reload": [
+        {
+          "object": "part_bolt",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "part_mag",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_gun",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_hand_l",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_hand_r",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_pole_l",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_pole_r",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_grip",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Index1",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Index2",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Index3",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Middle1",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Middle2",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Middle3",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Ring1",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Ring2",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Ring3",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Little1",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Little2",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Little3",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Thumb1",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Thumb2",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_l_Thumb3",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Index1",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Index2",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Index3",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Middle1",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Middle2",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Middle3",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Ring1",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Ring2",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Ring3",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Little1",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Little2",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Little3",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Thumb1",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Thumb2",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_finger_r_Thumb3",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_mag_contact",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "anim_mag_visibility",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        },
+        {
+          "object": "discarded_part_mag",
+          "action": "reload",
+          "frames": [
+            0.0,
+            168.0
+          ]
+        }
+      ]
+    },
+    "morphs": {
+      "fx_embers": [
+        "Basis",
+        "Sway"
+      ],
+      "ornament_chain": [
+        "Basis",
+        "Sway"
+      ],
+      "ornament_sling": [
+        "Basis",
+        "Sway"
+      ]
+    },
+    "canonicalParts": true,
+    "opensDirectlyToScene": "HighNoon_Animation",
+    "packedTextures": [
+      {
+        "name": "HighNoon_base.008",
+        "packed": true,
+        "size": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "name": "HighNoon_emission.008",
+        "packed": true,
+        "size": [
+          256,
+          256
+        ]
+      },
+      {
+        "name": "HighNoon_normal.008",
+        "packed": true,
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "name": "HighNoon_orm.008",
+        "packed": true,
+        "size": [
+          256,
+          256
+        ]
+      }
+    ],
+    "defaultPreview": "reload",
+    "frameRange": [
+      0,
+      168
+    ],
+    "exportRoundtrip": {
+      "meshes": 7,
+      "materials": 2,
+      "clips": [
+        "cycle",
+        "reload"
+      ],
+      "rigidNoSkin": true
+    }
+  },
+  "magazineContact": {
+    "reload-27": {
+      "FP": {
+        "palmError": 0.0014090002462901418,
+        "pads": {
+          "Index": [
+            0.018468899700235627,
+            -0.015983290893280874,
+            -0.05654295812593278
+          ],
+          "Middle": [
+            0.02066464071571977,
+            -0.03377847817239204,
+            -0.052973966605486464
+          ],
+          "Ring": [
+            0.01503404454535678,
+            -0.052000025907429345,
+            -0.054803284662393134
+          ],
+          "Little": [
+            0.007711162957270088,
+            -0.07022595292059834,
+            -0.05668914536327872
+          ],
+          "Thumb": [
+            -0.03500092666028803,
+            -0.05198173080125333,
+            -0.023530073395965904
+          ]
+        }
+      },
+      "TP": {
+        "palmError": 0.0016463473984573245,
+        "pads": {
+          "Index": [
+            0.008442398837198661,
+            -0.012606665143411577,
+            -0.047925315169145666
+          ],
+          "Middle": [
+            0.01625238942746554,
+            -0.030535102169418904,
+            -0.050069020887883564
+          ],
+          "Ring": [
+            0.008286236515806289,
+            -0.048905843761266166,
+            -0.05141915301548461
+          ],
+          "Little": [
+            -0.0030476235161192022,
+            -0.06690868900788172,
+            -0.050712126863975415
+          ],
+          "Thumb": [
+            -0.0406365852673497,
+            -0.03508195453021612,
+            -0.039821847494384666
+          ]
+        }
+      }
+    },
+    "reload-55": {
+      "FP": {
+        "palmError": 0.0007783817845200463,
+        "pads": {
+          "Index": [
+            0.01704219914071348,
+            -0.016201369307490224,
+            -0.057604004445921855
+          ],
+          "Middle": [
+            0.019305702656265803,
+            -0.03393870214099943,
+            -0.05379734878145405
+          ],
+          "Ring": [
+            0.013649596206611162,
+            -0.05218676284687081,
+            -0.05524339203299945
+          ],
+          "Little": [
+            0.0063006425504573155,
+            -0.07044050574479917,
+            -0.05671577271156582
+          ],
+          "Thumb": [
+            -0.03582951702856258,
+            -0.05168342455393034,
+            -0.023101846583217015
+          ]
+        }
+      },
+      "TP": {
+        "palmError": 0.0013067075780245118,
+        "pads": {
+          "Index": [
+            0.008361946398236952,
+            -0.010953607236030338,
+            -0.04815372257491357
+          ],
+          "Middle": [
+            0.01616115628214332,
+            -0.02883985180590143,
+            -0.05065741687952352
+          ],
+          "Ring": [
+            0.008185002913816297,
+            -0.047176461264466174,
+            -0.05236353764001134
+          ],
+          "Little": [
+            -0.0031568480811858812,
+            -0.06518483869344793,
+            -0.05200239472432899
+          ],
+          "Thumb": [
+            -0.040722190803475056,
+            -0.03356115836047202,
+            -0.04045562339468145
+          ]
+        }
+      }
+    }
+  },
+  "live": {
+    "shots": [
+      {
+        "fireN": 1,
+        "ammo": 4
+      },
+      {
+        "fireN": 2,
+        "ammo": 3
+      },
+      {
+        "fireN": 3,
+        "ammo": 2
+      }
+    ],
+    "final": {
+      "ammo": 5,
+      "model": "sr_highnoon_v_1",
+      "magVisible": true
+    },
+    "events": [
+      {
+        "n": 1,
+        "error": 0
+      },
+      {
+        "n": 2,
+        "error": 0
+      },
+      {
+        "n": 3,
+        "error": 0
+      }
+    ]
+  },
+  "culling": [
+    {
+      "distance": 0.8,
+      "angle": 0,
+      "rendered": true,
+      "parts": [
+        "ornament_sling",
+        "part_scope",
+        "part_bolt",
+        "part_mag",
+        "ornament_chain",
+        "body",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 0.8,
+      "angle": 1.5707963267948966,
+      "rendered": true,
+      "parts": [
+        "part_scope",
+        "body",
+        "ornament_chain",
+        "part_mag",
+        "ornament_sling",
+        "part_bolt",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 0.8,
+      "angle": 3.141592653589793,
+      "rendered": true,
+      "parts": [
+        "body",
+        "ornament_chain",
+        "part_scope",
+        "part_mag",
+        "part_bolt",
+        "ornament_sling",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 0.8,
+      "angle": 4.71238898038469,
+      "rendered": true,
+      "parts": [
+        "part_bolt",
+        "part_scope",
+        "body",
+        "ornament_chain",
+        "part_mag",
+        "ornament_sling",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 3,
+      "angle": 0,
+      "rendered": true,
+      "parts": [
+        "ornament_sling",
+        "part_scope",
+        "part_bolt",
+        "part_mag",
+        "ornament_chain",
+        "body",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 3,
+      "angle": 1.5707963267948966,
+      "rendered": true,
+      "parts": [
+        "part_scope",
+        "ornament_sling",
+        "body",
+        "ornament_chain",
+        "part_mag",
+        "part_bolt",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 3,
+      "angle": 3.141592653589793,
+      "rendered": true,
+      "parts": [
+        "body",
+        "ornament_chain",
+        "part_mag",
+        "part_bolt",
+        "part_scope",
+        "ornament_sling",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 3,
+      "angle": 4.71238898038469,
+      "rendered": true,
+      "parts": [
+        "part_bolt",
+        "part_scope",
+        "body",
+        "ornament_chain",
+        "part_mag",
+        "ornament_sling",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 18,
+      "angle": 0,
+      "rendered": true,
+      "parts": [
+        "ornament_sling",
+        "part_scope",
+        "part_bolt",
+        "part_mag",
+        "ornament_chain",
+        "body",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 18,
+      "angle": 1.5707963267948966,
+      "rendered": true,
+      "parts": [
+        "ornament_sling",
+        "ornament_chain",
+        "part_mag",
+        "body",
+        "part_scope",
+        "part_bolt",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 18,
+      "angle": 3.141592653589793,
+      "rendered": true,
+      "parts": [
+        "body",
+        "ornament_chain",
+        "part_mag",
+        "part_bolt",
+        "part_scope",
+        "ornament_sling",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 18,
+      "angle": 4.71238898038469,
+      "rendered": true,
+      "parts": [
+        "part_bolt",
+        "part_scope",
+        "body",
+        "ornament_chain",
+        "part_mag",
+        "ornament_sling",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 40,
+      "angle": 0,
+      "rendered": true,
+      "parts": [
+        "ornament_sling",
+        "part_scope",
+        "part_bolt",
+        "part_mag",
+        "ornament_chain",
+        "body",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 40,
+      "angle": 1.5707963267948966,
+      "rendered": true,
+      "parts": [
+        "ornament_sling",
+        "part_mag",
+        "ornament_chain",
+        "body",
+        "part_scope",
+        "part_bolt",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 40,
+      "angle": 3.141592653589793,
+      "rendered": true,
+      "parts": [
+        "body",
+        "ornament_chain",
+        "part_mag",
+        "part_bolt",
+        "part_scope",
+        "ornament_sling",
+        "fx_embers"
+      ]
+    },
+    {
+      "distance": 40,
+      "angle": 4.71238898038469,
+      "rendered": true,
+      "parts": [
+        "part_bolt",
+        "part_scope",
+        "body",
+        "ornament_chain",
+        "part_mag",
+        "ornament_sling",
+        "fx_embers"
+      ]
+    }
+  ],
+  "modelChecks": [
+    {
+      "level": "ok",
+      "text": "필수 부착 지점 4개가 있습니다"
+    },
+    {
+      "level": "warn",
+      "text": "socket_optic 이 없어 조준경 파츠를 달 수 없습니다"
+    },
+    {
+      "level": "warn",
+      "text": "socket_grip 이 없어 앞 손잡이 파츠를 달 수 없습니다 (권총이면 괜찮음)"
+    },
+    {
+      "level": "ok",
+      "text": "크기 1.12m (가로 0.22 · 높이 0.50)"
+    },
+    {
+      "level": "ok",
+      "text": "탄창(part_mag) 이 따로 있습니다"
+    },
+    {
+      "level": "warn",
+      "text": "part_irons 가 없습니다 — 조준경을 달아도 가늠자가 그대로 보입니다"
+    },
+    {
+      "level": "warn",
+      "text": "삼각형 21,349개 — 권장 6,000개 이하"
+    },
+    {
+      "level": "warn",
+      "text": "색 칸 이름이 아닌 재질: highnoon_atlas_pbr, highnoon_flame_pbr — 스킨이 적용되지 않습니다 (body / body2 / dark / metal / accent / core)"
+    },
+    {
+      "level": "ok",
+      "text": "정점 색 AO 없음 — 선택 사항 (넣으면 틈새 그림자가 생긴다, docs/GUN_MODELING.md 5-1)"
+    },
+    {
+      "level": "ok",
+      "text": "하이눈 PBR 프로필: 공유 아틀라스·고정 부품, 22,000 삼각형 / 2.5MB 한도"
+    },
+    {
+      "level": "warn",
+      "text": "파일 2182KB — 권장 300KB 이하"
+    },
+    {
+      "level": "warn",
+      "text": "클립 reload: 첫 프레임과 마지막 프레임이 다릅니다 (discarded_part_mag) — 끝나면 쉴 때 자세로 튑니다"
+    },
+    {
+      "level": "ok",
+      "text": "클립 reload (2.80초 · 움직이는 것 41개)"
+    },
+    {
+      "level": "ok",
+      "text": "클립 cycle (1.15초 · 움직이는 것 41개)"
+    }
+  ],
+  "render": {
+    "fps": 30,
+    "frames": 103,
+    "characterTP": "mannequin_thirdperson_v_2",
+    "characterFP": "mannequin_viewmodel_v_2",
+    "visualReview": "FP/TP/FP left wrist timeline, before/after reload80, source/final runes/muzzle/whole inspected"
+  },
+  "knownLimits": [
+    "4 existing unused-variable lint warnings",
+    "7 asset advisories: fixed optic/grip/irons, intentional atlas materials, original polycount/file budget, hidden discarded magazine end pose",
+    "SwiftShader timing is isolated readback cost, not hardware gameplay FPS",
+    "Full ADS retains existing scope HUD and hides viewmodel",
+    "No new optic/foregrip socket on the fixed High Noon design"
+  ]
+}

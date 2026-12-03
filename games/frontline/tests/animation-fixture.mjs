@@ -5,6 +5,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const root = fileURLToPath(new URL('../', import.meta.url));
 registerHooks({ resolve(s, c, next) { return next(/^\/(shared|content)\//.test(s) ? pathToFileURL(root + s.slice(1)).href : s, c); } });
 const Request0 = globalThis.Request, fetch0 = globalThis.fetch;
+globalThis.self = globalThis;
+globalThis.requestAnimationFrame = () => 0; // Advance render-independent tests explicitly.
+// Node tests inspect geometry/animation; browser tests decode and render the
+// actual textures. Read PNG dimensions here instead of silently losing the GLB.
+globalThis.createImageBitmap = async blob => {
+  const b = Buffer.from(await blob.arrayBuffer());
+  if (b.toString('ascii',1,4) !== 'PNG') throw new Error('Fixture expects PNG texture');
+  return { width:b.readUInt32BE(16), height:b.readUInt32BE(20), close() {} };
+};
 globalThis.Request = class extends Request0 { constructor(u, o) { super(typeof u === 'string' && u.startsWith('/') ? 'http://assets.local' + u : u, o); } };
 globalThis.ProgressEvent = class { constructor(type, o = {}) { this.type = type; Object.assign(this, o); } };
 globalThis.fetch = async (u, o) => {

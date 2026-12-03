@@ -97,6 +97,8 @@ export function gunSpec(root, scan = scanModel(root)) {
     hip: pistol ? [0.15, -0.15, -0.44] : [0.19, -0.19, -0.42],
     gripZ: hr.z, gripY: hr.y, supportZ: hl.z, supportY: hl.y, pistol,
   };
+  root.traverse(o => { if (o.userData.weaponProfile) spec.weaponProfile = o.userData.weaponProfile; });
+  spec.rigidParts = spec.weaponProfile === 'highnoon_pbr_v1';
   if (S.optic) { const o = posOf(S.optic); spec.optic = [o.y, o.z]; }
   if (S.grip) { const g = posOf(S.grip); spec.grip = [g.y, g.z]; }
   if (pistol) spec.small = 0.72;
@@ -153,6 +155,7 @@ export function checkModel(root, { bytes = 0, clips = [] } = {}, scan = scanMode
 
 // 모션 클립 (docs/GUN_MODELING.md 11): 아는 이름인가, 대상이 있는가, 처음과 끝이 쉴 때 자세인가
 export const CLIP_NAMES = {
+  cycle: '발사 후 볼트 조작 — 발사 시계와 동기화',
   reload: '재장전 (탄창식 총) — 게임이 재장전 시간에 맞춰 재생',
   reload_shell: '한 발씩 장전 (산탄총) — 한 발마다 재생',
   reload_end: '한 발씩 장전이 끝난 뒤 마무리 동작',
@@ -220,6 +223,9 @@ export function aoInfo(meshes) {
 // 총·근접 무기 공통: 크기 적용, 삼각형 수, 색 칸, 용량
 function checkCommon(root, scan, bytes, ok, warn, fail) {
   const { meshes, materials } = scan;
+  let highnoon = false;
+  root.traverse(o => { if (o.userData.weaponProfile === 'highnoon_pbr_v1') highnoon = true; });
+  const maxTris = highnoon ? 22000 : TRI.max, maxBytes = highnoon ? 2.5 * 1024 * 1024 : 800 * 1024;
   if (modelType(scan) === 'melee') {
     let scaled = false;
     root.traverse(o => { if (o !== root && (Math.abs(o.scale.x - 1) > 1e-3 || Math.abs(o.scale.y - 1) > 1e-3 || Math.abs(o.scale.z - 1) > 1e-3) && !keyOf(o.name, 'socket_')) scaled = true; });
@@ -228,7 +234,7 @@ function checkCommon(root, scan, bytes, ok, warn, fail) {
   // 4) 삼각형 수·재질·용량
   let tris = 0;
   for (const m of meshes) { const g = m.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; }
-  if (tris > TRI.max) fail(`삼각형 ${Math.round(tris).toLocaleString()}개 — 최대 ${TRI.max.toLocaleString()}개`);
+  if (tris > maxTris) fail(`삼각형 ${Math.round(tris).toLocaleString()}개 — 최대 ${maxTris.toLocaleString()}개`);
   else if (tris > TRI.good) warn(`삼각형 ${Math.round(tris).toLocaleString()}개 — 권장 ${TRI.good.toLocaleString()}개 이하`);
   else ok(`삼각형 ${Math.round(tris).toLocaleString()}개`);
   const names = [...new Set(materials.map(m => slotOf(m.name)))];
@@ -243,8 +249,9 @@ function checkCommon(root, scan, bytes, ok, warn, fail) {
     if (ao.mean < 0.35) warn(`정점 색 AO 가 너무 어둡습니다 (평균 밝기 ${Math.round(ao.mean * 100)}%) — 굽기 거리(Distance)를 줄이거나 밝게 조정하세요`);
     else if (ao.count === meshes.length) ok(`정점 색 AO 있음 (평균 밝기 ${Math.round(ao.mean * 100)}%)`);
   }
-  if (materials.some(m => m.map)) warn('텍스처 이미지를 쓰고 있습니다 — 이 게임의 총은 단색 재질만 씁니다 (용량·스킨 때문)');
-  if (bytes > 800 * 1024) fail(`파일 ${(bytes / 1024).toFixed(0)}KB — 최대 800KB`);
+  if (materials.some(m => m.map) && !highnoon) warn('텍스처 이미지를 쓰고 있습니다 — 기본 총기 프로필은 단색 재질을 사용합니다');
+  if (highnoon) ok('하이눈 PBR 프로필: 공유 아틀라스·고정 부품, 22,000 삼각형 / 2.5MB 한도');
+  if (bytes > maxBytes) fail(`파일 ${(bytes / 1024).toFixed(0)}KB — 최대 ${(maxBytes / 1024).toFixed(0)}KB`);
   else if (bytes > 300 * 1024) warn(`파일 ${(bytes / 1024).toFixed(0)}KB — 권장 300KB 이하`);
   else if (bytes) ok(`파일 ${(bytes / 1024).toFixed(0)}KB`);
 }

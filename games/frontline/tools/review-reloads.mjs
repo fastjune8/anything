@@ -1,5 +1,5 @@
 // Render the actual FP viewmodel and TP animator at gameplay timing.
-// Usage: node tools/review-reloads.mjs /absolute/output/directory [--hands] [--weapon=m249]
+// Usage: node tools/review-reloads.mjs /absolute/output/directory [--hands] [--weapon=m249] [--skin=desperado]
 import { chromium } from 'playwright-core';
 import { startServer } from '../tests/helpers.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -9,6 +9,7 @@ const fpDetail = process.argv.includes('--fp-hands');
 const detail = process.argv.includes('--hands') || fpDetail;
 const lead = Number(process.argv.find(a=>a.startsWith('--idle='))?.slice(7) || .2);
 const only = process.argv.find(a => a.startsWith('--weapon='))?.slice(9);
+const skin = process.argv.find(a => a.startsWith('--skin='))?.slice(7);
 await mkdir(out, { recursive: true });
 const server = await startServer();
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true,
@@ -19,9 +20,10 @@ try {
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
   await page.goto(`http://localhost:${server.port}/?nolock`);
   await page.waitForFunction(() => window.__g, null, { polling: 100, timeout: 60000 });
-  const reviewInfo = await page.evaluate(async ({detail,fpDetail,lead}) => {
+  const reviewInfo = await page.evaluate(async ({detail,fpDetail,lead,skin}) => {
     const T = await import('three'), { TPAnimator, newCharState } = await import('/js/charanim.js');
     const { buildGun } = await import('/js/guns.js'), { WEAPONS } = await import('/shared/weapons.js');
+    const { dressSkin } = await import('/js/gunskinmodels.js');
     const { CHAR_FILES } = await import('/js/charassets.js');
     const sc = await import('/js/scene.js'), state = await import('/js/state.js'), view = await import('/js/viewmodel.js');
     const scene = new T.Scene(); scene.background = new T.Color('#adb7c3');
@@ -33,15 +35,16 @@ try {
     sc.vmCam.aspect = 4 / 3; sc.vmCam.updateProjectionMatrix(); sc.vmScene.background = new T.Color('#adb7c3');
     const canvas = document.createElement('canvas'); canvas.width = detail ? 1920 : 1280; canvas.height = 514;
     const handCamera = new T.PerspectiveCamera(38,4/3,.01,100);
-    window.review = { T, TPAnimator, newCharState, buildGun, WEAPONS, sc, state, view, scene, camera, handCamera, canvas, detail, fpDetail, lead };
+    window.review = { T, TPAnimator, newCharState, buildGun, dressSkin, skin, WEAPONS, sc, state, view, scene, camera, handCamera, canvas, detail, fpDetail, lead };
     return { characters: CHAR_FILES, ids: WEAPONS.filter(w => !['melee', 'kunai'].includes(w.kind)).map(w => w.id) };
-  }, {detail,fpDetail,lead});
-  await writeFile(path.join(out,'manifest.json'),JSON.stringify({ ...reviewInfo, fps:30, idle:lead },null,2)+'\n');
+  }, {detail,fpDetail,lead,skin});
+  await writeFile(path.join(out,'manifest.json'),JSON.stringify({ ...reviewInfo, skin, fps:30, idle:lead },null,2)+'\n');
   for (const id of reviewInfo.ids.filter(id => !only || id === only)) {
     const frames = await page.evaluate(id => {
       const r = window.review, { state, view } = r, wi = r.WEAPONS.findIndex(w => w.id === id), w = r.WEAPONS[wi];
       if (r.a) r.scene.remove(r.a.root);
       r.a = r.TPAnimator.create(); const gun = r.buildGun(id, false, {}, false);
+      if(r.skin)r.dressSkin(gun.group,r.skin);
       if (id === 'akimbo') gun.twin = r.buildGun(id, false, {}, false);
       r.a.setGun(gun); r.scene.add(r.a.root); r.s = r.newCharState(); r.s.rifle = true;
       Object.assign(state.wp, { cur: wi, adsT: 0, reload: null, drawT: 0, sprintT: 0, vmKick: 0, swayX: 0, swayY: 0 });
@@ -55,6 +58,7 @@ try {
     for (let frame = 0; frame <= frames; frame++) {
       const png = await page.evaluate(frame => {
         const r = window.review, { state, view, sc, w } = r;
+        if(r.skin)r.dressSkin(view.guns[state.wp.cur].group,r.skin);
         for (let sub = 0; sub < 2; sub++) {
           const t = frame / 30 + sub / 60 - r.lead;
           r.s.endF = null; r.s.shell = w.id === 'm870';
@@ -69,6 +73,7 @@ try {
           }
           r.a.update(1 / 60, r.s); view.updateViewmodel(1 / 60);
         }
+        if(r.skin==='desperado' && (view.guns[state.wp.cur].model!=='sr_highnoon_v_1' || r.a.gun.model!=='sr_highnoon_v_1')) throw new Error('Both reload views must use the authored High Noon rig');
         const renderer = sc.renderer; renderer.setScissorTest(true);
         renderer.setViewport(0, 0, 640, 480); renderer.setScissor(0, 0, 640, 480); renderer.clear(); renderer.render(sc.vmScene, sc.vmCam);
         renderer.setViewport(640, 0, 640, 480); renderer.setScissor(640, 0, 640, 480); renderer.clear(); renderer.render(r.scene, r.camera);

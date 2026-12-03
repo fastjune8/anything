@@ -23,7 +23,7 @@ export function reloadPole(g, bones, side, forward, controlSide = side) {
   const c = g.reloadRig?.[controlSide === 'Left' ? 'leftPole' : 'rightPole'];
   if (!c) return elbowPole(bones, side, forward);
   const offset = c.position.clone();
-  const fit = bones.get(`${side}UpperArm`)?.userData.magazinePoles?.[g.model];
+  const fit = bones.get(`${side}UpperArm`)?.userData.magazinePoles?.[g.reloadRig?.grip.userData.poleProfile || g.model];
   if (fit && controlSide === 'Left') {
     const f = g.reloadPhase || 0;
     const weight = THREE.MathUtils.smoothstep(f, 0, .12) * (1 - THREE.MathUtils.smoothstep(f, .64, .77)) * (g.reloadWeight ?? 1);

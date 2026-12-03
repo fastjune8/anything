@@ -165,11 +165,13 @@ export function remoteMuzzle(r, e) {
   if (end) {
     _mo.fromArray(e.o); _md.set(end[0], end[1], end[2]).sub(_mo).normalize();
     const g = r.rig.guns[e.w];
-    if (g && g.group.visible && r.rig.soldier.root.visible) g.group.localToWorld(_mo.set(0, 0, g.muzzleZ - 0.05));
+    if (g && g.group.visible && r.rig.soldier.root.visible) g.group.localToWorld(_mo.set(0, g.rigidParts ? g.barrelY : 0, g.muzzleZ - (g.rigidParts ? 0 : 0.05)));
     else _mo.addScaledVector(_md, 0.6);
     if (worldMuzzle(_mo, _md, 1.3)) return;
   }
-  r.rig.flash.position.fromArray(e.o); r.rig.flashT = 0.05;
+  if (end) r.rig.flash.position.copy(_mo);
+  else r.rig.flash.position.fromArray(e.o);
+  r.rig.flashT = 0.05;
 }
 export function remoteReload(r, wi) { const w = WEAPONS[wi]; if (!w) return; r.endAt = 0; r.reload = { start: performance.now(), total: w.reload, wi, shell: !!w.shell }; }
 export function remoteHook(id, p) { const r = remotes.get(id); if (r) r.hook = new V3().fromArray(p); }

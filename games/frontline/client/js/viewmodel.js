@@ -17,7 +17,7 @@ import { setDisplay } from './dom.js';
 import { setGunFx } from './gunmat.js';
 import { viewOf, bindSight, sightFor, defaultParts } from './weaponview.js';
 import { dressSkin } from './gunskinmodels.js';
-import { poseClip, hasClip, reloadMotion, resetClipPose } from './gunanim.js';
+import { poseClip, poseCycle, hasClip, reloadMotion, resetClipPose } from './gunanim.js';
 import { sfx } from './sfx.js';
 import { createHands } from './viewmodel/hands.js';
 import { createOffhands } from './viewmodel/offhand.js';
@@ -35,7 +35,7 @@ firstPersonReady.then(ok => { flashMat.visible = !ok; }); // three.quarks 화염
 // 총구 불빛(화염) 메시를 총에 달아 준다. 평소엔 숨겨 두고 playerfx.js 가 쏠 때 켠다
 const newFlash = g => {
   const f = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), flashMat);
-  f.position.set(0, 0.005, g.muzzleZ - 0.05); f.visible = false; g.group.add(f);
+  f.position.set(0, g.rigidParts ? g.barrelY : 0.005, g.muzzleZ - (g.rigidParts ? 0 : 0.05)); f.visible = false; g.group.add(f);
   return f;
 };
 export const guns = WEAPONS.map((w, i) => {
@@ -165,7 +165,7 @@ export function muzzleAnchor() {
 // Keep the torso/shoulders stable; move the gun independently and solve each arm.
 function armsReload(g, f, dt) {
   if (g.mag) g.mag.visible = true;
-  poseClip(g, 'reload', f === null ? 0 : f, false, dt, f === null ? 0 : 1);
+  if (f !== null || !poseCycle(g, arms.anim.fireT, dt, false, wp.shots)) poseClip(g, 'reload', f === null ? 0 : f, false, dt, f === null ? 0 : 1);
   vm.updateMatrixWorld(true);
   const world = g.group.matrixWorld.clone();
   if (g.motion) world.multiply(new THREE.Matrix4().compose(g.motion.p, g.motion.q, new V3(1, 1, 1)));
@@ -216,7 +216,7 @@ export function updateViewmodel(dt) {
   const kk = wp.vmKick * (1 - viewOf(wp.cur).ads.vmKick * k) * Math.min(2.2, 0.6 + w.recoilV * 0.45);
   p.z += kk * 0.035; P.rx += kk * 0.045; p.y += kk * 0.004;
 
-  applyWeaponPose(w, P, k);                 // 근접 휘두르기·볼트·펌프 (viewmodel/poses.js)
+  applyWeaponPose(w, P, k, hasClip(g, 'cycle')); // Authored bolt cycle already drives the mechanism and hand.
   offhands.pose(wp.cur, P, { kk, g });      // 왼손 무기 (viewmodel/offhand.js)
 
   // 재장전: 모델의 모션 클립("reload", 한 발씩 장전은 "reload_shell" → 끝나면 "reload_end").
@@ -247,7 +247,8 @@ export function updateViewmodel(dt) {
       handOff.lerp(shellHand, 1 - smooth(0, 0.18, endT / END_SEC));
     }
     else {
-      if (!poseClip(g, 'reload', 0, true, dt, 0) && !poseClip(g, 'reload_shell', 0, true, dt, 0) && g.mag) g.mag.position.copy(g.magRest); // 쉴 때 자세
+      const cycling = poseCycle(g, wp.cooldown > 0 ? 60 / w.rpm - wp.cooldown : Infinity, dt, true, wp.shots);
+      if (!cycling && !poseClip(g, 'reload', 0, true, dt, 0) && !poseClip(g, 'reload_shell', 0, true, dt, 0) && g.mag) g.mag.position.copy(g.magRest); // 쉴 때 자세
       readHand(g);
     }
   }

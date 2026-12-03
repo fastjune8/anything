@@ -19,6 +19,7 @@ import { viewOf } from './weaponview.js';
 import { me, wp } from './state.js';
 import { lerp } from './util.js';
 import { WEAPONS } from '/shared/weapons.js';
+import { reloadSoundSpec } from './gunanim.js';
 
 const KUNAI = WEAPONS.find(w => w.kind === 'kunai');
 
@@ -48,7 +49,7 @@ function onEvents(ev) {
   if (ev.shell) reloadEv = 0; // 한 발씩 장전: 다음 발의 소리 순서를 처음부터
   // 장전 소리: 무기의 장전 동작에 맞춘 순서 (weapons.json snd.reload)
   const ws = me.ps.w[me.ps.cur];
-  if (ws.rl > 0) reloadEv = reloadSound(me.lo[me.ps.cur].w, 1 - ws.rl / ws.rlT, reloadEv, ws.rlT);
+  if (ws.rl > 0) reloadEv = reloadSound(reloadSoundSpec(guns[wp.cur],me.lo[me.ps.cur].w), 1 - ws.rl / ws.rlT, reloadEv, ws.rlT);
   if (ev.skills) for (const s of ev.skills) onSkill(s.effect);
   if (ev.grappleMiss) flashSkill('닿는 곳이 없다');
   // 쿠나이 (shared/sim/kunai.js 의 사건)
@@ -71,7 +72,13 @@ function onSkill(effect) {
   else if (effect === 'kunai') { if (me.ps.mo && me.ps.mo.k === 'kpull') { sfx.whoosh(0); startDashFx(); } }
   else sfx.whoosh(0);
 }
-function muzzleWorld(out) { const k = wp.adsT; return out.set(lerp(0.13, 0, k) * (wp.side ? -1 : 1), lerp(-0.11, -0.04, k), -0.75).applyQuaternion(camera.quaternion).add(camera.position); }
+function muzzleWorld(out) {
+  const anchor = muzzleAnchor();
+  if (guns[wp.cur]?.rigidParts && anchor) {
+    anchor.getWorldPosition(out); return camera.localToWorld(out);
+  }
+  const k = wp.adsT; return out.set(lerp(0.13, 0, k) * (wp.side ? -1 : 1), lerp(-0.11, -0.04, k), -0.75).applyQuaternion(camera.quaternion).add(camera.position);
+}
 
 function onShot(shot) {
   const w = me.lo[shot.slot].w, targets = liveTargets();

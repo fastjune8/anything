@@ -14,7 +14,7 @@ let MATS = data;
 export const gunMats = () => MATS;
 // 코드로 만든 총의 재질 이름 → 색 칸 (guns.js 의 M)
 const CODE_SLOT = { steel: 'metal', polymer: 'dark', wood: 'body2', olive: 'body', tube: 'dark' };
-export const slotFor = m => { const s = slotOf(m.userData.slot || m.name); return MATS.slots[s] ? s : CODE_SLOT[s] || null; };
+export const slotFor = m => { if (m.userData.preservePBR) return null; const s = slotOf(m.userData.slot || m.name); return MATS.slots[s] ? s : CODE_SLOT[s] || null; };
 // 층을 켜고 끄기 (스튜디오 비교용). 게임은 모두 켜져 있다
 export const LAYERS = { grain: true, wear: true, coat: true };
 

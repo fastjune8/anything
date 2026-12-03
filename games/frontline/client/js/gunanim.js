@@ -2,9 +2,11 @@
 //   1) 모션 클립: Blender 에서 만든 클립(재장전 등, docs/GUN_MODELING.md 11)을 진행도(0~1)로 맞춘다. 왼팔은 anim_hand_l 을 따라간다
 //   2) 총 전체의 움직임: 재장전 때 총을 기울였다 되돌리는 코드 동작 (클립에는 넣지 않는다)
 import * as THREE from 'three';
+import { attachDecor, tickDecor } from './gundecor.js';
 
 // 총 객체에 모션 클립을 붙인다 (guns.js buildFromModel · 모델 에디터). root = 클립의 대상들이 들어 있는 물체
 export function attachClips(gun, root, clips, armL) {
+  attachDecor(gun, root);
   gun.animRoot = root; gun.armL = armL || null; gun.actions = {};
   gun.reloadRig = root.getObjectByName('anim_grip') ? {
     right: root.getObjectByName('anim_hand_r'),
@@ -167,6 +169,8 @@ function softenPose(gun, dt, handWeight, spinning) {
 export function poseClip(gun, name, f, whole = true, dt = 0, handWeight = 1) {
   const a = clipAction(gun, name);
   if (!a) return false;
+  if (name.startsWith('reload') && handWeight > 0) gun.cycleBlocked = true;
+  tickDecor(gun, dt);
   for (const other of Object.values(gun.actions)) if (other && other !== a) other.weight = 0;
   restoreLoose(gun); // 지난 장면에서 회전을 상쇄한 탄창은 믹서 값으로 되돌린 뒤 다시 계산한다
   restorePose(gun);
@@ -202,8 +206,27 @@ export function poseClip(gun, name, f, whole = true, dt = 0, handWeight = 1) {
   return true;
 }
 
+// A mechanical cycle follows the existing shot counter, not an independent
+// recoil animation. Reload/cancel takes precedence and both views use this clock.
+export function poseCycle(gun, elapsed, dt = 0, whole = false, shotId) {
+  if (shotId !== undefined) {
+    if (gun.lastCycleShot !== undefined && shotId > gun.lastCycleShot) gun.cycleBlocked = false;
+    gun.lastCycleShot = shotId;
+  } else if (elapsed < gun.lastCycleTime) gun.cycleBlocked = false;
+  gun.lastCycleTime = elapsed;
+  const duration = gun.reloadRig?.grip.userData.cycleDuration;
+  if (!duration || gun.cycleBlocked || elapsed >= duration || elapsed < 0) return false;
+  return poseClip(gun, 'cycle', elapsed / duration, whole, dt, 1);
+}
+
+export function reloadSoundSpec(gun, weapon) {
+  const reload = gun?.reloadRig?.grip.userData.reloadSounds;
+  return reload ? { ...weapon, snd: { ...weapon.snd, reload } } : weapon;
+}
+
 // 무기를 다시 꺼낼 때 숨기기 전 장전 자세를 이어 쓰지 않는다.
 export function resetClipPose(gun) {
+  gun.cycleBlocked = true; gun.lastCycleTime = -Infinity;
   restorePose(gun);
   gun.poseNodes = null;
   if (!poseClip(gun, 'reload', 0, false, 0, 0)) poseClip(gun, 'reload_shell', 0, false, 0, 0);

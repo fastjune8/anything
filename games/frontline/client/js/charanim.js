@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { tpAsset, fpAsset, makeInstance, REF_SPEED } from './charassets.js';
 import { reachGrip, socketWorld, elbowPole, setWorldQuaternion, curlHand, handCurl, driveTwist } from './charik.js';
-import { poseClip, hasClip, resetClipPose } from './gunanim.js';
+import { poseClip, poseCycle, hasClip, resetClipPose } from './gunanim.js';
 import { reloadHand, reloadPole, reloadFingers, reloadContact, supportSlide, placeGun, reloadLimits, RELOAD_LIMITS } from './reloadrig.js';
 
 export const RIFLE_WEAPONS = new Set(['ar']); // 1인칭에서 팔 모델 클립이 총을 드는 무기 (지금은 기본 돌격소총만)
@@ -344,7 +344,8 @@ export class TPAnimator {
     const f = s.endF !== null ? s.endF : s.reloadF;
     const active = f !== null && hasClip(g, name);
     const handWeight = !active ? 0 : s.shell && s.endF === null && this.shellFirst ? smooth(0, 0.3, f) : 1;
-    if (!poseClip(g, active ? name : 'reload', active ? f : 0, false, this.frameDt, handWeight) && !poseClip(g, 'reload_shell', 0, false, this.frameDt, 0)) return;
+    const cycling = !active && poseCycle(g, this.fireT, this.frameDt, false, this.shots);
+    if (!cycling && !poseClip(g, active ? name : 'reload', active ? f : 0, false, this.frameDt, handWeight) && !poseClip(g, 'reload_shell', 0, false, this.frameDt, 0)) return;
     if (g.mag && !g.reloadRig?.magazineVisibility) g.mag.visible = true;
     const fwd = _v2.set(0, 0, -1).applyQuaternion(this.root.getWorldQuaternion(_q)).clone();
     this.root.updateMatrixWorld(true);

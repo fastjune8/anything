@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { modelFor, modelIdFor } from './gunmodels.js';
 import { gunSpec } from './modelrules.js';
 import { dressGun, dressGunLite, dressMaterial } from './gunmat.js';
-import { attachClips } from './gunanim.js';
+import { attachClips, resetClipPose } from './gunanim.js';
+import { attachDecor } from './gundecor.js';
 import { partModel } from './partmodels.js';
 
 // 무기 크기 (모든 총 공통 배율). 1.60 m 캐릭터에 맞춘 값 — 총 모델(.glb)·코드 모양은 그대로 두고 여기서만 줄인다.
@@ -186,6 +187,7 @@ const MAG_SCALE = { ext: 1.32, fast: 0.84 };
 // 총에 파츠를 단다 (이미 달린 것은 떼고 새로). parts = { optic, barrel, grip, mag, stock } 중 있는 것만.
 // 조준선 높이·총구 위치 등 파츠에 따라 달라지는 값(sightY, adsZ, muzzleZ, magRest)도 함께 갱신한다.
 export function setGunParts(gun, parts = {}) {
+  gun.parts = { ...parts };
   const a = gun.att, b = gun.base;
   for (const c of [...a.children]) { c.traverse(o => { if (o.geometry && !o.userData.sharedGeo) o.geometry.dispose(); }); a.remove(c); }
   gun.muzzleZ = b.muzzleZ; gun.sightY = b.sightY; gun.adsZ = b.adsZ;
@@ -193,7 +195,7 @@ export function setGunParts(gun, parts = {}) {
   for (const m of gun.irons || []) m.visible = !hasOptic; // 조준경을 달면 가늠자/가늠쇠는 접는다
   gun.opticGroup = null;
 
-  if (gun.scope) { // 저격소총: 달려 있는 스코프의 모양만 바뀐다
+  if (gun.scope && !gun.rigidParts) { // Authored hard-surface optics retain their proportions.
     gun.scope.scale.z = parts.optic === 'scope_lo' ? 0.72 : 1;
     if (parts.optic === 'scope_hi') cy(scaled(a, WEAPON_SCALE), 0.027, 0.1, 0, 0.065, -0.25, M.steel);
   } else if (hasOptic) {
@@ -215,7 +217,7 @@ export function setGunParts(gun, parts = {}) {
   if (pg) { pg.root.position.set(0, gun.grip[0], gun.grip[1]); pg.root.scale.setScalar(WEAPON_SCALE); a.add(pg.root); } // 앞 손잡이 모델: 원점 = 총열 덮개 아랫면
   else if (gun.grip && GRIP[parts.grip]) GRIP[parts.grip](scaled(a, WEAPON_SCALE), gun.grip[0] / WEAPON_SCALE, gun.grip[1] / WEAPON_SCALE);
 
-  const ms = MAG_SCALE[parts.mag] || 1;
+  const ms = gun.rigidParts ? 1 : MAG_SCALE[parts.mag] || 1;
   if (gun.mag) { // 탄창: 윗부분은 그대로 두고 아래로 길어지거나 짧아진다 (Blender 모델은 원점이 탄창 윗면이라 그냥 늘리면 된다)
     const prm = gun.mag.geometry && gun.mag.geometry.parameters;
     const h = !gun.magPivotTop && prm ? prm.height : 0;
@@ -265,7 +267,34 @@ function buildFromModel(src, modelId, withArms, parts, detail) {
   const gun = wrapGun(group, spec, parts, detail);
   gun.model = modelId; // 어떤 모델로 만들었는지 (확인·테스트용)
   gun.modelScale = WEAPON_SCALE;
+  gunInstances.set(root, gun);
   return attachClips(gun, root, root.animations, armL); // 모션 클립 (재장전 등, docs/GUN_MODELING.md 11). anim_hand_l = 왼손 목표
+}
+
+// Preserve the public gun/group identity used by FP, TP, muzzle FX and loadout.
+// A model skin replaces geometry AND its authored sockets/rig, never just skin.
+const gunInstances = new WeakMap();
+export const gunForModelRoot = root => gunInstances.get(root);
+export const captureGunVariant = gun => ({ props: { ...gun }, children: gun.group.children.filter(o=>o!==gun.flash) });
+export function createGunVariant(gun, src, model) {
+  const next = buildFromModel(src,model,!!gun.armL,gun.parts,!!gun.mats);
+  let reference;
+  gun.animRoot.traverse(o=>{if(o.isMesh&&!reference)reference=o;});
+  if(next&&reference)next.animRoot.traverse(o=>{if(o.isMesh){o.castShadow=reference.castShadow;o.receiveShadow=reference.receiveShadow;o.renderOrder=reference.renderOrder;o.layers.mask=reference.layers.mask;}});
+  return next ? captureGunVariant(next) : null;
+}
+export function activateGunVariant(gun, variant) {
+  const keep = { group:gun.group, flash:gun.flash, weaponId:gun.weaponId, skin:gun.skin }, parts=gun.parts;
+  gun.mixer?.stopAllAction();
+  for (const child of [...keep.group.children]) if (child!==keep.flash) keep.group.remove(child);
+  for (const child of variant.children) keep.group.add(child);
+  for (const key of Object.keys(gun)) delete gun[key];
+  Object.assign(gun,variant.props,keep);
+  gun.actions={}; gun.mixer=null; gun.poseNodes=null; gun.motion=null;
+  gunInstances.set(gun.animRoot,gun);
+  attachDecor(gun,gun.animRoot);
+  setGunParts(gun,parts); resetClipPose(gun);
+  if(gun.flash)gun.flash.position.set(0,gun.rigidParts?gun.barrelY:.005,gun.muzzleZ-(gun.rigidParts?0:.05));
 }
 
 // withArms: 1인칭 뷰모델용 팔 포함 여부
@@ -273,7 +302,7 @@ function buildFromModel(src, modelId, withArms, parts, detail) {
 // detail: 질감 셰이더까지 (1인칭·무기고). 다른 플레이어의 총은 false
 export function buildGun(id, withArms, parts, detail = true) {
   const src = modelFor(id);
-  if (src) { const g = buildFromModel(src, modelIdFor(id), withArms, parts, detail); if (g) return g; }
+  if (src) { const g = buildFromModel(src, modelIdFor(id), withArms, parts, detail); if (g) { g.weaponId=id; return g; } }
   const group = new THREE.Group(), body = scaled(group, WEAPON_SCALE);
   group.userData.gunRoot = true; // 총 모양은 줄인 그룹 안에
   const spec = scaleSpec((BUILD[id] || BUILD.ar)(body), WEAPON_SCALE); // 모델도 코드 모양도 없는 무기(모델을 못 불러온 새 무기)는 소총 모양으로

@@ -17,4 +17,4 @@ function boltPump(w, P, k) {
   P.rz += a * 0.22 * (1 - 0.6 * k); P.p.y -= a * 0.02 * (1 - 0.6 * k); P.rx -= a * 0.05;
 }
 const APPLY = [meleeSwing, boltPump];
-export const applyWeaponPose = (w, P, k) => { for (const f of APPLY) f(w, P, k); };
+export const applyWeaponPose = (w, P, k, authoredCycle = false) => { for (const f of APPLY) if (!(authoredCycle && f === boltPump)) f(w, P, k); };

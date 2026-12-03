@@ -15,7 +15,7 @@
     { "id": "s1_steel", "name": "강철 선봉", "rarity": "rare", "season": "s1", "colors": { "body": "#7d8894", "body2": "#59626d", "dark": "#1b1f24", "metal": "#c3ccd6", "accent": "#ff7a59", "core": "#ff7a59" } },
     { "id": "s1_abyss", "name": "심해", "rarity": "epic", "season": "s1", "pattern": { "type": "waves", "color": "#3fe0d0", "color2": "#b8fbff" }, "colors": { "body": "#0f3d52", "body2": "#0a2a3a", "dark": "#06141c", "metal": "#2c7a8c", "accent": "#52e0c4", "core": "#2af5ff" } },
     { "id": "s1_crown", "name": "왕관", "rarity": "legendary", "season": "s1", "pattern": { "type": "royal", "color": "#ffcf5a", "color2": "#ff3d7f" }, "colors": { "body": "#2b1840", "body2": "#43245e", "dark": "#120a1c", "metal": "#e8c15a", "accent": "#ffe39a", "core": "#ffd24a" } },
-    { "id": "desperado", "name": "데스페라도", "rarity": "mythic", "price": 20000, "weapon": "awm", "model": "gunskins/sr_desperado_v_1.glb", "colors": { "body": "#1b1a1c", "body2": "#4a2a18", "dark": "#141214", "metal": "#8a5524", "accent": "#ff8a5c", "core": "#ff6a45" } }
+    { "id": "desperado", "name": "데스페라도", "rarity": "mythic", "price": 20000, "weapon": "awm", "model": "guns/sr_highnoon_v_1.glb", "colors": { "body": "#1b1a1c", "body2": "#4a2a18", "dark": "#141214", "metal": "#8a5524", "accent": "#ff8a5c", "core": "#ff6a45" } }
   ],
   "paint": {
     "price": 300,

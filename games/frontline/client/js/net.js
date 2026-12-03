@@ -2,6 +2,7 @@
 import { skinName } from '/shared/shop.js';
 import { TIERS, rewardName } from '/shared/pass.js';
 import { WEAPONS } from '/shared/weapons.js';
+import { reloadSoundSpec } from './gunanim.js';
 import { HEALTH } from '/shared/sim/config.js';
 import { me, inp, game, roster, net, lobby } from './state.js';
 import { fromServer, setServerGunSkins } from './loadout.js';
@@ -168,7 +169,7 @@ function onEvent(e) {
       break;
     }
     case 'mel': { const r = remotes.get(e.id); if (r) { remoteFired(r); const a = audioAt(r.pos); swingSound(WEAPONS[r.weapon], a.att, a.pan); } break; }
-    case 'rl': { const r = remotes.get(e.id); const w = WEAPONS[e.w]; if (r && w) { const a = audioAt(r.pos); reloadSoundAll(w, w.reload, a.att, a.pan); remoteReload(r, e.w); } break; }
+    case 'rl': { const r = remotes.get(e.id); const w = WEAPONS[e.w]; if (r && w) { const a = audioAt(r.pos); reloadSoundAll(reloadSoundSpec(r.rig.guns[e.w],w), w.reload, a.att, a.pan); remoteReload(r, e.w); } break; }
     case 'sk': { const r = remotes.get(e.id); if (r) { const a = audioAt(r.pos); sfx.whoosh(a.pan); if (e.k === 'adrenaline') playFx('skill_adrenaline', r.pos); } break; }
     case 'sw': { const r = remotes.get(e.id); if (r) { r.weapon = e.w; r.reload = null; } break; }
     case 'hook': remoteHook(e.id, e.p); break;
