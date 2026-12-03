@@ -9,7 +9,7 @@ import { poolOf, pickMap } from '../../shared/maps/rotation.js';
 import { WEAPONS, calcDamage, isMelee } from '../../shared/weapons.js';
 import { packOutfit, botOutfit } from '../../shared/cosmetics.js';
 import { makeLoadout, loadoutWire, newPlayerSim, respawnSim, stepPlayer, decodeCmd } from '../../shared/sim/player.js';
-import { applyImpulse, knockDown, eyeY, hSpeed, ROPE_MOTIONS } from '../../shared/sim/movement.js';
+import { applyImpulse, knockDown, eyeY, hSpeed, snapshotVelocity, ROPE_MOTIONS } from '../../shared/sim/movement.js';
 import { castRay, castMelee } from '../../shared/sim/hitscan.js';
 import { pickDynamic, pickTeam } from '../../shared/sim/spawn.js';
 import { NOISE, quantBearing } from '../../shared/sim/noise.js';
@@ -688,8 +688,8 @@ export class Room {
     const rows = [];
     for (const P of this.players.values()) {
       if (!P.alive) continue;
-      const ps = P.ps;
-      rows.push([P.id, r3(ps.x), r3(ps.y), r3(ps.z), r3(ps.yaw), r3(ps.pitch), this.flagsOf(P), P.lo[ps.cur].wi, Math.ceil(P.hp), r3(crouchOf(ps)), r2(ps.vx), r2(ps.vy), r2(ps.vz)]);
+      const ps = P.ps, v = snapshotVelocity(ps);
+      rows.push([P.id, r3(ps.x), r3(ps.y), r3(ps.z), r3(ps.yaw), r3(ps.pitch), this.flagsOf(P), P.lo[ps.cur].wi, Math.ceil(P.hp), r3(crouchOf(ps)), r2(v.vx), r2(v.vy), r2(v.vz)]);
     }
     for (const P of this.players.values()) {
       if (P.bot) continue;

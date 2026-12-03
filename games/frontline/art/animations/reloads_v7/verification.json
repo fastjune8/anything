@@ -6,31 +6,83 @@
     "fp": "mannequin_viewmodel_v_2"
   },
   "passed": [
-    "npm test (including mannequin, animation, reload, deformation, fingers, magazine, compactreload)",
-    "eslint . (0 errors; 4 existing warnings)",
-    "node tests/animation.browser.test.mjs",
-    "node tests/browser.test.mjs (isolated run)",
+    "npm run check (eslint + all unit/asset/animation/server tests; exit 0)",
+    "npm run test:browser (animation, game, network, studio sequentially; exit 0)",
     "Blender pose and weapon comparison against runtime samples",
-    "7 weapon FP/TP/hand-detail previews"
+    "7 weapon FP/TP/hand-detail previews",
+    "Runtime pose regression against 5619c32: all 7 TP bone, weapon and sampled skin poses identical"
   ],
-  "outstanding": {
-    "netbrowser": {
-      "failures": 1,
-      "detail": "Isolated run: one remote-player jump in the calm-network phase; software-rendered browser averaged 8-9 FPS. Other network assertions passed."
+  "outstanding": {},
+  "notes": [
+    "The previous outstanding failures are fixed; browser checks passed in one sequential run.",
+    "Lint has 0 errors and 4 pre-existing unused-variable warnings.",
+    "All character/weapon assets and production mannequin reload poses are unchanged by these follow-up fixes.",
+    "Preview and Blender review use the official mannequin, not the archived HyperFPS character."
+  ],
+  "verifiedDate": "2026-12-03",
+  "resolvedFailures": [
+    {
+      "area": "studio IK",
+      "cause": "Imported local-X arm bones were aimed as local +Y, displacing the wrist/grip.",
+      "fix": "Aim imported segment axes and apply fallback forearm twist around their actual length axis. Preserve the mannequin +Y convention.",
+      "validation": "X/-X/Z/-Y rigs with rotated/translated parents retain contact; full studio browser test passes."
     },
-    "studio": {
-      "failures": 3,
-      "baselineReproduced": true,
-      "detail": [
-        "Synthetic local-X arm fixture misses the right grip (baseline also fails)",
-        "Registered sample gun sight-height expectation is stale",
-        "Akimbo fallback expectation is stale: an actual model is already registered"
-      ]
+    {
+      "area": "studio optic expectation",
+      "cause": "The test compared an equipped red-dot sight to the bare iron-sight height.",
+      "fix": "Verify base sight height and the equipped optic physical sight socket separately."
+    },
+    {
+      "area": "studio fallback expectation",
+      "cause": "The test assumed production akimbo had no model although a GLB is registered.",
+      "fix": "Explicit missing-model data is routed only to the fallback-test browser."
+    },
+    {
+      "area": "network diagnostics",
+      "cause": "Movement was judged using only end-of-frame speed and a 250ms time cap; vault snapshots reported zero physics velocity despite curve-driven motion.",
+      "fix": "Integrate reported speeds over the rendered interval, use uncapped diagnostic wall time, and publish the derivative of the vault position curve without changing physics state.",
+      "validation": "Unchanged jump thresholds; regression tests still detect real position/clock jumps; calm and loss-network browser phases both report 0 jumps."
+    }
+  ],
+  "weapons": {
+    "ar": {
+      "tp": "pass",
+      "fp": "pass"
+    },
+    "mp5": {
+      "tp": "pass",
+      "fp": "pass"
+    },
+    "m870": {
+      "tp": "pass",
+      "fp": "pass"
+    },
+    "awm": {
+      "tp": "pass",
+      "fp": "pass"
+    },
+    "revolver": {
+      "tp": "pass",
+      "fp": "pass"
+    },
+    "akimbo": {
+      "tp": "pass",
+      "fp": "pass"
+    },
+    "m249": {
+      "tp": "pass",
+      "fp": "pass"
     }
   },
-  "notes": [
-    "Concurrent full-browser checks were affected by rendering load; the general game browser check passed in an isolated run.",
-    "No network, map, input or studio behavior was changed in this integration.",
-    "Preview and Blender review use the official mannequin, not the archived HyperFPS character."
-  ]
+  "coverage": [
+    "reload phases, cancellation and recovery",
+    "move/strafe, ADS, switching",
+    "arm/shoulder skin deformation, wrist bend and forearm twist",
+    "finger articulation, magazine or shell/speedloader contact",
+    "akimbo dual focus alignment and retained rotation"
+  ],
+  "assetsSha256": {
+    "content/characters/mannequin_thirdperson_v_2.glb": "4b582a0f7697a872218cf219360eaa6e95f0cb380bce12230d08a52ff1fc721d",
+    "content/characters/mannequin_viewmodel_v_2.glb": "0db8c9df79bf33b2d1aae3b5bb523297cc8bade959eaf80d68fd4372b8b51c70"
+  }
 }

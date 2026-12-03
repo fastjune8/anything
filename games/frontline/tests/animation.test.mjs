@@ -1,7 +1,7 @@
 // 실제 GLB/Three.js 컨트롤러를 실행한다. 합성 뼈만 검사하면 클립과 IK 사이의 튐을 놓친다.
 import assert from 'node:assert/strict';
 import { THREE, TPAnimator, newCharState, buildGun, WEAPONS } from './animation-fixture.mjs';
-const { twoBoneIK } = await import('../client/js/charik.js');
+const { twoBoneIK, reachGrip } = await import('../client/js/charik.js');
 const { poseClip, resetClipPose } = await import('../client/js/gunanim.js');
 const { sightFor, defaultParts, SIGHTS } = await import('../client/js/weaponview.js');
 const dt = 1 / 60, pos = b => b.getWorldPosition(new THREE.Vector3());
@@ -86,3 +86,17 @@ for (const y of [0, 0.2, 0.8]) {
   if (y === 0.8) assert.equal(reached, false);
 }
 console.log('✓ dual focus sight, stable held poses, IK singularities');
+
+// Studio accepts imported armatures whose segment length is not local +Y.
+// A correct wrist orientation must not hide a displaced hand origin.
+for (const axis of [[1,0,0],[-1,0,0],[0,0,1],[0,-1,0]]) {
+  const root=new THREE.Group(), upper=new THREE.Bone(), lower=new THREE.Bone(), hand=new THREE.Bone(), grip=new THREE.Bone();
+  root.position.set(.2,.9,-.1);root.rotation.set(.1,.4,-.1);root.add(upper);upper.add(lower);lower.add(hand);hand.add(grip);
+  lower.position.fromArray(axis).multiplyScalar(.27);hand.position.fromArray(axis).multiplyScalar(.25);grip.position.set(.08,-.02,0);
+  const bones=new Map([['RightUpperArm',upper],['RightForeArm',lower],['RightHand',hand],['RightHandGrip',grip]]);
+  root.updateMatrixWorld(true);
+  const target=new THREE.Vector3(.05,1,.28), world=new THREE.Matrix4().compose(target,new THREE.Quaternion().setFromEuler(new THREE.Euler(.1,2.8,.2)),new THREE.Vector3(1,1,1));
+  reachGrip('Right',bones,'RightHandGrip',world,new THREE.Vector3(-.3,.6,.2));
+  assert(pos(grip).distanceTo(target)<.002,`imported ${axis} arm misses its grip`);
+}
+console.log('✓ imported X/Z/reversed-axis studio rigs retain hand contact');

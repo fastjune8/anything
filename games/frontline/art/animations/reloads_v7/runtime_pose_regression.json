@@ -1,0 +1,45 @@
+{
+  "characters": {
+    "tp": "mannequin_thirdperson_v_2",
+    "fp": "mannequin_viewmodel_v_2"
+  },
+  "referenceCommit": "5619c32ccb82aaec620002ef3899b4a1394066ac",
+  "comparisons": [
+    {
+      "weapon": "ar",
+      "frames": 30,
+      "maxNumericDifference": 0
+    },
+    {
+      "weapon": "mp5",
+      "frames": 25,
+      "maxNumericDifference": 0
+    },
+    {
+      "weapon": "m870",
+      "frames": 30,
+      "maxNumericDifference": 0
+    },
+    {
+      "weapon": "awm",
+      "frames": 43,
+      "maxNumericDifference": 0
+    },
+    {
+      "weapon": "revolver",
+      "frames": 28,
+      "maxNumericDifference": 0
+    },
+    {
+      "weapon": "akimbo",
+      "frames": 27,
+      "maxNumericDifference": 0
+    },
+    {
+      "weapon": "m249",
+      "frames": 64,
+      "maxNumericDifference": 0
+    }
+  ],
+  "result": "All production TP bone, weapon, and sampled skin poses preserved; imported-axis IK correction does not change mannequin playback."
+}
