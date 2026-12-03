@@ -128,7 +128,7 @@ games/frontline/
 | 랙 보정 한도·보간 지연 | `shared/sim/config.js` 의 `MAX_REWIND_TICKS`·`INTERP_TICKS` |
 | 봇 실력·행동 | `server/bots/brain.js` (`STYLE`, `skill`) |
 | 경험치·레벨 곡선 | `server/lobby/accounts.js` |
-| 상점 상품·가격·시작 코인 | `content/shop.json` (진열·코인 지급 규칙은 `shared/shop.js`) |
+| 상점 상품·가격·시작 코인·무기 도색 색 목록 | `content/shop.json` (진열·도색 만들기·코인 지급 규칙은 `shared/shop.js`) |
 | 배틀패스 시즌 기간·단계·보상·프리미엄 값 | `content/pass.json` (규칙은 `shared/pass.js`) |
 | 파티 인원·커스텀 방 옵션 | `server/lobby/hub.js` |
 | HUD·킬피드·결과 화면 | `client/js/hud.js`, 모양은 `client/css/style.css` 아래 "새 화면" |

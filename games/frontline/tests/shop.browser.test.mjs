@@ -46,6 +46,16 @@ try {
   check(await page.locator('#shopCards .scard').count() === 1, '내 스킨: 산 것만');
   await sleep(800);
   if (shots) await page.screenshot({ path: `${shots}/shop-mine.png` });
+  await page.click('#shopTabs [data-tab="paint"]');
+  check(await page.locator('#shopGuns button').count() === 9 && await page.locator('#shopCards .scard').count() === 12, '무기 도색: 무기 9종, 무기마다 12색');
+  await page.click('#shopGuns [data-gun="kunai"]');
+  await page.click('#shopCards .scard[data-skin="paint_kunai_coral"] .look');
+  await sleep(1200);
+  if (shots) await page.screenshot({ path: `${shots}/paint-kunai.png` });
+  await page.click('#shopGuns [data-gun="mp5"]');
+  check((await page.textContent('#featKind')).includes('호넷 SMG 전용'), '고른 무기의 도색을 미리 본다');
+  await sleep(1200);
+  if (shots) await page.screenshot({ path: `${shots}/paint-mp5.png` });
   await page.click('#nav [data-pg="locker"]');
   check(await page.isVisible(`#skinRow .sw.on[data-skin="${cheap.id}"]`), '보관함: 산 스킨이 고르기 목록에 있고 장착돼 있다');
   await sleep(1500);

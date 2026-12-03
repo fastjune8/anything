@@ -11,7 +11,7 @@ import { weaponArt, skinColors } from './lobbyart.js';
 import { createGunView } from './lobbyview.js';
 import { renderShop, openShop } from './lobbyshop.js';
 import { renderPass, openPass } from './lobbypass.js';
-import { FREE_SKINS, SHOP_SKINS, DEFAULT_SKIN, skinName, ownsSkin } from '/shared/shop.js';
+import { FREE_SKINS, SHOP_SKINS, DEFAULT_SKIN, skinName, ownsSkin, fitsWeapon } from '/shared/shop.js';
 import { createCharStage } from './lobbychar.js';
 import { $, esc, MODE_CFG, setMode } from './util.js';
 import { setDisplay } from './dom.js';
@@ -86,8 +86,8 @@ function setPlayTab(t) {
 
 // ───── 출전 무기 · 스킬 · 총기 스킨 (매치 시작 전에 고른다) ─────
 const skinOf = id => { const k = gunSkin.choice[id]; return k && (FREE_SKINS.includes(k) || SHOP_SKINS.has(k)) ? k : DEFAULT_SKIN; };
-// 고를 수 있는 스킨: 기본 프리셋 + 산 것
-const mySkins = () => [...FREE_SKINS, ...[...SHOP_SKINS.keys()].filter(id => ownsSkin(lobby.me && lobby.me.owned, id))];
+// 이 무기에 고를 수 있는 스킨: 기본 프리셋 + 산 것 (도색은 그 무기 것만)
+const mySkins = weaponId => [...FREE_SKINS, ...[...SHOP_SKINS.keys()].filter(id => ownsSkin(lobby.me && lobby.me.owned, id) && fitsWeapon(id, weaponId))];
 const statRows = w => {
   const clamp = v => `${Math.round(Math.max(0, Math.min(1, v)) * 100)}%`;
   return [
@@ -112,8 +112,8 @@ function renderStage() {
   if (view3d && gunView) { try { gunView.show(w.id, skin); ok = true; } catch (e) { console.warn('3D 미리보기 실패', e); view3d = false; } }
   $('stage').classList.toggle('fallback', !ok);
   $('wArt').innerHTML = ok ? '' : weaponArt(w.id, c);
-  const row = $('skinRow'); row.replaceChildren();
-  for (const name of mySkins()) {
+  const row = $('skinRow'), rowTop = row.scrollTop; row.replaceChildren();
+  for (const name of mySkins(w.id)) {
     const k = skinColors(name);
     const b = el('button', `sw${name === skin ? ' on' : ''}`, `<i style="background:conic-gradient(${k.body} 0 34%, ${k.accent} 34% 67%, ${k.dark} 67% 100%)"></i>${esc(skinName(name))}`);
     b.type = 'button'; b.dataset.skin = name; b.setAttribute('aria-pressed', String(name === skin));
@@ -122,6 +122,7 @@ function renderStage() {
   }
   const more = el('button', 'sw more', '+ 상점');
   more.type = 'button'; more.onclick = () => setPage('shop'); row.append(more);
+  row.scrollTop = rowTop;
 }
 function renderLoadout() {
   for (const b of document.querySelectorAll('.kt')) b.classList.toggle('on', b.dataset.lt === 'outfit' ? kitTab === 'outfit' : kitTab === 'loadout' && Number(b.dataset.slot) === activeSlot);

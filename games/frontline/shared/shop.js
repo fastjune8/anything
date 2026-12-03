@@ -1,21 +1,35 @@
 // 상점 규칙. 서버와 클라이언트 공용. 상품·값은 content/shop.json
 //  - 코인은 경기로만 번다 (현금 결제 없음). 지금 파는 것은 총기 스킨(색 칸별 색)뿐 — 판정·이동에 아무 영향이 없다
-//  - 산 스킨은 계정 것: 어느 무기에나 입힐 수 있다. freeSkins(색은 client/js/modelrules.js SKINS)는 누구나 쓴다
+//  - 산 스킨은 계정 것: 어느 무기에나 입힐 수 있다. 단 "도색"(content/shop.json paint)은 그 무기 전용이고 항상 판다
+// freeSkins(색은 client/js/modelrules.js SKINS)는 누구나 쓴다
 //  - season 이 붙은 스킨은 배틀패스 보상 전용 (shared/pass.js): 값이 없고 상점에 진열하지 않는다
 //  - 진열: 날짜로 정해지는 "오늘의 추천" 1개 + 목록. 매일 한국 시간 오전 9시(= UTC 0시)에 바뀐다
 import data from '../content/shop.json' with { type: 'json' };
+import { WEAPONS } from './weapons.js';
 
 export const RARITY = { rare: { name: '희귀', color: '#8fb8ff' }, epic: { name: '영웅', color: '#d4adff' }, legendary: { name: '전설', color: '#ffd24a' } };
 export const START_COINS = data.startCoins;
 export const FREE_SKINS = data.freeSkins;
 export const DEFAULT_SKIN = data.freeSkins[0]; // 모델 원래 색
-export const SHOP_SKINS = new Map(data.skins.map(s => [s.id, s]));
+// 색만 다른 어둡기: k 배 밝기
+const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+// 도색 = 무기마다 색 목록을 하나씩 (무기가 늘면 저절로 생긴다). 색 칸은 총 모델과 같다: body · body2 · dark · metal · accent · core
+function paintOf(w, c) {
+  // 코드로 만든 총(모델 없음: 쿠나이)은 칸이 metal · dark 뿐이라 주 색을 금속에 칠한다
+  const colors = { body: c.body, body2: shade(c.body, 0.72), dark: c.dark, metal: w.model ? c.metal : c.body, accent: c.accent, core: c.accent };
+  return { id: `paint_${w.id}_${c.id}`, name: c.name, rarity: 'rare', price: data.paint.price, weapon: w.id, colors };
+}
+const ALL = [...data.skins, ...WEAPONS.flatMap(w => data.paint.colors.map(c => paintOf(w, c)))];
+export const SHOP_SKINS = new Map(ALL.map(s => [s.id, s]));
+export const paintsFor = weaponId => ALL.filter(s => s.weapon === weaponId);
+// 이 무기에 입힐 수 있는 스킨인가 (도색은 그 무기 전용)
+export const fitsWeapon = (key, weaponId) => !SHOP_SKINS.get(key)?.weapon || SHOP_SKINS.get(key).weapon === weaponId;
 
 {
   const errors = [];
   if (!Number.isInteger(START_COINS) || START_COINS < 0) errors.push('startCoins 는 0 이상의 정수');
-  if (SHOP_SKINS.size !== data.skins.length) errors.push('스킨 id 가 겹칩니다');
-  for (const s of data.skins) {
+  if (SHOP_SKINS.size !== ALL.length) errors.push('스킨 id 가 겹칩니다');
+  for (const s of ALL) {
     if (!/^[a-z0-9_]+$/.test(s.id) || FREE_SKINS.includes(s.id)) errors.push(`${s.id}: id 는 영문 소문자·숫자`);
     if (!s.name || !Object.hasOwn(RARITY, s.rarity) || (!s.season && (!Number.isInteger(s.price) || s.price <= 0))) errors.push(`${s.id}: name · rarity · price 확인`);
     if (!s.colors || Object.values(s.colors).some(c => !/^#[0-9a-f]{6}$/i.test(c))) errors.push(`${s.id}: colors 는 '#rrggbb'`);
@@ -32,7 +46,7 @@ export function sanitizeGunSkins(raw, owned, weaponIds) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   for (const id of weaponIds) {
     const key = Object.hasOwn(raw, id) ? raw[id] : null;
-    if (typeof key === 'string' && key !== DEFAULT_SKIN && ownsSkin(owned, key)) out[id] = key;
+    if (typeof key === 'string' && key !== DEFAULT_SKIN && ownsSkin(owned, key) && fitsWeapon(key, id)) out[id] = key;
   }
   return out;
 }
@@ -42,7 +56,7 @@ const DAY_MS = 86400000;
 export const shopDay = now => Math.floor(now / DAY_MS);
 export const shopEndsIn = now => (shopDay(now) + 1) * DAY_MS - now;
 export function dailyOffer(day) {
-  const ids = [...SHOP_SKINS.values()].filter(s => !s.season).map(s => s.id);
+  const ids = [...SHOP_SKINS.values()].filter(s => !s.season && !s.weapon).map(s => s.id);
   let seed = (Math.imul(day | 0, 2654435761) ^ 0x5f356495) >>> 0;
   const next = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }

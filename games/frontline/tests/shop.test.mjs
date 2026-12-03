@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { check, failed, startServer, connect, sleep } from './helpers.mjs';
-import { SHOP_SKINS, FREE_SKINS, START_COINS, dailyOffer, shopDay, shopEndsIn, matchCoins, sanitizeGunSkins } from '../shared/shop.js';
+import { SHOP_SKINS, FREE_SKINS, START_COINS, dailyOffer, paintsFor, shopDay, shopEndsIn, matchCoins, sanitizeGunSkins } from '../shared/shop.js';
 import { SKINS } from '../client/js/modelrules.js';
+import { WEAPONS } from '../shared/weapons.js';
 
 console.log('[상점 규칙]');
 check(JSON.stringify(FREE_SKINS) === JSON.stringify(Object.keys(SKINS)), '무료 스킨 = 총 모델의 기본 프리셋 (원래 쓰던 스킨은 계속 무료)');
@@ -12,6 +13,10 @@ const a = dailyOffer(100), b = dailyOffer(100);
 check(JSON.stringify(a) === JSON.stringify(b) && new Set([a.featured, ...a.list]).size === a.list.length + 1, '같은 날은 같은 진열, 겹치는 상품 없음');
 check(Array.from({ length: 400 }, (_, d) => dailyOffer(d)).every(o => [o.featured, ...o.list].some(id => SHOP_SKINS.get(id).price <= START_COINS)), '어느 날이든 시작 코인으로 살 수 있는 상품이 있다');
 check(shopDay(Date.UTC(2026, 0, 1, 23, 59)) !== shopDay(Date.UTC(2026, 0, 2, 0, 0)) && shopEndsIn(Date.UTC(2026, 0, 2)) === 86400000, '한국 시간 오전 9시(UTC 0시)에 바뀐다');
+check(WEAPONS.every(w => paintsFor(w.id).length >= 12) && new Set(WEAPONS.flatMap(w => paintsFor(w.id).map(s => s.id))).size === WEAPONS.length * 12, `모든 무기에 도색 12종 (총 ${WEAPONS.length * 12}개)`);
+check(Array.from({ length: 100 }, (_, d) => dailyOffer(d)).every(o => [o.featured, ...o.list].every(id => !SHOP_SKINS.get(id).weapon)), '도색은 오늘의 진열에 섞이지 않는다');
+const arPaint = paintsFor('ar')[0].id;
+check(JSON.stringify(sanitizeGunSkins({ ar: arPaint, mp5: arPaint }, [arPaint], ['ar', 'mp5'])) === JSON.stringify({ ar: arPaint }), '도색은 그 무기에만 입힌다');
 const r = { sec: 600, kills: 10, assists: 3, caps: 2, result: 'win' };
 check(matchCoins(r) === 40 + 60 + 60 + 9 + 20 + 80 && matchCoins({ ...r, sec: 59 }) === 0 && matchCoins({ ...r, kills: 999 }) === 400, '경기 코인: 1분 미만 0, 한 판 최대 400');
 check(JSON.stringify(sanitizeGunSkins({ ar: 'aurora', mp5: '사막', awm: 'lava', nope: '사막', m870: '기본', m249: '__proto__' }, ['lava'], ['ar', 'mp5', 'awm', 'm870', 'm249'])) === JSON.stringify({ mp5: '사막', awm: 'lava' }), '갖지 않은 스킨·모르는 값은 뺀다');
@@ -56,6 +61,14 @@ try {
   B.send({ t: 'qm', mode: 'ffa' });
   const wb = await B.waitFor('welcome');
   check(w && wb && wb.players.find(x => x.id === w.id).gs.ar === cheap.id, '경기에서 다른 사람에게도 스킨이 전달된다');
+
+  const C = await connect(S.port, '도색').ready(), paint = paintsFor('mp5')[3];
+  C.send({ t: 'buy', id: paint.id });
+  await C.waitFor('bought', m => m.id === paint.id);
+  check(C.all('profile').pop().me.coins === START_COINS - paint.price, '도색은 진열과 상관없이 살 수 있다');
+  C.send({ t: 'lo', skins: { mp5: paint.id, ar: paint.id } });
+  const worn = (await C.waitFor('lo', m => m.skins)).skins;
+  check(worn.mp5 === paint.id && !worn.ar, '서버도 다른 무기에는 입혀 주지 않는다');
 
   console.log('[재시작 후 유지]');
   await sleep(2200); S.stop(); await sleep(300);

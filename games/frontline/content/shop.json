@@ -15,5 +15,22 @@
     { "id": "s1_steel", "name": "강철 선봉", "rarity": "rare", "season": "s1", "colors": { "body": "#7d8894", "body2": "#59626d", "dark": "#1b1f24", "metal": "#c3ccd6", "accent": "#ff7a59", "core": "#ff7a59" } },
     { "id": "s1_abyss", "name": "심해", "rarity": "epic", "season": "s1", "colors": { "body": "#0f3d52", "body2": "#0a2a3a", "dark": "#06141c", "metal": "#2c7a8c", "accent": "#52e0c4", "core": "#2af5ff" } },
     { "id": "s1_crown", "name": "왕관", "rarity": "legendary", "season": "s1", "colors": { "body": "#2b1840", "body2": "#43245e", "dark": "#120a1c", "metal": "#e8c15a", "accent": "#ffe39a", "core": "#ffd24a" } }
-  ]
+  ],
+  "paint": {
+    "price": 300,
+    "colors": [
+      { "id": "coral", "name": "산호", "body": "#ff7a63", "accent": "#ffe0d2", "metal": "#d9a79a", "dark": "#3a2220" },
+      { "id": "tangerine", "name": "탠저린", "body": "#ff8c1a", "accent": "#fff1c9", "metal": "#c98a4a", "dark": "#33210f" },
+      { "id": "lemon", "name": "레몬", "body": "#ffd92e", "accent": "#2b2b2b", "metal": "#d8c368", "dark": "#2e2a14" },
+      { "id": "lime", "name": "라임", "body": "#9be03a", "accent": "#f1ffd6", "metal": "#7f9a5c", "dark": "#1e2a12" },
+      { "id": "mint", "name": "민트", "body": "#6fe3b8", "accent": "#ffffff", "metal": "#8fbcae", "dark": "#16312a" },
+      { "id": "teal", "name": "청록", "body": "#138c93", "accent": "#8ff5ee", "metal": "#5f9a9e", "dark": "#0b2426" },
+      { "id": "cobalt", "name": "코발트", "body": "#2455d6", "accent": "#8fd0ff", "metal": "#7a8fc4", "dark": "#10172e" },
+      { "id": "lilac", "name": "라일락", "body": "#b79cf0", "accent": "#fff0ff", "metal": "#a99cc4", "dark": "#2a2240" },
+      { "id": "wine", "name": "와인", "body": "#7d1f4a", "accent": "#ff9ec0", "metal": "#a06a80", "dark": "#220c17" },
+      { "id": "rosegold", "name": "장미금", "body": "#e8b0a0", "accent": "#fff3ec", "metal": "#e0a890", "dark": "#4a302a" },
+      { "id": "ivory", "name": "아이보리", "body": "#efe8d6", "accent": "#b08d57", "metal": "#c2b8a0", "dark": "#4a4438" },
+      { "id": "graphite", "name": "그래파이트", "body": "#3b3f45", "accent": "#ff4d4d", "metal": "#8c929b", "dark": "#141619" }
+    ]
+  }
 }
