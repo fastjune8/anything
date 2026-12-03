@@ -1,0 +1,75 @@
+Arcade mannequin v6 — Blender 작업 안내
+
+권장 원본: mannequin_arcade_v6.blend
+교환용 모델: mannequin_arcade_v6.glb / mannequin_arcade_arms_v6.glb
+
+v6 왼손 그립 조정
+- 소총: 손바닥을 총열 덮개 아래에 맞추고 네 손가락과 엄지가 양쪽 면을 감싸도록 조정.
+- 기관단총: 더 짧고 작은 총몸에 맞춰 왼손 위치와 엄지 관절을 별도로 조정.
+- 준비/조준/반동/지지 손 분리·복귀의 1인칭·전신 액션 10개에 반영.
+- 왼손 손가락의 개별 FK 관절과 Grip/Curl 컨트롤을 함께 사용합니다.
+- 1인칭 소총 자세에서는 왼팔이 닿도록 어깨 위치를 앞쪽으로 2.5cm 조정.
+
+v5에서 반영한 견착 조정
+- 전신 소총·기관단총의 무기 높이를 5.5cm 낮추고 개머리판이 어깨 앞쪽에 맞도록 전후 위치를 조정.
+- 오른쪽 어깨 1cm, 왼쪽 어깨 3mm 낮춤.
+- 준비/조준/반동/지지 손 복귀에 해당 위치를 반영.
+
+모델 및 리그 구성
+- 눈·눈썹·코·입·귀가 없는 둥근 머리.
+- 어깨부터 손목까지 팔 메시를 관절을 따라 이어지는 링 구조로 재제작.
+- 쇄골 → 독립 어깨 관절 → 상완 → 팔꿈치 → 손목 구조. 견갑골, 삼각근, 상완 트위스트, 팔꿈치 볼륨 보조 관절 포함.
+- 어깨의 방향 변화와 상완의 축 회전을 분리해 쥐어짜이는 변형을 완화.
+- 전신 장면에 겹쳐 표시되던 1인칭 팔을 분리.
+- 전신 견착/준비 자세의 팔꿈치, 어깨 위치, 발 간격, 골반과 몸통 방향 조정.
+- 양쪽 팔을 자연스럽게 내린 확인용 포즈 추가.
+
+장면
+FPS_Workspace: 전신 + 실제 저장소 무기 모델. FPS_Rig를 편집합니다.
+FPS_FirstPerson: 독립 1인칭 팔 + 카메라 + 무기. FPS_ViewRig를 편집합니다.
+Repository_Weapon_Library: 저장소에서 가져온 무기 8종의 원본 모델.
+Original_Scene_Preserved: 초기 장면 보존본.
+
+조작 패널
+현재 실행 중인 Blender에는 FPS Rig 패널이 등록되어 있습니다.
+파일을 다시 연 뒤 패널이 없으면 Text Editor에서 Arcade_FPS_Rig_Tools_v6.py를 선택하고 Run Script를 누르세요.
+3D View에서 N → FPS Rig를 엽니다. 패널 없이도 리그, 제약, 드라이버와 액션은 작동합니다.
+프리셋 버튼은 원본 액션을 복사해서 ANIM_ 액션을 만듭니다.
+
+주요 컨트롤
+Shoulder R/L: CTRL_shoulder_socket.R/L — 실제 어깨의 위치와 회전.
+Stock pivot: CTRL_shoulder — 무기 개머리판 쪽 회전 중심.
+Weapon: CTRL_weapon — 무기 전체 위치/방향.
+Recoil: CTRL_recoil — 무기 반동.
+CTRL_hand_ik.R/L: 손 IK. CTRL_elbow_pole.R/L: 팔꿈치 방향.
+CTRL_foot_ik.R/L, CTRL_knee_pole.R/L: 발 IK와 무릎 방향.
+CTRL_root: 전체 캐릭터 이동. pelvis/spine/chest: 몸통 자세.
+
+손 조작
+Grip: 중지·약지·소지 중심의 쥐기. Index/Trigger와 Thumb는 별도로 조절합니다.
+Release는 현재 위치를 유지하면서 손을 무기에서 분리합니다.
+Match Grip 후 Attach를 누르면 그립에 다시 붙일 수 있습니다.
+Auto Key가 켜져 있으면 공간 전환 버튼이 키를 기록합니다.
+
+무기 프로필
+-1 숨김 / 0 Lancer AR / 1 Talon 권총 / 2 Fang 근접 / 3 Hornet SMG / 4 Viper 리볼버.
+무기 프로필과 손 위치가 함께 들어 있는 프리셋을 사용하세요.
+SOCKET_weapon, SOCKET_muzzle, SOCKET_sight는 선택한 프로필과 연결되어 있습니다.
+실제 무기의 socket_hand_r/l, socket_ads, socket_muzzle도 각 무기 계층 안에 남겨 두었습니다.
+
+액션 (FPS_는 전신, FP_는 독립 1인칭)
+00_TPose / 01_Rifle_Ready / 02_Pistol_Ready / 03_Melee_Ready / 04_Rifle_ADS
+05_SMG_Ready / 06_Revolver_Ready / 07_Arms_Lowered
+10_Control_Check: 96프레임. 준비 → 조준 → 반동 → 지지 손 분리/복귀 → 준비.
+11_Pistol_Check: 64프레임. 권총 올리기/반동/복귀.
+12_Melee_Check: 56프레임. 짧은 휘두르기/복귀.
+13_SMG_Check: 72프레임. 조준/짧은 연속 반동/복귀.
+14_Revolver_Check: 64프레임. 권총보다 큰 반동과 복귀.
+24fps. 프리셋 8개와 모션 5개가 각 리그에 들어 있습니다.
+
+파일 범위
+.blend에는 편집용 컨트롤과 실제 무기 모델이 포함되어 있습니다.
+각 GLB에는 캐릭터 메시, 변형용 관절, 5개 모션이 들어 있습니다. 무기는 .blend에서 확인하세요.
+Blender 파일이 최종 편집 기준입니다. GLB는 표준 스키닝으로 교환하므로 Blender의 볼륨 보존 변형과 관절 외형이 조금 다를 수 있습니다.
+게임에 넣을 때는 프로젝트의 스켈레톤 이름과 스케일에 맞춰 리타깃하세요.
+검사 수치는 Arcade_v6_검증결과.json을 참고하세요.

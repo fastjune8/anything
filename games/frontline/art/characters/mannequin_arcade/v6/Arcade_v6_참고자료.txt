@@ -1,0 +1,23 @@
+참고 자료와 무기 원본
+
+사용자 제공 원본 이미지: 흰 캡·빨간 후드 캐릭터의 비율 참고. 옷과 얼굴 특징은 구현하지 않음.
+Nintendo 공식 Splatoon 시각 자료: 둥근 비율과 단순한 실루엣 참고.
+https://www.nintendo.com/kr/software/feature/splatoon/index.html
+https://www.nintendo.com/us/store/products/splatoon-3-switch/
+
+사용자 지정 GitHub 저장소
+https://github.com/fastjune8/anything/tree/main
+https://github.com/fastjune8/anything/tree/codex/level-design-v2-refresh
+https://github.com/fastjune8/anything/tree/map/level-design-v2
+
+확인한 브랜치 커밋
+codex/level-design-v2-refresh: 891e11d0d106e93c1a7048b4a4ff1b2eada0ab50
+map/level-design-v2: 611121a6290ce3831ba6d010764bb632b6490845
+두 브랜치의 새 무기 8종은 동일한 blob SHA였다.
+
+가져온 실제 GLB: games/frontline/content/guns/
+ar_lancer_v_7, smg_hornet_v_5, pt_talon_v_6, pt_viper_v_8,
+knife_fang_v_2, sg_ram_v_4, sr_longbow_v_2, lmg_buffalo_v_2.
+처음 5종은 전신/1인칭 리그의 프로필에 연결했고, 나머지 3종은 원본 무기 라이브러리에 보관했다.
+캐릭터 크기에 맞춘 표시 배율: Lancer .68, Hornet .72, Talon 1.05, Viper 1.15, Fang 1.0.
+저장소의 그립/조준/총구 소켓 좌표를 사용했다.

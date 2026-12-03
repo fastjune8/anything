@@ -1,0 +1,40 @@
+{
+  "mannequin_arcade_v6.glb": {
+    "bytes": 1212064,
+    "meshes": 1,
+    "skins": 1,
+    "joints": 68,
+    "clips": [
+      "FPS_10_Control_Check",
+      "FPS_11_Pistol_Check",
+      "FPS_12_Melee_Check",
+      "FPS_13_SMG_Check",
+      "FPS_14_Revolver_Check"
+    ],
+    "left_joint_rotation_change_degrees": {
+      "hand.L": 40.652,
+      "index.01.L": 20.837,
+      "thumb.01.L": 46.234,
+      "thumb.02.L": 12.483
+    }
+  },
+  "mannequin_arcade_arms_v6.glb": {
+    "bytes": 571568,
+    "meshes": 1,
+    "skins": 1,
+    "joints": 68,
+    "clips": [
+      "FP_10_Control_Check",
+      "FP_11_Pistol_Check",
+      "FP_12_Melee_Check",
+      "FP_13_SMG_Check",
+      "FP_14_Revolver_Check"
+    ],
+    "left_joint_rotation_change_degrees": {
+      "hand.L": 44.114,
+      "index.01.L": 20.837,
+      "thumb.01.L": 46.234,
+      "thumb.02.L": 12.483
+    }
+  }
+}

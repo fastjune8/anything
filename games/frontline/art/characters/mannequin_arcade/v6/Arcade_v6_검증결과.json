@@ -1,0 +1,77 @@
+{
+  "scope": "Left support hand: ten AR/SMG actions, including independent first-person arm placement",
+  "actions": {
+    "FPS_01_Rifle_Ready": {
+      "max_left_hand_ik_error_m": 3.904587637479478e-06,
+      "at_frame": 1,
+      "release_regrip_jump_m": 0.0,
+      "maximum_wrist_step_m": 0.0,
+      "weapon_matrix_delta": 0.0
+    },
+    "FPS_04_Rifle_ADS": {
+      "max_left_hand_ik_error_m": 6.163409207182278e-06,
+      "at_frame": 1,
+      "release_regrip_jump_m": 0.0,
+      "maximum_wrist_step_m": 0.0,
+      "weapon_matrix_delta": 0.0
+    },
+    "FPS_05_SMG_Ready": {
+      "max_left_hand_ik_error_m": 1.6006720610046757e-05,
+      "at_frame": 1,
+      "release_regrip_jump_m": 0.0,
+      "maximum_wrist_step_m": 0.0,
+      "weapon_matrix_delta": 0.0
+    },
+    "FPS_10_Control_Check": {
+      "max_left_hand_ik_error_m": 3.3357110539862805e-05,
+      "at_frame": 58,
+      "release_regrip_jump_m": 2.980232238769531e-07,
+      "maximum_wrist_step_m": 0.0209998459973748,
+      "weapon_matrix_delta": 0.0
+    },
+    "FPS_13_SMG_Check": {
+      "max_left_hand_ik_error_m": 2.5159101540494025e-05,
+      "at_frame": 56,
+      "release_regrip_jump_m": 0.0,
+      "maximum_wrist_step_m": 0.024686744641924697,
+      "weapon_matrix_delta": 0.0
+    },
+    "FP_01_Rifle_Ready": {
+      "max_left_hand_ik_error_m": 4.208100848829847e-06,
+      "at_frame": 1,
+      "release_regrip_jump_m": 0.0,
+      "maximum_wrist_step_m": 0.0,
+      "weapon_matrix_delta": 0.0
+    },
+    "FP_04_Rifle_ADS": {
+      "max_left_hand_ik_error_m": 1.9993255085182214e-06,
+      "at_frame": 1,
+      "release_regrip_jump_m": 0.0,
+      "maximum_wrist_step_m": 0.0,
+      "weapon_matrix_delta": 0.0
+    },
+    "FP_05_SMG_Ready": {
+      "max_left_hand_ik_error_m": 8.766747117003618e-06,
+      "at_frame": 1,
+      "release_regrip_jump_m": 0.0,
+      "maximum_wrist_step_m": 0.0,
+      "weapon_matrix_delta": 0.0
+    },
+    "FP_10_Control_Check": {
+      "max_left_hand_ik_error_m": 3.128501542920964e-05,
+      "at_frame": 58,
+      "release_regrip_jump_m": 1.228781230931777e-07,
+      "maximum_wrist_step_m": 0.019089533063846937,
+      "weapon_matrix_delta": 0.0
+    },
+    "FP_13_SMG_Check": {
+      "max_left_hand_ik_error_m": 1.576520319310681e-05,
+      "at_frame": 57,
+      "release_regrip_jump_m": 0.0,
+      "maximum_wrist_step_m": 0.02249548855127014,
+      "weapon_matrix_delta": 0.0
+    }
+  },
+  "FPS_Rig_invalid_drivers": [],
+  "FPS_ViewRig_invalid_drivers": []
+}

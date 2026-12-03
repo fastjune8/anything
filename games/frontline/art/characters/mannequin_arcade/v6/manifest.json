@@ -1,0 +1,83 @@
+{
+  "version": "v6",
+  "files": [
+    {
+      "file": "Arcade_FPS_Rig_Tools_v6.py",
+      "bytes": 6725,
+      "sha256": "4a416416f2e7764bf0741d0672dbc8c58d9011ee0a8ef377585b2b4b555d55f6",
+      "git_blob_sha": "b11daaa8f7986e05bfbf89d96c0979cc8bedff37"
+    },
+    {
+      "file": "Arcade_v6_GLB검증.json",
+      "bytes": 863,
+      "sha256": "87b15adf1164f5750410fdf41dc014a5d3fdebf57252abab57ba27cecd736e86",
+      "git_blob_sha": "bf86d52aac47957bbbf33efb2d519a10a3ef745c"
+    },
+    {
+      "file": "Arcade_v6_검증결과.json",
+      "bytes": 2459,
+      "sha256": "960c5e1447911d47e8f601474ccc99b519dc73738679fa51653df1f7e448bd03",
+      "git_blob_sha": "01c54bdc3dc8f79ccd24b864099d7f880dcb9c32"
+    },
+    {
+      "file": "Arcade_v6_사용안내.txt",
+      "bytes": 4762,
+      "sha256": "8448bd8b02b373235ac206bc3f3177d5b4a59f3aac73f53974f9fe86146fa9f6",
+      "git_blob_sha": "4daf95e23bd1ee0e6e636fd2d59167fe71125f59"
+    },
+    {
+      "file": "Arcade_v6_참고자료.txt",
+      "bytes": 1288,
+      "sha256": "e6dbabe330de8043ab5b2ac9ebb5213c32c4e671a96437e6e7bd812d866646b2",
+      "git_blob_sha": "b84141f2ba49058164c10b67bb4527eabcb84010"
+    },
+    {
+      "file": "README.md",
+      "bytes": 2024,
+      "sha256": "048bf085e3f52f3d6249c0f6dc965b1f1f97e37e1d8a4d9d63f9c09932a4d50b",
+      "git_blob_sha": "c01997489a6aefc621b1da347f4671913632cee1"
+    },
+    {
+      "file": "arcade_v6_left_grip_comparison.png",
+      "bytes": 823609,
+      "sha256": "6803a01a1f0ea4d13c971ee8704615038bdf841089d6fc023eaa3499eb2a30e6",
+      "git_blob_sha": "4180e5c1a4d15aa0d9a47ddf3b2251de1827f250"
+    },
+    {
+      "file": "arcade_v6_left_thumb.png",
+      "bytes": 735037,
+      "sha256": "c01bbeef427a442e88364cad6ed2cd130c0d9319323f8c3cb50241c33d85a12f",
+      "git_blob_sha": "aea62a47331c6ef2b5ee01f9515f06f4ea4fef2e"
+    },
+    {
+      "file": "arcade_v6_motion.gif",
+      "bytes": 3291677,
+      "sha256": "4579b1f48b270ad5d6b790424f2ea1fc49edf13f1b3bec6f66feea34304ae8e9",
+      "git_blob_sha": "2443f350f42e1f1d2244b2ac7c4c95f7a8aece9d"
+    },
+    {
+      "file": "arcade_v6_third_person.png",
+      "bytes": 1079138,
+      "sha256": "26e4019db5bd5827e7f97602d5603c70cc4fb140e49a4d110dc8f45329000ca9",
+      "git_blob_sha": "547d6b0371909dd448d9ef8b02783cf018dd27d3"
+    },
+    {
+      "file": "mannequin_arcade_arms_v6.glb",
+      "bytes": 571568,
+      "sha256": "1a232d483f9fdee636bff2d4a13211a8d36de5f48bca8d30be92677741812f0f",
+      "git_blob_sha": "59394ad500d0991519b39184cb2963e3161242eb"
+    },
+    {
+      "file": "mannequin_arcade_v6.glb",
+      "bytes": 1212064,
+      "sha256": "5ec22142896957c5a6254b881f91ac3d460eb1b7a582ff4d6aad6de6a3c36e86",
+      "git_blob_sha": "013489c80e02df712c256eb3a8907728ce02b1ad"
+    },
+    {
+      "file": "mannequin_arcade_v6_package.zip",
+      "bytes": 19667669,
+      "sha256": "64136aff09c3af23731aeaa70b1fa870004028710544ed372fc9a81b7dc34714",
+      "git_blob_sha": "7e96243ac8a68a66da213df1c76892f9a73801fc"
+    }
+  ]
+}
