@@ -37,9 +37,10 @@ vmScene.add(vm);
 // 손에 든 총도 맵 분위기의 빛을 받는다 (해 색, 그늘 색).
 // 반사 환경: 하늘만 비추면 금속이 밋밋하다 → 실내 조명 같은 환경(빛 상자들)을 반사시켜 금속·코팅이 반짝이게
 let vmEnv = null;
-function lightViewmodel(lk) {
+function lightViewmodel(lk, enclosed = false) {
   if (!vmEnv) vmEnv = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  vmScene.environment = vmEnv; vmScene.environmentIntensity = 0.55;
+  vmScene.environment = vmEnv; vmScene.environmentIntensity = enclosed ? 0.35 : 0.55;
+  vmSun.intensity = enclosed ? 1.15 : 2.6; vmFill.intensity = enclosed ? 0.9 : 1.2;
   vmSun.color.set(lk.sun.color);
   vmFill.color.set(lk.fill.sky); vmFill.groundColor.set(lk.fill.ground);
 }
@@ -58,7 +59,7 @@ export function loadMap(id) {
   const map = getMap(id), look = getLook(map.look);
   if (world.look !== look) world.setLook(look);
   world.setMap(map.layout);
-  lightViewmodel(look);
+  lightViewmodel(look, !!map.presentation?.enclosed);
   colliders.length = 0;
   colliders.push(...map.layout.colliders);
   currentMap = id;

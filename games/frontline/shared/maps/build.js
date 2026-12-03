@@ -76,7 +76,7 @@ const OWN_TINT = new Set(['box', 'container', 'barrel']);
 function boxExtra(o) {
   const e = {};
   if (o.tint !== undefined) e.tint = tintNum(o.tint);
-  for (const k of ['fit', 'shape', 'noCollide', 'invisible']) if (o[k] !== undefined) e[k] = o[k];
+  for (const k of ['fit', 'shape', 'noCollide', 'invisible', 'noImpact']) if (o[k] !== undefined) e[k] = o[k];
   return e;
 }
 

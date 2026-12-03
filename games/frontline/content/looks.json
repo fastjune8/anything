@@ -641,13 +641,13 @@
   },
   {
     "id": "shiftcore",
-    "name": "교차 동력실 · 산업 시설",
-    "exposure": 0.72,
+    "name": "교차 동력실 · 은은한 실내 조명",
+    "exposure": 1.05,
     "sun": {
       "elev": 62,
       "azim": 138,
       "color": "#edf2de",
-      "intensity": 3.1
+      "intensity": 0
     },
     "sky": {
       "turbidity": 3.2,
@@ -656,15 +656,15 @@
       "mieG": 0.8
     },
     "fill": {
-      "sky": "#d0d8cf",
-      "ground": "#8e9480",
-      "intensity": 0.85
+      "sky": "#a9bdb3",
+      "ground": "#394942",
+      "intensity": 0.38
     },
     "fog": {
-      "color": "#bcc7bd",
-      "density": 0.0018
+      "color": "#202e2a",
+      "density": 0.005
     },
-    "env": 0.5,
+    "env": 0.15,
     "hills": "#89998a",
     "leaves": [
       "#5f8a3a",
@@ -775,11 +775,11 @@
         "grime": 0.08
       }
     },
-    "envGround": 1,
+    "envGround": 0.3,
     "indoor": {
       "ambient": 0.55,
-      "color": "#fff3e2",
-      "intensity": 1.5
+      "color": "#c5ddd0",
+      "intensity": 0.18
     }
   }
 ]

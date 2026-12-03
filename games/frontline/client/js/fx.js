@@ -1,6 +1,6 @@
 // 이펙트: 총알 궤적, 탄흔, 파편/피, 총구 불빛 (풀링해서 매번 새로 만들지 않는다)
 import * as THREE from 'three';
-import { normalOf } from '/shared/collision.js';
+import { normalOf, allowsImpact } from '/shared/collision.js';
 import { scene, colliders } from './scene.js';
 import { stepGrenade } from '/shared/skills.js';
 import { playFx } from './vfx.js';
@@ -45,8 +45,9 @@ export function updateTracers(dt) {
 const decals = [];
 const decalGeo = new THREE.CircleGeometry(0.045, 8);
 const decalMat = new THREE.MeshBasicMaterial({ color: 0x0b0b0b, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
-for (let i = 0; i < 120; i++) { const m = new THREE.Mesh(decalGeo, decalMat); m.visible = false; scene.add(m); decals.push(m); }
+for (let i = 0; i < 120; i++) { const m = new THREE.Mesh(decalGeo, decalMat); m.name = 'Bullet mark'; m.visible = false; scene.add(m); decals.push(m); }
 let decalI = 0;
+export function clearImpacts() { for (const d of decals) d.visible = false; decalI = 0; }
 
 // ───── 파편/연기/피 ─────
 const parts = [];
@@ -84,7 +85,7 @@ export function impact(point, n) {
     }
     return;
   }
-  if (n < 0) return;
+  if (!allowsImpact(point, n, colliders)) return;
   _n.fromArray(normalOf(n));
   const d = decals[decalI = (decalI + 1) % decals.length];
   d.position.copy(point).addScaledVector(_n, 0.012);

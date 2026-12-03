@@ -40,7 +40,7 @@ export const OBJECT_SCHEMAS = {
     x: X, z: Z, y: num('바닥 높이', opt({ min: 0, step: 0.1 })),
     w: num('너비 (x)', { min: 0.05, max: 300, step: 0.1 }), h: num('높이', { min: 0.05, max: 40, step: 0.1 }), d: num('깊이 (z)', { min: 0.05, max: 300, step: 0.1 }),
     mat: oneOf('재질', MATERIALS), tint: color('색', opt()), fit: bool('텍스처를 면 하나에 맞춤', opt()),
-    shape: oneOf('모양', ['cyl'], opt({ hint: 'cyl = 원기둥' })), noCollide: bool('충돌 없음', opt()), invisible: bool('안 보임 (충돌만)', opt()),
+    shape: oneOf('모양', ['cyl'], opt({ hint: 'cyl = 원기둥' })), noCollide: bool('충돌 없음', opt()), invisible: bool('안 보임 (충돌만)', opt()), noImpact: bool('피격 흔적 없음', opt()),
   } },
   wall: { label: '벽', fields: {
     axis: AXIS, at: num('고정 좌표 (axis 가 x 면 z 값)', { step: 0.1 }), from: num('시작', { step: 0.1 }), to: num('끝', { step: 0.1 }),
@@ -84,7 +84,7 @@ export const ZONE = obj('거점', { height: num('점령 유효 높이', opt({ mi
 export const MAP_SCHEMA = obj('맵', {
   id: str('id', { pattern: '^[a-z0-9_]+$', hint: '영문 소문자·숫자·_ (파일 이름이 된다)' }),
   name: str('이름'),
-  presentation: obj('환경 연출', { theme: oneOf('테마', ['courtyard', 'aster', 'shiftcore']), scale: num('원본 대비 수평 크기', { min: 0.85, max: 1 }) }, opt()),
+  presentation: obj('환경 연출', { enclosed: bool('밀폐 실내', opt()), theme: oneOf('테마', ['courtyard', 'aster', 'shiftcore']), revision: num('건축 버전', opt({ min: 1, max: 2 })), scale: num('원본 대비 수평 크기', { min: 0.85, max: 1 }) }, opt()),
   half: num('맵 절반 크기 (m)', { min: 10, max: 250 }),
   spawns: obj('스폰 지점', {
     ffa: list('개인전 스폰', point('지점'), { minLen: 2 }),

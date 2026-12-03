@@ -3,13 +3,18 @@
 //   서버 판정 사격 · 부활 보호 · 처치·자동 부활 · 랙 보정(되감기) · 봇 교전 · 점령전 승리 → 결과 → 재매치/로비
 import { check, failed, startServer, connect, sleep } from './helpers.mjs';
 import { BTN } from '../shared/sim/config.js';
+import { getMap } from '../shared/maps/index.js';
+import { rayWorld } from '../shared/collision.js';
+const fixtureMap = getMap('courtyard'), laneX = -46 * fixtureMap.presentation.scale;
+const movementStart = [laneX, 0, -22 * fixtureMap.presentation.scale];
 
 const servers = [];
 const cmd = (o = {}) => [o.fwd || 0, o.side || 0, o.btn || 0, o.yaw || 0, o.pitch || 0, o.slot || 0, o.vt || 0];
 const lastMe = c => c.all('me').pop();
-// 두 사람이 서로 마주 보게: a 는 (0, z0) 에서 −z 를, b 는 (0, z0 − d) 에 선다
-async function face(a, b, z0, d) { // 골목극장 서쪽 길 (x = −46, 큰 건물과 상점·카페 사이): 사이에 막는 물체가 없다
-  a.send({ t: 'tp', p: [-46, 0, z0], y: 0 }); b.send({ t: 'tp', p: [-46, 0, z0 - d], y: Math.PI });
+// 두 사람이 실제 맵의 열린 서쪽 길에서 서로 마주 보게 한다. 수평 축소를 반영한다.
+async function face(a, b, z0, d) {
+  check(rayWorld({ x:laneX,y:1.52,z:z0 }, {x:0,y:0,z:-1}, fixtureMap.layout.colliders,d).t>=d, '사격 시험 구간은 건물 밖이고 시야가 열린다');
+  a.send({ t: 'tp', p: [laneX, 0, z0], y: 0 }); b.send({ t: 'tp', p: [laneX, 0, z0 - d], y: Math.PI });
   await sleep(150);
 }
 
@@ -47,12 +52,12 @@ try {
 
   console.log('[서버 권한 이동]');
   await sleep(300);
-  A2.send({ t: 'tp', p: [-46, 0, -22], y: Math.PI }); await sleep(100);
+  A2.send({ t: 'tp', p: movementStart, y: Math.PI }); await sleep(100);
   await A2.play(Array.from({ length: 60 }, () => cmd({ fwd: 1, yaw: Math.PI })));
   await sleep(200);
   const m1 = lastMe(A2);
   check(m1 && m1.q === 59, '서버가 입력 번호를 확인해 준다 (보정용)');
-  const moved = Math.hypot(m1.ps.x + 46, m1.ps.z + 22);
+  const moved = Math.hypot(m1.ps.x - movementStart[0], m1.ps.z - movementStart[2]);
   check(moved > 3 && moved < 5.2, `1초 걷기 → ${moved.toFixed(2)}m (서버 계산)`);
   const before = lastMe(A2).ps;
   A2.cmds(Array.from({ length: 600 }, () => cmd({ fwd: 1, btn: BTN.sprint })));
@@ -97,14 +102,14 @@ try {
   console.log('[랙 보정: 쏜 사람이 보던 순간으로 되감는다]');
   await sleep(3200);
   // D 가 옆으로 달린다. C 는 0.15초 전(9 tick) D 가 있던 곳을 쏘고, 그때 화면 시각(vt)을 붙인다
-  C.send({ t: 'tp', p: [0, 0, 28], y: 0 }); D.send({ t: 'tp', p: [-3, 0, 18], y: -Math.PI / 2 }); // 문화마당 (공연장 앞 광장)
+  C.send({ t: 'tp', p: [0, 0, 14], y: 0 }); D.send({ t: 'tp', p: [-3, 0, 4], y: -Math.PI / 2 }); // 새 중정 북쪽의 열린 보행 공간
   await sleep(200);
   const hp0 = (D.all('me').pop() || {}).hp;
   await D.play(Array.from({ length: 50 }, () => cmd({ side: 0, fwd: 1, yaw: -Math.PI / 2 })));
   const snaps = C.all('snap').slice(-20);
   const pick = snaps[Math.max(0, snaps.length - 8)], row = pick && pick.p.find(r => r[0] === D.me);
   if (row) {
-    const [, x, y, z] = row, ex = 0, ey = 1.52, ez = 28;
+    const [, x, y, z] = row, ex = 0, ey = 1.52, ez = 14;
     const yaw = Math.atan2(-(x - ex), -(z - ez)), pitch = Math.atan2(y + 1.1 - ey, Math.hypot(x - ex, z - ez));
     await C.play([...Array.from({ length: 20 }, () => cmd({ yaw, pitch, btn: BTN.ads, vt: pick.n })), cmd({ yaw, pitch, btn: BTN.ads | BTN.fire, vt: pick.n })]);
     const hit = await C.waitEvent('dmg', e => e.to === D.me && e.hp < (hp0 ?? 150) && C.events('kill', k => k.v === D.me).length < 2, 2000);

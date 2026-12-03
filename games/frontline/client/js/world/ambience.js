@@ -1,18 +1,19 @@
 import * as THREE from 'three';
+import { FOOTPRINTS, CORE_CEILING, CORE_LIGHTS } from '../../../shared/maps/architecture.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-// Bounded, visual-only ambience: one sign atlas, one fixture batch, one particle draw.
+// Bounded visual ambience: theme terrain, one paving batch and one particle draw.
 // No shadow-casting point lights, full-screen bloom, or particles at player eye height.
 export function createAmbience(scene) {
   const root = new THREE.Group(); root.name = 'Map ambience'; scene.add(root);
   const resources = new Set();
   const own = value => { resources.add(value); return value; };
-  const stats = { signs: 0, particles: 0, meshes: 0 };
+  const stats = { signs: 0, particles: 0, meshes: 0, lights: 0 };
   function clear() {
     root.clear();
     for (const r of resources) r.dispose();
     resources.clear();
-    stats.signs = stats.particles = stats.meshes = 0;
+    stats.signs = stats.particles = stats.meshes = stats.lights = 0;
   }
   function add(geometry, material) {
     const mesh = new THREE.Mesh(own(geometry), material); mesh.frustumCulled = true;
@@ -23,40 +24,62 @@ export function createAmbience(scene) {
     if (!layout.presentation) return;
     const { theme, scale: s } = layout.presentation;
     const amber = theme === 'aster' ? '#efcf8a' : theme === 'courtyard' ? '#f5d897' : '#d5e3be';
-    const signs = layout.signs || [];
-    if (signs.length) {
-      const cols = 4, cellW = 512, cellH = 256, rows = Math.ceil(signs.length / cols);
-      const canvas = document.createElement('canvas'); canvas.width = cols * cellW; canvas.height = rows * cellH;
-      const ctx = canvas.getContext('2d'), geos = [];
-      signs.forEach((sg, i) => {
-        const x = (i % cols) * cellW, y = Math.floor(i / cols) * cellH;
-        ctx.fillStyle = theme === 'aster' ? '#343e36' : '#262e2d'; ctx.fillRect(x, y, cellW, cellH);
-        ctx.fillStyle = amber; ctx.fillRect(x + 16, y + 16, 6, cellH - 32);
-        ctx.strokeStyle = '#6f7970'; ctx.lineWidth = 2; ctx.strokeRect(x + 32, y + 14, cellW - 48, cellH - 28);
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f4f0de';
-        ctx.font = 'bold 48px system-ui, sans-serif'; ctx.fillText(sg.text, x + cellW / 2, y + 104, cellW - 70);
-        ctx.fillStyle = amber; ctx.font = '500 21px system-ui, sans-serif'; ctx.fillText(sg.sub, x + cellW / 2, y + 178, cellW - 65);
-        const geo = new THREE.PlaneGeometry(sg.w, sg.w * 0.37);
-        const uv = geo.attributes.uv;
-        for (let k = 0; k < uv.count; k++) uv.setXY(k, (x + 2 + uv.getX(k) * (cellW - 4)) / canvas.width,
-          1 - (y + 2 + (1 - uv.getY(k)) * (cellH - 4)) / canvas.height);
-        geo.rotateY(sg.yaw); geo.translate(sg.x, sg.y, sg.z); geos.push(geo);
-      });
-      const tex = own(new THREE.CanvasTexture(canvas)); tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 4;
-      const material = own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-      add(mergeGeometries(geos), material); geos.forEach(g => g.dispose()); stats.signs = signs.length;
+    if (layout.presentation.revision === 2) {
+      const points = FOOTPRINTS[theme];
+      const shape = new THREE.Shape(points.map(([x,z]) => new THREE.Vector2(x*s,-z*s)));
+      const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+      const ctx=canvas.getContext('2d');
+      const industrial=theme==='shiftcore', rows=industrial?4:12, cols=industrial?4:8;
+      ctx.fillStyle=industrial?'#596862':'#9a9585';ctx.fillRect(0,0,512,512);
+      for(let j=0;j<rows;j++) for(let i=-1;i<=cols;i++) {
+        const n=(Math.sin(i*34+j*71)*.5+.5),v=Math.round((industrial?124:174)+n*13);
+        ctx.fillStyle=industrial?`rgb(${v-12},${v},${v-7})`:`rgb(${v+8},${v+4},${v-9})`;
+        const x=(i+(j%2&&!industrial?.5:0))*512/cols,y=j*512/rows;
+        ctx.fillRect(x+1,y+1,512/cols-2,512/rows-2);
+        if(industrial) {ctx.fillStyle='#65736c';for(const dx of [5,122])for(const dy of [5,122])ctx.fillRect(x+dx,y+dy,2,2);}
+      }
+      const pavingTex=own(new THREE.CanvasTexture(canvas));pavingTex.name=`Paving / ${theme}`;pavingTex.colorSpace=THREE.SRGBColorSpace;pavingTex.wrapS=pavingTex.wrapT=THREE.RepeatWrapping;pavingTex.anisotropy=4;
+      const land = own(new THREE.MeshStandardMaterial({map:pavingTex,roughness:.95}));
+      const quay = new THREE.ExtrudeGeometry(shape,{depth:1.5,bevelEnabled:false,curveSegments:1}).rotateX(-Math.PI/2).translate(0,-1.485,0);
+      const qp=quay.attributes.position,uv=quay.attributes.uv;
+      for(let i=0;i<uv.count;i++)uv.setXY(i,qp.getX(i)/6,qp.getZ(i)/6);
+      const terrain=add(quay,land);terrain.receiveShadow=true;
+      // Flush paving and service-lane inlays. No symbols, labels or wall-mounted graphics.
+      const pavement=[];
+      if(theme==='courtyard') {
+        for(const q of [-1,1]) {
+          pavement.push(new THREE.BoxGeometry(5*s,.025,61*s).translate(q*45.8*s,.025,-8*s));
+          pavement.push(new THREE.BoxGeometry(29*s,.025,3*s).translate(q*24*s,.025,-34*s));
+        }
+        for(const z of [-10,10]) pavement.push(new THREE.BoxGeometry(22*s,.025,.3).translate(0,.025,z*s));
+      } else if(theme==='aster') {
+        for(const q of [-1,1]) for(let z=28;z<43;z+=.7) pavement.push(new THREE.BoxGeometry(16*s,.03,.55*s).translate(q*17*s,.035,q*z*s));
+      } else {
+        for(const q of [-1,1]) {
+          pavement.push(new THREE.BoxGeometry(37*s,.03,.18).translate(q*25*s,.03,q*11*s));
+          pavement.push(new THREE.BoxGeometry(.18,.03,38*s).translate(q*10*s,.03,q*23*s));
+        }
+      }
+      if(pavement.length) {const m=own(new THREE.MeshStandardMaterial({color:theme==='shiftcore'?'#b3a474':theme==='aster'?'#8e8061':'#ccc4ad',roughness:.9})); const p=add(mergeGeometries(pavement),m);p.receiveShadow=true;pavement.forEach(g=>g.dispose());}
     }
-    const lamps = (layout.lamps || []).map(l => new THREE.BoxGeometry(l.w, 0.045, l.d).translate(l.x, l.y, l.z));
+    const lamps = (layout.lamps || []).map(l => new THREE.BoxGeometry(l.w, l.h ?? 0.045, l.d).translate(l.x, l.y, l.z));
     if (lamps.length) {
       const mat = own(new THREE.MeshBasicMaterial({ color: amber, toneMapped: false }));
       add(mergeGeometries(lamps), mat); lamps.forEach(g => g.dispose());
+    }
+    if(layout.presentation.enclosed) {
+      // Six finite-range, shadow-free ceiling lights: broad pools with soft falloff.
+      for(const [x,z] of CORE_LIGHTS) {
+        const light=own(new THREE.PointLight(x===0?'#c5ddd0':'#e4d1ad',170,32,2));
+        light.position.set(x*s,CORE_CEILING-1.4,z*s); light.castShadow=false;
+        root.add(light); stats.lights++;
+      }
     }
     // Sparse motes float above rooftops (base y>=7.5m, vertical sway +/-0.35m).
     const count = theme === 'shiftcore' ? 40 : 64, points = [], phase = [];
     for (let i = 0; i < count; i++) {
       const a = i * 2.399963, r = 8 + (i * 17 % 35);
-      points.push(Math.cos(a) * r * s, 7.5 + i % 9, Math.sin(a) * r * s); phase.push(i * 0.73);
+      points.push(Math.cos(a) * r * s, 7.5 + i % (layout.presentation.enclosed?4:9), Math.sin(a) * r * s); phase.push(i * 0.73);
     }
     const geo = own(new THREE.BufferGeometry());
     geo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
@@ -69,19 +92,17 @@ export function createAmbience(scene) {
     particles.onBeforeRender = () => { mat.uniforms.time.value = performance.now() / 1000; };
     root.add(particles); stats.particles = count; stats.meshes++;
     if (theme === 'aster') {
-      const sea = own(new THREE.MeshStandardMaterial({ color: '#6c8e80', roughness: 0.3, metalness: 0.2 }));
-      // Sea stays outside the original playable perimeter; existing fall-prevention colliders remain.
-      for (const q of [-1, 1]) {
-        add(new THREE.PlaneGeometry(200, 500).rotateX(-Math.PI / 2).translate(q * (62 * s + 105), 0.04, 0), sea);
-        add(new THREE.PlaneGeometry(124 * s + 10, 200).rotateX(-Math.PI / 2).translate(0, 0.04, q * (62 * s + 105)), sea);
-      }
-      const crane = own(new THREE.MeshStandardMaterial({ color: '#a8976e', roughness: 0.8 })), geos = [];
-      for (const q of [-1, 1]) {
-        geos.push(new THREE.BoxGeometry(1.5, 18, 1.5).translate(q * 77, 9, q * 62));
-        geos.push(new THREE.BoxGeometry(22, 1, 1).translate(q * 70, 17, q * 62));
-        geos.push(new THREE.BoxGeometry(0.1, 9, 0.1).translate(q * 61, 12, q * 62));
-      }
-      add(mergeGeometries(geos), crane); geos.forEach(g => g.dispose());
+      const sea=own(new THREE.MeshStandardMaterial({color:'#477d78',roughness:.34,metalness:.15}));
+      const waterTime={value:0};
+      sea.onBeforeCompile=shader=>{
+        shader.uniforms.waterTime=waterTime;
+        shader.vertexShader='uniform float waterTime;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.y += sin(position.x*.35+waterTime*.45)*.08+cos(position.z*.22+waterTime*.3)*.06;');
+      };
+      const water=add(new THREE.PlaneGeometry(600,600,100,100).rotateX(-Math.PI/2).translate(0,-1.1,0),sea);
+      water.onBeforeRender=()=>{waterTime.value=performance.now()/1000;};
+      // Distant breakwaters are below the play space and cannot obstruct fighting sightlines.
+      const jetty=own(new THREE.MeshStandardMaterial({color:'#838e7c',roughness:1}));
+      for(const q of [-1,1]) add(new THREE.BoxGeometry(80,1.5,5).translate(q*70,-.8,q*80),jetty);
     }
   }
   return { setMap, stats, dispose() { clear(); scene.remove(root); } };

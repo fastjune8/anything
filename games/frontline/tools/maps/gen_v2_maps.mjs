@@ -1,5 +1,6 @@
 // 레벨 디자인 기획서 v2.0 (Hyper_FPS_Level_Design_v2.pdf, BLOCKOUT v2.0 · 2026.11.20) 의 세 맵 생성기
-//   node tools/maps/gen_v2_maps.mjs          → content/maps/{courtyard,aster,shiftcore}.json
+//   node tools/maps/gen_v2_maps.mjs --blockout → 원본 블록아웃 (주의: 현재 맵 덮어쓰기)
+//   node tools/maps/gen_v2_maps.mjs          → 테마 재설계 맵: content/maps/{courtyard,aster,shiftcore}.json
 // 좌표는 기획서 평면도(격자 10m)의 벡터 도형에서 그대로 옮겼다. 단위 m, x = 동(+), z = 북(+), C 중심 = 원점.
 //   01 골목극장 (courtyard) : 좌우 반사 대칭 (x → −x). BLUE = 서쪽, RED = 동쪽
 //   02 아스테르 항만 (aster) : 180° 회전 대칭. BLUE = 남서, RED = 북동
@@ -12,6 +13,7 @@
 // (이 스크립트를 다시 돌리면 덮어쓴다).
 import fs from 'node:fs';
 import { compactMap } from './compact.mjs';
+import { makeThemedMaps } from './themed/gen_maps.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildLayout } from '../../shared/maps/build.js';
@@ -346,8 +348,8 @@ function shiftcore() {
 
 export const makeBlockouts = () => [courtyard(), aster(), shiftcore()];
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const maps = makeBlockouts();
-  for (const m of maps) save(compactMap(m));
+  const maps = process.argv.includes('--blockout') ? makeBlockouts().map(m => compactMap(m)) : makeThemedMaps();
+  for (const m of maps) save(m);
   const idx = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/maps/index.json'), 'utf8'));
   const next = [...maps.map(m => m.id), ...idx.filter(id => !maps.some(m => m.id === id))];
   fs.writeFileSync(path.join(ROOT, 'content/maps/index.json'), JSON.stringify(next) + '\n');

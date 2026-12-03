@@ -75,15 +75,29 @@ export function rayRamp(o, d, c, maxT) {
 }
 
 export function rayWorld(o, d, colliders, maxT = 400) {
-  let best = maxT, n = -1;
+  let best = maxT, n = -1, noImpact = false;
   for (let i = 0; i < colliders.length; i++) {
     const c = colliders[i];
     const h = c.ramp ? rayRamp(o, d, c, best) : rayBox(o, d, c, best);
-    if (h && h.t < best) { best = h.t; n = h.n; }
+    if (h && h.t < best) { best = h.t; n = h.n; noImpact = !!c.noImpact; }
   }
   if (d.y < -1e-6) { // 지면
     const t = -o.y / d.y;
-    if (t > 0 && t < best) { best = t; n = 2; }
+    if (t > 0 && t < best) { best = t; n = 2; noImpact = false; }
   }
-  return { t: best, n };
+  return { t: best, n, ...(noImpact ? { noImpact: true } : {}) };
+}
+
+// Legacy/anchor FX carry a face normal rather than a collider id. Match the actual
+// hit face with room for the server's 0.01m position rounding. Visible proxies
+// (sandbags, tree trunks, model collision) keep their normal impact effects.
+export function allowsImpact(point, n, colliders) {
+  if(n<0 || n>5) return false;
+  const axis=['x','x','y','y','z','z'][n], face=['maxX','minX','maxY','minY','maxZ','minZ'][n];
+  const onFace=c=>Math.abs(point[axis]-c[face])<=.025 &&
+    point.x>=c.minX-.025 && point.x<=c.maxX+.025 &&
+    point.y>=c.minY-.025 && point.y<=c.maxY+.025 &&
+    point.z>=c.minZ-.025 && point.z<=c.maxZ+.025;
+  const hidden=colliders.some(c=>c.noImpact && onFace(c));
+  return !hidden || colliders.some(c=>!c.noImpact && onFace(c));
 }
