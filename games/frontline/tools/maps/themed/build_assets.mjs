@@ -41,7 +41,17 @@ export function geometry(p,id='') {
     g=r?bevelBox(p.w,p.h,p.d,Math.min(r,p.w/5,p.h/5,p.d/5)):new THREE.BoxGeometry(p.w,p.h,p.d);
   }
   if(p.kind==='ramp')g=rampGeo(p.w,p.h,p.d,{axis:'x',up:p.dir==='e'?1:-1});
-  if(p.kind==='cyl')g=new THREE.CylinderGeometry(p.top,p.w/2,p.h,32,1,false);
+  if(p.kind==='cyl')g=new THREE.CylinderGeometry(p.top,p.w/2,p.h,48,1,false);
+  if(p.kind==='tube') {
+    const shape=new THREE.Shape();shape.absarc(0,0,p.w/2,0,Math.PI*2,false);
+    const hole=new THREE.Path();hole.absarc(0,0,p.inner,0,Math.PI*2,true);shape.holes.push(hole);
+    g=new THREE.ExtrudeGeometry(shape,{depth:p.h,bevelEnabled:false,curveSegments:24}).rotateX(-Math.PI/2).translate(0,-p.h/2,0);
+  }
+  if(p.kind==='steps') {
+    const n=Math.ceil(p.h/.3),run=p.d/n,rise=p.h/n,gs=[];
+    for(let i=0;i<n;i++)gs.push(new THREE.BoxGeometry(p.w,rise*(i+1),run).translate(0,rise*(i+1)/2-p.h/2,-p.d/2+run*(i+.5)));
+    g=mergeGeometries(gs);gs.forEach(x=>x.dispose());
+  }
   if(p.kind==='arch')g=stoneArch(p);
   if(p.kind==='ring') {
     g=new THREE.TorusGeometry(p.r,p.tube,4,32);
@@ -53,9 +63,9 @@ export function geometry(p,id='') {
     if(p.axis==='z')g.rotateX(Math.PI/2);
     if(p.axis==='x')g.rotateZ(Math.PI/2);
   }
-  if(p.kind==='beam') {
+  if(p.kind==='beam'||p.kind==='plank') {
     const a=new THREE.Vector3(...p.a),b=new THREE.Vector3(...p.b),v=b.clone().sub(a);
-    g=new THREE.CylinderGeometry(p.r,p.r,v.length(),8).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()));
+    g=(p.kind==='plank'?new THREE.BoxGeometry(p.r*2,v.length(),p.depth):new THREE.CylinderGeometry(p.r,p.r,v.length(),p.r>=.1?24:8)).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()));
     const mid=a.add(b).multiplyScalar(.5);g.translate(mid.x,mid.y,mid.z);
   } else g.translate(p.x,p.y+(['arch','ring','bolt'].includes(p.kind)?0:p.h/2),p.z);
   if(g.index){const old=g;g=g.toNonIndexed();old.dispose();}
@@ -68,7 +78,10 @@ export function geometry(p,id='') {
     const axis=Math.abs(avg.y)>Math.max(Math.abs(avg.x),Math.abs(avg.z))?'y':Math.abs(avg.x)>Math.abs(avg.z)?'x':'z';
     for(let j=0;j<3;j++) {
       const i=t+j,x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
-      uv.push((axis==='x'?z*(avg.x>0?-1:1):x*(axis==='z'&&avg.z<0?-1:1))/tile,(axis==='y'?z*(avg.y>0?-1:1):y)/tile);
+      let u=(axis==='x'?z*(avg.x>0?-1:1):x*(axis==='z'&&avg.z<0?-1:1))/tile,v=(axis==='y'?z*(avg.y>0?-1:1):y)/tile;
+      // Timber grain follows the long dimension of rails and seat/back slats.
+      if(surface==='wood'&&p.w>p.h&&p.w>p.d&&axis!=='x')[u,v]=[v,u];
+      uv.push(u,v);
       const shade=.93+.07*Math.min(1,Math.max(0,y)/1.2);colors.push(color.r*shade,color.g*shade,color.b*shade);
     }
   }
@@ -77,7 +90,7 @@ export function geometry(p,id='') {
 }
 export function modelBounds(id) {
   const gs=modelParts(id).map(p=>geometry(p,id)),g=mergeGeometries(gs);g.computeBoundingBox();const b=g.boundingBox;
-  const out={w:2*Math.max(-b.min.x,b.max.x),d:2*Math.max(-b.min.z,b.max.z),h:b.max.y};g.dispose();gs.forEach(x=>x.dispose());return out;
+  const out={w:Math.max(.5,2*Math.max(-b.min.x,b.max.x)),d:Math.max(.5,2*Math.max(-b.min.z,b.max.z)),h:Math.max(.5,b.max.y)};g.dispose();gs.forEach(x=>x.dispose());return out;
 }
 function encode(id) {
   const parts=modelParts(id),bin=[],bufferViews=[],accessors=[],images=[],textures=[],materials=[],primitives=[];let offset=0;
@@ -94,7 +107,8 @@ function encode(id) {
   const texCache=new Map();
   const tex=(source,channel)=>{
     const key=source+'-'+channel;if(texCache.has(key))return texCache.get(key);
-    const image=images.length;images.push({name:key,mimeType:'image/jpeg',bufferView:raw(fs.readFileSync(new URL(`surfaces/${key}.jpg`,import.meta.url)))});
+    const ext=source==='wood'?'png':'jpg';
+    const image=images.length;images.push({name:key,mimeType:ext==='png'?'image/png':'image/jpeg',bufferView:raw(fs.readFileSync(new URL(`surfaces/${key}.${ext}`,import.meta.url)))});
     const ti=textures.length;textures.push({source:image,sampler:0});texCache.set(key,ti);return ti;
   };
   let triangles=0;
@@ -106,6 +120,7 @@ function encode(id) {
     primitives.push({attributes:{POSITION,NORMAL,COLOR_0,TEXCOORD_0},material:materials.length});
     const s=SURFACES[key],pbr={baseColorFactor:[1,1,1,1],metallicFactor:s.metal,roughnessFactor:s.rough};
     const material={name:'District_'+key,pbrMetallicRoughness:pbr};
+    if(key==='glazing'){pbr.baseColorFactor=[.65,.9,.9,.18];material.alphaMode='BLEND';material.doubleSided=true;}
     if(s.source){pbr.baseColorTexture={index:tex(s.source,'color')};pbr.metallicRoughnessTexture={index:tex(s.source,'orm')};material.normalTexture={index:tex(s.source,'normal'),scale:s.normal};}
     materials.push(material);triangles+=g.attributes.position.count/3;g.dispose();gs.forEach(x=>x.dispose());
   }

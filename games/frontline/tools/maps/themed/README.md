@@ -10,7 +10,7 @@ npm run check
 npm run test:maps
 ```
 
-`maps:build` rebuilds the 13 GLBs and three map JSON files. The previous `gen_v2_maps.mjs` entry point also generates the new layouts; `--blockout` explicitly restores the original PDF blockout for reference. Do not use that flag when preparing a normal release.
+`maps:build` rebuilds the 35 GLBs and three map JSON files. The previous `gen_v2_maps.mjs` entry point also generates the new layouts; `--blockout` explicitly restores the original PDF blockout for reference. Do not use that flag when preparing a normal release.
 
 - **Courtyard:** attached houses with staggered roofs, a setback theatre with three arched bays, open arcades, stone paving, two upper galleries and an open colonnaded central court. Reflection symmetry across x remains.
 - **Aster:** a stepped quay outline, visible water, pass-through gabled warehouses, loading cranes, wooden dock inlays, lighthouses and cargo cover. Rotation symmetry remains.
@@ -21,6 +21,43 @@ All decorative wall signs and text atlases are removed. Gameplay A/B/C markers r
 Circular machinery uses conservative collision strips up to 0.22m wide. Small surface trim, roof seams and fixtures above head height do not create separate collision. Perimeter parapets are visible; taller invisible safety boundaries prevent skill-assisted map escape. Model placement and collision must be changed together through the generator; the editor does not automatically bind a dragged GLB to its replacement colliders. Footprints are authored in `FOOTPRINTS`, not inferred from movable editor objects.
 
 The WebGL review captures facade and connection views for each map, checks draw-call budgets and repeated map switching, and verifies capture HUD/server integration. Real GPU frame pacing and human multiplayer balance still require playtesting.
+
+## December 3 photo feedback (1–24)
+
+The current revision addresses the numbered photos through `furnishings.js` and the existing architecture source. New solid components generate their visual meshes and collision together. `MAP_SCALE=.7744`, character scale, movement constants, capture zones and the 10.5m core ceiling stay unchanged.
+
+| Photos | Current result |
+| --- | --- |
+| 1 | Brick spawn walls with stone caps on both sides |
+| 2, 8 | Matching house windows on every side; attached houses have centred 3 / 4 / 3 storeys with cornice clearance |
+| 3 | Lower three-bay shopping arcade, with a door and shop windows |
+| 4 | Open stone well, timber winding spindle, rope and bucket |
+| 5 | One wide double-leaf theatre entrance, clear of portico piers |
+| 6, 7 | Stone steps/terraces and slatted timber benches with metal arms |
+| 9, 10 | Warehouse wall openings with transparent, closed glazing and matching inside/outside frames |
+| 11 | Lighthouse exterior boards removed; a pedestal-mounted lantern and concentric lens rings inside |
+| 12, 15 | Timber cargo crates with planks, diagonal braces, straps and fasteners |
+| 13, 14, 16 | Metal loading stairs/platforms and framed corrugated harbor bulkheads |
+| 17, 19, 22 | Horizontal gate headers and round pipework with flanges; circular collision profiles |
+| 18 | Four animated double-sided control cabinets with server-authoritative screen failure |
+| 20, 24 | Recessed turbine glow under open grilles and a pulsing blue reactor chamber |
+| 21, 23 | Both core spawn blockers removed; metal gallery/ramp surfaces, anti-slip strips and railings |
+
+The 512px timber tile is an original deterministic project asset, with no downloaded inputs. Regenerate with `python3 tools/maps/themed/gen_wood.py` before `npm run maps:build`. Source information and output hashes are in `surfaces/wood-source.json`; the three existing ambientCG CC0 attributions remain in `surfaces/sources.json`. The 12,000 triangle / 2MiB / six-material limits apply to all 35 models.
+
+Control screens use four shared 768×128 canvas textures updated at at most 10Hz while visible. A bullet hitting a display produces 0.65 seconds of static and bounded sparks, plus a short synthesized electrical fault sound, then leaves the cabinet dark. The cabinet's physical cover remains. Metal frames, bases, intervening walls and non-piercing player hits do not trigger the display. Broken IDs go to all players, late joins restore them without replaying the effect, and rematches clear them. Completed dark screens stop texture updates.
+
+The reactor uses one additional finite-range light (seven interior lights total), with no point-light shadows or full-screen bloom. Turbine and reactor pulses use local transparent shader surfaces and a small number of rings. All dynamic textures, materials and geometry are disposed on map changes.
+
+`npm run check` includes `mapfeedback.test.mjs`: 24 face rays, frame/base misses, occlusion, real WebSocket shots, observer agreement, late joins, repeat-hit suppression and rematch restoration. `npm run test:feedback` also runs the real browser renderer and input-to-server-to-screen path. Photo review options:
+
+```sh
+FEEDBACK_OUTPUT=/absolute/output/screenshots \
+FEEDBACK_BASELINE=/absolute/baseline/games/frontline \
+FEEDBACK_VIDEO=1 node tests/mapfeedback.browser.test.mjs
+```
+
+The baseline is a source/assets snapshot from before this revision. Before/after pairs use identical cameras, chosen to correspond to the numbered photos, not to reproduce the exact original mouse pose. Optional `FEEDBACK_PHOTOS=1,2,3` captures only those stills. The normal run records all 24 pairs, actual changing dashboard pixels, the fault/dark states, repeated map-switch memory, and the real game HUD after firing at a panel. The optional silent WebM shows the reactor, turbine and panel failure in 120 explicitly timestamped frames (960×600, 12fps, 10 seconds), so software rendering stalls cannot truncate the final scene. It is an effect review, not a real-time performance recording. `FEEDBACK_VIDEO_ONLY=1` regenerates just the clip. Use `mapart.browser.test.mjs` for capture-HUD, interior-light and decal integration checks.
 
 ## Connection and indoor-lighting repair
 

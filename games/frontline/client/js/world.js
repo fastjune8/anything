@@ -217,7 +217,7 @@ export function buildWorld(scene, renderer, look, opts = {}) {
     if (tunedAssets.has(m)) return;
     tunedAssets.add(m);
     const key = (m.name || '').replace(/^NS_/, ''), P = presetOf(key);
-    if (key === 'Glass') { m.envMapIntensity = P.env; m.depthWrite = false; m.roughness = Math.max(m.roughness, 0.08); }
+    if (key === 'Glass' || key === 'District_glazing') { m.envMapIntensity = P.env; m.depthWrite = false; m.roughness = Math.max(m.roughness, 0.08); }
     else m.envMapIntensity = P.env;
     patchIndoor(m);
   }
@@ -336,6 +336,6 @@ export function buildWorld(scene, renderer, look, opts = {}) {
   }
 
   setLook(look);
-  const api = { setMap, setLook, ambienceStats: ambience.stats, sunDir, mapStats, beginShadowCull, shadowCull: true, shadowStats: { staticTotal: 0, staticOn: 0 }, get look() { return current; } };
+  const api = { setMap, setLook, breakConsole:ambience.breakConsole,setConsoleStates:ambience.setConsoleStates,get powerStats(){return ambience.powerStats;}, ambienceStats: ambience.stats, sunDir, mapStats, beginShadowCull, shadowCull: true, shadowStats: { staticTotal: 0, staticOn: 0 }, get look() { return current; } };
   return api;
 }

@@ -5,6 +5,8 @@ export const SURFACES = {
   stone: { source:'stone', tile:1.1, metal:0, rough:.85, normal:.5 },
   metal: { source:'metal', tile:1.2, metal:.55, rough:.73, normal:.24 },
   roof: { source:'metal', tile:1.8, metal:.25, rough:.88, normal:.35 },
+  wood: { source:'wood', tile:1.25, metal:0, rough:.9, normal:.4 },
+  glazing: { tile:1, metal:.05, rough:.18, normal:0 },
   glass: { tile:1, metal:.3, rough:.25, normal:0 },
 };
 export function surfaceFor(p, id) {

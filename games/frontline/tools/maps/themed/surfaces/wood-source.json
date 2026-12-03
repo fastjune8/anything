@@ -1,0 +1,10 @@
+{
+  "author": "FRONTIER project",
+  "source": "tools/maps/themed/gen_wood.py",
+  "license": "Original project asset; no third-party inputs",
+  "outputs": {
+    "wood-color.png": "dd32d676fa0fb6d26d8250d7e2c6d6328d7e9b76a87f4f7aa58dc5025eb52c6a",
+    "wood-normal.png": "bebc411114e07762035d3084e20a70017bf01edad7c9ffdd464068484c5a4d6d",
+    "wood-orm.png": "829d4c68e3949c1a67876e1c4a970420c8e84bf34b9131682d8bfc8d2f89a256"
+  }
+}

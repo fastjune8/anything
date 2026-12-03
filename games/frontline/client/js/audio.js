@@ -85,6 +85,11 @@ export class Sfx {
   impact(dist, pan) {
     this._burst({ dur: 0.05, type: 'bandpass', f: 2600 + Math.random() * 1500, q: 1.5, vol: 0.25 / (1 + dist / 10), pan });
   }
+  powerFault(dist=0,pan=0) {
+    const vol=.18/(1+dist/8);
+    for(const when of [0,.07,.16])this._burst({dur:.09,type:'highpass',f:1700,f2:500,q:1.2,vol,pan,when});
+    this._tone({f:240,f2:45,dur:.35,vol:vol*.4,type:'sawtooth',pan});
+  }
   hitmarker(head) {
     this._tone({ f: head ? 2500 : 1700, dur: 0.07, vol: 0.22, type: 'triangle' });
     if (head) this._tone({ f: 3300, dur: 0.12, vol: 0.16, type: 'triangle', when: 0.04 });

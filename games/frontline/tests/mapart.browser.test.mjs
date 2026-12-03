@@ -53,7 +53,7 @@ try {
       world.beginShadowCull(camera); renderer.render(scene, camera);
       return { id, before, view, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
         geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
-        map: { ...world.mapStats }, ambience: { ...world.ambienceStats } };
+        expectedAssets:(map.layout||buildLayout(map)).assets.length,map: { ...world.mapStats }, ambience: { ...world.ambienceStats } };
     } };
   });
   for (const id of ['courtyard', 'aster', 'shiftcore']) {
@@ -63,8 +63,8 @@ try {
         samples.push(sample);
         await page.screenshot({ path: path.join(out, `${id}-${before ? 'before' : 'after'}-${view}.png`) });
         check(sample.calls < 420, `${id} ${before ? 'before' : 'after'} ${view}: ${sample.calls} draw calls`);
-        if (!before) check(sample.ambience.lights === (id==='shiftcore'?6:0), `${id}: bounded interior light count`);
-        if (!before) check(sample.map.assetInstances === {courtyard:12,aster:11,shiftcore:9}[id], `${id}: every placed GLB loaded`);
+        if (!before) check(sample.ambience.lights === (id==='shiftcore'?7:0), `${id}: bounded interior light count`);
+        if (!before) check(sample.map.assetInstances === sample.expectedAssets, `${id}: every placed GLB loaded`);
         if (!before) check(sample.ambience.particles <= 64 && sample.ambience.signs === 0, `${id}: bounded effects, no decorative signs`);
       }
     }
@@ -85,7 +85,7 @@ try {
     const scene=window.review.scene;
     return {sun:scene.children.filter(o=>o.isDirectionalLight).some(o=>o.visible),sky:scene.children.some(o=>o.isSky&&o.visible),lights:window.review.world.ambienceStats.lights};
   });
-  check(!interior.sun && !interior.sky && interior.lights===6,'Core uses interior lamps without outdoor sun');
+  check(!interior.sun && !interior.sky && interior.lights===7,'Core uses interior lamps without outdoor sun');
   const memory = [];
   for (let i = 0; i < 3; i++) {
     for (const id of ['aster', 'shiftcore', 'courtyard']) await page.evaluate(id => window.review.draw(id, false), id);
