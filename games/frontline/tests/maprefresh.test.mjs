@@ -47,6 +47,18 @@ for (const base of makeThemedMaps()) {
   assert(map.spawns.team.flat().concat(map.spawns.ffa).every(([x,z]) => overlapTop(current.colliders,x,0,z,BODY.STAND_H) === -Infinity),'All spawn volumes clear at full player height');
   assert.equal(map.presentation.scale,MAP_SCALE);
   const S=map.presentation.scale;
+  if(map.id==='courtyard') {
+    assert(!map.objects.some(o=>o.id==='theme_arcade'||o.replacedBy==='theme_arcade'),'Removed arcades leave no model or invisible collision behind');
+    for(const [x,z] of [[-35,6],[35,6],[0,-31]])for(const dx of [-4,0,4])for(const dz of [-1,1,3.8]) {
+      assert.equal(overlapTop(current.colliders,(x+dx)*S,0,(z+dz)*S,BODY.STAND_H),-Infinity,'Former arcade floor stays clear');
+    }
+    const edges=FOOTPRINTS.courtyard;
+    for(let i=0;i<edges.length;i++) {
+      const a=edges[i],b=edges[(i+1)%edges.length],x=(a[0]+b[0])/2*S,z=(a[1]+b[1])/2*S;
+      assert(overlapTop(current.colliders,x,0,z,BODY.STAND_H)>3,'Boundary masonry blocks ground exit');
+      assert(overlapTop(current.colliders,x,8,z,BODY.STAND_H)>20,'High safety boundary remains');
+    }
+  }
   assert(FOOTPRINTS[map.id].length>=16,'Theme footprint is shaped rather than square');
   const [spawn0,spawn1]=map.spawns.team.map(t=>t[0]);
   const distance=Math.hypot(spawn1[0]-spawn0[0],spawn1[1]-spawn0[1]);

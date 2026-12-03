@@ -80,13 +80,17 @@ export function detailParts(id, base) {
       // Keystone occupies the top of the ring, clear of the doorway.
       box(x,5.06,-6.015,.42,.45,.18,'#eee0b9');
     }
-    // One wide double-leaf entrance, entirely between the middle portico piers.
-    for(const x of [-2.3,2.3])box(x,0,-2.10,.2,3.48,.18,'#d5c6a5');
-    box(0,3.3,-2.10,4.4,.18,.18,'#d5c6a5');
-    box(0,0,-2.11,.06,3.3,.06,'#bfa779','metal');
+    // A deep stone portal with tall glazed leaves and a single fanlight above.
+    // These reveals fill the pocket edges, joining the door to the brick facade.
+    for(const x of [-2.8,2.8])box(x,0,-1.725,.4,4.7,.65,'#d5c6a5');
+    box(0,4.7,-1.725,6,.3,.65,'#d5c6a5');
+    box(0,0,-1.50,.07,3.95,.08,'#bfa779','metal');
+    box(0,3.95,-1.50,5.2,.09,.08,'#bfa779','metal');
+    box(0,4.08,-1.49,4.96,.48,.04,'#435953','glass');
     for(const q of [-1,1]) {
-      for(const y of [.25,1.4,2.5])box(q*1.1,y,-2.11,1.8,.65,.08,'#435953','roof');
-      box(q*.22,1.15,-2.2,.07,.65,.14,'#d7b96e','metal');
+      box(q*1.3,.22,-1.50,2.25,.6,.06,'#435953','roof');
+      box(q*1.3,1.06,-1.49,2.25,2.66,.04,'#435953','glass');
+      box(q*.25,1.25,-1.57,.07,.85,.14,'#d7b96e','metal');
     }
     for(const q of [-1,1]) {
       box(0,7.72,3+q*5.07,14.16,.08,.22,'#d3c5a5');
@@ -114,8 +118,9 @@ export function detailParts(id, base) {
       beam([-6.6,5.2,q*8.06],[6.6,5.2,q*8.06],.075);
       beam([-6,5.25,q*8.05],[0,5.25,q*8.05],.08);
       for(const x of [-4,-2,0,2,4])beam([x,5.24,q*8.06],[x,8.2-Math.abs(x)*3/7,q*8.06],.06);
-      for(const x of [-5.3,-3.5,3.5,5.3])for(const side of [-1,1]) {
-        parts.push(...windowParts({x,y:1,z:q*(side===1?8.01:7.39),w:1.3,h:1.45,d:.06,face:(q*side>0?'p':'n')+'z'}));
+      for(const p of base.filter(p=>p.role==='warehouse-glass'&&Math.sign(p.z)===q)) {
+        // One continuous reveal through the wall; one pane and no cross-bars.
+        parts.push(...windowParts({...p,face:(q>0?'p':'n')+'z',revealDepth:.68,crossbars:false}));
       }
       for(let z=-7.5;z<=7.5;z+=.5)box(q*7.02,.38,z,.07,4.7,.065,'#adbaad','metal',0);
       for(const z of [-7,-3.5,0,3.5,7]) {

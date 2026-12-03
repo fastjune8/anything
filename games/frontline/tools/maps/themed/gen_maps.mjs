@@ -37,12 +37,14 @@ function create(id,name,spawn,A,half) {
   for(let i=0;i<P.length;i++) {
     const [a,b]=[P[i],P[(i+1)%P.length]],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,w=Math.abs(a[0]-b[0])||.5,d=Math.abs(a[1]-b[1])||.5;
     const wallHeight=id==='shiftcore'?CORE_CEILING+.6:id==='aster'?1.2:3.2;
-    box(x,z,w,d,wallHeight,id==='courtyard'?'brick':'concrete',id==='aster'?'#b7aa8e':id==='shiftcore'?'#64716c':'#b4a788');
+    if(id!=='courtyard')box(x,z,w,d,wallHeight,'concrete',id==='aster'?'#b7aa8e':'#64716c');
     box(x,z,w,d,28-wallHeight,'concrete','#ffffff',wallHeight,{invisible:true,noImpact:true});
   }
   if(id==='courtyard') {
+    model('town_perimeter',0,0);
     pair('town_block',-53.5,-4); pair('town_house',-40,-17.5); pair('town_house',-20.5,-20.5);
-    pair('arcade',-35,6); model('theatre',0,29); model('arcade',0,-31);
+    // Remove all three ambiguous arcade structures and their generated solids.
+    model('theatre',0,29);
     for(const q of [-1,1]) {
       platform(q*22,24,18,14,3.5); slope('stairs',q*34,22,6,10,3.5,'n'); platform(q*34,29,6,4,3.5);
       model('town_wall',q*43,-34);

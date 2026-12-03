@@ -52,7 +52,12 @@ export const ARCHITECTURE = {
   theatre: recipe(({box,roof,detail,arch,pane})=>{
     // One continuous portico plane: arches, piers and canopy share their bearings.
     // The fly tower stands on a flat hall roof, so no pitched roof cuts through it.
-    box(0,0,3,14,7.8,10,C.cream); box(0,7.8,3,14.2,.3,10.2,C.roof);
+    // Brick hall with a real recessed entrance pocket, rather than a broad
+    // white rectangle behind a door painted onto the same wall plane.
+    box(0,0,3.3,14,7.8,9.4,C.clay);
+    for(const q of [-1,1])box(q*5,0,-1.7,4,7.8,.6,C.clay);
+    box(0,5,-1.7,6,2.8,.6,C.clay);
+    box(0,7.8,3,14.2,.3,10.2,C.roof);
     box(0,8.1,5,8,2.9,6,C.clay); roof(0,11,5,8,1.6,6);
     for(const q of [-1,1]) { box(q*9,0,3,4,5.65,10,C.clay); roof(q*9,5.65,3,4,1.3,10); }
     const front=-5.8;
@@ -62,7 +67,7 @@ export const ARCHITECTURE = {
     box(0,5.65,-4.1,22,.35,4.3,C.cream);
     detail(0,6,-4.1,22.15,.16,4.4,C.roof);
     for(const x of [-6,0,6])arch(x,2.6,front,2.65,.38,.32);
-    detail(0,0,-2.035,4.4,3.3,.07,C.dark);
+    Object.assign(detail(0,0,-1.435,5.2,4.7,.07,C.dark),{role:'theatre-door'});
     // Upper windows only: door and window outlines no longer cross each other.
     for(const q of [-1,1]) for(const x of [-4.5,0,4.5]) {
       pane(x,6.4,3+q*5.03,1.5,1.1,.06,q>0?'pz':'nz');
@@ -171,6 +176,18 @@ export const FOOTPRINTS = {
   aster:[[-60,-23],[-48,-23],[-48,-36],[-26,-36],[-26,-45],[-8,-45],[-8,-36],[28,-36],[28,-25],[48,-25],[48,1],[60,1],[60,23],[48,23],[48,36],[26,36],[26,45],[8,45],[8,36],[-28,36],[-28,25],[-48,25],[-48,-1],[-60,-1]],
   shiftcore:[[-56,-12],[-46,-12],[-46,-35],[-12,-35],[-12,-43],[12,-43],[12,-35],[36,-35],[36,-18],[56,-18],[56,12],[46,12],[46,35],[12,35],[12,43],[-12,43],[-12,35],[-36,35],[-36,18],[-56,18]],
 };
+// Perimeter masonry uses the identical brick/stone textures, tint and metre UVs
+// as the district buildings. Its three solid courses also define collision.
+ARCHITECTURE.town_perimeter=recipe(({box})=>{
+  const points=FOOTPRINTS.courtyard;
+  for(let i=0;i<points.length;i++) {
+    const a=points[i],b=points[(i+1)%points.length];
+    const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,w=Math.abs(a[0]-b[0])||.5,d=Math.abs(a[1]-b[1])||.5;
+    for(const [y,h,color,surface] of [[0,.22,C.stone,'stone'],[.22,2.82,C.clay,'brick'],[3.04,.16,C.trim,'stone']]) {
+      Object.assign(box(x,y,z,w,h,d,color),{surface,bevel:0,role:'district-boundary'});
+    }
+  }
+});
 // Collision approximates circular cross-sections with <=0.12m conservative steps.
 export function architectureSolids(id) {
   const out=[];

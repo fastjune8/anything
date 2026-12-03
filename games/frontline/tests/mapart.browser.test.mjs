@@ -79,6 +79,14 @@ try {
     return result;
   });
   check(pbr.every(p=>p.textured&&p.uv),'Real GLTF loader binds albedo, normal, roughness and UVs in all three districts',JSON.stringify(pbr));
+  const district=await page.evaluate(async()=>{
+    const {assetModel}=await import('/js/mapassets.js');
+    await window.review.draw('courtyard',false,'ground');
+    const brick=id=>{let mat;assetModel(id).traverse(o=>{if(o.material?.name==='District_brick')mat=o.material;});return mat;};
+    const floor=window.review.scene.getObjectByName('District floor / courtyard');
+    return {sharedBrick:brick('theme_town_house')===brick('theme_town_perimeter'),floorPBR:!!(floor?.material.map&&floor.material.normalMap&&floor.material.roughnessMap),noSlabs:!window.review.scene.getObjectByName('Service inlay / courtyard')};
+  });
+  check(district.sharedBrick&&district.floorPBR&&district.noSlabs,'Courtyard boundary shares building brick; stone floor has PBR detail without pale slabs',JSON.stringify(district));
   // Physical roof is present in the actual renderer; interior lights replace sunlight.
   const interior=await page.evaluate(async()=>{
     await window.review.draw('shiftcore',false,'ground');
