@@ -283,3 +283,7 @@ Blender 편집/내보내기:
 - 원래 총의 부착 지점·손 위치·장전 클립은 그대로 쓰고 겉모양만 바꾼다 (`client/js/gunskinmodels.js`). 따라서 스킨 모델은 **원래 총과 같은 좌표·크기**로 맞춰야 한다.
 - 스킨 `.glb` 의 물체: `skin_body`(그 밖의 `skin_*` 포함) = 총 원점 기준, `skin_mag` = 원점이 `part_mag` 와 같은 탄창. 원래 총의 노리쇠(`part_bolt`)는 남아 `colors` 의 색을 입는다. `colors` 는 상점의 색 견본과, 모델을 못 불러왔을 때의 색으로도 쓴다.
 - 데스페라도 다시 만들기: 원본 `art/gunskins/high_noon/HighNoon_Web.glb` → `Blender -b --factory-startup --python tools/blender/build_desperado.py` → `content/gunskins/sr_desperado_v_1.glb`.
+
+## 영웅·전설 스킨의 무늬 (2026-12-04)
+
+`content/shop.json` 스킨의 `pattern: { type, color, color2 }` 는 색 위에 무늬를 그린다. 종류: `petals`(벚꽃) · `grid`(네온 격자) · `shards`(깨진 흑요석) · `waves`(물결·거품) · `magma`(균열 속 쇳물) · `aurora`(빛의 장막·별) · `royal`(금실 마름모·보석). UV 없이 셰이더가 총 좌표에서 그리므로 어느 총에나 붙는다 (`client/js/gunpattern.js`). 상점 카드의 견본은 `style.css` 의 `.swatch.pat-*`.

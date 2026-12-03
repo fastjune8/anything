@@ -8,6 +8,8 @@ import data from '../content/shop.json' with { type: 'json' };
 import { WEAPONS } from './weapons.js';
 
 export const RARITY = { rare: { name: '희귀', color: '#8fb8ff' }, epic: { name: '영웅', color: '#d4adff' }, legendary: { name: '전설', color: '#ffd24a' }, mythic: { name: '신화', color: '#ff5a4d' } };
+// 영웅·전설 스킨의 무늬 종류 (그리는 법은 client/js/gunpattern.js)
+export const PATTERNS = ['petals', 'grid', 'shards', 'waves', 'magma', 'aurora', 'royal'];
 export const START_COINS = data.startCoins;
 export const FREE_SKINS = data.freeSkins;
 export const DEFAULT_SKIN = data.freeSkins[0]; // 모델 원래 색
@@ -35,6 +37,7 @@ export const fitsWeapon = (key, weaponId) => !SHOP_SKINS.get(key)?.weapon || SHO
     if (!/^[a-z0-9_]+$/.test(s.id) || FREE_SKINS.includes(s.id)) errors.push(`${s.id}: id 는 영문 소문자·숫자`);
     if (!s.name || !Object.hasOwn(RARITY, s.rarity) || (!s.season && (!Number.isInteger(s.price) || s.price <= 0))) errors.push(`${s.id}: name · rarity · price 확인`);
     if (s.model && (!WEAPONS.some(w => w.id === s.weapon && w.model) || !s.model.endsWith('.glb'))) errors.push(`${s.id}: model 스킨은 모델이 있는 weapon 과 .glb 파일이 필요합니다`);
+    if (s.pattern && (!PATTERNS.includes(s.pattern.type) || [s.pattern.color, s.pattern.color2].some(c => !/^#[0-9a-f]{6}$/i.test(c)))) errors.push(`${s.id}: pattern 은 { type: ${PATTERNS.join(' | ')}, color, color2 }`);
     if (!s.colors || Object.values(s.colors).some(c => !/^#[0-9a-f]{6}$/i.test(c))) errors.push(`${s.id}: colors 는 '#rrggbb'`);
   }
   if (errors.length) throw new Error('상점 데이터 오류 (content/shop.json):\n  ' + errors.join('\n  '));

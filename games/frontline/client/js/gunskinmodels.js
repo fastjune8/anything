@@ -6,6 +6,7 @@ import { MODEL_SKINS, SHOP_SKINS } from '/shared/shop.js';
 import { WEAPONS } from '/shared/weapons.js';
 import { applySkin } from './modelrules.js';
 import { skinPalette } from './gunskins.js';
+import { applyPattern } from './gunpattern.js';
 
 const loaded = new Map(); // 스킨 id → 모델
 const loader = new GLTFLoader();
@@ -46,7 +47,7 @@ function wear(root, src) {
   return () => { for (const f of undo.reverse()) f(); };
 }
 
-// 총(들)에 스킨을 입힌다: 색 칸 색 + 모델 스킨이면 겉모양까지. root 아래의 등록 총 모델(userData.gunModel, guns.js)을 찾는다
+// 총(들)에 스킨을 입힌다: 색 칸 색 + 무늬(gunpattern.js) + 모델 스킨이면 겉모양까지. root 아래의 등록 총 모델(userData.gunModel, guns.js)을 찾는다
 export function dressSkin(root, key) {
   const skin = SHOP_SKINS.get(key);
   const want = skin?.model && loaded.has(key) ? WEAPONS.find(w => w.id === skin.weapon).model : null;
@@ -59,4 +60,5 @@ export function dressSkin(root, key) {
     if (next) worn.set(h, { id: next, undo: wear(h, loaded.get(next)) });
   }
   applySkin(root, skinPalette(key));
+  applyPattern(root, skin?.pattern || null);
 }

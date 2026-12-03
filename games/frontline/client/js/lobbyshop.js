@@ -117,7 +117,7 @@ export function renderShop() {
     const r = RARITY[s.rarity], card = document.createElement('div');
     const kind = s.paint ? (tab === 'paint' ? '도색' : `${gunOf(s.weapon).name} 도색`) : s.weapon ? `${gunOf(s.weapon).name} 전용` : '무기 스킨';
     card.className = `scard r-${s.rarity}${shown && shown.id === id ? ' on' : ''}`; card.dataset.skin = id;
-    card.innerHTML = `<button type="button" class="look" aria-label="${esc(s.name)} 미리보기"><i class="swatch" style="background:${swatch(s.colors)}"></i></button><div><b>${esc(s.name)}</b><div class="sm"><span>${owned(id) ? '보유 중' : esc(kind)}</span><span style="color:${r.color}">${r.name}</span></div></div>`;
+    card.innerHTML = `<button type="button" class="look" aria-label="${esc(s.name)} 미리보기"><i class="swatch${s.pattern ? ` pat-${s.pattern.type}` : ''}" style="--c:${s.colors.body};--c2:${s.colors.body2};--a:${s.pattern?.color || s.colors.accent};--b:${s.pattern?.color2 || s.colors.core};${s.pattern ? '' : `background:${swatch(s.colors)}`}"></i></button><div><b>${esc(s.name)}</b><div class="sm"><span>${owned(id) ? '보유 중' : esc(kind)}</span><span style="color:${r.color}">${r.name}</span></div></div>`;
     card.querySelector('.look').onclick = () => { picked = id; disarm(); renderShop(); };
     card.append(actionButton(s, false));
     list.append(card);

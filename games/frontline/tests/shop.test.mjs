@@ -20,6 +20,8 @@ check(JSON.stringify(sanitizeGunSkins({ ar: arPaint, mp5: arPaint }, [arPaint], 
 const D = SHOP_SKINS.get('desperado');
 check(D.name === '데스페라도' && D.rarity === 'mythic' && D.price === 20000 && MODEL_SKINS.includes(D) && fs.existsSync(new URL(`../content/${D.model}`, import.meta.url)), '데스페라도: 신화, 20000코인, 모델 파일이 있다');
 check(fitsWeapon('desperado', 'awm') && !fitsWeapon('desperado', 'ar') && !paintsFor('awm').includes(D) && Array.from({ length: 100 }, (_, d) => dailyOffer(d)).every(o => ![o.featured, ...o.list].includes('desperado')), '데스페라도: 저격소총 전용, 도색·날짜 진열과 별개 (항상 판다)');
+const fancy = [...SHOP_SKINS.values()].filter(s => ['epic', 'legendary'].includes(s.rarity));
+check(fancy.length === 7 && new Set(fancy.map(s => s.pattern?.type)).size === 7 && [...SHOP_SKINS.values()].every(s => s.rarity !== 'rare' || !s.pattern), '영웅·전설 스킨은 저마다 다른 무늬, 희귀(색만)는 무늬 없음');
 const r = { sec: 600, kills: 10, assists: 3, caps: 2, result: 'win' };
 check(matchCoins(r) === 40 + 60 + 60 + 9 + 20 + 80 && matchCoins({ ...r, sec: 59 }) === 0 && matchCoins({ ...r, kills: 999 }) === 400, '경기 코인: 1분 미만 0, 한 판 최대 400');
 check(JSON.stringify(sanitizeGunSkins({ ar: 'aurora', mp5: '사막', awm: 'lava', nope: '사막', m870: '기본', m249: '__proto__' }, ['lava'], ['ar', 'mp5', 'awm', 'm870', 'm249'])) === JSON.stringify({ mp5: '사막', awm: 'lava' }), '갖지 않은 스킨·모르는 값은 뺀다');

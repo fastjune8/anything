@@ -254,6 +254,7 @@ export function wrapGun(group, spec, parts, detail = true) {
 // 등록된 모델(.glb)로 총 만들기. 부착 지점이 모자라면 null (→ 코드로 만든 총)
 function buildFromModel(src, modelId, withArms, parts, detail) {
   const group = new THREE.Group(), root = src.clone(true);
+  group.userData.gunRoot = true;     // 스킨 무늬의 좌표 기준 (gunpattern.js)
   root.scale.setScalar(WEAPON_SCALE); // 총 크기 배율 → gunSpec 의 기준점도 줄어든 자리로 나온다
   root.userData.gunModel = modelId;  // 모양 스킨이 바꿀 자리 (gunskinmodels.js)
   group.add(root); group.updateMatrixWorld(true);
@@ -273,7 +274,8 @@ function buildFromModel(src, modelId, withArms, parts, detail) {
 export function buildGun(id, withArms, parts, detail = true) {
   const src = modelFor(id);
   if (src) { const g = buildFromModel(src, modelIdFor(id), withArms, parts, detail); if (g) return g; }
-  const group = new THREE.Group(), body = scaled(group, WEAPON_SCALE); // 총 모양은 줄인 그룹 안에
+  const group = new THREE.Group(), body = scaled(group, WEAPON_SCALE);
+  group.userData.gunRoot = true; // 총 모양은 줄인 그룹 안에
   const spec = scaleSpec((BUILD[id] || BUILD.ar)(body), WEAPON_SCALE); // 모델도 코드 모양도 없는 무기(모델을 못 불러온 새 무기)는 소총 모양으로
   const armL = withArms ? attachArms(group, spec) : null;
   const gun = wrapGun(group, spec, parts, detail);
