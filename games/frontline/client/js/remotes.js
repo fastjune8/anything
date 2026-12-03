@@ -8,7 +8,7 @@ import { MAX_PLAYERS } from '/shared/modes.js';
 import { WEAPONS } from '/shared/weapons.js';
 import { PF } from '/shared/sim/config.js';
 import { clock } from './clock.js';
-import { sample } from './interp.js';
+import { sample, expectedTravel } from './interp.js';
 import { diag } from './netdiag.js';
 import { buildGun, buildSoldier } from './guns.js';
 import { TPAnimator, holdsGun, newCharState } from './charanim.js';
@@ -103,7 +103,7 @@ export function addRemote(info) {
     if (!rig) return null;
     rig.used = true; extras(rig);
     r = {
-      id: info.id, rig, name: '', bot: false, alive: false, hasPos: false, buf: [],
+      id: info.id, rig, name: '', bot: false, alive: false, hasPos: false, buf: [], renderTick: null,
       pos: new V3(), vel: new V3(), yaw: 0, pitch: 0, crouch: 0, flags: 0, weapon: 0, hp: MAX_HP, team: -1,
       deadT: 0, stepDist: 0, adsT: 0, shots: 0, reload: null, slideK: 0, stunK: 0, introT: 0, hook: null, shotAt: -1e9,
     };
@@ -150,6 +150,7 @@ export function remoteSpawn(id, p, yaw) {
   const r = remotes.get(id);
   if (!r) return;
   r.alive = true; r.hasPos = true; r.deadT = 0; r.hp = MAX_HP; r.buf.length = 0; r.pos.fromArray(p); r.yaw = yaw; r.reload = null; r.flags = PF.protect | PF.intro; r.introT = 0;
+  r.renderTick = null;
 }
 export function remoteDied(id) { const r = remotes.get(id); if (r) { r.alive = false; r.hp = 0; r.reload = null; r.hook = null; } }
 export function remoteFired(r) { if (r.reload && r.reload.shell) r.reload = null; r.endAt = 0; r.shots++; r.shotAt = performance.now(); r.flags &= ~PF.protect; }
@@ -262,7 +263,7 @@ export function cullRemoteShadows(casts) {
 
 export function updateRemotes(dt) {
   const rt = clock.render();
-  const nowT = performance.now(), realDt = lastFrameAt ? Math.min(0.25, (nowT - lastFrameAt) / 1000) : dt; lastFrameAt = nowT; // 진단용: 잘라내지 않은 실제 프레임 시간
+  const nowT = performance.now(), realDt = lastFrameAt ? (nowT - lastFrameAt) / 1000 : dt; lastFrameAt = nowT; // 진단용: 잘라내지 않은 실제 프레임 시간
   for (const e of remotes.values()) {
     const rig = e.rig, s = rig.soldier;
     if (!e.hasPos) { s.root.visible = false; rig.bar.visible = false; continue; }
@@ -285,7 +286,10 @@ export function updateRemotes(dt) {
     animateBody(e, dt);
     finish(e, dt);
     // 진단: 이번 프레임에 이만큼 움직였는데 실제 속도로 갈 거리는 이만큼 (F3 의 "튐")
-    if (p && e.alive) diag.remote(Math.hypot(e.pos.x - px, e.pos.z - pz), p.vs * realDt, p.under); // 앞뒤 스냅샷 중 빠른 쪽 속도 (대쉬가 끝나는 구간이 튐으로 오판되지 않게)
+    if (p && e.alive) {
+      if (e.renderTick != null) diag.remote(Math.hypot(e.pos.x - px, e.pos.z - pz), expectedTravel(e.buf, e.renderTick, rt, realDt), p.under);
+      e.renderTick = rt;
+    }
     // 발소리
     const moved = Math.hypot(e.pos.x - px, e.pos.z - pz);
     if (e.alive && moved > 0.001 && !(e.flags & (PF.air | PF.crouch | PF.slide)) && !stealth) {

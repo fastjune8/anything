@@ -543,15 +543,30 @@ try {
 
   console.log('\n[등록한 모델이 게임에 자동으로 적용]');
   const gctx = await browser.newContext({ viewport: { width: 1000, height: 600 } });
+  // Exercise the fallback explicitly; production akimbo now has a GLB model.
+  await gctx.route('**/content/weapons.json', async route => {
+    const response=await route.fetch(), weapons=await response.json();
+    delete weapons.find(w=>w.id==='akimbo').model;
+    await route.fulfill({ response, json:weapons });
+  });
   await gctx.addInitScript(() => localStorage.setItem('fd_loadout2', JSON.stringify([{ id: 'mp5' }, { id: 'akimbo' }])));
   const gp = await gctx.newPage();
   const gerr = []; gp.on('pageerror', e => gerr.push(e.message));
   await gp.goto(`http://localhost:${srv.port}/?auto=Tester&nolock&mode=ffa`);
   await gp.waitForFunction(() => window.__g && window.__g.joined, null, { timeout: 60000 });
-  const gm = await gp.evaluate(i => ({ cur: window.__g.cur, models: window.__g.vmGuns.map(g => g.model || null), sightY: window.__g.vmGuns[i].sightY }), W('mp5'));
-  // 게임은 모든 총을 guns.js 의 WEAPON_SCALE 배율로 그린다 → 정조준 높이 = 모델의 socket_ads 높이(0.064) × 배율
+  const gm = await gp.evaluate(async i => {
+    const T=await import('three'), gun=window.__g.vmGuns[i];
+    gun.group.updateWorldMatrix(true,true);
+    const sight=gun.opticGroup?.getObjectByName('socket_sight');
+    return {cur:window.__g.cur,models:window.__g.vmGuns.map(g=>g.model || null),baseSightY:gun.base.sightY,sightY:gun.sightY,
+      opticSightY:sight ? gun.group.worldToLocal(sight.getWorldPosition(new T.Vector3())).y : null};
+  }, W('mp5'));
+  // Bare iron-sight height and the equipped optic's physical sight are distinct.
   const WEAPON_SCALE = Number(/export const WEAPON_SCALE = ([\d.]+)/.exec(fs.readFileSync(path.join(ROOT, 'client/js/guns.js'), 'utf8'))[1]);
-  check(gm.models[W('mp5')] === 'zz_gun_test' && Math.abs(gm.sightY - 0.064 * WEAPON_SCALE) < 1e-3, '게임을 열면 MP5 가 등록된 모델로 그려진다 (정조준 높이도 모델의 부착 지점 × 무기 배율)', JSON.stringify(gm));
+  check(gm.models[W('mp5')] === 'zz_gun_test' && Math.abs(gm.baseSightY - 0.064 * WEAPON_SCALE) < 1e-3,
+    '게임에서 등록된 MP5 모델과 배율이 적용된 기본 가늠자 높이를 사용한다', JSON.stringify(gm));
+  check(gm.opticSightY !== null && Math.abs(gm.sightY-gm.opticSightY)<1e-4,
+    '기본 장착 도트의 실제 조준점과 게임 정조준 높이가 일치한다', JSON.stringify(gm));
   check(gm.models.filter(Boolean).length >= 1 && gm.models[W('akimbo')] === null, '모델이 없는 무기는 코드로 만든 총 그대로', JSON.stringify(gm.models));
   check(gerr.length === 0, '게임 화면 오류가 없다', gerr.join(' | '));
   await gctx.close();

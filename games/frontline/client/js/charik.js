@@ -14,6 +14,15 @@ export function setWorldQuaternion(obj, q) {
   obj.updateMatrixWorld(true);
 }
 
+// Production rigs use +Y for segment length and X for the elbow hinge. Keep
+// that frame for their small retarget offsets. Imported studio rigs may use a
+// different primary axis; aim that axis instead of treating it as +Y.
+function segmentAxis(child) {
+  const p = child.position;
+  return p.y > 0 && p.y >= Math.max(Math.abs(p.x), Math.abs(p.z))
+    ? new THREE.Vector3(0, 1, 0) : p.clone().normalize();
+}
+
 // upper·lower·hand 3 뼈로 손(hand 원점)을 target(월드)에. pole = 팔꿈치가 향할 쪽(월드 점). 반환: 닿았는가
 export function twoBoneIK(upper, lower, hand, target, pole) {
   upper.updateMatrixWorld(true);
@@ -37,12 +46,13 @@ export function twoBoneIK(upper, lower, hand, target, pole) {
   // Both segments share one hinge axis. A shortest-arc aim alone preserves the
   // clip's unrelated axial roll and bends the elbow sideways (up to 88 degrees).
   const hinge = side.clone().cross(dir).normalize();
-  const frame = direction => {
+  const frame = (direction, child) => {
     const y = direction.normalize(), z = hinge.clone().cross(y).normalize();
-    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(hinge, y, z));
+    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(hinge, y, z))
+      .multiply(new THREE.Quaternion().setFromUnitVectors(segmentAxis(child), new THREE.Vector3(0, 1, 0)));
   };
-  setWorldQuaternion(upper, frame(elbow.clone().sub(a)));
-  setWorldQuaternion(lower, frame(a.clone().addScaledVector(dir, dist).sub(elbow)));
+  setWorldQuaternion(upper, frame(elbow.clone().sub(a), lower));
+  setWorldQuaternion(lower, frame(a.clone().addScaledVector(dir, dist).sub(elbow), hand));
   return distance <= reach + 1e-4 && distance >= Math.abs(la - lb);
 }
 
@@ -130,7 +140,7 @@ export function reachGrip(side, bones, gripName, gripWorld, pole, slide = null, 
     target.add(err).sub(wristTarget).clampLength(0, Math.min(0.12, 2 * o.length())).add(wristTarget);
   }
   if (!bones.get(`${S}ForeArmTwist`)) { // 꼬임 뼈가 없는 모델: 아래팔 전체가 일부를 받는다 (있으면 driveTwist 가 그 뼈에 준다)
-    lower.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(Y, 0.35 * 2 * Math.atan2(twist.y, twist.w)));
+    lower.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(segmentAxis(hand), 0.35 * 2 * Math.atan2(twist.y, twist.w)));
     lower.updateMatrixWorld(true);
   }
   setWorldQuaternion(hand, want);

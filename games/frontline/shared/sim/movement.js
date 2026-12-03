@@ -37,6 +37,23 @@ export const bodyH = s => (s.slide > 0 ? SLIDE_H : s.crouch || s.stun > 0 ? CROU
 export const eyeY = s => s.y + s.h - BODY.EYE + s.stepOff;
 export const hSpeed = s => Math.hypot(s.vx, s.vz);
 
+// Vaults follow a position curve while physics velocity stays zero. Remote
+// animation/extrapolation needs that curve's velocity, without changing physics.
+export function snapshotVelocity(s) {
+  if (!s.vault) return { vx: s.vx, vy: s.vy, vz: s.vz };
+  const v = s.vault, k = clamp(v.t / v.dur, 0, 1), peak = v.top + 0.04;
+  const rate = (a, b) => {
+    const t = clamp((k - a) / (b - a), 0, 1);
+    return 6 * t * (1 - t) / ((b - a) * v.dur);
+  };
+  const horizontal = v.type === 'mantle' ? rate(0.3, 1) : rate(0.08, 0.95);
+  return {
+    vx: (v.to[0] - v.from[0]) * horizontal,
+    vy: k < 0.5 ? (peak - v.from[1]) * rate(0, v.type === 'mantle' ? 0.45 : 0.35) : (v.to[1] - peak) * rate(0.65, 1),
+    vz: (v.to[2] - v.from[2]) * horizontal,
+  };
+}
+
 // ───── 충돌 ─────
 // (x, y, z) 에서 높이 h 인 몸이 겹치는 물체 중 가장 높은 윗면. 없으면 -Infinity
 export function overlapTop(cs, x, y, z, h) {

@@ -68,4 +68,21 @@ export function sample(buf, rt) {
   const ex = clamp(rt - B.n, 0, MAX_EXTRAP) / TICK_HZ;
   return { x: B.x + B.vx * ex, y: B.y + B.vy * ex, z: B.z + B.vz * ex, yaw: B.yaw, pitch: B.pitch, c: B.c, vx: B.vx, vy: B.vy, vz: B.vz, vs: Math.hypot(B.vx, B.vz), f: B.f, w: B.w, hp: B.hp, under: rt > B.n };
 }
+// Diagnostic travel allowance across the whole rendered interval. A player may
+// stop at a wall between frames, so the final snapshot's speed is insufficient.
+// Integrate reported speeds, never position deltas: corrupt position jumps must
+// remain detectable. A clock jump cannot grant more than 125% of wall-clock time.
+export function expectedTravel(buf, from, to, elapsed) {
+  if (!buf.length || from == null || to <= from || elapsed <= 0) return 0;
+  const speed = p => Math.hypot(p.vx, p.vz);
+  const overlap = (a, b) => Math.max(0, Math.min(to, b) - Math.max(from, a));
+  let ticks = speed(buf[0]) * overlap(from, buf[0].n);
+  for (let i = 1; i < buf.length; i++) {
+    const a = buf[i - 1], b = buf[i];
+    ticks += Math.max(speed(a), speed(b)) * overlap(a.n, b.n);
+  }
+  const last = buf[buf.length - 1];
+  ticks += speed(last) * overlap(last.n, last.n + MAX_EXTRAP);
+  return ticks / TICK_HZ * Math.min(1, elapsed * TICK_HZ * 1.25 / (to - from));
+}
 export const netImpl = { name: 'new', makeClock: now => new NetClock(now), sample };

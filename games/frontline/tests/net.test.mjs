@@ -1,7 +1,9 @@
 // 네트워크 단위 테스트 (서버 없이, 1초 안팎): 서버 시계·보간(client/js/interp.js) · 입력 큐(server) 규칙
 import { check, failed } from './helpers.mjs';
-import { NetClock, sample, MAX_EXTRAP } from '../client/js/interp.js';
+import { NetClock, sample, expectedTravel, MAX_EXTRAP } from '../client/js/interp.js';
 import { NetDiag } from '../client/js/netdiag.js';
+import { newMove, stepMove, snapshotVelocity, NO_MOVE } from '../shared/sim/movement.js';
+import { Room } from '../server/game/room.js';
 
 // 가짜 시계: 진짜 시간 대신 우리가 흘린다
 function sim(arrivals, { frameMs = 1000 / 60, until }) {
@@ -97,6 +99,47 @@ console.log('[진단 NetDiag]');
   check(d.summary().remote.jumps === 1 && d.summary().remote.underPct > 30, '원격 튐 판정: 실제 속도의 2배·0.5m 넘게 움직인 프레임만 센다');
   d.pong(80); d.pong(120);
   check(Math.abs(d.summary().rtt.avg - 100) < 1e-9 && d.summary().rtt.jitter > 0, 'RTT 평균·지터');
+}
+
+console.log('[진단 · 프레임 사이 감속/렌더 정체/넘어가기]');
+{
+  const d = new NetDiag();
+  const stopped = [
+    { n: 0, vx: 8, vz: 0 }, { n: 2, vx: 8, vz: 0 },
+    { n: 4, vx: 8, vz: 0 }, { n: 6, vx: 0, vz: 0 }, { n: 8, vx: 0, vz: 0 },
+  ];
+  d.remote(.75, expectedTravel(stopped, 0, 8, 8 / 60), false);
+  check(d.jumps === 0, '달리다 벽에서 멈춰도 프레임 전체 속도로 검사한다');
+  const fast = [{ n: 0, vx: 8, vz: 0 }, { n: 40, vx: 8, vz: 0 }];
+  d.remote(5.12, expectedTravel(fast, 0, 38.4, .64), false);
+  check(d.jumps === 0, '640ms 렌더 정체 뒤 정상 이동을 250ms 로 잘라 오판하지 않는다');
+  d.remote(4, expectedTravel(fast, 0, 30, 1 / 60), false);
+  d.remote(1, expectedTravel([{ n: 0, vx: 0, vz: 0 }, { n: 2, vx: 0, vz: 0 }], 0, 2, 1 / 30), false);
+  check(d.jumps === 2, '짧은 프레임의 시계 점프와 속도 없는 위치 점프는 여전히 잡는다');
+  check(expectedTravel(fast, 43, 60, 1) === 0, '예측 상한 뒤 정지 구간은 이동 허용량을 늘리지 않는다');
+
+  for (const type of ['vault', 'mantle']) {
+    const s = newMove(), dur = .8, snapshots = [];
+    s.vault = { type, t: 0, dur, top: 1.2, from: [0, 0, 0], to: [2, type === 'mantle' ? 1.2 : 0, -1], dir: { x: 1, z: 0 }, duck: 1.2 };
+    let error = 0;
+    for (let i = 1; i < 48; i++) {
+      stepMove(s, NO_MOVE, [], 1 / 60);
+      const v = snapshotVelocity(s), copy = structuredClone(s), eps = 1e-6;
+      stepMove(copy, NO_MOVE, [], eps);
+      error = Math.max(error, ...['x', 'y', 'z'].map(a => Math.abs(v[`v${a}`] - (copy[a] - s[a]) / eps)));
+      if (i % 2 === 0) snapshots.push({ n: i, x: s.x, z: s.z, ...v });
+    }
+    check(error < .001 && s.vx === 0 && s.vy === 0 && s.vz === 0, `${type}: 네트워크 속도가 실제 경로 미분과 일치하며 물리 상태는 보존된다`);
+    const a = snapshots[4], b = snapshots[14], diag = new NetDiag();
+    diag.remote(Math.hypot(b.x - a.x, b.z - a.z), expectedTravel(snapshots, a.n, b.n, (b.n - a.n) / 60), false);
+    check(diag.jumps === 0, `${type}: 부드러운 넘어가기 경로를 네트워크 튐으로 세지 않는다`);
+    s.vault.t = .4;
+    const mover = { id: 1, alive: true, bot: true, ps: { ...s, cur: 0 }, lo: [{ wi: 0 }], hp: 150 };
+    const observer = { id: 2, bot: false }, sent = [];
+    Room.prototype.sendSnapshots.call({ players: new Map([[1, mover], [2, observer]]), tickN: 24, flagsOf: () => 0, send: (_, msg) => sent.push(msg) });
+    const row = sent[0].p[0], v = snapshotVelocity(s);
+    check(Math.abs(row[10] - v.vx) <= .005 && Math.abs(row[12] - v.vz) <= .005 && Math.hypot(row[10], row[12]) > 0, `${type}: 실제 서버 스냅샷에도 경로 속도가 실린다`);
+  }
 }
 
 function mean(a) { return a.reduce((x, y) => x + y, 0) / a.length; }
