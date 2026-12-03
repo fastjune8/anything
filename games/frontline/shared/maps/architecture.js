@@ -1,46 +1,45 @@
 // Authoring source for both GLB meshes and collision. Metres before horizontal compaction.
 // Main solids have matching collision; small recessed details and roof fixtures are visual only.
-export const MAP_SCALE = .88;
+// A further 12% horizontal reduction from the previous .88-sized layouts.
+// Character size, cover heights and floor levels remain in physical metres.
+export const MAP_SCALE = .7744;
 const C = { stone:'#c5b8a1', cream:'#ded1ad', clay:'#a47c54', roof:'#4c6662', dark:'#334342', metal:'#667a76', trim:'#dccba2', window:'#344c4a', brass:'#b99554' };
 function recipe(make) {
   const p=[];
-  const box=(x,y,z,w,h,d,color=C.stone,solid=true)=>p.push({kind:'box',x,y,z,w,h,d,color,solid});
+  const box=(x,y,z,w,h,d,color=C.stone,solid=true)=>{ const part={kind:'box',x,y,z,w,h,d,color,solid};p.push(part);return part; };
   const cyl=(x,y,z,r,h,color=C.metal,solid=true,top=r)=>p.push({kind:'cyl',x,y,z,w:r*2,h,d:r*2,top,color,solid});
   const roof=(x,y,z,w,h,d,color=C.roof)=>{ for(const q of [-1,1]) p.push({kind:'ramp',x:x+q*w/4,y,z,w:w/2,h,d,color,solid:true,dir:q<0?'e':'w'}); for(let zz=z-d/2+.7;zz<z+d/2;zz+=1.4) for(const q of [-1,1]) p.push({kind:'beam',a:[x,y+h+.02,zz],b:[x+q*w/2,y+.02,zz],r:.025,color:'#78908a',solid:false}); };
   const detail=(x,y,z,w,h,d,color)=>box(x,y,z,w,h,d,color,false);
+  // Explicit facade normal: an arcade's interior wall does not face away from the model origin.
+  // Window trim is authored once, in facade_parts.mjs, instead of stacked legacy/new frames.
+  const pane=(x,y,z,w,h,d,face)=>p.push({kind:'box',x,y,z,w,h,d,color:C.window,solid:false,role:'window',face});
   const beam=(a,b,r,color=C.metal)=>p.push({kind:'beam',a,b,r,color,solid:false});
   // Arched stone voussoirs, modelled as individual wedge segments above the clear opening.
   const arch=(x,y,z,r,thick,depth,color=C.trim)=>p.push({kind:'arch',x,y,z,r,thick,depth,color,solid:false});
   const windows=(w,d,h,cz=0)=>{ for(const q of [-1,1]) for(let x=-w/2+1.5;x<w/2-1;x+=3) for(let y=2.7;y<h-1;y+=2.8) {
-    detail(x,y,cz+q*(d/2+.025),1.25,1.55,.06,C.window);
-    detail(x,y+.76,cz+q*(d/2+.065),1.3,.09,.09,C.trim);
-    detail(x,y-.12,cz+q*(d/2+.08),1.6,.12,.18,C.trim);
-    detail(x,y,cz+q*(d/2+.08),.08,1.55,.06,C.trim);
+    pane(x,y,cz+q*(d/2+.025),1.25,1.55,.06,q>0?'pz':'nz');
   }};
-  make({box,cyl,roof,detail,beam,arch,windows}); return p;
+  make({box,cyl,roof,detail,beam,arch,windows,pane}); return p;
 }
 export const ARCHITECTURE = {
-  town_house: recipe(({box,roof,detail,windows})=>{
+  town_house: recipe(({box,roof,detail,windows,pane})=>{
     box(0,0,0,6,5.5,15,C.clay); roof(0,5.5,0,6,1.9,15);
     windows(6,15,5.5);
-    for(const q of [-1,1]) { detail(q*3.04,.25,0,.08,.45,14.9,C.cream); detail(q*3.04,3.4,0,.08,.15,14.9,C.trim);
-      for(let z=-6;z<=6;z+=3) { detail(q*3.04,1,z,.07,1.8,1.6,C.window); detail(q*3.09,1,z,.08,1.8,.08,C.trim); } }
+    for(const q of [-1,1]) { detail(q*3.04,3.4,0,.08,.15,14.9,C.trim);
+      for(let z=-6;z<=6;z+=3) pane(q*3.04,1,z,.07,1.8,1.6,q>0?'px':'nx'); }
     for(const x of [-1.6,1.6]) { box(x,5.4,3,.7,2.9,.8,C.stone); detail(x,8.3,3,.9,.15,1,C.dark); }
   }),
-  town_block: recipe(({box,roof,detail})=>{
+  town_block: recipe(({box,roof,pane})=>{
     // Three attached houses with unequal rooflines; their street wall stays continuous.
     for(const [z,d,h,color] of [[-9.5,9,7.2,'#b89870'],[0,10,9.2,'#c7c2a2'],[9.5,9,8,'#ddd1b2']]) {
       box(0,0,z,9,h,d,color); roof(0,h,z,9,2.2,d);
       box(0,h+1.8,z,.7,1.7,.8,C.stone);
       for(const q of [-1,1]) for(let dz=-d/2+1.4;dz<d/2-1;dz+=2.8) for(let y=1.1;y<h-1;y+=2.7) {
-        detail(q*4.54,y,z+dz,.08,1.5,1.3,C.window);
-        detail(q*4.58,y-.1,z+dz,.15,.12,1.5,C.trim);
-        detail(q*4.59,y,z+dz,.05,1.5,.08,C.trim);
+        pane(q*4.54,Math.min(y,h-2.1),z+dz,.08,1.5,1.3,q>0?'px':'nx');
       }
-      for(const q of [-1,1]) detail(q*4.54,.2,z,.08,.4,d-.1,C.trim);
     }
   }),
-  theatre: recipe(({box,roof,detail,arch})=>{
+  theatre: recipe(({box,roof,detail,arch,pane})=>{
     // One continuous portico plane: arches, piers and canopy share their bearings.
     // The fly tower stands on a flat hall roof, so no pitched roof cuts through it.
     box(0,0,3,14,7.8,10,C.cream); box(0,7.8,3,14.2,.3,10.2,C.roof);
@@ -58,16 +57,17 @@ export const ARCHITECTURE = {
     }
     // Upper windows only: door and window outlines no longer cross each other.
     for(const q of [-1,1]) for(const x of [-4.5,0,4.5]) {
-      detail(x,6.4,3+q*5.03,1.5,1.1,.06,C.window);
-      detail(x,6.28,3+q*5.07,1.7,.12,.14,C.trim);
+      pane(x,6.4,3+q*5.03,1.5,1.1,.06,q>0?'pz':'nz');
     }
   }),
-  arcade: recipe(({box,roof,detail,arch})=>{
-    box(0,0,3.8,12,5.5,.4,C.clay);
+  arcade: recipe(({box,roof,arch,pane})=>{
+    // The slab supplies the top 0.35m of the visible wall. Preserve the original
+    // collision union while avoiding two exposed faces on the back cornice.
+    box(0,0,3.8,12,5.5,.4,C.clay).renderHeight=5.15;
     for(const x of [-5.7,0,5.7]) box(x,0,-1.15,.5,5.15,.6,C.stone);
     box(0,5.15,1.2,12,.35,5.6,C.cream); roof(0,5.5,1.2,12,1.3,5.6);
     for(const x of [-2.85,2.85]) arch(x,2.3,-1.15,2.55,.32,.24);
-    for(const x of [-4,4]) { detail(x,.8,3.575,2,1.6,.06,C.window); detail(x,2.5,3.55,2.2,.15,.15,C.trim); }
+    for(const x of [-4,4]) pane(x,.8,3.575,2,1.6,.06,'nz');
   }),
   harbor_shed: recipe(({box,roof,detail,beam})=>{
     // Portal warehouse: two 3.8m-high exits and a clear interior cargo lane.
@@ -171,7 +171,7 @@ export function architectureSolids(id) {
   return out;
 }
 
-export const CORE_CEILING = 12.5;
+export const CORE_CEILING = 10.5;
 export const CORE_LIGHTS = [[-29,-18],[-29,18],[0,-14],[0,14],[29,-18],[29,18]];
 export function footprintSlabs(points) {
   const zs=[...new Set(points.map(p=>p[1]))].sort((a,b)=>a-b), slabs=[];

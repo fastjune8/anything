@@ -1,0 +1,28 @@
+// One window assembly per pane. Edges butt together; there are no overlapping
+// old/new sills or full-length cross-bars drawn on the same plane.
+export function windowParts(p, shutters=false) {
+  const zFace=p.face.endsWith('z'),q=p.face[0]==='p'?1:-1;
+  const span=zFace?p.w:p.d,depth=zFace?p.d:p.w;
+  const plane=(zFace?p.z:p.x)-q*depth/2;
+  const group=`window:${p.x},${p.y},${p.z}`,parts=[];
+  const add=(u,y,w,h,front,back,color,role)=>{
+    const n=plane+q*(front+back)/2;
+    parts.push({kind:'box',x:zFace?p.x+u:n,y,z:zFace?n:p.z+u,
+      w:zFace?w:front-back,h,d:zFace?front-back:w,
+      solid:false,bevel:0,color,surface:role==='shutter'?'roof':'stone',
+      facade:group,face:p.face,role});
+  };
+  const stone='#c8bca2',metal='#8d9b94',jamb=.12,mullion=.055;
+  for(const q of [-1,1])add(q*(span/2+jamb/2),p.y,jamb,p.h,.16,-.01,stone,'jamb');
+  add(0,p.y+p.h,span+2*jamb,.14,.16,-.01,stone,'lintel');
+  add(0,p.y-.14,span+2*jamb,.14,.24,-.01,stone,'sill');
+  add(0,p.y,mullion,p.h,.10,.055,stone,'mullion');
+  // Two transoms meet the mullion's edges instead of crossing its front face.
+  for(const q of [-1,1])add(q*(span+mullion)/4,p.y+p.h*.53-.025,(span-mullion)/2,.05,.10,.055,metal,'transom');
+  if(shutters)for(const q of [-1,1]) {
+    const u=q*(span/2+jamb+.06+.11);
+    add(u,p.y,.22,p.h,.11,0,'#506d68','shutter');
+    add(u,p.y+.2,.18,.045,.125,.11,'#82918a','shutter-brace');
+  }
+  return parts;
+}

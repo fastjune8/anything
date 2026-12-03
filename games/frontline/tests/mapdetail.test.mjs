@@ -1,0 +1,44 @@
+// Verify the authored visual geometry as well as the gameplay boxes: a visible
+// doorway must stay open even if the collision still says the player can pass.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import * as THREE from 'three';
+import { modelParts, geometry } from '../tools/maps/themed/build_assets.mjs';
+import { MAP_SCALE as S } from '../shared/maps/architecture.js';
+const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
+for(const [id,x,z,end] of [['harbor_shed',0,-9,9],['arcade',-2.85,-3,3.3],['arcade',2.85,-3,3.3],['theatre',0,-7,-2.3]]) {
+  const meshes=modelParts(id).map(p=>new THREE.Mesh(geometry(p,id),material));
+  for(const m of meshes)m.updateMatrixWorld();
+  for(const y of [.3,1.5,2.8]) {
+    const ray=new THREE.Raycaster(new THREE.Vector3(x*S,y,z*S),new THREE.Vector3(0,0,1),0,(end-z)*S);
+    assert.equal(ray.intersectObjects(meshes).length,0,`${id} visual passage obstructed at y=${y}`);
+  }
+  meshes.forEach(m=>m.geometry.dispose());
+}
+console.log('✓ Actual GLB geometry keeps warehouse portals, arcade bays and theatre portico clear');
+// These repeatable source files are the inputs embedded in the shipping GLBs.
+const dir=new URL('../tools/maps/themed/surfaces/',import.meta.url);
+const sources=JSON.parse(fs.readFileSync(new URL('sources.json',dir)));
+assert.equal(sources.length,3);
+for(const s of sources) {
+  assert.equal(s.license,'CC0-1.0');assert.match(s.archiveSHA256,/^[0-9a-f]{64}$/);
+  for(const [file,sha] of Object.entries(s.outputs))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(new URL(file,dir))).digest('hex'),sha,`${file} source hash`);
+}
+console.log('✓ Three attributed CC0 PBR sources, all baked tile hashes match');
+// GLBs must really reference the new normal/roughness/color maps, have complete
+// finite UVs, and remain self-contained for offline play (no external URI).
+for(const id of ['town_house','town_block','theatre','arcade','harbor_shed','lighthouse','dock_crane','turbine','reactor','planter','cargo_stack','transformer','machine_gate']) {
+  const b=fs.readFileSync(new URL(`../content/assets/theme_${id}.glb`,import.meta.url));
+  const n=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+n)),bin=b.subarray(28+n);
+  assert(j.images.length>=3 && j.images.every(i=>i.bufferView!==undefined&&!i.uri));
+  assert(j.materials.some(m=>m.normalTexture && m.pbrMetallicRoughness.metallicRoughnessTexture));
+  for(const p of j.meshes.flatMap(m=>m.primitives)) {
+    const uv=j.accessors[p.attributes.TEXCOORD_0],pos=j.accessors[p.attributes.POSITION];
+    assert.equal(uv.count,pos.count);
+    const v=j.bufferViews[uv.bufferView];
+    for(let i=0;i<v.byteLength;i+=4)assert(Number.isFinite(bin.readFloatLE(v.byteOffset+i)),`${id} finite UV`);
+  }
+}
+console.log('✓ All 13 detailed models carry complete UVs and embedded PBR maps without external requests');
+material.dispose();

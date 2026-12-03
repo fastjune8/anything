@@ -190,7 +190,7 @@ export function buildWorld(scene, renderer, look, opts = {}) {
   // 충돌·총알은 layout.colliders 만 쓰므로 여기(눈에 보이는 모양)와 무관하다. 칸 단위로 합쳐서 칸 단위 프러스텀 컬링이 유지된다.
   // MERGE_CELL 보다 긴 물체(외곽 벽 등)는 합치면 컬링 범위만 넓어지므로 따로 둔다.
   const MERGE_CELL = 40;
-  const mapStats = { sources: 0, meshes: 0, merged: 0, unmerged: 0, assetMeshes: 0, assetTris: 0 };
+  const mapStats = { sources: 0, meshes: 0, merged: 0, unmerged: 0, assetInstances: 0, assetMeshes: 0, assetTris: 0 };
 
   // 지면 꼭짓점 색: ① 아주 큰 얼룩(밝기·따뜻함이 수십 m 마다 조금씩 달라진다) ② 플레이 공간 바깥은 어둡고 채도를 뺀다 (싸우는 곳과 배경을 가른다)
   // half = 플레이 공간 반지름(외곽 벽 안쪽 면). 값은 1 주변이라 재질 색을 거의 안 바꾼다
@@ -241,14 +241,14 @@ export function buildWorld(scene, renderer, look, opts = {}) {
     shadowFloor = 0;
     for (const b of layout.boxes) if (!b.invisible && b.y < shadowFloor) shadowFloor = b.y; // 그림자를 받을 수 있는 가장 낮은 면
     const groups = new Map(); // key → { mat, cast, recv, geoms }
-    mapStats.sources = 0; mapStats.meshes = 0; mapStats.merged = 0; mapStats.unmerged = 0; mapStats.assetMeshes = 0; mapStats.assetTris = 0;
+    mapStats.sources = 0; mapStats.meshes = 0; mapStats.merged = 0; mapStats.unmerged = 0; mapStats.assetInstances = 0; mapStats.assetMeshes = 0; mapStats.assetTris = 0;
     // 시각 모델(.glb): 불러온 것만. replacedBy 가 가리키는 모델이 있으면 그 박스의 눈에 보이는 모양은 건너뛴다 (충돌 박스는 layout.colliders 가 따로 갖는다)
     const assetGeos = []; // 모델 메쉬도 아래 emit 으로 (재질 × 그림자 × 공간 칸) 묶음에 합친다 — 같은 이름 재질은 모델끼리 공유하므로(mapassets.js) 모델이 늘어도 그리기 호출이 덜 는다
     const placed = new Set(), _am = new THREE.Matrix4(), _aq = new THREE.Quaternion(), _ae = new THREE.Euler();
     for (const a of layout.assets || []) {
       const model = assetModel(a.id);
       if (!model) continue;
-      placed.add(a.id);
+      placed.add(a.id); mapStats.assetInstances++;
       _am.compose(_sv.set(a.x, a.y, a.z), _aq.setFromEuler(_ae.set(0, -THREE.MathUtils.degToRad(a.rot || 0), 0)), new THREE.Vector3(a.s || 1, a.s || 1, a.s || 1));
       const ib = INDOOR_BOXES[a.id];
       if (ib && INDOOR.uIndoorN.value < MAX_INDOOR) { // 실내 상자도 같은 변환으로 (180° 대칭 복제 포함)

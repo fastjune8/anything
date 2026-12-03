@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { makeThemedMaps } from '../tools/maps/themed/gen_maps.mjs';
 import { rayWorld } from '../shared/collision.js';
-import { FOOTPRINTS } from '../shared/maps/architecture.js';
+import { FOOTPRINTS, MAP_SCALE } from '../shared/maps/architecture.js';
 import { buildLayout } from '../shared/maps/build.js';
 import { checkMap } from '../shared/content/schema.js';
 import { getLook } from '../shared/looks.js';
@@ -45,16 +45,17 @@ for (const base of makeThemedMaps()) {
   assert.equal(current.signs.length,0,'All decorative signs removed');
   assert(map.objects.filter(o=>o.type==='asset').length>=7,'Real architecture models are placed');
   assert(map.spawns.team.flat().concat(map.spawns.ffa).every(([x,z]) => overlapTop(current.colliders,x,0,z,BODY.STAND_H) === -Infinity),'All spawn volumes clear at full player height');
-  assert.equal(map.presentation.scale,.88);
+  assert.equal(map.presentation.scale,MAP_SCALE);
+  const S=map.presentation.scale;
   assert(FOOTPRINTS[map.id].length>=16,'Theme footprint is shaped rather than square');
   const [spawn0,spawn1]=map.spawns.team.map(t=>t[0]);
   const distance=Math.hypot(spawn1[0]-spawn0[0],spawn1[1]-spawn0[1]);
   assert(rayWorld({x:spawn0[0],y:1.52,z:spawn0[1]}, {x:(spawn1[0]-spawn0[0])/distance,y:0,z:(spawn1[1]-spawn0[1])/distance}, current.colliders,distance).t<distance-2,'Opposing spawns have solid sightline protection');
   // Walk through the real warehouse portals and open arcade at full standing height.
   for(const a of map.objects.filter(o=>o.type==='asset' && ['theme_harbor_shed','theme_arcade'].includes(o.id))) {
-    const shed=a.id==='theme_harbor_shed', distance=(shed?18:15)*.88;
+    const shed=a.id==='theme_harbor_shed', distance=(shed?18:15)*S;
     const dx=shed?0:1,dz=shed?1:0;
-    const state=newMove(a.x-dx*distance/2,0,a.z+(shed?-distance/2:1.3*.88),Math.atan2(-dx,-dz));
+    const state=newMove(a.x-dx*distance/2,0,a.z+(shed?-distance/2:1.3*S),Math.atan2(-dx,-dz));
     const start=[state.x,state.z];
     for(let i=0;i<Math.ceil((distance/4.8+.1)/DT);i++)stepMove(state,{...NO_MOVE,fwd:1},current.colliders,DT);
     assert(Math.hypot(state.x-start[0],state.z-start[1])>=distance-.2,`${map.id}: ${a.id} passage clear at human scale`);
@@ -69,8 +70,8 @@ for (const base of makeThemedMaps()) {
   }
   // Geometry symmetry (original exterior height variations are excluded; navigable occupancy is checked).
   let symmetry = 0;
-  for (let ix = -Math.ceil(base.half/.88); ix < 0; ix++) for (let iz = -Math.ceil(base.half/.88); iz <= Math.ceil(base.half/.88); iz++) {
-    const x = Math.round(ix*.88*1e6)/1e6, z = Math.round(iz*.88*1e6)/1e6;
+  for (let ix = -Math.ceil(base.half/S); ix < 0; ix++) for (let iz = -Math.ceil(base.half/S); iz <= Math.ceil(base.half/S); iz++) {
+    const x = Math.round(ix*S*1e6)/1e6, z = Math.round(iz*S*1e6)/1e6;
     const zz = map.id === 'courtyard' ? z : -z;
     for (const y of [0, map.id === 'courtyard' ? 3.5 : map.id === 'aster' ? 3 : 4, 7, 9]) {
       const a = overlapTop(current.colliders,x,y,z,BODY.STAND_H), b = overlapTop(current.colliders,-x,y,zz,BODY.STAND_H);
@@ -84,7 +85,7 @@ for (const base of makeThemedMaps()) {
   assert(routes.every(Number.isFinite),`${base.id}: direct route avoids home control point`);
   assert(close(routes[0],routes[1],.9), `${base.id}: equal team travel distance`);
   const bounds = base.id === 'courtyard' ? [13,12] : base.id === 'aster' ? [12,10] : [15,15];
-  const bypass = route(map,[A.x,A.z],(x,z)=>Math.hypot(x-B.x,z-B.z)<B.r-.6,(x,z)=>Math.abs(x)<bounds[0]*.88+.35 && Math.abs(z)<bounds[1]*.88+.35);
+  const bypass = route(map,[A.x,A.z],(x,z)=>Math.hypot(x-B.x,z-B.z)<B.r-.6,(x,z)=>Math.abs(x)<bounds[0]*S+.35 && Math.abs(z)<bounds[1]*S+.35);
   assert(Number.isFinite(bypass),`${base.id}: A/B bypass outside the entire central room`);
   // Walk each stair/ramp at human size, without jump or movement skills.
   const slopes = [];

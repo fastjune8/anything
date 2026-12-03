@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { ARCHITECTURE, CORE_CEILING, FOOTPRINTS } from '../shared/maps/architecture.js';
+import { ARCHITECTURE, CORE_CEILING, FOOTPRINTS, MAP_SCALE } from '../shared/maps/architecture.js';
 import { getMap } from '../shared/maps/index.js';
 import { rayWorld, allowsImpact } from '../shared/collision.js';
 import { castRay } from '../shared/sim/hitscan.js';
@@ -37,11 +37,11 @@ const inside=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){co
 const core=getMap('shiftcore'); assert(core.presentation.enclosed);
 let roofSamples=0;
 for(let x=-53;x<54;x+=2)for(let z=-41;z<42;z+=2)if(inside(FOOTPRINTS.shiftcore,x,z)) {
-  const o={x:x*.88,y:10,z:z*.88},hit=rayWorld(o,{x:0,y:1,z:0},core.layout.colliders,20);
-  assert(hit.n===3 && !hit.noImpact && hit.t<=CORE_CEILING-10+.01,`Roof opening at ${x},${z}`);roofSamples++;
+  const o={x:x*MAP_SCALE,y:CORE_CEILING-2.5,z:z*MAP_SCALE},hit=rayWorld(o,{x:0,y:1,z:0},core.layout.colliders,20);
+  assert(hit.n===3 && !hit.noImpact && hit.t<=2.5+.01,`Roof opening at ${x},${z}`);roofSamples++;
 }
 for(const d of [{x:1,y:0,z:0},{x:-1,y:0,z:0},{x:0,y:0,z:1},{x:0,y:0,z:-1}]) {
-  const h=rayWorld({x:0,y:10,z:0},d,core.layout.colliders,200);assert(h.n>=0 && !h.noImpact && h.t<100,'Core has solid upper walls');
+  const h=rayWorld({x:0,y:CORE_CEILING-1,z:0},d,core.layout.colliders,200);assert(h.n>=0 && !h.noImpact && h.t<100,'Core has solid upper walls');
 }
 console.log(`✓ Enclosed core: ${roofSamples} roof rays, upper walls and full gallery headroom`);
 

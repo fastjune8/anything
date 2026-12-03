@@ -70,7 +70,8 @@ export function createAmbience(scene) {
     if(layout.presentation.enclosed) {
       // Six finite-range, shadow-free ceiling lights: broad pools with soft falloff.
       for(const [x,z] of CORE_LIGHTS) {
-        const light=own(new THREE.PointLight(x===0?'#c5ddd0':'#e4d1ad',170,32,2));
+        const compact=s/.88; // Maintain the previous light level in the shorter room.
+        const light=own(new THREE.PointLight(x===0?'#c5ddd0':'#e4d1ad',170*compact*compact,32*compact,2));
         light.position.set(x*s,CORE_CEILING-1.4,z*s); light.castShadow=false;
         root.add(light); stats.lights++;
       }
@@ -79,7 +80,8 @@ export function createAmbience(scene) {
     const count = theme === 'shiftcore' ? 40 : 64, points = [], phase = [];
     for (let i = 0; i < count; i++) {
       const a = i * 2.399963, r = 8 + (i * 17 % 35);
-      points.push(Math.cos(a) * r * s, 7.5 + i % (layout.presentation.enclosed?4:9), Math.sin(a) * r * s); phase.push(i * 0.73);
+      const y=layout.presentation.enclosed?7.5+(i%4)/3*(Math.min(10.5,CORE_CEILING-.85)-7.5):7.5+i%9;
+      points.push(Math.cos(a) * r * s, y, Math.sin(a) * r * s); phase.push(i * 0.73);
     }
     const geo = own(new THREE.BufferGeometry());
     geo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
