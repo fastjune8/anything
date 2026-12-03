@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { THREE, TPAnimator, newCharState, buildGun, WEAPONS, root } from './animation-fixture.mjs';
-import { reloadHand, supportSlide } from '../client/js/reloadrig.js';
+import { reloadHand, reloadContact, supportSlide } from '../client/js/reloadrig.js';
 import { poseClip } from '../client/js/gunanim.js';
 const report = JSON.parse(readFileSync(root + 'art/animations/reloads_v2/build_report.json'));
 const hash = b => createHash('sha256').update(b).digest('hex');
@@ -59,8 +59,10 @@ for (const hz of [30, 60, 120]) {
           assert(Math.abs(Math.atan2(Math.sin(raw), Math.cos(raw))) < 1.76, `${hz}Hz ${w.id} ${side}: anatomical twist`);
           const twin = side === 'Left' && gun.twin;
           const world = twin ? twin.group.matrixWorld.clone().multiply(new THREE.Matrix4().makeScale(-1, 1, 1)) : gun.group.matrixWorld;
-          const target = reloadHand(twin || gun, twin ? 'Right' : side, world);
-          const delta = pos(a.bones.get(side + 'HandGrip')).sub(new THREE.Vector3().setFromMatrixPosition(target));
+          const gripName = side + 'HandGrip';
+          const contact = reloadContact(twin || gun, a.bones, side, gripName, reloadHand(twin || gun, twin ? 'Right' : side, world));
+          const point = contact.effectorOffset ? hand.localToWorld(contact.effectorOffset.clone()) : pos(a.bones.get(gripName));
+          const delta = point.sub(new THREE.Vector3().setFromMatrixPosition(contact.target));
           const slide = side === 'Left' && !twin ? supportSlide(gun) : null;
           // Support contact may move back along a long fore-end, but cannot float sideways/off its surface.
           if (slide) delta.addScaledVector(slide, -Math.max(0, Math.min(.14, delta.dot(slide))));

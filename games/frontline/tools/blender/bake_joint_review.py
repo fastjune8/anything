@@ -6,13 +6,16 @@ import bpy,json
 from mathutils import Matrix,Vector
 from bpy_extras import anim_utils
 ROOT=Path(__file__).resolve().parents[2]
-OUT=ROOT/'art/animations/reloads_v3'
+OUT=Path(globals().get('REVIEW_OUT',ROOT/'art/animations/reloads_v3'))
+PREFIX=globals().get('ACTION_PREFIX','RuntimeReload_')
 payload=json.loads(Path(globals().get('POSE_FILE','/tmp/frontline-reload-poses.json')).read_text())
 scene=bpy.data.scenes['JointSupport_tp'];bpy.context.window.scene=scene
 rig=bpy.data.objects['tp_game_rig'];mesh=bpy.data.objects['tp_Skin_0_0'];C=Matrix.Rotation(__import__('math').pi/2,4,'X')
 rig.animation_data_create();results={};first=None
+for action in list(bpy.data.actions):
+    if action.name.startswith(PREFIX):bpy.data.actions.remove(action)
 for clip in payload['clips']:
-    action=bpy.data.actions.new('RuntimeReload_'+clip['id']);action.use_fake_user=True;rig.animation_data.action=action;prior={}
+    action=bpy.data.actions.new(PREFIX+clip['id']);action.use_fake_user=True;rig.animation_data.action=action;prior={}
     if first is None:first=action
     for sample in clip['samples']:
         poses={n:C@Matrix([m[i:i+4] for i in range(0,16,4)]).transposed() for n,m in sample['bones'].items()}
@@ -36,6 +39,6 @@ for clip in payload['clips']:
     results[clip['id']]={'samples':len(clip['samples']),'maxSkinDifferenceMetres':error}
 rig.animation_data.action=first;scene.frame_start=1;scene.frame_end=58;scene.frame_set(26)
 scene['note']='RuntimeReload_* are 15Hz diagnostic pose bakes. Runtime uses original clips + continuous constrained IK.'
-bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'joint_support_rig.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(OUT/globals().get('REVIEW_BLEND','joint_support_rig.blend')),compress=True)
 (OUT/'blender_pose_validation.json').write_text(json.dumps(results,indent=2)+'\n')
 print(json.dumps(results,indent=2))

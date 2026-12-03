@@ -1,0 +1,58 @@
+{
+  "tp": {
+    "source": "hyperfps_thirdperson_v_9",
+    "output": "hyperfps_thirdperson_v_10",
+    "sourceBinarySHA256": "c15e8d8b36b3cfa2134b888527b02d740a0ecb2817a77001793a5467dd558036",
+    "helpers": {
+      "LeftThumb1Support": 223,
+      "LeftThumb2Support": 71,
+      "LeftIndex1Support": 97,
+      "LeftIndex2Support": 57,
+      "LeftMiddle1Support": 77,
+      "LeftMiddle2Support": 54,
+      "LeftRing1Support": 103,
+      "LeftRing2Support": 54,
+      "LeftLittle1Support": 79,
+      "LeftLittle2Support": 56,
+      "RightThumb1Support": 225,
+      "RightThumb2Support": 67,
+      "RightIndex1Support": 96,
+      "RightIndex2Support": 56,
+      "RightMiddle1Support": 76,
+      "RightMiddle2Support": 52,
+      "RightRing1Support": 99,
+      "RightRing2Support": 50,
+      "RightLittle1Support": 76,
+      "RightLittle2Support": 57
+    },
+    "vertices": 12427
+  },
+  "fp": {
+    "source": "hyperfps_viewmodel_v_8",
+    "output": "hyperfps_viewmodel_v_9",
+    "sourceBinarySHA256": "4d74702fcda8a63dc2d547df67b368f1c5b8d668e614a3a4011539a21cfd8b34",
+    "helpers": {
+      "LeftThumb1Support": 223,
+      "LeftThumb2Support": 71,
+      "LeftIndex1Support": 97,
+      "LeftIndex2Support": 57,
+      "LeftMiddle1Support": 77,
+      "LeftMiddle2Support": 54,
+      "LeftRing1Support": 103,
+      "LeftRing2Support": 54,
+      "LeftLittle1Support": 79,
+      "LeftLittle2Support": 56,
+      "RightThumb1Support": 225,
+      "RightThumb2Support": 67,
+      "RightIndex1Support": 96,
+      "RightIndex2Support": 56,
+      "RightMiddle1Support": 76,
+      "RightMiddle2Support": 52,
+      "RightRing1Support": 99,
+      "RightRing2Support": 50,
+      "RightLittle1Support": 76,
+      "RightLittle2Support": 57
+    },
+    "vertices": 5610
+  }
+}

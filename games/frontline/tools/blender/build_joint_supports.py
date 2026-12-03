@@ -6,10 +6,12 @@ from pathlib import Path
 import bpy, json, struct, math, hashlib
 from mathutils import Matrix, Quaternion, Vector
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'art/animations/reloads_v3'
+OUT = Path(globals().get('SUPPORT_OUT', ROOT / 'art/animations/reloads_v3'))
 OUT.mkdir(parents=True, exist_ok=True)
 C = Matrix.Rotation(math.pi / 2, 4, 'X')
-SOURCES = [('tp', 'hyperfps_thirdperson_v_8', 'hyperfps_thirdperson_v_9'), ('fp', 'hyperfps_viewmodel_v_7', 'hyperfps_viewmodel_v_8')]
+SOURCES = globals().get('SUPPORT_SOURCES', [('tp', 'hyperfps_thirdperson_v_8', 'hyperfps_thirdperson_v_9'), ('fp', 'hyperfps_viewmodel_v_7', 'hyperfps_viewmodel_v_8')])
+SPECS = globals().get('SUPPORT_SPECS', [('ShoulderSupport','UpperArm',['Shoulder']),('ElbowSupport','ForeArm',['UpperArm']),('WristSupport','Hand',['ForeArm','ForeArmTwist'])])
+MARKER = globals().get('SUPPORT_MARKER', 'jointSupportVersion')
 TYPES = {5121:('B',1),5123:('H',2),5125:('I',4),5126:('f',4)}
 SIZES = {'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
 def read_glb(path):
@@ -33,7 +35,7 @@ def add_support_joints(doc,data):
     names={doc['nodes'][n]['name']:i for i,n in enumerate(old_joints)}
     specs=[]
     for side in ['Left','Right']:
-        for suffix,child,parents in [('ShoulderSupport','UpperArm',['Shoulder']),('ElbowSupport','ForeArm',['UpperArm']),('WristSupport','Hand',['ForeArm','ForeArmTwist'])]:
+        for suffix,child,parents in SPECS:
             name=side+suffix;ci=names[side+child];ni=len(doc['nodes']);ji=len(skin['joints'])
             doc['nodes'].append({'name':name,'translation':[0,0,0]});doc['nodes'][old_joints[ci]].setdefault('children',[]).append(ni)
             skin['joints'].append(ni);ibm.append(list(ibm[ci]));names[name]=ji
@@ -106,8 +108,8 @@ for view,source,dest in SOURCES:
             mod=obj.modifiers.new('Game linear skinning','ARMATURE');mod.object=rig;mod.use_deform_preserve_volume=False
             obj.parent=rig
     for bone in rig.pose.bones:bone.rotation_mode='QUATERNION'
-    scene['runtime']='TP v9 / FP v8: helper rotations are driven after IK in charik.driveJointSupports.'
-    doc.setdefault('extras',{})['jointSupportVersion']=1
+    scene['runtime']='Helper rotations are driven after IK in charik.driveJointSupports.'
+    doc.setdefault('extras',{})[MARKER]=1
     write_glb(ROOT/'content/characters'/f'{dest}.glb',doc,data)
     report[view]={'source':source,'output':dest,'sourceBinarySHA256':source_hash,'helpers':stats,'vertices':sum(len(o.data.vertices) for o in mesh_objects)}
 # Current garment fixtures share the complete production skeleton and weights.
@@ -115,12 +117,12 @@ for view,source,dest in SOURCES:
 fixture_dir=ROOT/'tests/fixtures/garment/content/wearables'
 for file in ['tactical_jacket_001_v_3.glb','tactical_jacket_001_v_3_fp.glb','tactical_pants_001_v_3.glb','tactical_gloves_001_v_3.glb','tactical_gloves_001_v_3_fp.glb','tactical_boots_001_v_3.glb']:
     path=fixture_dir/file;doc,data=read_glb(path)
-    if doc.get('extras',{}).get('jointSupportVersion')==1:continue
+    if doc.get('extras',{}).get(MARKER)==1:continue
     specs=add_support_joints(doc,data)
     for mesh in doc['meshes']:
         for primitive in mesh['primitives']:
             if 'JOINTS_0' in primitive['attributes']:rewrite_support_weights(doc,data,primitive,specs)
-    doc.setdefault('extras',{})['jointSupportVersion']=1;write_glb(path,doc,data)
+    doc.setdefault('extras',{})[MARKER]=1;write_glb(path,doc,data)
 
 # The runtime driver is authoritative. The Blender file is a rest/weight review
 # source; runtime pose samples can be baked into it by the audit tool.

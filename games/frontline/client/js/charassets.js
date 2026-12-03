@@ -8,7 +8,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COLOR_SLOTS } from '/shared/cosmetics.js';
 
-export const CHAR_FILES = { tp: 'hyperfps_thirdperson_v_9', fp: 'hyperfps_viewmodel_v_8' }; // v9/v8: shoulder/elbow/wrist volume-support joints; original region IDs and animation channels retained.
+export const CHAR_FILES = { tp: 'hyperfps_thirdperson_v_10', fp: 'hyperfps_viewmodel_v_9' }; // v10/v9: independent fingers with MCP/PIP volume supports; geometry, regions and original clips retained.
 
 // 게임 상태 → 클립 이름 (실제 파일에 있는 이름. 모델링/character/animation_spec.md)
 export const TP_CLIPS = {

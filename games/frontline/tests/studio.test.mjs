@@ -343,7 +343,7 @@ try {
   }
 
   console.log('\n[의상 (모델 에디터): 입히기 · 벗기기 · 교체 · 새 의상 · 검사]');
-  const wearAssets = (() => { try { const j = JSON.parse(fs.readFileSync(C('cosmetics.json'), 'utf8')); return j.items.length > 0 && fs.existsSync(C('characters', 'hyperfps_thirdperson_v_9.glb')) && j.items.every(i => fs.existsSync(C(i.tp)) && (!i.fp || fs.existsSync(C(i.fp)))); } catch { return false; } })();
+  const wearAssets = (() => { try { const j = JSON.parse(fs.readFileSync(C('cosmetics.json'), 'utf8')); return j.items.length > 0 && fs.existsSync(C('characters', 'hyperfps_thirdperson_v_10.glb')) && j.items.every(i => fs.existsSync(C(i.tp)) && (!i.fp || fs.existsSync(C(i.fp)))); } catch { return false; } })();
   if (!wearAssets) console.log('  (등록된 옷이 없거나(카탈로그가 비어 있음 — 절차적 옷은 폐기됨) 캐릭터·옷 .glb 가 이 컴퓨터의 content/ 에 없어 건너뜀)');
   else { // 게임과 같은 몸·옷 코드로 실제 옷(content/wearables)을 입히고 벗겨 본다
     const cosmetics = JSON.parse(fs.readFileSync(C('cosmetics.json'), 'utf8'));
@@ -416,7 +416,7 @@ try {
     const vis = () => page.evaluate(() => ['views', 'boneTree', 'gunSel'].map(k => !!document.querySelector(`#toolbox > div:not([hidden]) [data-r="${k}"]`).offsetParent));
     const v1 = await vis(); await page.click(`${ACT.tools} .mtabs button:has-text("뼈")`); const v2 = await vis(); await page.click(`${ACT.tools} .mtabs button:has-text("무기 · 동작")`); const v3 = await vis();
     check(JSON.stringify([v1, v2, v3]) === JSON.stringify([[true, false, false], [false, true, false], [false, false, true]]), '탭을 누르면 그 묶음만 보인다', JSON.stringify([v1, v2, v3]));
-    await page.evaluate(() => { for (const k of ['wear:edit', 'char:hyperfps_thirdperson_v_9']) if (window.__studio.docs.has(k)) window.__studio.closeDoc(k); });
+    await page.evaluate(() => { for (const k of ['wear:edit', 'char:hyperfps_thirdperson_v_10']) if (window.__studio.docs.has(k)) window.__studio.closeDoc(k); });
     fs.writeFileSync(C('cosmetics.json'), JSON.stringify(cosmetics, null, 2)); // 시험용으로 더한 의상을 되돌린다 (끝에서 원본 문자열로도 복원)
     await page.click('.tab.home');
   }

@@ -9,6 +9,13 @@ for (const w of WEAPONS.filter(w => !['melee','kunai'].includes(w.kind))) {
   for (let i = 0; i < 120; i++) a.update(1/60,s);
   const duration = w.id === 'm870' ? w.reload * 3 + .55 : w.reload;
   const samples = [], indices = [7101,7381,7873,4853,5124];
+  const skin = a.inst.meshes[0], joints = skin.geometry.attributes.skinIndex, weights = skin.geometry.attributes.skinWeight;
+  for (const name of ['LeftThumb1Support','LeftThumb2','LeftIndex1Support','LeftIndex2','RightThumb1Support']) {
+    const joint = skin.skeleton.bones.findIndex(b => b.name === name);
+    for (let i = 0; i < joints.count; i++) {
+      if ([0,1,2,3].some(k => joints.getComponent(i,k) === joint && weights.getComponent(i,k) > .6)) { indices.push(i); break; }
+    }
+  }
   const frames = Math.ceil(duration*60);
   for (let frame = 0; frame <= frames; frame++) {
     const t = frame/60;

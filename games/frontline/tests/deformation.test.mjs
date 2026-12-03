@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseGlb, readAccessor } from '../tools/validate_garment.mjs';
 import { THREE, TPAnimator, newCharState, buildGun, WEAPONS, root } from './animation-fixture.mjs';
-const pairs = [['hyperfps_thirdperson_v_8','hyperfps_thirdperson_v_9'],['hyperfps_viewmodel_v_7','hyperfps_viewmodel_v_8']];
-for (const [oldName, newName] of pairs) {
+const pairs = [['hyperfps_thirdperson_v_8','hyperfps_thirdperson_v_9',6],['hyperfps_viewmodel_v_7','hyperfps_viewmodel_v_8',6],['hyperfps_thirdperson_v_9','hyperfps_thirdperson_v_10',20],['hyperfps_viewmodel_v_8','hyperfps_viewmodel_v_9',20]];
+for (const [oldName, newName, helpers] of pairs) {
   const old = parseGlb(readFileSync(root + `content/characters/${oldName}.glb`));
   const current = parseGlb(readFileSync(root + `content/characters/${newName}.glb`));
   const a = old.json, b = current.json;
   assert.deepEqual(a.animations, b.animations, `${newName}: original animation channels retained`);
-  assert.equal(b.skins[0].joints.length, a.skins[0].joints.length + 6);
+  assert.equal(b.skins[0].joints.length, a.skins[0].joints.length + helpers);
   const originalBind = readAccessor(old, a.skins[0].inverseBindMatrices);
   assert.deepEqual(readAccessor(current, b.skins[0].inverseBindMatrices).slice(0, originalBind.length), originalBind);
   a.meshes.forEach((m, mi) => m.primitives.forEach((p, pi) => {
@@ -26,7 +26,7 @@ for (const [oldName, newName] of pairs) {
   }));
 }
 console.log('✓ TP/FP support rigs preserve geometry, bind pose, regions and original clips');
-const armName = /^(Left|Right)(Shoulder|UpperArm|ForeArm|Hand|ForeArmTwist|ShoulderSupport|ElbowSupport|WristSupport)$/;
+const armName = /^(Left|Right)(Shoulder|UpperArm|ForeArm|Hand|ForeArmTwist|ShoulderSupport|ElbowSupport|WristSupport|(?:Thumb|Index|Middle|Ring|Little)[123](?:Support)?)$/;
 for (const w of WEAPONS.filter(w => !['melee', 'kunai'].includes(w.kind))) {
   const a = TPAnimator.create(), g = buildGun(w.id, false, {}, false), s = newCharState();
   if (w.kind === 'akimbo') g.twin = buildGun(w.id, false, {}, false);

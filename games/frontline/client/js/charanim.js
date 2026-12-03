@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { tpAsset, fpAsset, makeInstance, REF_SPEED } from './charassets.js';
 import { reachGrip, socketWorld, elbowPole, setWorldQuaternion, curlHand, handCurl, driveTwist } from './charik.js';
 import { poseClip, hasClip, resetClipPose } from './gunanim.js';
-import { reloadHand, reloadPole, reloadFingers, supportSlide, placeGun, RELOAD_LIMITS } from './reloadrig.js';
+import { reloadHand, reloadPole, reloadFingers, reloadContact, supportSlide, placeGun, RELOAD_LIMITS } from './reloadrig.js';
 
 export const RIFLE_WEAPONS = new Set(['ar']); // 1인칭에서 팔 모델 클립이 총을 드는 무기 (지금은 기본 돌격소총만)
 export const holdsGun = w => w.kind !== 'melee' && w.kind !== 'kunai'; // 3인칭: 총을 두 손으로 드는 무기 (라이플 상체 자세)
@@ -305,11 +305,13 @@ export class TPAnimator {
     if (g.twin) { this.akimbo(g, active ? f : null, gunAt, fwd, rw); return; }
     const world = gunAt(g.motion);
     placeGun(g, this.root, world);
+    if (g.reloadRig?.leftContact) reloadFingers(g, B, rw);
     reachGrip('Right', B, 'RightHandGrip', reloadHand(g, 'Right', world), reloadPole(g, B, 'Right', fwd), null, { ...RELOAD_LIMITS, dt: this.frameDt });
-    blendedLeftIK(B, 'LeftHandGrip', reloadHand(g, 'Left', world), reloadPole(g, B, 'Left', fwd), rw, this.frameDt, RELOAD_LIMITS, supportSlide(g, world));
+    const contact = reloadContact(g, B, 'Left', 'LeftHandGrip', reloadHand(g, 'Left', world));
+    blendedLeftIK(B, 'LeftHandGrip', contact.target, reloadPole(g, B, 'Left', fwd), rw, this.frameDt, { ...RELOAD_LIMITS, effectorOffset: contact.effectorOffset }, supportSlide(g, world));
   }
 
-  // 손가락: 오른손은 총을 쥐고 검지는 방아쇠에, 왼손은 움직이면 펴고 멈추면 쥔다 (아킴보는 왼손도 총을 쥔다)
+  // 손가락: 접촉 단계별 Blender 키를 우선 사용한다. 구형 총만 공통 curl로 대체한다.
   fingers(rw) {
     if (rw < 0.01) return;
     const B = this.bones, dt = this.frameDt;

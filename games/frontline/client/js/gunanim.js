@@ -10,6 +10,11 @@ export function attachClips(gun, root, clips, armL) {
     right: root.getObjectByName('anim_hand_r'),
     leftPole: root.getObjectByName('anim_pole_l'), rightPole: root.getObjectByName('anim_pole_r'),
     grip: root.getObjectByName('anim_grip'),
+    leftContact: root.getObjectByName('anim_contact_l'),
+    fingers: Object.fromEntries(['Left', 'Right'].map(side => [side,
+      Object.fromEntries(['Thumb', 'Index', 'Middle', 'Ring', 'Little'].flatMap(f => [1, 2, 3].map(k =>
+        [f + k, root.getObjectByName(`anim_finger_${side === 'Left' ? 'l' : 'r'}_${f}${k}`)]))),
+    ])),
   } : null;
   gun.clips = gun.reloadRig ? clips || [] : (clips || []).map(prepareHandPath);
   gun.handTarget = null;
@@ -119,26 +124,23 @@ function restorePose(gun) {
   for (const v of gun.poseNodes) { v.node.position.copy(v.rawP); v.node.quaternion.copy(v.rawQ); }
 }
 function softenPose(gun, dt, handWeight, spinning) {
-  if (!(dt > 0)) {
-    if (gun.handTarget && handWeight < 1) {
-      gun.handTarget.position.lerp(gun.handRest, 1 - handWeight);
-      gun.handTarget.quaternion.slerp(gun.handRestQ, 1 - handWeight);
-    }
-    return;
-  }
   if (!gun.poseNodes) {
     const names = new Set(gun.clips.flatMap(c => c.tracks.map(t => t.name.split('.')[0])));
     gun.poseNodes = [...names].map(n => gun.animRoot.getObjectByName(n)).filter(Boolean).map(node => ({
       node, rawP: node.position.clone(), rawQ: node.quaternion.clone(), p: node.position.clone(), q: node.quaternion.clone(),
     }));
   }
-  const k = 1 - Math.exp(-dt / 0.045);
+  // Save the unmodified mixer result even for static/reset samples. Three's
+  // constant-track optimization otherwise keeps a contact weight at zero after
+  // the first idle blend, because it does not rewrite an unchanged track.
+  const k = dt > 0 ? 1 - Math.exp(-dt / 0.045) : 1;
   for (const v of gun.poseNodes) {
     v.rawP.copy(v.node.position); v.rawQ.copy(v.node.quaternion);
     if (v.node === gun.handTarget && handWeight < 1) {
       v.node.position.lerp(gun.handRest, 1 - handWeight);
       v.node.quaternion.slerp(gun.handRestQ, 1 - handWeight);
     }
+    if (v.node === gun.reloadRig?.leftContact) v.node.position.x *= handWeight;
     v.node.position.copy(v.p.lerp(v.node.position, k)); v.node.quaternion.copy(v.q.slerp(v.node.quaternion, spinning && v.node === gun.spin?.node ? 1 : k));
   }
 }
@@ -170,8 +172,9 @@ export function poseClip(gun, name, f, whole = true, dt = 0, handWeight = 1) {
 
 // 무기를 다시 꺼낼 때 숨기기 전 장전 자세를 이어 쓰지 않는다.
 export function resetClipPose(gun) {
-  if (!poseClip(gun, 'reload', 0, false, 0, 0)) poseClip(gun, 'reload_shell', 0, false, 0, 0);
+  restorePose(gun);
   gun.poseNodes = null;
+  if (!poseClip(gun, 'reload', 0, false, 0, 0)) poseClip(gun, 'reload_shell', 0, false, 0, 0);
 }
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { fpAsset, makeInstance } from '../charassets.js';
 import { reachGrip, elbowPole, curlHand, handCurl, driveTwist, palmToBore } from '../charik.js';
-import { reloadHand, reloadPole, RELOAD_LIMITS } from '../reloadrig.js';
+import { reloadHand, reloadPole, reloadFingerPose, reloadContact, RELOAD_LIMITS } from '../reloadrig.js';
 import { dress, setOutfit } from '../outfit.js';
 import { outfit, onOutfitChange } from '../loadout.js';
 
@@ -39,8 +39,10 @@ function makeArm(parent, side, mirror = false) {
       B.get(`${side}Hand`).getWorldPosition(_c); B.get(`Viewmodel${side}Grip`).getWorldPosition(_d);
       const reach = (_a.distanceTo(_b) + _b.distanceTo(_c)) * 0.94 + _c.distanceTo(_d) * 0.5, far = _a.distanceTo(pos);
       if (far > reach) { root.position.copy(pos).sub(_a).multiplyScalar((far - reach) / far); root.updateMatrixWorld(true); }
-      reachGrip(side, B, `Viewmodel${side}Grip`, _m.compose(pos, q, _one), gun ? reloadPole(gun, B, side, FWD, controlSide) : elbowPole(B, side, FWD), null, { ...RELOAD_LIMITS, dt });
-      curlHand(B, side, c, trigger); driveTwist(B);
+      if (!reloadFingerPose(gun, B, side, controlSide)) curlHand(B, side, c, trigger);
+      const contact = gun ? reloadContact(gun, B, side, `Viewmodel${side}Grip`, _m.compose(pos, q, _one)) : { target: _m.compose(pos, q, _one) };
+      reachGrip(side, B, `Viewmodel${side}Grip`, contact.target, gun ? reloadPole(gun, B, side, FWD, controlSide) : elbowPole(B, side, FWD), null, { ...RELOAD_LIMITS, dt, effectorOffset: contact.effectorOffset });
+      driveTwist(B);
       if (mirror) { root.scale.x = -1; root.position.x = -root.position.x; }
       root.updateMatrixWorld(true);
     },

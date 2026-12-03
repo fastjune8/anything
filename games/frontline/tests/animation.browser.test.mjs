@@ -34,7 +34,11 @@ try {
         const offAxis = elbow.clone().multiply(hinge.invert());
         const d = hand.userData.rest.clone().invert().multiply(hand.quaternion), twist = new T.Quaternion(0, d.y, 0, d.w).normalize();
         const swing = d.clone().multiply(twist.clone().invert()), angle = 2 * Math.atan2(twist.y, twist.w);
-        list.push({ p: pos(lower), q: hand.quaternion.clone(), hinge: 2 * Math.acos(Math.min(1, Math.abs(offAxis.w))), bend: 2 * Math.acos(Math.min(1, Math.abs(swing.w))), twist: Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) });
+        const thumb = hand.getObjectByName(side+'Thumb1');
+        const thumbDelta = thumb.userData.rest.clone().invert().multiply(thumb.quaternion);
+        const pinch = hand.getObjectByName(side+'Index3').localToWorld(new T.Vector3(0,.015,0))
+          .add(hand.getObjectByName(side+'Thumb3').localToWorld(new T.Vector3(0,.017,0))).multiplyScalar(.5);
+        list.push({ side, pinch, thumbOpposition: Math.abs(new T.Euler().setFromQuaternion(thumbDelta,'XYZ').y), p: pos(lower), q: hand.quaternion.clone(), hinge: 2 * Math.acos(Math.min(1, Math.abs(offAxis.w))), bend: 2 * Math.acos(Math.min(1, Math.abs(swing.w))), twist: Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) });
       });
       return list;
     };
@@ -50,7 +54,7 @@ try {
           for (let i = 0; i < j.count; i++) {
             let max = 0, name = '';
             for (let k = 0; k < 4; k++) if (wt.getComponent(i,k) > max) { max = wt.getComponent(i,k); name = mesh.skeleton.bones[j.getComponent(i,k)].name; }
-            const match = /^(Left|Right)(Shoulder|UpperArm|ForeArm|Hand|ForeArmTwist|ShoulderSupport|ElbowSupport|WristSupport)$/.exec(name);
+            const match = /^(Left|Right)(Shoulder|UpperArm|ForeArm|Hand|ForeArmTwist|ShoulderSupport|ElbowSupport|WristSupport|(?:Thumb|Index|Middle|Ring|Little)[123](?:Support)?)$/.exec(name);
             // The FP clone's central neck bridge is shared by both shoulders;
             // it is intentionally collapsed with the unused arm, outside the view.
             const sides = new Set([0,1,2,3].filter(k => wt.getComponent(i,k) > 1e-4)
@@ -77,7 +81,7 @@ try {
       Object.assign(wp, { cur: wi, adsT: 0, drawT: 0, sprintT: 0, vmKick: 0, reload: null, swayX: 0, swayY: 0 });
       me.yaw = me.pitch = 0; me.onGround = true; me.vel.set(0, 0, 0);
       for (let frame = 0; frame < 90; frame++) view.updateViewmodel(dt);
-      const r = { id: w.id, arms: sample().length, elbow: 0, wrist: 0, cancel: 0, bend: 0, twist: 0, hinge: 0, skin: 1, finite: true };
+      const r = { id: w.id, arms: sample().length, elbow: 0, wrist: 0, cancel: 0, bend: 0, twist: 0, hinge: 0, skin: 1, thumb: 0, shell: 0, shellSamples: 0, finite: true };
       if (!['melee', 'kunai'].includes(w.kind)) {
         let prev = sample();
         const phases = w.id === 'm870' ? [w.reload, w.reload, w.reload, .55] : [w.reload];
@@ -91,6 +95,12 @@ try {
             now.forEach((b, i) => {
               r.finite &&= b.p.toArray().every(Number.isFinite);
               r.hinge = Math.max(r.hinge, b.hinge); r.bend = Math.max(r.bend, b.bend); r.twist = Math.max(r.twist, b.twist);
+              r.thumb = Math.max(r.thumb, b.thumbOpposition);
+              if (w.id === 'm870' && phase < 3 && b.side === 'Left' && frame/frames > .32 && frame/frames < .49
+                  && view.guns[wi].reloadRig.leftContact.position.x > .97) {
+                r.shell = Math.max(r.shell,b.pinch.distanceTo(pos(view.guns[wi].animRoot.getObjectByName('part_shell'))));
+                r.shellSamples++;
+              }
               if (b.p.distanceTo(prev[i].p) > r.elbow) { r.elbow = b.p.distanceTo(prev[i].p); r.elbowFrame = frame; r.elbowSide = i; }
               r.wrist = Math.max(r.wrist, b.q.angleTo(prev[i].q));
             });
@@ -126,6 +136,9 @@ try {
   for (const r of results) {
     assert(r.finite, `${r.id}: finite arm transforms`);
     if (!['knife', 'kunai'].includes(r.id)) assert.equal(r.arms, 2, `${r.id}: both arms visible`);
+    if (!['knife', 'kunai'].includes(r.id)) assert(r.thumb > .30, `${r.id}: independent thumb opposition was not applied`);
+    assert(r.shell < .004, `${r.id}: FP shell detached from finger pads ${r.shell}`);
+    if (r.id === 'm870') assert(r.shellSamples > 3, 'FP shell contact activates during insertion');
     assert(r.skin > .60, `${r.id}: collapsed FP arm skin ${r.skin}`);
     assert(r.hinge < .005, `${r.id}: elbow hinge plane ${r.hinge}`);
     assert(r.bend < .57 && r.twist < 1.76, `${r.id}: wrist anatomical limits (${r.bend}, ${r.twist})`);

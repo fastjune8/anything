@@ -60,6 +60,7 @@ export function reachGrip(side, bones, gripName, gripWorld, pole, slide = null, 
   if (!upper || !lower || !hand || !grip) return false;
   hand.updateMatrixWorld(true);
   _m.copy(hand.matrixWorld).invert().multiply(grip.matrixWorld); // 손 기준 그립
+  if (opt.effectorOffset) _m.setPosition(opt.effectorOffset);
   _m2.copy(gripWorld).multiply(_m.invert());                       // 손이 있어야 할 월드 변환
   const target = new THREE.Vector3(), q = new THREE.Quaternion();
   _m2.decompose(target, q, _s);
@@ -80,7 +81,8 @@ export function reachGrip(side, bones, gripName, gripWorld, pole, slide = null, 
   const rest = hand.userData.rest || (hand.userData.rest = hand.quaternion.clone());
   const bend = pole;
   // 손바닥(그립)이 손 기준 어디에 있는지 (월드 길이) — 손목 꺾임을 줄이면 손바닥이 밀리므로 손목 목표를 옮겨 다시 푼다
-  const o = grip.getWorldPosition(new THREE.Vector3()).sub(c).applyQuaternion(hand.getWorldQuaternion(new THREE.Quaternion()).invert());
+  const o = opt.effectorOffset ? opt.effectorOffset.clone().multiply(hand.getWorldScale(new THREE.Vector3()))
+    : grip.getWorldPosition(new THREE.Vector3()).sub(c).applyQuaternion(hand.getWorldQuaternion(new THREE.Quaternion()).invert());
   const gp = new THREE.Vector3().setFromMatrixPosition(gripWorld).add(target.clone().sub(new THREE.Vector3().setFromMatrixPosition(_m2)));
   const maxBend = opt.maxBend ?? (S === 'Left' ? 0.6 : Infinity);
   const wristTarget = target.clone();
@@ -168,7 +170,7 @@ export function curlHand(bones, side, curl, trigger = null) {
   }
   // 엄지: 뿌리(로컬 +Z)는 검지 쪽으로 모으고, 끝마디는 감는다 → 쥘 때 엄지가 옆으로 튀어나오지 않는다
   const t1 = bones.get(`${side}Thumb1`);
-  if (t1 && t1.userData.rest) t1.quaternion.copy(t1.userData.rest).multiply(_fq.setFromAxisAngle(_zt, 0.6 * curl));
+  if (t1 && t1.userData.rest) t1.quaternion.copy(t1.userData.rest).multiply(_fq.setFromAxisAngle(_zt, (side === 'Left' ? 1 : -1) * 0.6 * curl));
   for (let k = 2; k <= 3; k++) {
     const b = bones.get(`${side}Thumb${k}`); if (b && b.userData.rest) b.quaternion.copy(b.userData.rest).multiply(_fq.setFromAxisAngle(_x, -0.45 * curl));
   }
@@ -204,13 +206,17 @@ export function driveTwist(bones, k = 0.55) {
 
 // Mid-rotation joints carry the crease vertices instead of averaging two
 // widely separated skin matrices. Their pivots stay at the actual joint.
+const JOINT_SUPPORTS = [
+  ['ShoulderSupport', 'UpperArm', 'Shoulder'],
+  ['ElbowSupport', 'ForeArm', 'UpperArm'],
+  ['WristSupport', 'Hand', 'ForeArmTwist'],
+  ...['Thumb', 'Index', 'Middle', 'Ring', 'Little'].flatMap(f => [
+    [f + '1Support', f + '1', 'Hand'], [f + '2Support', f + '2', f + '1'],
+  ]),
+];
 export function driveJointSupports(bones) {
   for (const side of ['Left', 'Right']) {
-    for (const [support, joint, parent] of [
-      ['ShoulderSupport', 'UpperArm', 'Shoulder'],
-      ['ElbowSupport', 'ForeArm', 'UpperArm'],
-      ['WristSupport', 'Hand', 'ForeArmTwist'],
-    ]) {
+    for (const [support, joint, parent] of JOINT_SUPPORTS) {
       const helper = bones.get(side + support), child = bones.get(side + joint);
       const from = bones.get(side + parent) || child?.parent;
       if (!helper || !child || !from) continue;

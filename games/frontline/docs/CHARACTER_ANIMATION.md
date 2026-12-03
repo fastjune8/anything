@@ -5,8 +5,8 @@
 ## 1. 파일
 | 파일 | 하는 일 |
 |---|---|
-| `content/characters/hyperfps_thirdperson_v_9.glb` | 현재 3인칭 전신. v_8의 메시·클립을 유지하고 어깨/팔꿈치/손목 보조 뼈 6개와 웨이트를 추가했다 (12절). 이전 버전은 보존 |
-| `content/characters/hyperfps_viewmodel_v_8.glb` | 현재 1인칭 팔. v_7에 같은 보조 뼈·웨이트 보정을 적용했다 |
+| `content/characters/hyperfps_thirdperson_v_10.glb` | 현재 3인칭 전신. v_9의 어깨/팔꿈치/손목 보정에 손가락 보조 뼈 20개를 추가했다 (13절). 원본 메시·클립과 이전 버전은 보존 |
+| `content/characters/hyperfps_viewmodel_v_9.glb` | 현재 1인칭 팔. 같은 손가락 보조 뼈·웨이트 보정을 적용했다 |
 | `content/guns/ar_lancer.glb` | 기본 돌격소총 (왼손 자리 `socket_hand_l` V.5) |
 | `client/js/charassets.js` | 두 .glb 를 처음 한 번 불러온다. 클립 이름을 **파일에서 읽어** 확인하고(없으면 경고 + 그 동작만 건너뜀), 이동 클립을 하체/상체로 나누고, 반동 클립을 더하기용으로 만든다. 사람마다 `makeInstance` 로 복제(SkeletonUtils) |
 | `client/js/charanim.js` | 컨트롤러: `TPAnimator`(3인칭) · `FPAnimator`(1인칭) · `newCharState` · `attachGun` |
@@ -111,7 +111,7 @@ vm 그룹 (카메라 공간, 코드 움직임: 마우스 흔들림·달릴 때 �
 
 ## 10. 인게임 동작 검수 (2026-12-03)
 
-당시 게임의 TP v_8 / FP v_7 GLB와 총기 클립에 적용한 런타임 보정이다. 현재 자산은 12절의 TP v_9 / FP v_8이다. Blender 교환용 mannequin v6 자산이나 게임의 발사·재장전 시간/명중 판정은 변경하지 않는다.
+당시 게임의 TP v_8 / FP v_7 GLB와 총기 클립에 적용한 런타임 보정이다. 현재 자산은 13절의 TP v_10 / FP v_9이다. Blender 교환용 mannequin v6 자산이나 게임의 발사·재장전 시간/명중 판정은 변경하지 않는다.
 
 - **준비·이동 자세**: 라이플 조준 클립을 준비 자세에도 섞고, 총구는 평상시 정면보다 약 3° 아래, 달리기는 약 14° 아래를 향한다. 상체는 이동 방향으로 무게를 싣고, 위아래 조준의 대부분은 쇄골·팔이 맡는다. 골반 흔들림 보정은 유지한다.
 - **팔꿈치·손목**: 이전 손바닥 방향 기반 pole 대신 몸 기준 바깥·아래·뒤 pole을 사용한다. 수직/너무 가까운 IK 목표도 안전하게 처리한다. 손목 보정의 반복 이동 범위를 제한하고, 프레임 시간에 따라 회전 속도를 제한한다. 꼬임 뼈는 ±π 및 q/-q 경계를 연속적으로 지나간다.
@@ -188,3 +188,28 @@ AR, SMG, 산탄총(반복/마무리), AWM, 리볼버, 아킴보, LMG의 손 경�
 제작 소스는 `tools/blender/build_joint_supports.py`, 결과는 `art/animations/reloads_v3/joint_support_rig.blend` 및 같은 폴더의 보고서다. `node tools/export-reload-review.mjs`로 런타임 자세를 내보낸 뒤 Blender에서 `tools/blender/bake_joint_review.py`를 실행하면 `JointSupport_tp` 장면의 `RuntimeReload_*` 액션 7개를 다시 만든다. 이 액션은 15Hz로 샘플링한 **3인칭 검수용 베이크**이고, 1인칭 장면은 레스트/웨이트 검수용이다. 게임에서는 매 프레임 IK와 보조 뼈를 구동하며 Blender 베이크 액션을 재생하지 않는다. 베이크의 표본 정점은 실제 런타임과 약 0.0000012m 이내로 일치한다.
 
 `node tools/review-reloads.mjs <출력폴더>`는 실제 게임 업데이트를 60Hz로 진행하고 모든 총기의 1·3인칭을 나란히 30fps PNG로 저장한다. 3인칭 카메라는 어깨·팔꿈치·손목이 보이도록 상체 가까이 배치했다.
+
+## 13. 손가락과 실제 접촉 재제작 (2026-12-03)
+
+기존 `anim_grip`의 공통 curl 값만으로는 이동 중 탄창을 놓고, 엄지가 물체를 감싸지 못했다. 양손의 기존 손가락 30개 관절에 독립적인 회전 키를 작성했다. 손가락 뿌리·중간·끝마디 굽힘, 손가락 간격, 엄지 굽힘·대립·모으기를 따로 조절한다. Blender의 quaternion 컨트롤 `anim_finger_<l|r>_<finger><1|2|3>`를 1·3인칭에서 공유한다. 회전 키는 왼손 기준이고 오른손에는 로컬 Y/Z를 반전해 적용한다. 구형 curl 방식의 오른쪽 엄지 방향도 수정했다.
+
+- **AR/MP5/AWM**: 탄창을 감싼 모양을 운반·삽입 구간 동안 유지한다. 새 탄창 접촉은 부품의 실제 이동을 따라간다. 장전 부품에는 후크/누르기 모양으로 전환한다.
+- **M870**: 엄지·검지 사이를 IK 접촉점으로 써 실제 탄을 집는다. 손바닥 소켓만 탄에 맞추던 방식에서 생긴 손끝 간격을 없앴다. 삽입 후 손가락을 풀고 다음 탄을 집으며, 종료 시 펌프 그립으로 돌아간다.
+- **리볼버/아킴보**: 집기·실린더 누르기와 회전 중 검지 걸기를 구분한다. 회전 중 나머지 손가락을 느슨하게 했다가 다시 쥔다. 원래 총 회전량과 장전 시간은 유지한다.
+- **M249**: 큰 탄통의 아래 모서리를 받쳐 감싸고, 덮개 후크·급탄부 집기·닫기 모양으로 전환한다. 탄통을 화면 밖으로 옮기는 교체 구간에는 손이 그 소품을 따라가지 않는다.
+- **관절 볼륨**: 양쪽 손가락의 뿌리·중간 마디에 `<Finger><1|2>Support` 20개를 추가했다. 깊게 쥘 때 손바닥·엄지 사이와 마디가 납작해지지 않도록 겹치는 웨이트를 중간 회전 뼈에 나눈다. 현재 의상 테스트 자산도 같은 뼈대로 맞췄다.
+- **재생 전환**: 정적/대기 샘플에서도 믹서 원본 값을 저장한다. Three.js가 같은 값을 다시 쓰지 않는 최적화 때문에 접촉 가중치가 0으로 남는 문제를 수정했다. 취소·교체·반복 시에도 원본 값 복원 뒤 표시 자세를 보간한다.
+
+### 제작 소스와 검증
+
+`art/animations/reloads_v4/reload_fingers.blend`에는 총기별 `FingerReload_*` 편집 컨트롤, TP/FP 스킨 검수 장면, `RuntimeReload_Fingers_*` 3인칭 검수 액션이 있다. 액션은 런타임에서 15Hz로 샘플링한 베이크이고 게임은 매 프레임 IK/손가락/보조 뼈를 계산한다. `source_guns.zip`은 이번 수정 직전의 총기 소스이며 외부 에셋은 포함하지 않는다.
+
+재생성 순서:
+1. Blender MCP에서 `tools/blender/build_reload_fingers.py` 실행: 손가락 키와 접촉 경로를 총기 GLB에 쓴다.
+2. `tools/blender/build_finger_supports.py` 실행: TP v_10 / FP v_9 및 의상 웨이트를 만든다.
+3. `node tools/export-reload-review.mjs <자세 JSON>` 실행.
+4. Blender에서 `bake_joint_review.py`를 `POSE_FILE=<자세 JSON>`, `REVIEW_OUT=<reloads_v4 경로>`, `REVIEW_BLEND='reload_fingers.blend'`, `ACTION_PREFIX='RuntimeReload_Fingers_'`로 실행. 표본 손가락·팔 정점을 게임 결과와 비교한다.
+
+`tests/fingers.test.mjs`는 독립 30채널, 탄창 운반 중 그립 유지, 손가락 전환, 좌우 엄지 대칭과 산탄 접촉의 실제 활성화를 검사한다. `deformation.test.mjs`와 `animation.browser.test.mjs`는 손가락 정점까지 변형 검사에 포함한다. 산탄 접촉은 오차 4mm 미만, 팔과 손가락 스킨 행렬 determinant는 기존과 같은 0.60 이상을 요구한다. 후자는 붕괴 검출용 지표이며 모든 자세의 외관을 보장하는 값은 아니다.
+
+`node tools/review-reloads.mjs <출력폴더> --hands`는 **1인칭 / 3인칭 / 왼손 확대** 세 화면을 실제 게임 타이밍으로 렌더링한다.

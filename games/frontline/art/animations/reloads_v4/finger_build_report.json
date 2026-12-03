@@ -1,0 +1,609 @@
+{
+  "ar": {
+    "file": "guns/ar_lancer_v_7.glb",
+    "clips": {
+      "reload": {
+        "duration": 1.899999976158142,
+        "leftStages": [
+          [
+            0,
+            "support"
+          ],
+          [
+            0.07,
+            "relax"
+          ],
+          [
+            0.135,
+            "magazine"
+          ],
+          [
+            0.19,
+            "magazine"
+          ],
+          [
+            0.255,
+            "relax"
+          ],
+          [
+            0.34,
+            "relax"
+          ],
+          [
+            0.4,
+            "magazine"
+          ],
+          [
+            0.64,
+            "magazine"
+          ],
+          [
+            0.7,
+            "relax"
+          ],
+          [
+            0.77,
+            "press"
+          ],
+          [
+            0.82,
+            "press"
+          ],
+          [
+            0.88,
+            "relax"
+          ],
+          [
+            0.96,
+            "support"
+          ],
+          [
+            1,
+            "support"
+          ]
+        ],
+        "rightStages": [
+          [
+            0,
+            "pistol"
+          ],
+          [
+            1,
+            "pistol"
+          ]
+        ],
+        "fingerControls": 30
+      }
+    }
+  },
+  "mp5": {
+    "file": "guns/smg_hornet_v_5.glb",
+    "clips": {
+      "reload": {
+        "duration": 1.600000023841858,
+        "leftStages": [
+          [
+            0,
+            "support"
+          ],
+          [
+            0.045,
+            "hook"
+          ],
+          [
+            0.085,
+            "hook"
+          ],
+          [
+            0.115,
+            "relax"
+          ],
+          [
+            0.16,
+            "magazine"
+          ],
+          [
+            0.22,
+            "magazine"
+          ],
+          [
+            0.29,
+            "relax"
+          ],
+          [
+            0.36,
+            "relax"
+          ],
+          [
+            0.42,
+            "magazine"
+          ],
+          [
+            0.64,
+            "magazine"
+          ],
+          [
+            0.72,
+            "relax"
+          ],
+          [
+            0.79,
+            "press"
+          ],
+          [
+            0.84,
+            "press"
+          ],
+          [
+            0.9,
+            "relax"
+          ],
+          [
+            1,
+            "support"
+          ]
+        ],
+        "rightStages": [
+          [
+            0,
+            "pistol"
+          ],
+          [
+            1,
+            "pistol"
+          ]
+        ],
+        "fingerControls": 30
+      }
+    }
+  },
+  "m870": {
+    "file": "guns/sg_ram_v_4.glb",
+    "clips": {
+      "reload_shell": {
+        "duration": 0.5,
+        "leftStages": [
+          [
+            0,
+            "pinch"
+          ],
+          [
+            0.2,
+            "pinch"
+          ],
+          [
+            0.5,
+            "pinch"
+          ],
+          [
+            0.63,
+            "feed"
+          ],
+          [
+            0.72,
+            "feed"
+          ],
+          [
+            0.84,
+            "relax"
+          ],
+          [
+            0.96,
+            "pinch"
+          ],
+          [
+            1,
+            "pinch"
+          ]
+        ],
+        "rightStages": [
+          [
+            0,
+            "pistol"
+          ],
+          [
+            1,
+            "pistol"
+          ]
+        ],
+        "fingerControls": 30
+      },
+      "reload_end": {
+        "duration": 0.5333333611488342,
+        "leftStages": [
+          [
+            0,
+            "relax"
+          ],
+          [
+            0.18,
+            "relax"
+          ],
+          [
+            0.32,
+            "support"
+          ],
+          [
+            0.82,
+            "support"
+          ],
+          [
+            1,
+            "support"
+          ]
+        ],
+        "rightStages": [
+          [
+            0,
+            "pistol"
+          ],
+          [
+            1,
+            "pistol"
+          ]
+        ],
+        "fingerControls": 30
+      }
+    }
+  },
+  "awm": {
+    "file": "guns/sr_longbow_v_2.glb",
+    "clips": {
+      "reload": {
+        "duration": 2.799999952316284,
+        "leftStages": [
+          [
+            0,
+            "support"
+          ],
+          [
+            0.08,
+            "relax"
+          ],
+          [
+            0.14,
+            "magazine"
+          ],
+          [
+            0.19,
+            "magazine"
+          ],
+          [
+            0.26,
+            "relax"
+          ],
+          [
+            0.35,
+            "relax"
+          ],
+          [
+            0.41,
+            "magazine"
+          ],
+          [
+            0.65,
+            "magazine"
+          ],
+          [
+            0.74,
+            "relax"
+          ],
+          [
+            0.84,
+            "support"
+          ],
+          [
+            1,
+            "support"
+          ]
+        ],
+        "rightStages": [
+          [
+            0,
+            "pistol"
+          ],
+          [
+            0.05,
+            "hook"
+          ],
+          [
+            0.12,
+            "hook"
+          ],
+          [
+            0.19,
+            "pistol"
+          ],
+          [
+            0.68,
+            "pistol"
+          ],
+          [
+            0.74,
+            "hook"
+          ],
+          [
+            0.85,
+            "hook"
+          ],
+          [
+            0.94,
+            "pistol"
+          ],
+          [
+            1,
+            "pistol"
+          ]
+        ],
+        "fingerControls": 30
+      }
+    }
+  },
+  "revolver": {
+    "file": "guns/pt_viper_v_8.glb",
+    "clips": {
+      "reload": {
+        "duration": 1.7999999523162842,
+        "leftStages": [
+          [
+            0,
+            "support"
+          ],
+          [
+            0.07,
+            "relax"
+          ],
+          [
+            0.14,
+            "hook"
+          ],
+          [
+            0.23,
+            "hook"
+          ],
+          [
+            0.31,
+            "relax"
+          ],
+          [
+            0.39,
+            "pinch"
+          ],
+          [
+            0.56,
+            "pinch"
+          ],
+          [
+            0.62,
+            "press"
+          ],
+          [
+            0.69,
+            "relax"
+          ],
+          [
+            0.86,
+            "relax"
+          ],
+          [
+            0.95,
+            "support"
+          ],
+          [
+            1,
+            "support"
+          ]
+        ],
+        "rightStages": [
+          [
+            0,
+            "pistol"
+          ],
+          [
+            0.64,
+            "pistol"
+          ],
+          [
+            0.7,
+            "spin"
+          ],
+          [
+            0.84,
+            "spin"
+          ],
+          [
+            0.94,
+            "pistol"
+          ],
+          [
+            1,
+            "pistol"
+          ]
+        ],
+        "fingerControls": 30
+      }
+    }
+  },
+  "akimbo": {
+    "file": "guns/pt_talon_v_6.glb",
+    "clips": {
+      "reload": {
+        "duration": 1.7000000476837158,
+        "leftStages": [
+          [
+            0,
+            "pistol"
+          ],
+          [
+            0.16,
+            "pistol"
+          ],
+          [
+            0.24,
+            "spin"
+          ],
+          [
+            0.43,
+            "spin"
+          ],
+          [
+            0.57,
+            "pistol"
+          ],
+          [
+            0.69,
+            "pistol"
+          ],
+          [
+            0.77,
+            "spin"
+          ],
+          [
+            0.84,
+            "spin"
+          ],
+          [
+            0.93,
+            "pistol"
+          ],
+          [
+            1,
+            "pistol"
+          ]
+        ],
+        "rightStages": [
+          [
+            0,
+            "pistol"
+          ],
+          [
+            0.16,
+            "pistol"
+          ],
+          [
+            0.24,
+            "spin"
+          ],
+          [
+            0.43,
+            "spin"
+          ],
+          [
+            0.57,
+            "pistol"
+          ],
+          [
+            0.69,
+            "pistol"
+          ],
+          [
+            0.77,
+            "spin"
+          ],
+          [
+            0.84,
+            "spin"
+          ],
+          [
+            0.93,
+            "pistol"
+          ],
+          [
+            1,
+            "pistol"
+          ]
+        ],
+        "fingerControls": 30
+      }
+    }
+  },
+  "m249": {
+    "file": "guns/lmg_buffalo_v_2.glb",
+    "clips": {
+      "reload": {
+        "duration": 4.199999809265137,
+        "leftStages": [
+          [
+            0,
+            "support"
+          ],
+          [
+            0.04,
+            "relax"
+          ],
+          [
+            0.08,
+            "hook"
+          ],
+          [
+            0.115,
+            "hook"
+          ],
+          [
+            0.16,
+            "relax"
+          ],
+          [
+            0.205,
+            "box"
+          ],
+          [
+            0.27,
+            "box"
+          ],
+          [
+            0.32,
+            "relax"
+          ],
+          [
+            0.38,
+            "box"
+          ],
+          [
+            0.61,
+            "box"
+          ],
+          [
+            0.65,
+            "relax"
+          ],
+          [
+            0.69,
+            "feed"
+          ],
+          [
+            0.74,
+            "feed"
+          ],
+          [
+            0.78,
+            "press"
+          ],
+          [
+            0.82,
+            "press"
+          ],
+          [
+            0.88,
+            "relax"
+          ],
+          [
+            1,
+            "support"
+          ]
+        ],
+        "rightStages": [
+          [
+            0,
+            "pistol"
+          ],
+          [
+            1,
+            "pistol"
+          ]
+        ],
+        "fingerControls": 30
+      }
+    }
+  }
+}

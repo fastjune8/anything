@@ -43,3 +43,11 @@
 재생 순서는 클립/IK → 손가락 → 아래팔 꼬임 → 관절 보조 뼈다. 보조 뼈가 포함된 메시를 외부에서 재생할 때도 같은 구동을 적용하거나 최종 회전을 베이크해야 한다. 원래 클립만 재생하면 런타임과 같은 관절 보정이 적용되지 않는다.
 
 Blender MCP 제작 스크립트는 `tools/blender/build_joint_supports.py`, 검수 파일은 `art/animations/reloads_v3/joint_support_rig.blend`다. 재장전 베이크와 검증 절차는 `CHARACTER_ANIMATION.md` 12절을 따른다.
+
+## 손가락 변형과 접촉 (현재 TP v_10 / FP v_9)
+
+기존 손가락 관절 3개씩은 유지하고 양쪽 `Thumb/Index/Middle/Ring/Little`의 1·2번 관절에 `Support` 보조 뼈를 추가했다(총 20개). 부모와 피벗은 해당 손가락 관절이고, 레스트 로컬 변환은 항등이다. 런타임은 원래 부모의 레스트 기준 회전과 관절 회전 사이의 중간 회전을 적용한다. 뿌리 관절은 Hand/WristSupport, 중간 관절은 1번 관절/1Support의 겹치는 웨이트를 나눠 받는다. 최대 4개 영향과 합 1은 유지한다.
+
+손가락 키는 `reloadrig.js reloadFingerPose`에서 레스트 기준 quaternion delta로 적용한다. 엄지 대립과 좌우 반전은 단일 curl 값으로 대체하면 안 된다. 산탄 접촉은 `reloadContact`에서 실제 엄지·검지 끝의 중점을 계산하고, `reachGrip`의 선택적 `effectorOffset`으로 기존 손바닥 소켓과 부드럽게 전환한다. 클립 → 손가락 포즈 → 접촉 IK → 꼬임/보조 뼈 순서가 필요하다.
+
+제작 스크립트는 `build_reload_fingers.py`와 `build_finger_supports.py`, 편집·검수 파일은 `art/animations/reloads_v4/reload_fingers.blend`다. 자세한 재생성 순서는 `CHARACTER_ANIMATION.md` 13절을 따른다.
