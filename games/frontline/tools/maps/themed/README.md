@@ -22,6 +22,14 @@ Circular machinery uses conservative collision strips up to 0.22m wide. Small su
 
 The WebGL review captures facade and connection views for each map, checks draw-call budgets and repeated map switching, and verifies capture HUD/server integration. Real GPU frame pacing and human multiplayer balance still require playtesting.
 
+## December 4 surface overlap and ramp-vault repair
+
+Courtyard perimeter edge strips are partitioned into disjoint rectangles with exactly the same occupied union, so adjacent caps no longer share exposed top faces. Masonry caps own their top surfaces, stair nosings wrap the tread edge, and redundant gallery/landing trim is removed. Bench supports, planter rims and facade cornice ends also clear their neighbouring faces. The shared stair-nosing fix also regenerates the harbor stairs; walkable collision and player dimensions are unchanged.
+
+Vault obstacle detection still excludes bare slopes, but clearance and landing support now evaluate their actual `rampTop`. Previously vaults over Shiftcore railing posts ignored the ramp and aimed below it, allowing the animation and subsequent sprint/crouch movement to enter the wedge. The shared solver now chooses a supported landing on both client and server.
+
+`courtyardfit.test.mjs` audits 3,630 placed boxes, including generated step treads and inter-model joints, and checks that every perimeter partition cell preserves the old wall union. The audit is conservative and limited to exposed box faces. `vault.test.mjs`, included in `npm run check`, exercises both ramps and all 24 railing posts across approach angles and crouch timings: 2,616 vault paths, 261,600 frames and 640 actual slide starts. Flat barriers, low ceilings, window vaults and bare slopes retain dedicated guards. Manual browser automation additionally checked live client/server state while pressing sprint and crouch during a vault on each ramp.
+
 ## December 4 courtyard and harbor refinement
 
 All three freestanding shopping arcades and their generated collision are removed. The theatre entrance grows from 4.4 × 3.3 to 5.2 × 4.7 authored metres (horizontal dimensions still use `MAP_SCALE`), with a recessed stone reveal, tall double leaves and an upper fanlight. The large white facade patch becomes brick continuous with the side wings.
