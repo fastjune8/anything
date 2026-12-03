@@ -20,7 +20,8 @@ import { poseClip, hasClip, reloadMotion, resetClipPose } from './gunanim.js';
 import { createHands } from './viewmodel/hands.js';
 import { createOffhands } from './viewmodel/offhand.js';
 import { applyWeaponPose } from './viewmodel/poses.js';
-import { driveTwist, palmToBore, curlHand, handCurl } from './charik.js';
+import { driveTwist, reachGrip } from './charik.js';
+import { reloadHand, reloadPole, reloadFingers, placeGun, RELOAD_LIMITS } from './reloadrig.js';
 import { FPAnimator, RIFLE_WEAPONS, newCharState } from './charanim.js';
 
 const scopeEl = $('scope');
@@ -88,6 +89,7 @@ export function showGun() {
   const off = offhands.gun(wp.cur); if (off) resetClipPose(off);
   endT = -1; shellRl = false;
   guns.forEach((g, i) => { g.group.visible = i === wp.cur && !useArms; if (g.mag) g.mag.position.copy(g.magRest); });
+  arms.guns.forEach((g, i) => { if (g) g.group.visible = useArms && i === wp.cur; });
   offhands.show(wp.cur);
   if (arms.anim) { arms.anim.root.visible = useArms; if (useArms) arms.anim.setGun(arms.guns[wp.cur]); }
 }
@@ -149,30 +151,19 @@ function updateArms(dt, w) {
   g.flash.visible = src.visible; g.flash.rotation.z = src.rotation.z; g.flash.scale.copy(src.scale);
 }
 
-// 팔 모델 + 총의 장전 클립: 부품을 맞추고, 총 전체 동작은 팔까지 총 원점 둘레로 돌리고, 왼손을 목표로 옮긴다
-const _p = new V3(), _d = new V3(), _qg = new THREE.Quaternion(), _qd = new THREE.Quaternion(), _hm = new THREE.Matrix4(), _one = new V3(1, 1, 1);
+// Keep the torso/shoulders stable; move the gun independently and solve each arm.
 function armsReload(g, f, dt) {
   if (g.mag) g.mag.visible = true;
   poseClip(g, 'reload', f === null ? 0 : f, false, dt, f === null ? 0 : 1);
-  const root = arms.anim.root;
   vm.updateMatrixWorld(true);
-  if (g.motion) {
-    vm.worldToLocal(g.group.getWorldPosition(_p));
-    vm.getWorldQuaternion(_q).invert(); g.group.getWorldQuaternion(_qg).premultiply(_q); // 총 방향 (vm 기준)
-    _qd.copy(_qg).multiply(g.motion.q).multiply(_qg.clone().invert());
-    _d.copy(root.position).sub(_p).applyQuaternion(_qd);
-    root.position.copy(_p).add(_d).add(_d.copy(g.motion.p).applyQuaternion(_qg));
-    root.quaternion.premultiply(_qd);
-    root.updateMatrixWorld(true);
+  const world = g.group.matrixWorld.clone();
+  if (g.motion) world.multiply(new THREE.Matrix4().compose(g.motion.p, g.motion.q, new V3(1, 1, 1)));
+  placeGun(g, vm, world);
+  const B = arms.anim.bones, forward = new V3(0, 0, -1).applyQuaternion(vm.getWorldQuaternion(new THREE.Quaternion()));
+  for (const side of ['Right', 'Left']) {
+    reachGrip(side, B, `Viewmodel${side}Grip`, reloadHand(g, side, world), reloadPole(g, B, side, forward), null, { ...RELOAD_LIMITS, dt });
   }
-  if (g.handTarget) {
-    _p.copy(g.handTarget.position).multiplyScalar(g.modelScale || 1);
-    palmToBore(g.group.getWorldQuaternion(_qg), _p, g.barrelY ?? 0, _qd);
-    _hm.compose(_p.applyMatrix4(g.group.matrixWorld), _qd, _one);
-    arms.anim.reachLeft(_hm, 1, vm);
-    curlHand(arms.anim.bones, 'Left', handCurl(arms.leftCurl || (arms.leftCurl = {}), g.handTarget.position, dt, 0.75, 0.2));
-    curlHand(arms.anim.bones, 'Right', 0.92, 0.45);
-  }
+  reloadFingers(g, B);
 }
 
 // 한 발씩 장전하는 동안 총을 들어 올려 눕혀서 장전구와 왼손이 보이게 한다 (k 0~1)

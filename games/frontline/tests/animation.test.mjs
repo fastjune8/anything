@@ -1,21 +1,6 @@
 // 실제 GLB/Three.js 컨트롤러를 실행한다. 합성 뼈만 검사하면 클립과 IK 사이의 튐을 놓친다.
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-const root = fileURLToPath(new URL('../', import.meta.url));
-registerHooks({ resolve(s, c, next) { return next(/^\/(shared|content)\//.test(s) ? pathToFileURL(root + s.slice(1)).href : s, c); } });
-const Request0 = globalThis.Request, fetch0 = globalThis.fetch;
-globalThis.Request = class extends Request0 { constructor(u, o) { super(typeof u === 'string' && u.startsWith('/') ? 'http://assets.local' + u : u, o); } };
-globalThis.ProgressEvent = class { constructor(type, o = {}) { this.type = type; Object.assign(this, o); } };
-globalThis.fetch = async (u, o) => {
-  const url = typeof u === 'string' ? u : u.url;
-  return url.startsWith('http://assets.local/content/') ? new Response(readFileSync(root + new URL(url).pathname.slice(1))) : fetch0(u, o);
-};
-const THREE = await import('three');
-const { TPAnimator, newCharState } = await import('../client/js/charanim.js');
-const { buildGun } = await import('../client/js/guns.js');
-const { WEAPONS } = await import('../shared/weapons.js');
+import { THREE, TPAnimator, newCharState, buildGun, WEAPONS } from './animation-fixture.mjs';
 const { twoBoneIK } = await import('../client/js/charik.js');
 const { poseClip, resetClipPose } = await import('../client/js/gunanim.js');
 const { sightFor, defaultParts, SIGHTS } = await import('../client/js/weaponview.js');

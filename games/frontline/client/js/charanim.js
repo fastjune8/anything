@@ -9,8 +9,9 @@
 //   각 층의 가중치 합은 항상 1 (모자라면 three.js 가 레스트 자세를 섞어 버린다).
 import * as THREE from 'three';
 import { tpAsset, fpAsset, makeInstance, REF_SPEED } from './charassets.js';
-import { reachGrip, socketWorld, elbowPole, setWorldQuaternion, curlHand, handCurl, driveTwist, palmToBore } from './charik.js';
+import { reachGrip, socketWorld, elbowPole, setWorldQuaternion, curlHand, handCurl, driveTwist } from './charik.js';
 import { poseClip, hasClip, resetClipPose } from './gunanim.js';
+import { reloadHand, reloadPole, reloadFingers, supportSlide, placeGun, RELOAD_LIMITS } from './reloadrig.js';
 
 export const RIFLE_WEAPONS = new Set(['ar']); // 1인칭에서 팔 모델 클립이 총을 드는 무기 (지금은 기본 돌격소총만)
 export const holdsGun = w => w.kind !== 'melee' && w.kind !== 'kunai'; // 3인칭: 총을 두 손으로 드는 무기 (라이플 상체 자세)
@@ -81,11 +82,11 @@ function restoreMix(st) {
 
 // 왼손 IK 를 가중치 w 로: 클립 자세와 IK 자세를 섞는다 (재장전 시작·끝에 손이 튀지 않게)
 const IK_BONES = ['LeftShoulder', 'LeftUpperArm', 'LeftForeArm', 'LeftHand'];
-function blendedLeftIK(B, gripName, gripWorld, pole, w, dt) {
+function blendedLeftIK(B, gripName, gripWorld, pole, w, dt, limits = {}, slide = null) {
   if (w <= 0.001) return;
   const bones = IK_BONES.map(n => B.get(n)).filter(Boolean);
   const before = bones.map(b => b.quaternion.clone());
-  reachGrip('Left', B, gripName, gripWorld, pole, null, { dt });
+  reachGrip('Left', B, gripName, gripWorld, pole, slide, { ...limits, dt });
   if (w < 0.999) bones.forEach((b, i) => { b.quaternion.copy(before[i].slerp(b.quaternion, w)); b.updateMatrixWorld(true); });
 }
 
@@ -223,6 +224,7 @@ export class TPAnimator {
     if (s.reloadF !== null) this.reloadF = s.reloadF;
     if (R.reload) setT(R.reload, (this.reloadF ?? 0) * R.reload.getClip().duration);
     if (R.fire) setT(R.fire, this.fireT);
+    if (this.gun) attachGun(this.gun, this.bones.get('RightHandGrip'));
     restoreMix(this.mix);
     this.mixer.update(0);
     saveMix(this.mix, this.bones);
@@ -300,23 +302,18 @@ export class TPAnimator {
       if (m) M.multiply(_m2.compose(m.p, m.q, _one));
       return M;
     };
-    const gripTo = M => M.clone().multiply(_m.makeTranslation(off.x, off.y, off.z));
-    if (g.motion && !g.twin) reachGrip('Right', B, 'RightHandGrip', gripTo(gunAt(g.motion)), elbowPole(B, 'Right', fwd), null, { dt: this.frameDt });
-    if (g.twin) { this.akimbo(g, active ? f : null, gunAt, gripTo, fwd, rw); return; }
-    this.root.updateMatrixWorld(true);
-    if (g.handTarget) _v.copy(g.handTarget.position).multiplyScalar(g.modelScale || 1);
-    else _v.set(0, g.supportY ?? -0.05, g.supportZ ?? -0.2);
-    g.group.updateWorldMatrix(true, false);
-    const hq = palmToBore(g.group.getWorldQuaternion(_q2), _v, g.barrelY ?? 0, _q3); // 손바닥이 총열 쪽을 본다
-    const at = _v.applyMatrix4(g.group.matrixWorld);
-    _m.compose(at, hq, _one);
-    blendedLeftIK(B, 'LeftHandGrip', _m, elbowPole(B, 'Left', fwd), rw, this.frameDt);
+    if (g.twin) { this.akimbo(g, active ? f : null, gunAt, fwd, rw); return; }
+    const world = gunAt(g.motion);
+    placeGun(g, this.root, world);
+    reachGrip('Right', B, 'RightHandGrip', reloadHand(g, 'Right', world), reloadPole(g, B, 'Right', fwd), null, { ...RELOAD_LIMITS, dt: this.frameDt });
+    blendedLeftIK(B, 'LeftHandGrip', reloadHand(g, 'Left', world), reloadPole(g, B, 'Left', fwd), rw, this.frameDt, RELOAD_LIMITS, supportSlide(g, world));
   }
 
   // 손가락: 오른손은 총을 쥐고 검지는 방아쇠에, 왼손은 움직이면 펴고 멈추면 쥔다 (아킴보는 왼손도 총을 쥔다)
   fingers(rw) {
     if (rw < 0.01) return;
     const B = this.bones, dt = this.frameDt;
+    if (reloadFingers(this.gun, B, rw)) return;
     curlHand(B, 'Right', 0.92 * rw, 0.45 * rw);
     if (this.gun && this.gun.twin) { curlHand(B, 'Left', 0.92 * rw, 0.45 * rw); return; }
     const h = B.get('LeftHand'); if (!h) return;
@@ -324,7 +321,7 @@ export class TPAnimator {
   }
 
   // 아킴보: 왼손 총은 오른손 총을 몸의 좌우 가운데면에 비춘 자리. 같은 클립을 조금 늦게 재생한다
-  akimbo(g, f, gunAt, gripTo, fwd, rw) {
+  akimbo(g, f, gunAt, fwd, rw) {
     const B = this.bones, t = g.twin;
     poseClip(t, 'reload', f === null ? 0 : Math.max(0, (f - 0.035) / 0.965), false, this.frameDt);
     const inRoot = new THREE.Matrix4().copy(this.root.matrixWorld).invert();
@@ -337,12 +334,13 @@ export class TPAnimator {
     lw.elements[13] -= under;
     lw.decompose(t.group.position, t.group.quaternion, t.group.scale);
     const rWorld = this.root.matrixWorld.clone().multiply(right);
-    reachGrip('Right', B, 'RightHandGrip', gripTo(rWorld), elbowPole(B, 'Right', fwd), null, { dt: this.frameDt });
+    placeGun(g, this.root, rWorld);
+    reachGrip('Right', B, 'RightHandGrip', reloadHand(g, 'Right', rWorld), reloadPole(g, B, 'Right', fwd), null, { ...RELOAD_LIMITS, dt: this.frameDt });
     t.group.updateWorldMatrix(false, false);
     const hand = left.clone().premultiply(S).multiply(S);        // 회전만 남긴 비춘 자리 (뒤집힘 없음)
     hand.elements[13] -= under;
-    const target = gripTo(this.root.matrixWorld.clone().multiply(hand));
-    blendedLeftIK(B, 'LeftHandGrip', target, elbowPole(B, 'Left', fwd), rw, this.frameDt);
+    const target = reloadHand(t, 'Right', this.root.matrixWorld.clone().multiply(hand));
+    blendedLeftIK(B, 'LeftHandGrip', target, reloadPole(t, B, 'Left', fwd, 'Right'), rw, this.frameDt, RELOAD_LIMITS);
     this.root.updateMatrixWorld(true);
   }
 }
@@ -397,6 +395,7 @@ export class FPAnimator {
     if (A.reload) setT(A.reload, (this.reloadF ?? 0) * A.reload.getClip().duration);
     if (A.fire) setT(A.fire, this.fireT);
     this.root.position.set(0, 0, 0);
+    if (this.gun) attachGun(this.gun, this.bones.get('ViewmodelRightGrip'));
     restoreMix(this.mix);
     this.mixer.update(0);
     saveMix(this.mix, this.bones);

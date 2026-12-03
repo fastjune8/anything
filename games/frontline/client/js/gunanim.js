@@ -5,10 +5,17 @@ import * as THREE from 'three';
 
 // 총 객체에 모션 클립을 붙인다 (guns.js buildFromModel · 모델 에디터). root = 클립의 대상들이 들어 있는 물체
 export function attachClips(gun, root, clips, armL) {
-  gun.animRoot = root; gun.clips = (clips || []).map(prepareHandPath); gun.armL = armL || null; gun.actions = {};
+  gun.animRoot = root; gun.armL = armL || null; gun.actions = {};
+  gun.reloadRig = root.getObjectByName('anim_grip') ? {
+    right: root.getObjectByName('anim_hand_r'),
+    leftPole: root.getObjectByName('anim_pole_l'), rightPole: root.getObjectByName('anim_pole_r'),
+    grip: root.getObjectByName('anim_grip'),
+  } : null;
+  gun.clips = gun.reloadRig ? clips || [] : (clips || []).map(prepareHandPath);
   gun.handTarget = null;
   root.traverse(o => { if (!gun.handTarget && /^anim_hand_l/i.test(o.name)) gun.handTarget = o; });
   gun.handRest = gun.handTarget ? gun.handTarget.position.clone() : null;
+  gun.handRestQ = gun.handTarget ? gun.handTarget.quaternion.clone() : null;
   gun.whole = restOf(root, /^anim_gun/i);  // 총 전체(팔 포함)의 움직임
   gun.spin = restOf(root, /^anim_spin/i);  // 총 모양만 돌리기 (팔은 그대로)
   gun.cover = restOf(root, /^part_cover/i); // 급탄 덮개 (그 위의 조준경이 따라간다)
@@ -111,9 +118,12 @@ function restorePose(gun) {
   if (!gun.poseNodes) return;
   for (const v of gun.poseNodes) { v.node.position.copy(v.rawP); v.node.quaternion.copy(v.rawQ); }
 }
-function softenPose(gun, dt, handWeight) {
+function softenPose(gun, dt, handWeight, spinning) {
   if (!(dt > 0)) {
-    if (gun.handTarget && handWeight < 1) gun.handTarget.position.lerp(gun.handRest, 1 - handWeight);
+    if (gun.handTarget && handWeight < 1) {
+      gun.handTarget.position.lerp(gun.handRest, 1 - handWeight);
+      gun.handTarget.quaternion.slerp(gun.handRestQ, 1 - handWeight);
+    }
     return;
   }
   if (!gun.poseNodes) {
@@ -125,8 +135,11 @@ function softenPose(gun, dt, handWeight) {
   const k = 1 - Math.exp(-dt / 0.045);
   for (const v of gun.poseNodes) {
     v.rawP.copy(v.node.position); v.rawQ.copy(v.node.quaternion);
-    if (v.node === gun.handTarget && handWeight < 1) v.node.position.lerp(gun.handRest, 1 - handWeight);
-    v.node.position.copy(v.p.lerp(v.node.position, k)); v.node.quaternion.copy(v.q.slerp(v.rawQ, k));
+    if (v.node === gun.handTarget && handWeight < 1) {
+      v.node.position.lerp(gun.handRest, 1 - handWeight);
+      v.node.quaternion.slerp(gun.handRestQ, 1 - handWeight);
+    }
+    v.node.position.copy(v.p.lerp(v.node.position, k)); v.node.quaternion.copy(v.q.slerp(v.node.quaternion, spinning && v.node === gun.spin?.node ? 1 : k));
   }
 }
 
@@ -140,7 +153,7 @@ export function poseClip(gun, name, f, whole = true, dt = 0, handWeight = 1) {
   restoreLoose(gun); // 지난 장면에서 회전을 상쇄한 탄창은 믹서 값으로 되돌린 뒤 다시 계산한다
   restorePose(gun);
   a.weight = 1; a.time = Math.max(0, Math.min(1, f)) * a.getClip().duration; gun.mixer.update(0);
-  softenPose(gun, dt, handWeight);
+  softenPose(gun, dt, handWeight, f > 0);
   if (gun.armL && gun.handTarget) gun.armL.position.subVectors(gun.handTarget.position, gun.handRest).multiplyScalar(gun.modelScale || 1); // 모델 안 좌표 → 총 그룹 좌표 (guns.js WEAPON_SCALE)
   const w = gun.whole;
   if (w) {

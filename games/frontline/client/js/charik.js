@@ -95,6 +95,11 @@ export function reachGrip(side, bones, gripName, gripWorld, pole, slide = null, 
     const d = fq.clone().multiply(rest).invert().multiply(q);           // 쉬는 손 기준 남은 회전
     twist = new THREE.Quaternion(0, d.y, 0, d.w); if (twist.lengthSq() < 1e-10) twist.identity(); else twist.normalize();
     const swing = d.clone().multiply(twist.clone().invert());
+    const rawTwist = 2 * Math.atan2(twist.y, twist.w);
+    const twistAngle = Math.atan2(Math.sin(rawTwist), Math.cos(rawTwist));
+    const maxTwist = opt.maxTwist ?? Infinity;
+    const twistLimited = Math.abs(twistAngle) > maxTwist;
+    if (twistLimited) twist.setFromAxisAngle(Y, Math.max(-maxTwist, Math.min(maxTwist, twistAngle)));
     const ang = 2 * Math.acos(Math.min(1, Math.abs(swing.w)));
     if (ang > maxBend) swing.slerp(new THREE.Quaternion(), 1 - maxBend / ang);
     want = fq.multiply(rest).multiply(swing).multiply(twist);
@@ -107,7 +112,7 @@ export function reachGrip(side, bones, gripName, gripWorld, pole, slide = null, 
       limited = hand.userData.ikWrist.angleTo(local) > opt.dt * 8;
       want = parentQ.multiply(hand.userData.ikWrist.clone().rotateTowards(local, opt.dt * 8));
     }
-    if (ang <= maxBend && !limited) break;
+    if (ang <= maxBend && !limited && !twistLimited) break;
     const palm = hand.getWorldPosition(new THREE.Vector3()).add(o.clone().applyQuaternion(want));
     const err = gp.clone().sub(palm); if (err.lengthSq() < 1e-6) break;
     // 손목 한계에 걸린 목표를 반복 보정할 때 어깨 너머로 발산하지 않게 한다.

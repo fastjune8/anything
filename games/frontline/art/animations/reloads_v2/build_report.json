@@ -1,0 +1,357 @@
+{
+  "ar": {
+    "file": "guns/ar_lancer_v_7.glb",
+    "sourceBinaryBytes": 155772,
+    "sourceBinarySHA256": "a3ef4d312afa3b0cf5ec3b09b0540ba962fd80f6b636aebabd5cdd1dac3ee1ca",
+    "clips": {
+      "reload": {
+        "duration": 1.899999976158142,
+        "controls": 7,
+        "preservedChannels": [
+          {
+            "node": "anim_gun",
+            "path": "translation",
+            "inputSHA256": "02c76e811f84e9621d5e12059dd6eb62d15d0aa44186043073aa23c29e6a4604",
+            "outputSHA256": "0edf448ffd287c5fe07501e992a138ab0d9f797e9f4b3e3bf9f34a9345b93321"
+          },
+          {
+            "node": "anim_gun",
+            "path": "rotation",
+            "inputSHA256": "02c76e811f84e9621d5e12059dd6eb62d15d0aa44186043073aa23c29e6a4604",
+            "outputSHA256": "6a09cfa450eb268575c4409375a2bf0e0b8757ff55c296b0473e5dca215185d8"
+          },
+          {
+            "node": "part_bolt",
+            "path": "translation",
+            "inputSHA256": "02c76e811f84e9621d5e12059dd6eb62d15d0aa44186043073aa23c29e6a4604",
+            "outputSHA256": "4d8837ef1d5639934454a72595a58591fe5fc9324038b37cea3e25375a2ff8d3"
+          },
+          {
+            "node": "part_mag",
+            "path": "translation",
+            "inputSHA256": "02c76e811f84e9621d5e12059dd6eb62d15d0aa44186043073aa23c29e6a4604",
+            "outputSHA256": "616b56f3b81010a1f4f7e10e9e2e7ed06b5562340b7d892d8cf36cab3bc00dc5"
+          },
+          {
+            "node": "part_mag",
+            "path": "rotation",
+            "inputSHA256": "02c76e811f84e9621d5e12059dd6eb62d15d0aa44186043073aa23c29e6a4604",
+            "outputSHA256": "ccf89f3ea937d9f79bcd39cb5526eda9dacacb8054d49e79a6dbc4b29a131d33"
+          }
+        ]
+      }
+    }
+  },
+  "mp5": {
+    "file": "guns/smg_hornet_v_5.glb",
+    "sourceBinaryBytes": 197904,
+    "sourceBinarySHA256": "b7715ac0db042e3b86833f6780aedc2807ae92365b33df6d830a554c893b21d7",
+    "clips": {
+      "reload": {
+        "duration": 1.600000023841858,
+        "controls": 7,
+        "preservedChannels": [
+          {
+            "node": "anim_gun",
+            "path": "translation",
+            "inputSHA256": "7e9bcc30c37f070384abed49ad56594a86d755a3b8ca040083734abf30b8e4cc",
+            "outputSHA256": "3e3430336881e582fce4d90a080f936941fa4dfddc71c6471bc6cd1a799725ba"
+          },
+          {
+            "node": "anim_gun",
+            "path": "rotation",
+            "inputSHA256": "7e9bcc30c37f070384abed49ad56594a86d755a3b8ca040083734abf30b8e4cc",
+            "outputSHA256": "cc4b7be54f67b621be8fe88c936177ceaeb40fea2f58303844df21aac38a0a9f"
+          },
+          {
+            "node": "part_bolt",
+            "path": "translation",
+            "inputSHA256": "7e9bcc30c37f070384abed49ad56594a86d755a3b8ca040083734abf30b8e4cc",
+            "outputSHA256": "8185aaae92caac77c5a0dd5a970a58fdba6a8e6bd50990265f9bbaec7cd6b6d7"
+          },
+          {
+            "node": "part_mag",
+            "path": "translation",
+            "inputSHA256": "7e9bcc30c37f070384abed49ad56594a86d755a3b8ca040083734abf30b8e4cc",
+            "outputSHA256": "1cb1ac014ba9ea1b9c6577a39827a71196e99a4bfecf5e8d51ec2a4892453e91"
+          },
+          {
+            "node": "part_mag",
+            "path": "rotation",
+            "inputSHA256": "7e9bcc30c37f070384abed49ad56594a86d755a3b8ca040083734abf30b8e4cc",
+            "outputSHA256": "4522e39b651eacaeffe66491a6588a886777f453518bce394b95bc13e956e9b7"
+          }
+        ]
+      }
+    }
+  },
+  "m870": {
+    "file": "guns/sg_ram_v_4.glb",
+    "sourceBinaryBytes": 170968,
+    "sourceBinarySHA256": "78d831b4ad40a9d82babcd0091f06775f04b449ad0e6d6a5144159fc6886609d",
+    "clips": {
+      "reload_shell": {
+        "duration": 0.5,
+        "controls": 7,
+        "preservedChannels": [
+          {
+            "node": "anim_gun",
+            "path": "translation",
+            "inputSHA256": "94f7b56ceffbc48f79bb1bf1ab81f11acc72a99c6d0839c0650a63110a16c241",
+            "outputSHA256": "e53c5e0db88a194ec69ece41a358ad2829279bcc6dd16c421ab19a0f80bfa373"
+          },
+          {
+            "node": "anim_gun",
+            "path": "rotation",
+            "inputSHA256": "94f7b56ceffbc48f79bb1bf1ab81f11acc72a99c6d0839c0650a63110a16c241",
+            "outputSHA256": "44f042f9879b7fe2f889a52e62e906831a8cfa5d870c3df0fd6d3b7001d781cf"
+          },
+          {
+            "node": "part_shell",
+            "path": "translation",
+            "inputSHA256": "94f7b56ceffbc48f79bb1bf1ab81f11acc72a99c6d0839c0650a63110a16c241",
+            "outputSHA256": "7bd8fa1240eda6d2ccccdc5ba16f3e9c5efa825cc7479bd01140a334b9c5c257"
+          },
+          {
+            "node": "part_shell",
+            "path": "rotation",
+            "inputSHA256": "94f7b56ceffbc48f79bb1bf1ab81f11acc72a99c6d0839c0650a63110a16c241",
+            "outputSHA256": "3da0e3b855267953f32b1a1460e0262039e7ae9910f0df746ee93f71fe8e971d"
+          }
+        ]
+      },
+      "reload_end": {
+        "duration": 0.5333333611488342,
+        "controls": 7,
+        "preservedChannels": [
+          {
+            "node": "anim_gun",
+            "path": "translation",
+            "inputSHA256": "4f882f5182923115cf2a1e1fc8a0439122926c54d095e9dfc2d12045d3ef329d",
+            "outputSHA256": "f2c3f5ad302387a222b49324908aa5da25ba6cd5bf7da9e1756550bdedd5715d"
+          },
+          {
+            "node": "anim_gun",
+            "path": "rotation",
+            "inputSHA256": "4f882f5182923115cf2a1e1fc8a0439122926c54d095e9dfc2d12045d3ef329d",
+            "outputSHA256": "fe473bc55584eea9d73298ee8953115518a0381fbc252887659888ae06385584"
+          },
+          {
+            "node": "part_bolt",
+            "path": "translation",
+            "inputSHA256": "4f882f5182923115cf2a1e1fc8a0439122926c54d095e9dfc2d12045d3ef329d",
+            "outputSHA256": "608a2952f4bc91040666a11ccef9b64bbc7c7358fa7a104c8b98b7bad3f0811f"
+          }
+        ]
+      }
+    }
+  },
+  "awm": {
+    "file": "guns/sr_longbow_v_2.glb",
+    "sourceBinaryBytes": 260176,
+    "sourceBinarySHA256": "a98b5307261939f135d1381bccf2fceb8eda5ae0c5bcfa9eff75a5a174721ae1",
+    "clips": {
+      "reload": {
+        "duration": 2.799999952316284,
+        "controls": 7,
+        "preservedChannels": [
+          {
+            "node": "anim_gun",
+            "path": "translation",
+            "inputSHA256": "49c2b5de2d37a17ca2006310bf835ca78b7d7451b2bd33bde873ab64c94044d0",
+            "outputSHA256": "c2d2084cf542b7882da732b2a172298ed3eef017959f09ad7076285425f78098"
+          },
+          {
+            "node": "anim_gun",
+            "path": "rotation",
+            "inputSHA256": "49c2b5de2d37a17ca2006310bf835ca78b7d7451b2bd33bde873ab64c94044d0",
+            "outputSHA256": "7b628d0d6cabd3bb15bad80e39882e8c74c061ac4cbf521a2acb5877cecd90b6"
+          },
+          {
+            "node": "part_bolt",
+            "path": "translation",
+            "inputSHA256": "49c2b5de2d37a17ca2006310bf835ca78b7d7451b2bd33bde873ab64c94044d0",
+            "outputSHA256": "a2e3ddfb57b84e196214269bb4fa6568759ee038903d0c17495f6b08e3efd02e"
+          },
+          {
+            "node": "part_bolt",
+            "path": "rotation",
+            "inputSHA256": "49c2b5de2d37a17ca2006310bf835ca78b7d7451b2bd33bde873ab64c94044d0",
+            "outputSHA256": "bfff9485b5df2bcb7e63957fab3ef77a61dcf0af8714cb9aa738515374ffb998"
+          },
+          {
+            "node": "part_mag",
+            "path": "translation",
+            "inputSHA256": "49c2b5de2d37a17ca2006310bf835ca78b7d7451b2bd33bde873ab64c94044d0",
+            "outputSHA256": "62e6eb380d00c6efbc90fbb26b227be085bbc4bf641e749c3ee9c06b0c8459ad"
+          },
+          {
+            "node": "part_mag",
+            "path": "rotation",
+            "inputSHA256": "49c2b5de2d37a17ca2006310bf835ca78b7d7451b2bd33bde873ab64c94044d0",
+            "outputSHA256": "642d90e5cd60b7f41835e1a50b90999d0cf887a243ab2a70dd45c9cbd2f9fe5d"
+          }
+        ]
+      }
+    }
+  },
+  "revolver": {
+    "file": "guns/pt_viper_v_8.glb",
+    "sourceBinaryBytes": 107112,
+    "sourceBinarySHA256": "196994435528b5dff17e858296b44bcce03e8e6b76c6028410f0744cd948f82b",
+    "clips": {
+      "reload": {
+        "duration": 1.7999999523162842,
+        "controls": 7,
+        "preservedChannels": [
+          {
+            "node": "anim_gun",
+            "path": "translation",
+            "inputSHA256": "12b2a0ff1a26f651ef4d00f507cd975f6a7cec9584e2b2399a922b3303d5b0b3",
+            "outputSHA256": "8852bbb609751d0f05a4d36a4608a71af4335e208ed4016eff08d582d4116424"
+          },
+          {
+            "node": "anim_gun",
+            "path": "rotation",
+            "inputSHA256": "12b2a0ff1a26f651ef4d00f507cd975f6a7cec9584e2b2399a922b3303d5b0b3",
+            "outputSHA256": "9679b1ab85a2e82b624d80bf3f5c270e6b45704c1a14fedbb2889c2021e60567"
+          },
+          {
+            "node": "anim_spin",
+            "path": "rotation",
+            "inputSHA256": "12b2a0ff1a26f651ef4d00f507cd975f6a7cec9584e2b2399a922b3303d5b0b3",
+            "outputSHA256": "8c57b7bb0e524d7a45229fb091e0ef654a2b873cbdb7b2829b65a0b7c3af2877"
+          },
+          {
+            "node": "part_bolt",
+            "path": "rotation",
+            "inputSHA256": "12b2a0ff1a26f651ef4d00f507cd975f6a7cec9584e2b2399a922b3303d5b0b3",
+            "outputSHA256": "302eb314606532b7e474cf23e79f96bc99712133abc07e80e5d354a254141415"
+          },
+          {
+            "node": "part_crane",
+            "path": "rotation",
+            "inputSHA256": "12b2a0ff1a26f651ef4d00f507cd975f6a7cec9584e2b2399a922b3303d5b0b3",
+            "outputSHA256": "9d388d904ef8be8c4010b60f0416abe5dcb756b0a5ce76ab4b3cc4441cd2445e"
+          },
+          {
+            "node": "part_cylinder",
+            "path": "rotation",
+            "inputSHA256": "12b2a0ff1a26f651ef4d00f507cd975f6a7cec9584e2b2399a922b3303d5b0b3",
+            "outputSHA256": "18f258d4a7a1dff79930112a42f2c744e92dbcb98ec3b32ad5c6a60e10db0cbf"
+          },
+          {
+            "node": "part_ejector",
+            "path": "translation",
+            "inputSHA256": "12b2a0ff1a26f651ef4d00f507cd975f6a7cec9584e2b2399a922b3303d5b0b3",
+            "outputSHA256": "3d2c6835451c72278867249075fc05a89fe9f7101fc4eca65d96e2e4a3be0137"
+          }
+        ]
+      }
+    }
+  },
+  "akimbo": {
+    "file": "guns/pt_talon_v_6.glb",
+    "sourceBinaryBytes": 128272,
+    "sourceBinarySHA256": "967d38a58311336f7e78f1d5f374052c90d7c90ea35b5a6e440187cd2693e7cc",
+    "clips": {
+      "reload": {
+        "duration": 1.7000000476837158,
+        "controls": 6,
+        "preservedChannels": [
+          {
+            "node": "anim_gun",
+            "path": "rotation",
+            "inputSHA256": "4300eedfbdb1d016ba76bbb979b190ef987237d4e76bac8a6f156641478ef0cb",
+            "outputSHA256": "7bfe199e52ec3caf69fce1fa4d81901a0fec53b52038f08e4e2337ba2af0a3f6"
+          },
+          {
+            "node": "anim_spin",
+            "path": "rotation",
+            "inputSHA256": "4300eedfbdb1d016ba76bbb979b190ef987237d4e76bac8a6f156641478ef0cb",
+            "outputSHA256": "b0f1a29c055ec4dafffea5f2d711fff2c7c49a958721d4a4aa73a39795beba29"
+          },
+          {
+            "node": "part_bolt",
+            "path": "translation",
+            "inputSHA256": "4300eedfbdb1d016ba76bbb979b190ef987237d4e76bac8a6f156641478ef0cb",
+            "outputSHA256": "2aee3a2f19d117abbf2d9dd35725baf24e24a97fd422abd15aa3ab052e5d4cdd"
+          },
+          {
+            "node": "part_mag",
+            "path": "translation",
+            "inputSHA256": "4300eedfbdb1d016ba76bbb979b190ef987237d4e76bac8a6f156641478ef0cb",
+            "outputSHA256": "7cd51cbac9d6f1ea8223ce09da779ccd25151773a233ae05e8fbe66b537d7bc8"
+          },
+          {
+            "node": "part_mag",
+            "path": "rotation",
+            "inputSHA256": "4300eedfbdb1d016ba76bbb979b190ef987237d4e76bac8a6f156641478ef0cb",
+            "outputSHA256": "3a35cd8aa6f9b2085408f5bc7f84266106bf0de9ea995ca6749898e994158606"
+          }
+        ]
+      }
+    }
+  },
+  "m249": {
+    "file": "guns/lmg_buffalo_v_2.glb",
+    "sourceBinaryBytes": 259660,
+    "sourceBinarySHA256": "2921465bf2f4c33cf437568bb0d5f7ea7761f548edd104361991735c30c4f98e",
+    "clips": {
+      "reload": {
+        "duration": 4.199999809265137,
+        "controls": 7,
+        "preservedChannels": [
+          {
+            "node": "anim_gun",
+            "path": "translation",
+            "inputSHA256": "b5a70e4b41cc0a60cc7cdfd4ededeac412c18c1c475361b2b0ca779e49352ee1",
+            "outputSHA256": "771c9677b281e0c1a2ef858b4a40f1585a28c8807930619a54c947722402a7d5"
+          },
+          {
+            "node": "anim_gun",
+            "path": "rotation",
+            "inputSHA256": "b5a70e4b41cc0a60cc7cdfd4ededeac412c18c1c475361b2b0ca779e49352ee1",
+            "outputSHA256": "98ef6cc0b324e44da40936e43bb5f1b17634bf611b4cba62a627ec82fd1bf283"
+          },
+          {
+            "node": "part_belt",
+            "path": "translation",
+            "inputSHA256": "b5a70e4b41cc0a60cc7cdfd4ededeac412c18c1c475361b2b0ca779e49352ee1",
+            "outputSHA256": "223011d3af8bf9893737b9e66f8296b5373f6403143b8be5711bd8eda1587ac0"
+          },
+          {
+            "node": "part_belt",
+            "path": "rotation",
+            "inputSHA256": "b5a70e4b41cc0a60cc7cdfd4ededeac412c18c1c475361b2b0ca779e49352ee1",
+            "outputSHA256": "2c4d4ee790eb3a5d761c47998a500264e7a59cc68b91b94d753a69470fdffdb4"
+          },
+          {
+            "node": "part_bolt",
+            "path": "translation",
+            "inputSHA256": "b5a70e4b41cc0a60cc7cdfd4ededeac412c18c1c475361b2b0ca779e49352ee1",
+            "outputSHA256": "ffa06701dc683968334b058a7cbc6ecd92c593d8fff494b05e2c1a5224ebde59"
+          },
+          {
+            "node": "part_cover",
+            "path": "rotation",
+            "inputSHA256": "b5a70e4b41cc0a60cc7cdfd4ededeac412c18c1c475361b2b0ca779e49352ee1",
+            "outputSHA256": "efb19fed2bbf4c73719d64f7fb7d09c321a2cf10c2cd7cfd408015e0b8f5c55e"
+          },
+          {
+            "node": "part_mag",
+            "path": "translation",
+            "inputSHA256": "b5a70e4b41cc0a60cc7cdfd4ededeac412c18c1c475361b2b0ca779e49352ee1",
+            "outputSHA256": "223011d3af8bf9893737b9e66f8296b5373f6403143b8be5711bd8eda1587ac0"
+          },
+          {
+            "node": "part_mag",
+            "path": "rotation",
+            "inputSHA256": "b5a70e4b41cc0a60cc7cdfd4ededeac412c18c1c475361b2b0ca779e49352ee1",
+            "outputSHA256": "2c4d4ee790eb3a5d761c47998a500264e7a59cc68b91b94d753a69470fdffdb4"
+          }
+        ]
+      }
+    }
+  }
+}

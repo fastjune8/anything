@@ -29,7 +29,9 @@ try {
         if (!/^(Left|Right)UpperArm$/.test(b.name)) return;
         const side = b.name.startsWith('Left') ? 'Left' : 'Right', lower = b.getObjectByName(side + 'ForeArm'), hand = b.getObjectByName(side + 'Hand');
         if (!lower || !hand || pos(b).distanceTo(pos(lower)) < 0.05) return; // 숨긴 반대쪽 팔
-        list.push({ p: pos(lower), q: hand.quaternion.clone() });
+        const d = hand.userData.rest.clone().invert().multiply(hand.quaternion), twist = new T.Quaternion(0, d.y, 0, d.w).normalize();
+        const swing = d.clone().multiply(twist.clone().invert()), angle = 2 * Math.atan2(twist.y, twist.w);
+        list.push({ p: pos(lower), q: hand.quaternion.clone(), bend: 2 * Math.acos(Math.min(1, Math.abs(swing.w))), twist: Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) });
       });
       return list;
     };
@@ -38,28 +40,33 @@ try {
       Object.assign(wp, { cur: wi, adsT: 0, drawT: 0, sprintT: 0, vmKick: 0, reload: null, swayX: 0, swayY: 0 });
       me.yaw = me.pitch = 0; me.onGround = true; me.vel.set(0, 0, 0);
       for (let frame = 0; frame < 90; frame++) view.updateViewmodel(dt);
-      const r = { id: w.id, arms: sample().length, elbow: 0, wrist: 0, cancel: 0, finite: true };
+      const r = { id: w.id, arms: sample().length, elbow: 0, wrist: 0, cancel: 0, bend: 0, twist: 0, finite: true };
       if (!['melee', 'kunai'].includes(w.kind)) {
         let prev = sample();
-        const frames = Math.ceil(w.reload / dt);
-        for (let frame = 0; frame <= frames; frame++) {
-          wp.reload = { t: frame / frames * w.reload, total: w.reload, shell: w.id === 'm870', first: true };
-          view.updateViewmodel(dt);
-          const now = sample();
-          now.forEach((b, i) => {
-            r.finite &&= b.p.toArray().every(Number.isFinite);
-            if (b.p.distanceTo(prev[i].p) > r.elbow) { r.elbow = b.p.distanceTo(prev[i].p); r.elbowFrame = frame; r.elbowSide = i; }
-            r.wrist = Math.max(r.wrist, b.q.angleTo(prev[i].q));
-          });
-          prev = now;
+        const phases = w.id === 'm870' ? [w.reload, w.reload, w.reload, .55] : [w.reload];
+        for (let phase = 0; phase < phases.length; phase++) {
+          const frames = Math.ceil(phases[phase] / dt);
+          for (let frame = 0; frame <= frames; frame++) {
+            wp.reload = phase === 3 ? null : { t: frame / frames * w.reload, total: w.reload, shell: w.id === 'm870', first: phase === 0 };
+            view.updateViewmodel(dt);
+            const now = sample();
+            now.forEach((b, i) => {
+              r.finite &&= b.p.toArray().every(Number.isFinite);
+              r.bend = Math.max(r.bend, b.bend); r.twist = Math.max(r.twist, b.twist);
+              if (b.p.distanceTo(prev[i].p) > r.elbow) { r.elbow = b.p.distanceTo(prev[i].p); r.elbowFrame = frame; r.elbowSide = i; }
+              r.wrist = Math.max(r.wrist, b.q.angleTo(prev[i].q));
+            });
+            prev = now;
+          }
         }
         // 장전 취소와 산탄총 마무리 → 다시 준비 자세.
-        wp.reload.t = w.reload * 0.45;
+        wp.reload = { t: w.reload * .45, total: w.reload, shell: w.id === 'm870', first: true };
         for (let frame = 0; frame < 30; frame++) view.updateViewmodel(dt);
         prev = sample(); wp.reload = null; view.updateViewmodel(dt);
         sample().forEach((b, i) => { r.cancel = Math.max(r.cancel, b.p.distanceTo(prev[i].p)); });
         for (let frame = 0; frame < 90; frame++) view.updateViewmodel(dt);
       }
+      r.guns = 0; vmScene.traverseVisible(o => { if (o.name === 'anim_grip') r.guns++; });
       if (w.kind === 'akimbo') {
         wp.adsT = 1;
         for (let frame = 0; frame < 60; frame++) view.updateViewmodel(dt);
@@ -81,6 +88,8 @@ try {
   for (const r of results) {
     assert(r.finite, `${r.id}: finite arm transforms`);
     if (!['knife', 'kunai'].includes(r.id)) assert.equal(r.arms, 2, `${r.id}: both arms visible`);
+    assert(r.bend < .89 && r.twist < 1.76, `${r.id}: wrist anatomical limits (${r.bend}, ${r.twist})`);
+    assert.equal(r.guns, ['knife', 'kunai'].includes(r.id) ? 0 : r.id === 'akimbo' ? 2 : 1, `${r.id}: previous weapon hidden after switching`);
     assert(r.elbow < 0.12, `${r.id}: elbow step ${r.elbow}m`);
     assert(r.wrist < 0.28, `${r.id}: wrist flip ${r.wrist}rad`);
     assert(r.cancel < 0.12, `${r.id}: cancel snap ${r.cancel}m`);
