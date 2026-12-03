@@ -9,6 +9,7 @@ globalThis.Request = class extends Request0 { constructor(u, o) { super(typeof u
 globalThis.ProgressEvent = class { constructor(type, o = {}) { this.type = type; Object.assign(this, o); } };
 globalThis.fetch = async (u, o) => {
   const url = typeof u === 'string' ? u : u.url;
+  if(url.startsWith('/content/'))return new Response(readFileSync(root+url.slice(1)));
   return url.startsWith('http://assets.local/content/') ? new Response(readFileSync(root + new URL(url).pathname.slice(1))) : fetch0(u, o);
 };
 export const THREE = await import('three');

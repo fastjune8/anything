@@ -32,6 +32,7 @@ export function newCharState() {
     fwd: 0, side: 0,      // 몸 기준 수평 속도 (m/s): 앞 +, 오른쪽 +
     air: false, vy: 0,    // 공중인가, 세로 속도
     ads: 0, sprint: false,
+    slide: false, stunned: false, // visual state from the same local/server movement flags
     rifle: false,         // 라이플 클립을 쓰는 무기를 들었나
     reloadF: null,        // 재장전 진행도 0~1 (아니면 null)
     shell: false,         // 지금 장전이 한 발씩(산탄총)인가
@@ -124,6 +125,7 @@ export class TPAnimator {
     const A = tpAsset, mk = (c, add) => action(this.mixer, c, add);
     const pair = p => p && { lower: mk(p.lower), upper: mk(p.upper) };
     this.loco = { idle: pair(A.loco.idle), jump: pair(A.loco.jump), fall: pair(A.loco.fall), land: pair(A.loco.land), walk: {}, run: {} };
+    this.slide = Object.fromEntries(Object.entries(A.loco.slide).map(([name,p])=>[name,pair(p)]));
     for (const g of ['walk', 'run']) for (const d of DIRS) this.loco[g][d] = pair(A.loco[g][d]);
     this.rifle = { idle: mk(A.rifle.idle), aim: mk(A.rifle.aim), walk: mk(A.rifle.walk), reload: mk(A.rifle.reload), fire: mk(A.rifle.fireAdd, true) };
     this.dur = { walk: A.loco.walk.f ? A.loco.walk.f.lower.duration : 0.9, run: A.loco.run.f ? A.loco.run.f.lower.duration : 0.533 };
@@ -132,10 +134,51 @@ export class TPAnimator {
     this.airW = 0; this.airT = 0; this.airKind = 'fall'; this.jumpT = 9; this.landT = 9; this.wasAir = false;
     this.rifleW = 0; this.aimW = 0; this.reloadW = 0; this.walkW = 0; this.fireT = 9; this.shots = 0;
     this.gun = null; this.gunMag = {}; this.mix = {};
+    this.resetSlide();
     // 레스트 자세의 골반 회전 (모델 기준) — 이동 클립이 골반을 돌린 만큼 상체에서 되돌릴 때 쓴다
     this.model.updateMatrixWorld(true);
     const hips = this.bones.get('Hips');
     this.hipsRest = this.model.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(hips.getWorldQuaternion(new THREE.Quaternion()));
+  }
+
+  resetSlide() {
+    this.slideWeight=0;this.slideTime=0;this.slideOutTime=0;this.slideWas=false;
+    this.slideKind='enter';this.slideReleaseWeight=0;this.slideReleaseDuration=.16;this.slideYaw=0;this.slideResume=null;
+  }
+
+  updateSlide(dt,s) {
+    const active=!!s.slide && s.alive!==false && !s.stunned && !!this.slide.enter && !!this.slide.loop;
+    const enterDuration=this.slide.enter?.lower.getClip().duration??.18;
+    if(active) {
+      if(!this.slideWas){
+        if(this.slideWeight>.1 && this.slideKind==='exit')this.slideResume={time:this.slideOutTime,elapsed:0};
+        this.slideTime=this.slideWeight>.1?(this.slideKind==='enter'?this.slideTime:enterDuration):0;
+        this.slideKind='enter';
+      }
+      this.slideTime+=dt;
+      if(this.slideResume){this.slideResume.elapsed+=dt;if(this.slideResume.elapsed>=.14)this.slideResume=null;}
+      this.slideWeight=ease(this.slideWeight,1,dt,.035);
+      this.slideKind=this.slideTime<this.slide.enter.lower.getClip().duration?'enter':'loop';
+      // Hip direction is bounded so an aim turn cannot wind the spine through 180 degrees.
+      const yaw=Math.max(-.85,Math.min(.85,Math.atan2(s.side,Math.max(.1,Math.abs(s.fwd)))));
+      this.slideYaw=ease(this.slideYaw,yaw,dt,.12);
+    } else {
+      if(this.slideWas) {
+        this.slideOutTime=0;this.slideReleaseWeight=this.slideWeight;
+        this.slideKind=!s.air && !s.stunned && s.alive!==false && !this.slideResume && this.slideKind==='loop' && this.slide.exit?'exit':this.slideKind;
+        this.slideReleaseDuration=this.slideKind==='exit'?this.slide.exit.lower.getClip().duration:s.air?.18:.16;
+      }
+      this.slideOutTime+=dt;
+      const exit=this.slideKind==='exit';
+      this.slideWeight=this.slideReleaseWeight*(1-smooth(exit?.07:0,this.slideReleaseDuration,this.slideOutTime));
+      if(this.slideWeight===0)this.slideResume=null;
+    }
+    this.slideWas=active;
+    for(const [kind,p] of Object.entries(this.slide)) {
+      if(!p)continue;
+      if(kind==='loop') { const phase=(this.slideTime-enterDuration)/p.lower.getClip().duration;setPhase(p.lower,Math.max(0,phase));setPhase(p.upper,Math.max(0,phase)); }
+      else {const time=kind==='exit'?(this.slideResume?.time??this.slideOutTime):this.slideTime;setT(p.lower,time);setT(p.upper,time);}
+    }
   }
 
   // 들고 있는 총 (guns.js buildGun 결과, 없으면 null)
@@ -156,6 +199,7 @@ export class TPAnimator {
   update(dt, s) {
     const L = this.loco, R = this.rifle;
     this.t += dt;
+    this.updateSlide(dt,s);
     // ── 이동 (땅) ──
     const speed = Math.hypot(s.fwd, s.side);
     this.move = ease(this.move, smooth(0.12, 0.9, speed), dt, 0.1);
@@ -194,13 +238,18 @@ export class TPAnimator {
     // 총을 든 이동은 전방 준비 자세. 낮은 운반 클립을 그대로 쓰면 총구가 항상 24° 처진다.
     const ready = s.sprint ? 0.35 : 0.74;
     this.aimW = ease(this.aimW, reloading ? 0 : ready + (1 - ready) * smooth(0, 1, s.ads), dt, 0.08);
-    this.walkW = ease(this.walkW, !s.air ? this.move : 0, dt, 0.12);
+    this.walkW = ease(this.walkW, !s.air ? this.move*(1-this.slideWeight) : 0, dt, 0.12);
     const rw = this.rifleW;
     // 모든 이동 클립: 하체 + (1 - 라이플) 만큼 상체
     for (const p of [L.idle, L.jump, L.fall, L.land, ...DIRS.map(d => L.walk[d]), ...DIRS.map(d => L.run[d])]) {
       if (!p) continue;
       const w = (W.get(p) || 0) / (tot || 1);
-      setW(p.lower, w); setW(p.upper, w * (1 - rw));
+      setW(p.lower, w*(1-this.slideWeight)); setW(p.upper, w*(1-this.slideWeight)*(1-rw));
+    }
+    const resume=this.slideResume?1-smooth(0,.14,this.slideResume.elapsed):0;
+    for(const [kind,p] of Object.entries(this.slide))if(p){
+      const weight=this.slideWeight*((kind===this.slideKind?1-resume:0)+(kind==='exit'?resume:0));
+      setW(p.lower,weight);setW(p.upper,weight*(1-rw));
     }
     const rest = rw * (1 - this.reloadW), base = rest * (1 - this.aimW);
     setW(R.reload, rw * this.reloadW);
@@ -228,6 +277,11 @@ export class TPAnimator {
     restoreMix(this.mix);
     this.mixer.update(0);
     saveMix(this.mix, this.bones);
+    if(this.slideWeight>0.001) {
+      this.root.updateMatrixWorld(true);
+      const hips=this.bones.get('Hips');
+      setWorldQuaternion(hips,_q.setFromAxisAngle(_v.set(0,1,0),-this.slideYaw*this.slideWeight).multiply(hips.getWorldQuaternion(_q2)));
+    }
     if (s.shell && s.reloadF !== null && (this.lastReloadF == null || s.reloadF < this.lastReloadF)) this.shellFirst = this.lastReloadF == null;
     this.lastReloadF = s.reloadF;
     this.frameDt = dt; this.post(s); driveTwist(this.bones);
@@ -255,7 +309,7 @@ export class TPAnimator {
     bend('Neck', 0.3 * (1 - rw) + 0.2 * rw); bend('Head', 0.3 * (1 - rw) + 0.2 * rw);
     // 하체의 골반 흔들림은 상쇄하되 전진할 때는 무게를 앞발에 싣는다.
     const forward = s.fwd / Math.max(1, Math.hypot(s.fwd, s.side));
-    const lean = rw * (0.045 + 0.12 * this.move * forward);
+    const lean = rw * ((0.045 + 0.12 * this.move * forward)*(1-this.slideWeight)+.11*this.slideWeight);
     const spine = B.get('Spine');
     if (spine) setWorldQuaternion(spine, _q2.setFromAxisAngle(right, -lean).multiply(spine.getWorldQuaternion(_q)));
     // 총의 방향은 팔·쇄골로 맞춘다. 허리 전체를 젖혀 조준하지 않는다.

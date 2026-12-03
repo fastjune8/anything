@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
 import { startServer, check, failed, sleep } from './helpers.mjs';
+import { MOVE } from '../shared/sim/config.js';
 
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 if (!fs.existsSync(CHROME)) { console.log(`Chrome 을 찾을 수 없어 브라우저 테스트를 건너뜁니다 (${CHROME}). CHROME_PATH 로 지정하세요.`); process.exit(0); }
@@ -44,14 +45,24 @@ try {
   await g(page, () => window.__g.teleport(-46 * 0.7744, 0, -22 * 0.7744, Math.PI));
   await sleep(300);
   await g(page, () => { window.__g.input({ key: 'KeyW' }); window.__g.input({ key: 'ShiftLeft' }); });
-  await sleep(1200);
+  // Wait for the predicted input result; a loaded SwiftShader frame can exceed
+  // the former 1.2-second sleep without processing movement at all.
+  await page.waitForFunction(minSpeed => {
+    const g=window.__g,p=g.me.ps;
+    return g.me.pos.z > -16 && p.sprinting && p.ground && p.stun <= 0 && Math.hypot(p.vx,p.vz) >= minSpeed;
+  }, MOVE.slideMinSpeed, { timeout: 15000 }).catch(() => {});
   const run = await g(page, () => {
-    const state = { z: window.__g.me.pos.z, sprint: window.__g.me.ps.sprinting };
+    const state = { z: window.__g.me.pos.z, sprint: window.__g.me.ps.sprinting, speed:Math.hypot(window.__g.me.ps.vx,window.__g.me.ps.vz) };
+    // Register before pressing C: otherwise the short slide may finish while
+    // Playwright is waiting to install its next predicate on a busy renderer.
+    window.__browserSlideSeen=false;const until=performance.now()+8000;
+    const observe=()=>{if(window.__g.me.ps.slide>0)window.__browserSlideSeen=true;else if(performance.now()<until)requestAnimationFrame(observe);};
+    requestAnimationFrame(observe);
     window.__g.input({ key: 'KeyC' });
     return state;
   });
-  check(run.z > -16 && run.sprint, `달리기 (예측 이동, z=${run.z.toFixed(1)})`);
-  const slid = await page.waitForFunction(() => window.__g.me.ps.slide > 0, null, { timeout: 5000 }).then(() => true).catch(() => false);
+  check(run.z > -16 && run.sprint, `달리기 (예측 이동, z=${run.z.toFixed(1)}, 속도=${run.speed.toFixed(1)})`);
+  const slid = await page.waitForFunction(() => window.__browserSlideSeen, null, { timeout: 10000 }).then(() => true).catch(() => false);
   check(slid, '달리다 C = 슬라이딩');
   await g(page, () => { window.__g.input({ keyUp: 'KeyC' }); window.__g.input({ keyUp: 'ShiftLeft' }); window.__g.input({ keyUp: 'KeyW' }); });
   await sleep(600);
@@ -59,7 +70,9 @@ try {
   check(ns.acks > 10 && ns.maxErr < 0.3, `서버 보정과 예측이 거의 같다 (확인 ${ns.acks}번, 최대 어긋남 ${ns.maxErr.toFixed(3)}m)`);
   // 사격
   const f0 = await g(page, () => window.__g.me.ps.fireN);
-  await g(page, () => window.__g.input({ fire: true })); await sleep(1200); await g(page, () => window.__g.input({ fire: false }));
+  await g(page, () => window.__g.input({ fire: true }));
+  await page.waitForFunction(n => window.__g.me.ps.fireN > n + 2, f0, { timeout: 15000 }).catch(() => {});
+  await g(page, () => window.__g.input({ fire: false }));
   check(await g(page, () => window.__g.me.ps.fireN) > f0 + 2, '사격 (탄약이 준다)');
   // 스킬 Q (대쉬)
   await g(page, () => window.__g.input({ skill: 0 }));

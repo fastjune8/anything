@@ -46,7 +46,7 @@ try {
   const t1 = await page.textContent('#tourTip');
   await page.click('#tourTip [data-a="next"]');
   await page.waitForFunction(() => document.querySelector('#tourTip h3').textContent === '홈', null, { timeout: 5000 }).catch(() => {});
-  await page.waitForTimeout(400); // 밝히는 상자가 제자리로 움직이는 동안 (0.25초)
+  await page.waitForFunction(() => document.getElementById('tourHole').getBoundingClientRect().width > 20, null, { timeout: 5000 }).catch(() => {});
   const t2 = await page.evaluate(() => ({ tip: document.querySelector('#tourTip h3').textContent, hole: document.getElementById('tourHole').getBoundingClientRect().width }));
   check(t1.includes('환영') && t2.tip === '홈' && t2.hole > 20, '처음 켜면 튜토리얼이 나오고, 단계마다 화면의 한 부분을 밝혀 설명한다', JSON.stringify(t2));
   await page.click('#tourTip [data-a="skip"]');
@@ -102,14 +102,20 @@ try {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const cam = () => page.evaluate(() => { const { camera: c, controls: o } = window.__ed; return { y: c.position.y, tx: o.target.x, tz: o.target.z, ang: Math.atan2(c.position.x - o.target.x, c.position.z - o.target.z) }; });
   const c0 = await cam();
-  await page.keyboard.down('w'); await page.waitForTimeout(500); await page.keyboard.up('w');
+  await page.keyboard.down('w');
+  await page.waitForFunction(z => window.__ed.controls.target.z < z - 1, c0.tz, { timeout: 5000 }).catch(() => {});
+  await page.keyboard.up('w');
   const c1 = await cam();
   check(c1.tz < c0.tz - 1, 'W 를 누르고 있으면 카메라가 앞으로 간다', `${c0.tz.toFixed(1)} → ${c1.tz.toFixed(1)}`);
-  await page.keyboard.down('e'); await page.waitForTimeout(400); await page.keyboard.up('e');
+  await page.keyboard.down('e');
+  await page.waitForFunction(angle => { const { camera:c,controls:o }=window.__ed;return Math.abs(Math.atan2(c.position.x-o.target.x,c.position.z-o.target.z)-angle)>.2; }, c1.ang, { timeout: 5000 }).catch(() => {});
+  await page.keyboard.up('e');
   const c2 = await cam();
   check(Math.abs(c2.ang - c1.ang) > 0.2, 'E 를 누르면 시점이 돈다');
   await page.mouse.down({ button: 'right' }); await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2);
-  await page.keyboard.down('e'); await page.waitForTimeout(300); await page.keyboard.up('e'); await page.mouse.up({ button: 'right' });
+  await page.keyboard.down('e');
+  await page.waitForFunction(y => window.__ed.camera.position.y > y + 1, c2.y, { timeout: 5000 }).catch(() => {});
+  await page.keyboard.up('e'); await page.mouse.up({ button: 'right' });
   check((await cam()).y > c2.y + 1, '오른쪽 버튼을 누른 채 E = 위로 날아오른다 (비행)');
   await page.keyboard.press('Home');
   const c4 = await cam();
@@ -154,7 +160,7 @@ try {
   await page.keyboard.press('ControlOrMeta+p');
   await page.waitForFunction(() => window.__studio.isPlaying(), null, { timeout: 5000 });
   const frame = page.frameLocator('#playFrame');
-  await frame.locator('body').waitFor({ timeout: 20000 });
+  await frame.locator('body').waitFor({ timeout: 60000 });
   const fr = page.frames().find(f => f.url().includes('draft='));
   await fr.waitForFunction(() => window.__g && window.__g.joined, null, { timeout: 60000 });
   const inGame = await fr.evaluate(() => ({ map: window.__g.map, room: window.__g.game.room, colliders: window.__g.colliderCount }));

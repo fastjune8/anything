@@ -1,0 +1,273 @@
+{
+  "branch": "release/mannequin-integration",
+  "characters": {
+    "mannequin_thirdperson_v_2": "05f130a3768dd39cb024e8c5a01638c534bc4baece7439baa4192a95bbe549f9",
+    "mannequin_viewmodel_v_2": "df33553fe05e5a3110035370b279789dd18d265af22ee5c03c4c67c8906cb722"
+  },
+  "animation": {
+    "file": "content/animations/mannequin_slide_v1.json",
+    "sha256": "06b855ef640549bdf1a3f09f6e07e1c6caf2d11886995c7f616356f03fd262e4",
+    "source": "art/animations/slide_v1/mannequin_slide.blend",
+    "authoring": "Blender MCP",
+    "clips": {
+      "TP_Slide_Enter": 0.18,
+      "TP_Slide_Loop": 0.6,
+      "TP_Slide_Exit": 0.28
+    }
+  },
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=6Vudy5aey10&t=318s",
+    "observed": "Third-person slide, approximately 5:18–5:24. Low pelvis and folded legs; original mannequin pose authored, no external motion or mesh imported."
+  },
+  "preserved": [
+    "TP/FP character GLBs from hand repair",
+    "Weapon GLBs, grip targets and reload timings",
+    "First-person animation and camera",
+    "Shared/server movement physics, slide speed and duration, collision shape"
+  ],
+  "measurements": {
+    "blender": {
+      "maxBoneError": 5.509240704203686e-07,
+      "maxSkinError": 8.5619413989848e-07
+    },
+    "weapons": {
+      "ar": {
+        "minSurfaceY": 0.005044724059672451,
+        "maxSurfaceRatio": 2.9355780419397015,
+        "maxPelvisStep": 0.08861495253542472,
+        "footDrift": 9.663032098083073e-05
+      },
+      "mp5": {
+        "minSurfaceY": 0.005044724059672451,
+        "maxSurfaceRatio": 2.9355779439716563,
+        "maxPelvisStep": 0.08861495253542472,
+        "footDrift": 9.663032098083073e-05
+      },
+      "m870": {
+        "minSurfaceY": 0.005044724059672451,
+        "maxSurfaceRatio": 2.935572365427855,
+        "maxPelvisStep": 0.08861495253542472,
+        "footDrift": 9.663032098083073e-05
+      },
+      "awm": {
+        "minSurfaceY": 0.005044724059672451,
+        "maxSurfaceRatio": 2.9355779709843426,
+        "maxPelvisStep": 0.08861495253542472,
+        "footDrift": 9.663032098083073e-05
+      },
+      "knife": {
+        "minSurfaceY": 0.005044724059672451,
+        "maxSurfaceRatio": 1.2812700727615522,
+        "maxPelvisStep": 0.08861495253542472,
+        "footDrift": 9.663032098083073e-05
+      },
+      "revolver": {
+        "minSurfaceY": 0.005044724059672451,
+        "maxSurfaceRatio": 2.935577428308127,
+        "maxPelvisStep": 0.08861495253542472,
+        "footDrift": 9.663032098083073e-05
+      },
+      "akimbo": {
+        "minSurfaceY": 0.005044724059672451,
+        "maxSurfaceRatio": 2.963340222744869,
+        "maxPelvisStep": 0.08861495253542472,
+        "footDrift": 9.663032098083073e-05
+      },
+      "m249": {
+        "minSurfaceY": 0.005044724059672451,
+        "maxSurfaceRatio": 2.935577571470271,
+        "maxPelvisStep": 0.08861495253542472,
+        "footDrift": 9.663032098083073e-05
+      },
+      "kunai": {
+        "minSurfaceY": 0.005044724059672451,
+        "maxSurfaceRatio": 1.2812700727615522,
+        "maxPelvisStep": 0.08861495253542472,
+        "footDrift": 9.663032098083073e-05
+      }
+    },
+    "transitions": {
+      "earlyCancel/30": {
+        "maxPelvisStep": 0.15237003908553265
+      },
+      "earlyCancel/60": {
+        "maxPelvisStep": 0.08861495253542472
+      },
+      "earlyCancel/120": {
+        "maxPelvisStep": 0.04623235274354355
+      },
+      "jump/30": {
+        "maxPelvisStep": 0.15237003908553265
+      },
+      "jump/60": {
+        "maxPelvisStep": 0.08861495253542472
+      },
+      "jump/120": {
+        "maxPelvisStep": 0.04623235274354355
+      },
+      "stun/30": {
+        "maxPelvisStep": 0.15237003908553265
+      },
+      "stun/60": {
+        "maxPelvisStep": 0.08861495253542472
+      },
+      "stun/120": {
+        "maxPelvisStep": 0.04623235274354355
+      },
+      "death/30": {
+        "maxPelvisStep": 0.15237003908553265
+      },
+      "death/60": {
+        "maxPelvisStep": 0.08861495253542472
+      },
+      "death/120": {
+        "maxPelvisStep": 0.04623235274354355
+      },
+      "restart/30": {
+        "maxPelvisStep": 0.15237003908553265
+      },
+      "restart/60": {
+        "maxPelvisStep": 0.08861495253542472
+      },
+      "restart/120": {
+        "maxPelvisStep": 0.04623235274354355
+      },
+      "strafe/30": {
+        "maxPelvisStep": 0.15237996096484155
+      },
+      "strafe/60": {
+        "maxPelvisStep": 0.08862029199547822
+      },
+      "strafe/120": {
+        "maxPelvisStep": 0.04623508577707857
+      },
+      "backward/30": {
+        "maxPelvisStep": 0.15237003909417682
+      },
+      "backward/60": {
+        "maxPelvisStep": 0.08861495253885066
+      },
+      "backward/120": {
+        "maxPelvisStep": 0.04623235274567196
+      }
+    }
+  },
+  "liveObserver": {
+    "settledFrames": 45,
+    "regularSlide": true,
+    "slideJump": true,
+    "browserErrors": 0,
+    "scope": "Real server input, snapshots, interpolation clock and updateRemotes. A dedicated 60Hz test timer replaces costly map rendering; not a render performance test.",
+    "afterIntegrationSettledFrames": 47
+  },
+  "checks": {
+    "npm run check": {
+      "exitCode": 0,
+      "lintErrors": 0,
+      "existingLintWarnings": 4,
+      "integrationParent": "5c9b538a18c919199b32951c3cbe90b91e2fa383"
+    },
+    "browserSuite": {
+      "status": "All seven components passed sequentially; affected slide/network/game components rerun and passed after upstream integration.",
+      "components": {
+        "animation.browser": 0,
+        "slide.browser": 0,
+        "browser": 0,
+        "shop.browser": 0,
+        "pass.browser": 0,
+        "netbrowser": 0,
+        "studio": 0
+      },
+      "afterIntegration": {
+        "slide.browser": 0,
+        "netbrowser": 0,
+        "browser": 0
+      },
+      "combinedCommandNote": "The initial combined command stopped at the old game timing checks. Component logs include the failed attempts and final successful sequential runs."
+    },
+    "git diff --check": {
+      "exitCode": 0
+    },
+    "network": {
+      "initialRun": {
+        "exitCode": 1,
+        "normalJumps": 2,
+        "impairedJumps": 0
+      },
+      "diagnosticRerun": {
+        "exitCode": 0,
+        "normalJumps": 0,
+        "impairedJumps": 0,
+        "capturedJumpEventsOutsideMeasurement": 4
+      },
+      "note": "Diagnostic rerun measured zero jumps in both profiles; it captured four same-frame startup events before measurement (render tick 207 -> 260.11). Initial fixed warm-up can include map-load/clock catch-up. The test now waits for actual remote frames and a settled interpolation clock before measuring. No production networking code or thresholds changed; the initial two measured detections remain preserved in the original log.",
+      "finalBeforeIntegration": {
+        "exitCode": 0,
+        "normalJumps": 0,
+        "impairedJumps": 0
+      },
+      "afterIntegration": {
+        "exitCode": 0,
+        "normalJumps": 0,
+        "impairedJumps": 0
+      }
+    }
+  },
+  "testHarnessChange": "The first combined browser run failed old fixed-sleep movement/slide/fire checks. Movement and shooting now wait for the same success states with a bounded timeout; gameplay and assertion thresholds are unchanged. The rerun passed. Studio transition/camera waits now observe the original success conditions, and iframe load timeout matches the existing 60-second game load timeout. One integrated general-game rerun missed the short slide state. It now waits for the existing grounded/minimum-speed eligibility and registers a render-frame observer before C, recording a real positive slide state without altering simulation.",
+  "visualReview": {
+    "status": "Reviewed all seven settled gun poses, AR entry/exit frames and before/after comparisons",
+    "views": [
+      "front",
+      "side",
+      "rear"
+    ],
+    "weapons": [
+      "ar",
+      "mp5",
+      "m870",
+      "awm",
+      "revolver",
+      "akimbo",
+      "m249"
+    ],
+    "sequence": "run -> enter -> settled slide -> recover",
+    "source": "tools/review-slide.mjs, actual remotes.js path; comparison uses fixed simulated inputs",
+    "artifacts": "56 after key frames across seven guns; 8 before frames; before/after AR videos (3 seconds, 30fps, front/side/rear)",
+    "previewCheck": {
+      "media": [
+        {
+          "id": "before",
+          "width": 1440,
+          "height": 512,
+          "duration": 3
+        },
+        {
+          "id": "after",
+          "width": 1440,
+          "height": 512,
+          "duration": 3
+        }
+      ],
+      "weapons": 7,
+      "synchronizedPlayback": true,
+      "seek": true,
+      "slowMotion": true,
+      "browserErrors": []
+    }
+  },
+  "visualBaselineCommit": "9c414c21b6f60c1365e7a735c240a87bb5b23a9c",
+  "integrationParentCommit": "5c9b538a18c919199b32951c3cbe90b91e2fa383",
+  "integrationNote": "Preserved upstream 5c9b538 camera/input/hit-registration changes. Preservation claims apply to this slide change relative to that integration parent. Character/weapon and slide-render source hashes are unchanged by upstream integration.",
+  "artifacts": {
+    "mannequin_slide.blend": "3d248307b4ab1228386d8e85fedde0fa639994865140d59278042ceba1b01037",
+    "before/ar.webm": "1c209c8dfd5429538149f4f704534ce3cd8d7a62a9892115d3f18c34cf45d228",
+    "after/ar.webm": "3cc6dc01a79b8d4bc73d2622570fe589f6537d437e094d2cde38ebbb6e76ae9f"
+  },
+  "verifiedSourceSHA256": {
+    "client/js/charanim.js": "5878252d0d968049117d85f8b8bbb8becbac82f81caec649b73b280a50b8d9c1",
+    "client/js/charassets.js": "66fb73af68768d36b6092cc10ec0006c852fad9fae9ee742caaeb7377ddd543c",
+    "client/js/remotes.js": "eace330b375f1313dbcc08e1acbcbc06851035c24fe601696de3387b0ba3bb73",
+    "client/js/selfview.js": "abbff8240d39be08d1ffb26c78f2334ad3ab45994dc5a5b0bbcf755fe83dd219",
+    "content/animations/mannequin_slide_v1.json": "06b855ef640549bdf1a3f09f6e07e1c6caf2d11886995c7f616356f03fd262e4"
+  }
+}

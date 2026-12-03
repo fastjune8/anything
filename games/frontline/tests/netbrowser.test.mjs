@@ -21,7 +21,13 @@ try {
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(`http://localhost:${srv.port}/?auto=NetTester&nolock&mode=ffa&ws=${proxy.port}`); // 페이지는 서버에서, WebSocket 은 프록시로
   await page.waitForFunction(() => window.__g && window.__g.joined && window.__g.me.alive && window.__g.remotes.size >= 3, null, { timeout: 40000 });
-  await sleep(2500);
+  // A heavy initial map render can finish after a fixed warm-up sleep. Wait
+  // for actual remote frames and a settled interpolation clock before measuring
+  // steady-state networking; later clock/position jumps still fail the test.
+  await page.waitForFunction(async () => {
+    const { clock } = await import('/js/clock.js'), d = window.__g.netdiag;
+    return d.frames >= 60 && Math.abs(clock.delay - clock.D) < 3 && performance.now() - (d.lastJump?.at || 0) > 1500;
+  }, null, { timeout: 40000 });
   const move = () => page.evaluate(() => { const g = window.__g; g.teleport(-46, 0, -22, Math.PI); /* 골목극장 서쪽 길, 북쪽으로 */ g.input({ key: 'KeyW' }); g.input({ key: 'ShiftLeft' }); });
   const measure = async (label, profile, secs) => {
     proxy.setProfile(profile);

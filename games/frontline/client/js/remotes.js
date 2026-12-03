@@ -103,6 +103,7 @@ export function addRemote(info) {
     const rig = rigs.find(x => !x.used);
     if (!rig) return null;
     rig.used = true; extras(rig);
+    if(rig.anim)rig.anim.resetSlide();
     r = {
       id: info.id, rig, name: '', bot: false, alive: false, hasPos: false, buf: [], renderTick: null,
       pos: new V3(), vel: new V3(), yaw: 0, pitch: 0, crouch: 0, flags: 0, weapon: 0, hp: MAX_HP, team: -1,
@@ -153,6 +154,7 @@ export function remoteSpawn(id, p, yaw) {
   if (!r) return;
   r.alive = true; r.hasPos = true; r.deadT = 0; r.hp = MAX_HP; r.buf.length = 0; r.pos.fromArray(p); r.yaw = yaw; r.reload = null; r.flags = PF.protect | PF.intro; r.introT = 0;
   r.renderTick = null;
+  if(r.rig.anim)r.rig.anim.resetSlide();
 }
 export function remoteDied(id) { const r = remotes.get(id); if (r) { r.alive = false; r.hp = 0; r.reload = null; r.hook = null; } }
 export function remoteFired(r) { if (r.reload && r.reload.shell) r.reload = null; r.endAt = 0; r.shots++; r.shotAt = performance.now(); r.flags &= ~PF.protect; }
@@ -189,6 +191,7 @@ function animateBody(e, dt) {
   const sy = Math.sin(e.yaw), cy = Math.cos(e.yaw);
   cs.fwd = -e.vel.x * sy - e.vel.z * cy; cs.side = e.vel.x * cy - e.vel.z * sy;
   cs.air = !!(e.flags & PF.air) && !(e.flags & PF.grapple); cs.vy = e.vel.y; cs.sprint = !!(e.flags & PF.sprint);
+  cs.slide=!!(e.flags & PF.slide);cs.stunned=!!(e.flags & PF.stun);
   e.adsT = lerp(e.adsT, e.flags & PF.ads ? 1 : 0, 1 - Math.exp(-dt * 12));
   cs.ads = e.adsT; cs.pitch = e.pitch; cs.alive = e.alive; cs.rifle = RIFLE_INDEX.has(e.weapon);
   const now = performance.now(), rf = e.reload ? (now - e.reload.start) / 1000 / e.reload.total : 0;
@@ -199,12 +202,13 @@ function animateBody(e, dt) {
   if (ef >= 1) e.endAt = 0;
   cs.reloadF = e.reload ? Math.min(1, rf) : null; cs.shell = !!(e.reload && e.reload.shell); cs.endF = ef < 1 ? ef : null; cs.shots = e.shots;
   if (rig.anim) rig.anim.setGun(rig.guns[e.weapon] || null);
-  // 몸 자세: 슬라이딩(뒤로 눕듯), 넘어짐, 앉기, 쓰러짐 — 클립 위에 몸 전체 변형으로
+  // Rigged slides use authored hips/legs. Rigid tilt is only the missing-model fallback.
   e.slideK = lerp(e.slideK, e.flags & PF.slide ? 1 : 0, 1 - Math.exp(-dt * 14));
   e.stunK = lerp(e.stunK, e.flags & PF.stun ? 1 : 0, 1 - Math.exp(-dt * 16));
   const root = s.root;
-  root.scale.set(1, lerp(1, 0.74, Math.min(1, e.crouch) * (1 - e.slideK)), 1);
-  let rx = -0.75 * e.slideK + 1.1 * e.stunK, dy = -0.25 * e.slideK - 0.2 * e.stunK;
+  const slidePose=rig.anim?rig.anim.slideWeight:e.slideK;
+  root.scale.set(1, lerp(1, 0.74, Math.min(1, e.crouch) * (1 - slidePose)), 1);
+  let rx = (rig.anim?0:-0.75*e.slideK) + 1.1 * e.stunK, dy = (rig.anim?0:-0.25*e.slideK) - 0.2 * e.stunK;
   if (!e.alive) {
     e.deadT = Math.min(1, e.deadT + dt * 2.6);
     const t = smooth(0, 1, e.deadT);
