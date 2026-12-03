@@ -126,7 +126,7 @@ try {
   check(impacts.remote===0&&impacts.predicted===0&&impacts.solid===1&&impacts.cleared===0,'Real FX: invisible walls leave no decals; solid walls do; reset clears marks',JSON.stringify(impacts));
   await page.goto(`http://localhost:${srv.port}/?nolock&auto=CoreReview&map=shiftcore&bots=0`);
   await page.waitForFunction(()=>window.__g?.joined&&window.__g.me.alive,null,{timeout:30000});
-  await page.evaluate(()=>window.__g.teleport(-10,0,0,-Math.PI/2));
+  await page.evaluate(async()=>{const {getMap}=await import('/shared/maps/index.js');window.__g.teleport(-10*getMap('shiftcore').presentation.scale,0,0,-Math.PI/2);});
   await page.waitForTimeout(600);
   await page.screenshot({path:path.join(out,'shiftcore-ingame.png')});
   check(errors.length === 0, 'No browser, shader, or resource errors', errors.join('\n'));

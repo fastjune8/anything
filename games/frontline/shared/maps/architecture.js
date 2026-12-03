@@ -1,6 +1,8 @@
 // Authoring source for both GLB meshes and collision. Metres before horizontal compaction.
 // Main solids have matching collision; small recessed details and roof fixtures are visual only.
-export const MAP_SCALE = .88;
+// A further 12% horizontal reduction from the previous .88-sized layouts.
+// Character size, cover heights and floor levels remain in physical metres.
+export const MAP_SCALE = .7744;
 const C = { stone:'#c5b8a1', cream:'#ded1ad', clay:'#a47c54', roof:'#4c6662', dark:'#334342', metal:'#667a76', trim:'#dccba2', window:'#344c4a', brass:'#b99554' };
 function recipe(make) {
   const p=[];
@@ -169,7 +171,7 @@ export function architectureSolids(id) {
   return out;
 }
 
-export const CORE_CEILING = 12.5;
+export const CORE_CEILING = 10.5;
 export const CORE_LIGHTS = [[-29,-18],[-29,18],[0,-14],[0,14],[29,-18],[29,18]];
 export function footprintSlabs(points) {
   const zs=[...new Set(points.map(p=>p[1]))].sort((a,b)=>a-b), slabs=[];

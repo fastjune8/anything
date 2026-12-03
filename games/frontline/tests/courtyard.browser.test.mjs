@@ -4,11 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
 import { startServer, check, failed } from './helpers.mjs';
+import { MAP_SCALE } from '../shared/maps/architecture.js';
 const out=path.resolve(process.env.COURTYARD_REVIEW_OUTPUT||'tests/.courtyard-review');fs.mkdirSync(out,{recursive:true});
 const baseline=process.env.COURTYARD_BASELINE;
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const srv=await startServer({BOT_FILL:'0'}),errors=[],samples=[];
-const S=.88,xyz=(x,y,z)=>[x*S,y,z*S];
+const S=MAP_SCALE,xyz=(x,y,z)=>[x*S,y,z*S];
 const shots=[
   ['theatre-front',[0,2,13],[0,5,29]],
   ['door-jamb',xyz(3.8,2.1,24),xyz(6,1.7,27)],

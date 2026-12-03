@@ -4,6 +4,7 @@ import { ARCHITECTURE, architectureSolids, MAP_SCALE as S, FOOTPRINTS, CORE_CEIL
 import { modelBounds } from './build_assets.mjs';
 import { buildLayout } from '../../../shared/maps/build.js';
 import { overlapTop } from '../../../shared/sim/movement.js';
+import { BODY } from '../../../shared/sim/config.js';
 import { formatContent } from '../../../shared/content/format.js';
 const round=v=>Math.round(v*1e6)/1e6;
 const bounds=Object.fromEntries(Object.keys(ARCHITECTURE).map(id=>[id,modelBounds(id)]));
@@ -93,7 +94,7 @@ function create(id,name,spawn,A,half) {
   const map={id,name,half:half*S,look:id,presentation:{theme:id,scale:S,revision:2,...(id==='shiftcore'?{enclosed:true}:{})},objects,spawns:{team:[team0,team0.map(flip)].map(t=>t.map(p=>p.map(v=>v*S))),ffa:[]},zones:[{id:'A',x:A[0]*S,z:A[1]*S,r:5.5*S},{id:'B',x:flip(A)[0]*S,z:flip(A)[1]*S,r:5.5*S},{id:'C',x:0,z:0,r:7.5*S}].map(z=>({...z,name:z.id+' '+(id==='courtyard'?'극장 지구':id==='aster'?'항만':'동력실'),height:2.4,below:.25}))};
   const cs=buildLayout(map).colliders;
   for(const t of map.spawns.team) for(const p of t) map.spawns.ffa.push(p);
-  for(const [x,z] of [[-8,18],[8,-18],[-25,-12],[25,12],[-39,6],[39,-6]]) if(overlapTop(cs,x*S,0,z*S,1.7)===-Infinity) map.spawns.ffa.push([x*S,z*S]);
+  for(const [x,z] of [[-8,18],[8,-18],[-25,-12],[25,12],[-39,6],[39,-6]]) if(overlapTop(cs,x*S,0,z*S,BODY.STAND_H)===-Infinity) map.spawns.ffa.push([x*S,z*S]);
   // Stable decimal output also prevents tiny symmetry differences in server collision.
   return JSON.parse(JSON.stringify(map,(k,v)=>typeof v==='number'?round(v):v));
 }
