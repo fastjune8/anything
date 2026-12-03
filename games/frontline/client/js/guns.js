@@ -255,6 +255,7 @@ export function wrapGun(group, spec, parts, detail = true) {
 function buildFromModel(src, modelId, withArms, parts, detail) {
   const group = new THREE.Group(), root = src.clone(true);
   root.scale.setScalar(WEAPON_SCALE); // 총 크기 배율 → gunSpec 의 기준점도 줄어든 자리로 나온다
+  root.userData.gunModel = modelId;  // 모양 스킨이 바꿀 자리 (gunskinmodels.js)
   group.add(root); group.updateMatrixWorld(true);
   const spec = gunSpec(group);
   if (!spec) return null;

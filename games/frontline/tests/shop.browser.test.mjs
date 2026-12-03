@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
 import { startServer, connect, check, failed, sleep } from './helpers.mjs';
-import { SHOP_SKINS, START_COINS } from '../shared/shop.js';
+import { SHOP_SKINS, START_COINS, MODEL_SKINS } from '../shared/shop.js';
 
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 if (!fs.existsSync(CHROME)) { console.log(`Chrome 을 찾을 수 없어 브라우저 테스트를 건너뜁니다 (${CHROME}). CHROME_PATH 로 지정하세요.`); process.exit(0); }
@@ -29,7 +29,8 @@ try {
   check(await coins() === START_COINS, '위쪽: 가진 코인 (서버 값)');
   await page.click('#nav [data-pg="shop"]');
   const offer = await page.evaluate(() => window.__g.lobby.shop);
-  check(await page.locator('#shopCards .scard').count() === offer.list.length && await page.isVisible('#shopCanvas'), '상점: 오늘의 목록과 추천 미리보기');
+  check(await page.locator('#shopCards .scard').count() === offer.list.length + MODEL_SKINS.length && await page.isVisible('#shopCanvas'), '상점: 오늘의 목록과 추천 미리보기');
+  check(await page.locator('#shopCards .scard.r-mythic .buy[data-skin="desperado"]').isDisabled(), '데스페라도: 맨 앞의 신화 상품 (코인이 모자라면 못 산다)');
   await sleep(1500);
   if (shots) await page.screenshot({ path: `${shots}/shop-today.png` });
   const cheap = [offer.featured, ...offer.list].map(id => SHOP_SKINS.get(id)).sort((a, b) => a.price - b.price)[0];

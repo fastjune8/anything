@@ -96,7 +96,7 @@ function ensureWallet(a) {
 }
 
 // ───── 상점 ─────
-// 오늘 진열된 스킨과 무기 도색(항상 판다)만 살 수 있다. 값은 서버의 목록에서 읽는다. 반환: null = 샀음, 아니면 못 산 이유
+// 오늘 진열된 스킨과 무기 전용 스킨(도색·모델 스킨, 항상 판다)만 살 수 있다. 값은 서버의 목록에서 읽는다. 반환: null = 샀음, 아니면 못 산 이유
 export function buySkin(a, id, now = Date.now()) {
   const item = typeof id === 'string' ? SHOP_SKINS.get(id) : null;
   const offer = dailyOffer(shopDay(now));

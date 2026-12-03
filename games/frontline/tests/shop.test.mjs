@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { check, failed, startServer, connect, sleep } from './helpers.mjs';
-import { SHOP_SKINS, FREE_SKINS, START_COINS, dailyOffer, paintsFor, shopDay, shopEndsIn, matchCoins, sanitizeGunSkins } from '../shared/shop.js';
+import { SHOP_SKINS, FREE_SKINS, START_COINS, dailyOffer, paintsFor, MODEL_SKINS, fitsWeapon, shopDay, shopEndsIn, matchCoins, sanitizeGunSkins } from '../shared/shop.js';
 import { SKINS } from '../client/js/modelrules.js';
 import { WEAPONS } from '../shared/weapons.js';
 
@@ -17,6 +17,9 @@ check(WEAPONS.every(w => paintsFor(w.id).length >= 12) && new Set(WEAPONS.flatMa
 check(Array.from({ length: 100 }, (_, d) => dailyOffer(d)).every(o => [o.featured, ...o.list].every(id => !SHOP_SKINS.get(id).weapon)), '도색은 오늘의 진열에 섞이지 않는다');
 const arPaint = paintsFor('ar')[0].id;
 check(JSON.stringify(sanitizeGunSkins({ ar: arPaint, mp5: arPaint }, [arPaint], ['ar', 'mp5'])) === JSON.stringify({ ar: arPaint }), '도색은 그 무기에만 입힌다');
+const D = SHOP_SKINS.get('desperado');
+check(D.name === '데스페라도' && D.rarity === 'mythic' && D.price === 20000 && MODEL_SKINS.includes(D) && fs.existsSync(new URL(`../content/${D.model}`, import.meta.url)), '데스페라도: 신화, 20000코인, 모델 파일이 있다');
+check(fitsWeapon('desperado', 'awm') && !fitsWeapon('desperado', 'ar') && !paintsFor('awm').includes(D) && Array.from({ length: 100 }, (_, d) => dailyOffer(d)).every(o => ![o.featured, ...o.list].includes('desperado')), '데스페라도: 저격소총 전용, 도색·날짜 진열과 별개 (항상 판다)');
 const r = { sec: 600, kills: 10, assists: 3, caps: 2, result: 'win' };
 check(matchCoins(r) === 40 + 60 + 60 + 9 + 20 + 80 && matchCoins({ ...r, sec: 59 }) === 0 && matchCoins({ ...r, kills: 999 }) === 400, '경기 코인: 1분 미만 0, 한 판 최대 400');
 check(JSON.stringify(sanitizeGunSkins({ ar: 'aurora', mp5: '사막', awm: 'lava', nope: '사막', m870: '기본', m249: '__proto__' }, ['lava'], ['ar', 'mp5', 'awm', 'm870', 'm249'])) === JSON.stringify({ mp5: '사막', awm: 'lava' }), '갖지 않은 스킨·모르는 값은 뺀다');
@@ -26,6 +29,20 @@ const env = { PERSIST: 'on', DATA_DIR: dir, BOT_FILL: '0' };
 const servers = [];
 try {
   console.log('[서버: 구매 · 장착]');
+  {
+    const rich = fs.mkdtempSync(path.join(os.tmpdir(), 'fd-shop-rich-'));
+    fs.writeFileSync(path.join(rich, 'accounts.json'), JSON.stringify([{ id: 1, token: 'rich', name: '부자', tag: '2222', created: 1, xp: 0, level: 1, coins: 20000, owned: [], stats: { playSec: 0, matches: 0, wins: 0, losses: 0, draws: 0, kills: 0, deaths: 0, assists: 0, caps: 0, weapons: {} }, friends: [], requests: [], loadout: null, outfit: null }]));
+    const S0 = await startServer({ ...env, DATA_DIR: rich }); servers.push(S0);
+    const R = await connect(S0.port, 'x', 'rich').ready();
+    R.send({ t: 'buy', id: 'desperado' });
+    await R.waitFor('bought', m => m.id === 'desperado');
+    check(R.all('profile').pop().me.coins === 0, '데스페라도 구매: 20000코인');
+    R.send({ t: 'lo', skins: { awm: 'desperado', ar: 'desperado' } });
+    const lo = await R.waitFor('lo', m => m.skins);
+    check(lo.skins.awm === 'desperado' && !lo.skins.ar, '저격소총에만 장착된다');
+    R.ws.close(); S0.stop();
+    await sleep(300); fs.rmSync(rich, { recursive: true, force: true });
+  }
   // 상점이 생기기 전의 계정 파일
   fs.writeFileSync(path.join(dir, 'accounts.json'), JSON.stringify([{ id: 1, token: 'old-token', name: '고참', tag: '1111', created: 1, xp: 5, level: 3, stats: { playSec: 0, matches: 0, wins: 0, losses: 0, draws: 0, kills: 0, deaths: 0, assists: 0, caps: 0, weapons: {} }, friends: [], requests: [], loadout: null, outfit: null }]));
   let S = await startServer(env); servers.push(S);

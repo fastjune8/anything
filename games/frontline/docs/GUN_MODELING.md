@@ -275,3 +275,11 @@ Blender 편집/내보내기:
 5. `node tools/review-reloads.mjs /absolute/output/path`로 실제 1·3인칭 연속 프레임을 렌더링한다. `CHROME_PATH`로 Chrome 경로를 지정할 수 있다. Blender 장면은 총과 컨트롤 편집용이며 최종 캐릭터 IK는 게임에서 검수한다.
 
 `source_guns.zip`은 이 저장소의 수정 전 총기 GLB만 담은 재현용 입력이다. 외부 모델·모션 데이터는 포함하지 않는다. `build_report.json`에는 원본 바이너리와 보존할 채널의 SHA-256이 있다. 내장 내보내기 스크립트로 7종 GLB가 동일하게 재생성되는 것을 검증했다.
+
+## 모양까지 바꾸는 총기 스킨 (2026-12-04)
+
+`content/shop.json` 의 스킨에 `weapon` 과 `model` 을 함께 적으면 그 무기 전용의 모양 스킨이다 (첫 번째: 데스페라도, 저격소총). 날짜 진열과 상관없이 "오늘의 상품" 맨 앞에서 항상 판다.
+
+- 원래 총의 부착 지점·손 위치·장전 클립은 그대로 쓰고 겉모양만 바꾼다 (`client/js/gunskinmodels.js`). 따라서 스킨 모델은 **원래 총과 같은 좌표·크기**로 맞춰야 한다.
+- 스킨 `.glb` 의 물체: `skin_body`(그 밖의 `skin_*` 포함) = 총 원점 기준, `skin_mag` = 원점이 `part_mag` 와 같은 탄창. 원래 총의 노리쇠(`part_bolt`)는 남아 `colors` 의 색을 입는다. `colors` 는 상점의 색 견본과, 모델을 못 불러왔을 때의 색으로도 쓴다.
+- 데스페라도 다시 만들기: 원본 `art/gunskins/high_noon/HighNoon_Web.glb` → `Blender -b --factory-startup --python tools/blender/build_desperado.py` → `content/gunskins/sr_desperado_v_1.glb`.

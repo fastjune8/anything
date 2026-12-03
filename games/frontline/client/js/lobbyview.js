@@ -1,11 +1,10 @@
 // 로비의 무기 3D 미리보기: 게임에 등록된 총 모델(.glb)을 그대로 불러와 천천히 흔들며 보여 주고, 끌면 돌려 볼 수 있다.
-//   메인 화면(scene.js)과 따로 작은 렌더러를 쓴다 (로비 창이 보일 때만 그린다). 스킨은 modelrules.js 의 applySkin 으로 색 칸별 색을 입힌다.
+//   메인 화면(scene.js)과 따로 작은 렌더러를 쓴다 (로비 창이 보일 때만 그린다). 스킨은 gunskinmodels.js 의 dressSkin 으로 입힌다.
 //   총 모델은 guns.js 의 buildGun 으로 만든다 (1인칭 뷰모델과 같은 재질 처리, 단 재질은 이 화면 것만 따로 복제).
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildGun } from './guns.js';
-import { applySkin } from './modelrules.js';
-import { skinPalette } from './gunskins.js';
+import { dressSkin } from './gunskinmodels.js';
 
 const PAIR = { akimbo: 0.2, kunai: 0.16 }; // 두 자루를 나란히 보여 주는 무기 (간격 m) — 실제로 양손에 하나씩 든다
 
@@ -86,7 +85,7 @@ export function createGunView(canvas, host) {
       const e = cache.get(id) || make(id);
       if (cur && cur !== e) cur.holder.visible = false;
       cur = e; e.holder.visible = true;
-      applySkin(e.holder, skinPalette(skin));
+      dressSkin(e.holder, skin);
       fit();
     },
   };

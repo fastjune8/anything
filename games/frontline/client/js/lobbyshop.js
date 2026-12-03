@@ -1,8 +1,8 @@
 // 로비의 상점 화면: 오늘의 상품(추천 1 + 목록) · 내 스킨 · 총에 입혀 보기 · 구매 · 장착.
-//   "무기 도색" 탭은 무기를 골라 그 무기 전용 색을 산다 (항상 판다).
+//   "무기 도색" 탭은 무기를 골라 그 무기 전용 색을 산다 (항상 판다). 모양까지 바꾸는 신화 스킨은 "오늘의 상품" 맨 앞에 항상 있다.
 //   값·진열·소유는 서버가 정한다 (shared/shop.js, server/lobby/accounts.js). 여기서는 보여 주고 요청만 한다.
 import { WEAPONS } from '/shared/weapons.js';
-import { SHOP_SKINS, RARITY, ownsSkin, paintsFor } from '/shared/shop.js';
+import { SHOP_SKINS, RARITY, ownsSkin, paintsFor, MODEL_SKINS } from '/shared/shop.js';
 import { lobby, net } from './state.js';
 import { loadout, gunSkin, setGunSkin } from './loadout.js';
 import { weaponArt, skinColors } from './lobbyart.js';
@@ -58,7 +58,7 @@ function renderFeature(s, isFeatured) {
   $('featTag').textContent = isFeatured ? '오늘의 추천' : '미리보기';
   $('featName').textContent = s.name;
   $('featRar').textContent = r.name; $('featRar').style.color = r.color;
-  $('featKind').textContent = s.weapon ? `무기 도색 · ${w.name} 전용` : `무기 스킨 · 모든 무기에 사용 · 지금 보는 총: ${w.name}`;
+  $('featKind').textContent = s.weapon ? `${s.paint ? '무기 도색' : '전용 스킨'} · ${w.name} 전용` : `무기 스킨 · 모든 무기에 사용 · 지금 보는 총: ${w.name}`;
   $('shopStage').style.setProperty('--glow', `${s.colors.core}38`);
   let ok = false;
   if (view3d && !$('pgShop').hidden) {
@@ -97,7 +97,7 @@ function shelf(sh) {
     return { gun, ids, first: ids.includes(gunSkin.choice[gun]) ? gunSkin.choice[gun] : ids[0] };
   }
   if (tab === 'mine') { const ids = lobby.me.owned.filter(id => SHOP_SKINS.has(id)); return { ids, first: ids[0] || sh.featured }; }
-  return { ids: sh.list, first: sh.featured };
+  return { ids: [...MODEL_SKINS.map(s => s.id), ...sh.list], first: sh.featured }; // 모델 스킨은 항상 맨 앞
 }
 
 export function renderShop() {
@@ -115,8 +115,8 @@ export function renderShop() {
     const s = SHOP_SKINS.get(id);
     if (!s) continue;
     const r = RARITY[s.rarity], card = document.createElement('div');
-    const kind = s.weapon ? (tab === 'paint' ? '도색' : `${gunOf(s.weapon).name} 도색`) : '무기 스킨';
-    card.className = `scard${shown && shown.id === id ? ' on' : ''}`; card.dataset.skin = id;
+    const kind = s.paint ? (tab === 'paint' ? '도색' : `${gunOf(s.weapon).name} 도색`) : s.weapon ? `${gunOf(s.weapon).name} 전용` : '무기 스킨';
+    card.className = `scard r-${s.rarity}${shown && shown.id === id ? ' on' : ''}`; card.dataset.skin = id;
     card.innerHTML = `<button type="button" class="look" aria-label="${esc(s.name)} 미리보기"><i class="swatch" style="background:${swatch(s.colors)}"></i></button><div><b>${esc(s.name)}</b><div class="sm"><span>${owned(id) ? '보유 중' : esc(kind)}</span><span style="color:${r.color}">${r.name}</span></div></div>`;
     card.querySelector('.look').onclick = () => { picked = id; disarm(); renderShop(); };
     card.append(actionButton(s, false));
