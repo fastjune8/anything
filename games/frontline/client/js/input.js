@@ -28,6 +28,9 @@ function lock() {
 }
 
 const mouseFilter = createMouseFilter();
+let frameAt = 0; // 마지막 화면 프레임 시각 (화면이 멈췄었는지 필터가 본다)
+const noteFrame = t => { frameAt = t; requestAnimationFrame(noteFrame); };
+requestAnimationFrame(noteFrame);
 document.addEventListener('pointerlockchange', () => {
   const on = document.pointerLockElement === canvas;
   if (on) mouseFilter.onLock();
@@ -66,7 +69,7 @@ addEventListener('mouseup', e => { if (e.button === 0) inp.fireHeld = false; els
 addEventListener('contextmenu', e => { if (game.joined) e.preventDefault(); });
 addEventListener('mousemove', e => {
   if (document.pointerLockElement !== canvas || !me.alive || inp.chatOpen) return;
-  const [dx, dy, dropped] = mouseFilter.apply(e.movementX, e.movementY, e.timeStamp); // 고립된 스파이크·락 직후 이벤트는 버린다 (mousefilter.js)
+  const [dx, dy, dropped] = mouseFilter.apply(e.movementX, e.movementY, e.timeStamp, performance.now() - frameAt); // 고립된 스파이크·락 직후 이벤트는 버린다 (mousefilter.js)
   const k = 0.0022 * inp.sens * Math.tan(camera.fov * DEG / 2) / Math.tan(BASE_FOV * DEG / 2);
   if (lookDiag) lookDiag.mouse(e, dx, dy, k, dropped);
   if (dropped) return;

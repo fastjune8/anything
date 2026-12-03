@@ -183,7 +183,8 @@ function onEvent(e) {
         const r = remotes.get(e.to);
         if (r) { r.hp = e.hp; if (e.k !== 'bleed') { _v.copy(r.pos); _v.y += 1.1; impact(_v, 6); } }
       }
-      if (e.from === me.id && e.to !== me.id) { damageNumber(e.d, !!e.h); if (e.hp <= 0) showHit(!!e.h, true); }
+      // 맞힘 표시는 서버가 피해를 확정했을 때만 낸다 (화면에서 먼저 내면 서버 판정과 어긋날 때 "맞았는데 피해가 없다"가 된다). 출혈의 지속 피해는 처치 때만
+      if (e.from === me.id && e.to !== me.id) { damageNumber(e.d, !!e.h); if (e.k !== 'bleed' || e.hp <= 0) showHit(!!e.h, e.hp <= 0); }
       break;
     }
     case 'blk': damageNumber('보호', false); break;

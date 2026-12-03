@@ -261,7 +261,7 @@ export class Room {
       const seq = m.s + k;
       if (seq <= P.lastSeq || !Array.isArray(list[k])) continue;
       P.lastSeq = seq;
-      P.inq.push({ seq, cmd: decodeCmd(list[k]) });
+      P.inq.push({ seq, cmd: decodeCmd(list[k]), at: this.tickN });
     }
     while (P.inq.length > MAX_QUEUE) P.doneSeq = P.inq.shift().seq; // 너무 많이 밀렸다: 오래된 것은 버린다 (브라우저는 서버 상태로 맞춘다)
   }
@@ -303,15 +303,15 @@ export class Room {
       P.doneSeq = e.seq; P.meDirty = true;
       if (P.budget < 1) continue;
       P.budget -= 1;
-      this.runCmd(P, e.cmd);
+      this.runCmd(P, e.cmd, e.at);
     }
   }
-  runCmd(P, cmd) {
+  runCmd(P, cmd, arrived = this.tickN) { // arrived = 입력이 도착한 tick (랙 보정의 기준)
     if (this.state !== 'playing') { P.ps.yaw = cmd.yaw; P.ps.pitch = cmd.pitch; return; }
     const wasStealth = P.ps.st.stealth > 0;
     const ev = stepPlayer(P.ps, cmd, P.lo, this.map.layout.colliders, DT);
     if (!P.alive) return;
-    const vt = P.bot ? this.tickN : clampVt(cmd.vt, this.tickN);
+    const vt = P.bot ? this.tickN : clampVt(cmd.vt, arrived, this.tickN);
     for (const shot of ev.shots) this.resolveShot(P, shot, vt);
     if (ev.kuThrow) { const ks = kunaiSlot(P.lo); if (ks >= 0) this.wstat(P, P.lo[ks].w.id).shots += ev.kuThrow.length; this.noise(P, 'walk'); }
     if (ev.ku) this.kunaiHits(P, ev.ku, vt);

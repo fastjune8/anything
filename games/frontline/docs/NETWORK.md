@@ -63,3 +63,10 @@ node tools/netsim/prodload.mjs --humans 1 --secs 60 --mode dom # 운영과 같�
 node tests/net.test.mjs · node tests/netbrowser.test.mjs        # 단위 · 실제 Chrome(프록시 경유)
 ```
 브라우저에서는 **F3**. 서버는 `/perf`(최근 2분, 1초 단위), `PERF_LOG=1`. 프록시(`tools/netsim/proxy.mjs`)는 TCP 수준에서 지연·지터·손실을 흉내 낸다(손실 = 재전송 대기 + 뒤따르는 메시지 정체). 실제 장비의 큐 지연·대역폭 제한은 흉내 내지 않으며, 리눅스에서는 `tc netem` 으로 같은 시험을 할 수 있다.
+
+## 명중 판정 어긋남 수정 (2026-12-04)
+
+- 맞힘 표시(X·소리)는 서버의 `dmg` 를 받은 뒤에 낸다. 총구 화염·궤적 같은 사격 연출은 그대로 바로 낸다.
+- `cmd` 의 `vt` 는 플레이어가 보고 조준한 화면의 tick (`clock.seen()`)이다.
+- 랙 보정 한도는 입력이 서버에 **도착한 때**부터 잰다. 입력 큐에서 기다린 시간은 빼지 않는다. `MAX_REWIND_TICKS` 22→30.
+

@@ -38,7 +38,7 @@ function readCmd(can) {
   inp.reloadPress = false; inp.skillPress[0] = inp.skillPress[1] = false; inp.modePress = false; inp.nodePress = false;
   return {
     fwd: can ? (k.has('KeyW') ? 1 : 0) - (k.has('KeyS') ? 1 : 0) : 0, side: can ? (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0) : 0,
-    btn, yaw: me.yaw, pitch: me.pitch, slot: inp.wantSlot, vt: Math.round(clock.render() * 100) / 100,
+    btn, yaw: me.yaw, pitch: me.pitch, slot: inp.wantSlot, vt: Math.round(clock.seen() * 100) / 100,
   };
 }
 

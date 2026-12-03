@@ -39,7 +39,7 @@ function frame(now) {
   let cam = camera;
   diag.frame(real * 1000);
   if (game.joined) {
-    clock.update(real); // 서버 시계·보간 재생 위치를 먼저 갱신 (입력의 vt 와 원격 플레이어 그리기가 같은 값을 쓴다)
+    clock.update(real); // 서버 시계·보간 재생 위치를 먼저 갱신 (원격 플레이어는 새 값으로 그리고, 입력의 vt 는 아직 화면에 보이는 직전 값 clock.seen())
     diag.buffer(clock.delay, clock.delay / 60 * 1000);
     updatePrediction(real, active);
     updatePlayerFx(dt);

@@ -10,7 +10,7 @@ import { impact, addTracer, muzzleLight } from './fx.js';
 import { playFx } from './vfx.js';
 import { myMuzzle } from './muzzlefx.js';
 import { startDashFx } from './dashfx.js';
-import { showHit, flashSkill } from './hud.js';
+import { flashSkill } from './hud.js';
 import { liveTargets } from './remotes.js';
 import { guns, muzzleAnchor } from './viewmodel.js';
 import { onSimEvents } from './predict.js';
@@ -79,19 +79,16 @@ function onShot(shot) {
   if (shot.melee) {
     wp.swing = 1; swingSound(w);
     const h = castMelee(shot.o, me.ps.yaw, me.ps.pitch, shot.range, colliders, targets);
-    if (h) { impact(_b.set(h.end.x, h.end.y, h.end.z), 6); showHit(false); sfx.impact(1, 0); }
+    if (h) { impact(_b.set(h.end.x, h.end.y, h.end.z), 6); sfx.impact(1, 0); }
     return;
   }
   muzzleWorld(_mz);
-  let hit = false, head = false;
   for (const d of shot.dirs) {
     const r = castRay(shot.o, d, shot.range, colliders, targets, shot.pierce);
     _b.set(r.end.x, r.end.y, r.end.z);
     impact(_b, r.hits.length ? 6 : r.n);
     addTracer(_mz, _b);
-    if (r.hits.length) { hit = true; if (r.hits.some(h => h.part === 'head')) head = true; }
   }
-  if (hit) showHit(head);
   applyRecoil(w); // 시선·화면 반동 (recoil.js)
   wp.vmKick = shot.charged ? 1.6 : 1; wp.flashT = 0.045;
   const ads = viewOf(wp.cur).ads, g = guns[wp.cur]; // 조준 방식별 화염 배율 (weaponview.js)

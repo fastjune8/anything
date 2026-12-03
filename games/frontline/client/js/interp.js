@@ -21,7 +21,7 @@ export class NetClock {
     this.nowMs = nowMs; this.minD = o.minDelay ?? 6; this.maxD = o.maxDelay ?? 14;
     this.reset();
   }
-  reset() { this.est = []; this.dly = []; this.off = null; this.newest = -Infinity; this.D = this.minD; this.head = null; this.stalled = false; this.stallAt = -Infinity; }
+  reset() { this.est = []; this.dly = []; this.off = null; this.newest = -Infinity; this.D = this.minD; this.head = null; this.shown = null; this.stalled = false; this.stallAt = -Infinity; }
   // 스냅샷(또는 사건 묶음)을 받았다. isSnap 만 지연 계산에 쓴다 (30Hz 로 규칙적으로 오는 것)
   onTick(n, isSnap = true) {
     if (n > this.newest) this.newest = n;
@@ -37,11 +37,14 @@ export class NetClock {
   }
   now() { return this.off === null ? 0 : this.off + this.nowMs() * TICK_HZ / 1000; }
   render() { return this.head === null ? 0 : this.head; }
+  // 지금 화면에 보이고 있는 그림의 tick (= 이번 프레임에 head 를 옮기기 전의 값). 플레이어는 이 그림을 보고 조준했다
+  seen() { return this.shown === null ? this.render() : this.shown; }
   // 서버 현재 추정과 그리는 시각의 차이 (tick)
   get delay() { return this.head === null ? 0 : this.now() - this.head; }
   // 프레임마다 한 번 (dt = 실제 흐른 초)
   update(dt) {
     if (this.off === null) return;
+    this.shown = this.head;
     const goal = this.now() - this.D, t = this.nowMs();
     // 네트워크가 막혔다 풀린 직후에는 어긋나도 순간이동하지 않고 따라잡는다. 그 밖(접속 직후·탭 복귀 등)에 0.2초 넘게 뒤처지면 바로 맞춘다
     const snapAt = t - this.stallAt < STALL_MEMORY_MS ? 40 : 12;
