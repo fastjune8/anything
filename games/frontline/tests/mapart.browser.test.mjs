@@ -38,9 +38,13 @@ try {
         const shots={courtyard:[[-15*s,4.2,19*s],[0,4.5,25*s]],aster:[[-56*s,5,-18*s],[-49*s,9,-7*s]],shiftcore:[[0,4.5,-14*s],[0,7,0]]};
         camera.position.set(...shots[id][0]);camera.lookAt(...shots[id][1]);
       }
+      else if (view === 'facade') {
+        const shots={courtyard:[[-31*s,3.2,-21*s],[-40*s,3.5,-17.5*s]],aster:[[-6*s,3.5,-40*s],[-18*s,4,-27*s]],shiftcore:[[7*s,3.5,-9*s],[0,4,0]]};
+        camera.position.set(...shots[id][0]);camera.lookAt(...shots[id][1]);
+      }
       else if (view === 'arcade') {camera.position.set(-44*s,3.2,0);camera.lookAt(-35*s,3.8,7*s);}
       else if (view === 'detail') {
-        const shots={courtyard:[[0,2,13],[0,5,29]],aster:[[-18*s,2,-39*s],[-18*s,3,-24*s]],shiftcore:[[-41*s,2,-16*s],[-29*s,4,0]]};
+        const shots={courtyard:[[0,2,13],[0,5,29]],aster:[[-18*s,2,-36.5*s],[-18*s,2,-24*s]],shiftcore:[[-41*s,2,-16*s],[-29*s,4,0]]};
         camera.position.set(...shots[id][0]);camera.lookAt(...shots[id][1]);
       }
       else if (id === 'courtyard') { camera.position.set(-23 * s, 1.52, 0); camera.lookAt(0, 2.8, 0); }
@@ -54,17 +58,27 @@ try {
   });
   for (const id of ['courtyard', 'aster', 'shiftcore']) {
     for (const before of baseline ? [true, false] : [false]) {
-      for (const view of ['overview', 'ground', 'detail', 'joint', ...(id==='courtyard'?['arcade']:[])]) {
+      for (const view of ['overview', 'ground', 'detail', 'joint', 'facade', ...(id==='courtyard'?['arcade']:[])]) {
         const sample = await page.evaluate(({ id, before, view }) => window.review.draw(id, before, view), { id, before, view });
         samples.push(sample);
         await page.screenshot({ path: path.join(out, `${id}-${before ? 'before' : 'after'}-${view}.png`) });
         check(sample.calls < 420, `${id} ${before ? 'before' : 'after'} ${view}: ${sample.calls} draw calls`);
         if (!before) check(sample.ambience.lights === (id==='shiftcore'?6:0), `${id}: bounded interior light count`);
-        if (!before) check(sample.map.assetMeshes === {courtyard:12,aster:11,shiftcore:9}[id], `${id}: every placed GLB loaded`);
+        if (!before) check(sample.map.assetInstances === {courtyard:12,aster:11,shiftcore:9}[id], `${id}: every placed GLB loaded`);
         if (!before) check(sample.ambience.particles <= 64 && sample.ambience.signs === 0, `${id}: bounded effects, no decorative signs`);
       }
     }
   }
+  const pbr=await page.evaluate(async()=>{
+    const {assetModel}=await import('/js/mapassets.js');
+    const result=[];
+    for(const id of ['theme_theatre','theme_harbor_shed','theme_turbine']) {
+      const materials=[];assetModel(id).traverse(o=>{if(o.isMesh)materials.push(o.material);});
+      result.push({id,textured:materials.some(m=>m.map&&m.normalMap&&m.roughnessMap),uv:assetModel(id).children.every(o=>!o.isMesh||!!o.geometry.attributes.uv)});
+    }
+    return result;
+  });
+  check(pbr.every(p=>p.textured&&p.uv),'Real GLTF loader binds albedo, normal, roughness and UVs in all three districts',JSON.stringify(pbr));
   // Physical roof is present in the actual renderer; interior lights replace sunlight.
   const interior=await page.evaluate(async()=>{
     await window.review.draw('shiftcore',false,'ground');

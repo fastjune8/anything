@@ -1,0 +1,17 @@
+Third-party surface data used in FRONTIER detailed architecture
+
+Creator: Lennart Demes / ambientCG
+License: Creative Commons CC0 1.0 Universal (CC0-1.0)
+License information: https://docs.ambientcg.com/license/
+Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Bricks052 — https://ambientcg.com/view?id=Bricks052
+Concrete034 — https://ambientcg.com/view?id=Concrete034
+Metal032 — https://ambientcg.com/view?id=Metal032
+
+Local adaptations: resized to 512px, neutral tintable albedo, OpenGL normals,
+packed roughness in green channel. Source archive and processed image SHA-256
+hashes and original download links are in sources.json. These baked JPGs are
+embedded in theme_*.glb and served with the game; no runtime third-party calls.
+The building geometry is authored for this project, using Three.js utilities
+from its existing MIT-licensed dependency. No Kenney building mesh is included.

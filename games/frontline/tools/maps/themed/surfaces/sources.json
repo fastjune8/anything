@@ -1,0 +1,41 @@
+[
+  {
+    "id": "Bricks052",
+    "author": "Lennart Demes / ambientCG",
+    "license": "CC0-1.0",
+    "source": "https://ambientcg.com/view?id=Bricks052",
+    "download": "https://ambientcg.com/get?file=Bricks052_1K-JPG.zip",
+    "archiveSHA256": "1088024ae12acccc254b01185a5173fbfcbd6c91bd30f2b886c50931dfd890dd",
+    "outputs": {
+      "brick-color.jpg": "6e207819dcd52921886631e1eafd1a3beeea6816a04b3824f39edcb512655788",
+      "brick-normal.jpg": "e9925a8ec1bfd45d87886f8e8b308b0ddec7df1d568677225ed1808db14c50ee",
+      "brick-orm.jpg": "1bb60bfeedb493de268a8432516950dbe34e3135ef65211f23db90ab7f48210a"
+    }
+  },
+  {
+    "id": "Concrete034",
+    "author": "Lennart Demes / ambientCG",
+    "license": "CC0-1.0",
+    "source": "https://ambientcg.com/view?id=Concrete034",
+    "download": "https://ambientcg.com/get?file=Concrete034_1K-JPG.zip",
+    "archiveSHA256": "5839d284d94ffb8d2a56df742ec522b13dd311c52dbd42b8fd33f0409ceedb81",
+    "outputs": {
+      "stone-color.jpg": "9bd98ef9298bdec5a8f843c6cceead93e3ddf22f32330abfdea71992e7ed4273",
+      "stone-normal.jpg": "54ec6f644ec2f71b0f9285c79f738c2085133822bc6f215fe2b3d8c0fec4af1a",
+      "stone-orm.jpg": "b2cee38e8773ad2d780af471b3d190e56dc8fdf3483cfec234a369a729cb46e0"
+    }
+  },
+  {
+    "id": "Metal032",
+    "author": "Lennart Demes / ambientCG",
+    "license": "CC0-1.0",
+    "source": "https://ambientcg.com/view?id=Metal032",
+    "download": "https://ambientcg.com/get?file=Metal032_1K-JPG.zip",
+    "archiveSHA256": "9e4f363905a647958c273154fa125d2a6440892d0e583f9b3af24bb08b5afc3c",
+    "outputs": {
+      "metal-color.jpg": "ab920f6b044a654ff625b465fc0ceebfddbe684bfd11964fbb642a0a06d2f135",
+      "metal-normal.jpg": "d9f959b68de4c6b2fe69fd311a2b22bbb86b90dda697d9d3f2a54dfb7bcd6404",
+      "metal-orm.jpg": "3b52d1d2ae8c20648be322406f269c07497aa2ce5bedca31d97203298ccc0c2e"
+    }
+  }
+]
