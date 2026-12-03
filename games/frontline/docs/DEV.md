@@ -94,4 +94,4 @@ npm run rollback:prod               # 직전 버전으로 되돌리기
 ## 알아둘 점
 - 게임 상태(방, 점수)는 서버 메모리에만 있다. 재시작하면 모든 방이 사라진다. 저장되는 데이터가 없다.
 - `/status` 는 누구나 볼 수 있다 (환경, 버전, 방 수, 접속자 수만 나온다).
-- 테스트용 환경변수: `MATCH_SECONDS`, `RESTART_SECONDS`, `GOAL`, `BOT_FILL`, `PORT`, `APP_ENV` (`server/config.js`).
+- 테스트용 환경변수: `MATCH_SECONDS`, `RESTART_SECONDS`, `GOAL`, `BOT_FILL`, `PORT`, `APP_ENV` (`server/config.js`). 접속 보호·압축·프록시 설정과 계정 백업은 [SERVER.md](SERVER.md).

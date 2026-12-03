@@ -5,22 +5,25 @@ import * as THREE from 'three';
 import { castRay, castMelee } from '/shared/sim/hitscan.js';
 import { KIND_NAME } from '/shared/sim/thread.js';
 import { colliders, camera } from './scene.js';
-import { sfx } from './sfx.js';
+import { sfx, swingSound, reloadSound } from './sfx.js';
 import { impact, addTracer, muzzleLight } from './fx.js';
 import { playFx } from './vfx.js';
+import { myMuzzle } from './muzzlefx.js';
 import { startDashFx } from './dashfx.js';
 import { showHit, flashSkill } from './hud.js';
 import { liveTargets } from './remotes.js';
-import { guns } from './viewmodel.js';
+import { guns, muzzleAnchor } from './viewmodel.js';
 import { onSimEvents } from './predict.js';
 import { noteShot, applyRecoil, updateRecoil } from './recoil.js';
 import { viewOf } from './weaponview.js';
 import { me, wp } from './state.js';
 import { lerp } from './util.js';
+import { WEAPONS } from '/shared/weapons.js';
+
+const KUNAI = WEAPONS.find(w => w.kind === 'kunai');
 
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _mz = new THREE.Vector3();
 
-const RELOAD_EV = [[0.15, 'magout'], [0.62, 'magin'], [0.88, 'bolt']];
 let reloadEv = 0;
 // 시뮬레이션 사건 → 소리·궤적·반동·화면 표시 (predict.js 의 onSimEvents 로 받는다)
 function onEvents(ev) {
@@ -42,16 +45,14 @@ function onEvents(ev) {
   if (ev.swap) { sfx.mech('draw'); reloadEv = 0; }
   if (ev.reload) reloadEv = 0;
   if (ev.dry) sfx.mech('dry');
-  if (ev.shell) sfx.mech('shell');
+  if (ev.shell) reloadEv = 0; // 한 발씩 장전: 다음 발의 소리 순서를 처음부터
+  // 장전 소리: 무기의 장전 동작에 맞춘 순서 (weapons.json snd.reload)
   const ws = me.ps.w[me.ps.cur];
-  if (ws.rl > 0 && !me.lo[me.ps.cur].w.shell) {
-    const f = 1 - ws.rl / ws.rlT;
-    while (reloadEv < RELOAD_EV.length && f >= RELOAD_EV[reloadEv][0]) sfx.mech(RELOAD_EV[reloadEv++][1]);
-  }
+  if (ws.rl > 0) reloadEv = reloadSound(me.lo[me.ps.cur].w, 1 - ws.rl / ws.rlT, reloadEv, ws.rlT);
   if (ev.skills) for (const s of ev.skills) onSkill(s.effect);
   if (ev.grappleMiss) flashSkill('닿는 곳이 없다');
   // 쿠나이 (shared/sim/kunai.js 의 사건)
-  if (ev.kuThrow) for (const h of ev.kuThrow) { sfx.whoosh(h ? 0.3 : -0.3); wp.kThrow[h] = 1; }
+  if (ev.kuThrow) for (const h of ev.kuThrow) { swingSound(KUNAI, 1, h ? 0.3 : -0.3); wp.kThrow[h] = 1; }
   if (ev.kuAnchor) for (const h of ev.kuAnchor) { const k = me.ps.ku[h]; _b.set(k.x, k.y, k.z); impact(_b, k.n); sfx.mech('magin', 0.45); }
   if (ev.kuRecall) sfx.whoosh(0);
   if (ev.kuReady) sfx.mech('draw', 0.35);
@@ -76,7 +77,7 @@ function onShot(shot) {
   const w = me.lo[shot.slot].w, targets = liveTargets();
   noteShot(); wp.shots++; wp.side = w.kind === 'akimbo' ? shot.n % 2 : 0;
   if (shot.melee) {
-    wp.swing = 1; sfx.whoosh(0);
+    wp.swing = 1; swingSound(w);
     const h = castMelee(shot.o, me.ps.yaw, me.ps.pitch, shot.range, colliders, targets);
     if (h) { impact(_b.set(h.end.x, h.end.y, h.end.z), 6); showHit(false); sfx.impact(1, 0); }
     return;
@@ -94,12 +95,15 @@ function onShot(shot) {
   applyRecoil(w); // 시선·화면 반동 (recoil.js)
   wp.vmKick = shot.charged ? 1.6 : 1; wp.flashT = 0.045;
   const ads = viewOf(wp.cur).ads, g = guns[wp.cur]; // 조준 방식별 화염 배율 (weaponview.js)
-  if (g) { g.flash.rotation.z = Math.random() * Math.PI; g.flash.scale.setScalar((w.pellets > 1 || w.scope ? 1.5 : 1) * (0.8 + Math.random() * 0.5) * (1 - ads.flash * wp.adsT) * (shot.charged ? 1.6 : 1)); }
+  const flashScale = (w.pellets > 1 || w.scope ? 1.5 : 1) * (1 - ads.flash * wp.adsT) * (shot.charged ? 1.6 : 1);
+  if (g) { g.flash.rotation.z = Math.random() * Math.PI; g.flash.scale.setScalar(flashScale * (0.8 + Math.random() * 0.5)); }
+  const anchor = muzzleAnchor();
+  if (anchor) myMuzzle(anchor, flashScale);
   muzzleLight.position.copy(_mz); muzzleLight.intensity = 60 * (1 - ads.light * wp.adsT);
   sfx.shot(w);
   if (shot.charged) { sfx.mech('bolt', 1); playFx('charge_shot', _mz, { dir: camera.getWorldDirection(_a) }); }
   if (w.bolt) sfx.mech('bolt', 1, 0, 0.5);
-  if (w.shell) sfx.mech('pump', 1, 0, 0.28);
+  if (w.shell && !w.snd.pump) sfx.mech('pump', 1, 0, 0.28); // 녹음 파일에 펌프가 들어 있으면 따로 내지 않는다
 }
 
 // 매 프레임: 반동·흔들림·총구 불빛이 풀린다

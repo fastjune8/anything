@@ -12,7 +12,8 @@
 import fs from 'node:fs';
 import { execFile } from 'node:child_process';
 import path from 'node:path';
-import { APP_ENV, CONTENT_DIR, ROOT } from './config.js';
+import { APP_ENV, CONTENT_DIR, ROOT, DEV_REMOTE } from './config.js';
+import { clientIp, isLocalIp, originAllowed } from './clientip.js';
 import { checkMap, checkModels } from '../shared/content/schema.js';
 import { CONTENT } from '../shared/content/registry.js';
 import { formatContent } from '../shared/content/format.js';
@@ -39,6 +40,8 @@ function readBody(req, max = MAX_BODY) { // 반환: Buffer
 // 처리했으면 true
 export function handleDevApi(req, res, url) {
   if (!DEV_TOOLS || !url.startsWith('/api/')) return false;
+  // 파일을 바꾸는 요청은 이 컴퓨터의 스튜디오에서만 (APP_ENV 를 빼먹고 서버를 공개해도 남이 쓰지 못하게, 다른 웹페이지가 대신 보내지 못하게)
+  if (req.method !== 'GET' && ((!DEV_REMOTE && !isLocalIp(clientIp(req))) || !originAllowed(req))) { send(res, 403, { ok: false, errors: ['이 컴퓨터의 스튜디오에서만 저장할 수 있습니다 (다른 컴퓨터를 허용하려면 DEV_REMOTE=1)'] }); return true; }
   if (url === '/api/register/model' && req.method === 'POST') { registerModel(req, res); return true; }
   const ur = url.match(/^\/api\/register\/model\/([a-z0-9_]+)$/);
   if (ur && req.method === 'DELETE') { unregisterModel(res, ur[1]); return true; }

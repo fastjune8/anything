@@ -27,6 +27,7 @@ import { perf } from '../perf.js';
 import { FORCE_MAP, goalFor, matchMsFor, botFillFor, respawnFor, RESULTS_MS, VICTORY_MS, APP_ENV, lanAddresses, PORT, INPUT_QUEUE } from '../config.js';
 
 const BURST = 30, MAX_PER_MSG = 120;
+const SNAP_BACKLOG = 128 * 1024;
 // 입력 큐: 한 tick 에 1개, 쌓인 게 CATCHUP_AT 를 넘으면 2개씩 따라잡는다 (남에게는 최대 2배속으로 보일 뿐 순간이동하지 않는다). MAX_QUEUE 를 넘으면 오래된 것부터 버린다 (0.6초)
 const CATCHUP_AT = 3, MAX_QUEUE = 36;
 const r3 = v => Math.round(v * 1000) / 1000;
@@ -61,8 +62,23 @@ export class Room {
     const now = process.hrtime.bigint();
     this.acc += Number(now - this.lastHr) / 1e9; this.lastHr = now;
     let n = 0;
-    while (this.acc >= DT && n < 5) { this.acc -= DT; this.tick(); n++; }
+    while (this.acc >= DT && n < 5) {
+      this.acc -= DT; n++;
+      try { this.tick(); this.errors = 0; }
+      catch (e) { // 한 방의 오류가 서버 전체를 끄지 않게 한다. 1초(60번) 연속 실패하면 그 방만 닫는다
+        if (!this.errors) console.error(`[방 ${this.number} 오류]`, e);
+        this.errors = (this.errors || 0) + 1;
+        if (this.errors >= TICK_HZ) { this.abort(); return; }
+      }
+    }
     if (this.acc > DT * 5) this.acc = 0; // 너무 밀리면 버린다 (서버가 잠깐 멈췄을 때)
+  }
+
+  abort() {
+    console.error(`[방 ${this.number}] 오류가 계속되어 닫습니다`);
+    const humans = this.humans();
+    this.destroy();
+    for (const P of humans) { const s = P.sess; this.players.delete(P.id); s.room = null; s.player = null; this.hub.toLobby(s); }
   }
 
   humans() { return [...this.players.values()].filter(p => !p.bot); }
@@ -85,7 +101,9 @@ export class Room {
   freeId() { for (let i = 0; i < 32; i++) if (!this.players.has(i)) return i; return -1; }
 
   // ───── 보내기 ─────
-  send(P, m) { const ws = P.sess && P.sess.ws; if (ws && ws.readyState === 1) { const s = JSON.stringify(m); perf.out(s.length); ws.send(s); } }
+  send(P, m) { const ws = P.sess && P.sess.ws; if (ws && ws.readyState === 1) {
+    if (m.t === 'snap' && ws.bufferedAmount > SNAP_BACKLOG) return; // 못 받고 밀린 연결에는 위치를 더 쌓지 않는다 (곧 새 것이 간다)
+    const s = JSON.stringify(m); perf.out(s.length); ws.send(s); } }
   broadcast(m) { const s = JSON.stringify(m); for (const P of this.players.values()) { const ws = P.sess && P.sess.ws; if (ws && ws.readyState === 1) { perf.out(s.length); ws.send(s); } } }
   // 사건: tick 끝에 한 묶음으로 (filter(P) 가 true 인 사람에게만)
   emit(e, filter = null) { for (const P of this.players.values()) if (!P.bot && (!filter || filter(P))) P.out.push(e); }

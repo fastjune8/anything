@@ -116,7 +116,7 @@ export const WEAPON_SCHEMA = obj('무기', {
   move: num('이동 속도 배율 (기획 2.3: SMG 1.1 · 산탄 1.05 · AR 1 · 저격 0.9 · LMG 0.85)', { min: 0.5, max: 1.5, step: 0.01 }),
   draw: num('꺼내는 시간 (초) — 이 시간 동안 쏠 수 없다', { min: 0.05, max: 3, step: 0.05 }),
   sprintFire: bool('달리면서 사격 가능'), slideFire: bool('슬라이딩 중 사격 가능'),
-  snd: obj('총소리', { f: num('주파수'), dur: num('길이'), vol: num('크기'), thump: num('저음') }),
+  snd: obj('총소리', { f: num('주파수'), dur: num('길이'), vol: num('크기'), thump: num('저음'), file: str('녹음 소리 파일 (content/ 기준, 있으면 합성 대신 재생. {n} = 변형 번호)', opt()), vars: num('변형 수 ({n} 을 1..vars 로)', opt({ min: 1, max: 8, step: 1 })), pump: bool('파일에 펌프 소리가 들어 있음 (따로 내지 않는다)', opt()), reload: list('장전 소리 순서 (한 발씩 장전은 한 발마다)', obj('소리', { t: num('진행도 0~1', { min: 0, max: 1, step: 0.01 }), k: str('기계음 이름 (audio.js MECH_FILES)') }), opt()), twin: bool('두 손 무기: 장전 소리를 왼손 몫으로 조금 늦게 한 번 더', opt()) }),
   model: str('모델 (등록된 모델 id, 없으면 코드로 만든 모양)', opt({ pattern: '^[a-z0-9_]+$' })),
   skills: obj('스킬 (고를 수 있는 것)', {
     primary: list('주무기(1번)일 때', str('스킬 id'), opt()), secondary: list('보조무기(2번)일 때', str('스킬 id'), opt()),

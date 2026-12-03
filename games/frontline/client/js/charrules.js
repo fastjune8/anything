@@ -27,11 +27,31 @@ export const RIGS = {
     tris: { good: 12000, max: 20000 }, clipPrefix: 'FP_',
   },
 };
+// ───── 아케이드 마네킹 (Mannequin_Arcade_v4): Blender 식 뼈 이름(hand.R …)을 쓰는 외부 규격. 스튜디오에서 보기만 한다 ─────
+//   GLTFLoader 가 노드 이름의 점(.)을 지운다 → hand.R = handR
+//   무기는 SOCKET_weapon 뼈에 붙인다 (뼈 +Y = 총구, +Z = 위). 무기 위치·움직임은 클립에 들어 있다
+const lr = parts => ['L', 'R'].flatMap(s => parts.map(p => p + s));
+const ARCADE = {
+  viewOnly: true,
+  bones: ['pelvis', 'spine', 'chest', 'neck', 'head', ...lr(['clavicle', 'upper_arm', 'forearm', 'hand'])],
+  fingers: [],
+  sockets: { SOCKET_weapon: '무기를 붙이는 곳 (클립이 움직인다)', SOCKET_muzzle: '총구', SOCKET_magazine: '탄창', SOCKET_stock: '개머리판', SOCKET_sight: '조준선' },
+  grip: {},
+  lower: new Set(['pelvis', ...lr(['thigh', 'shin', 'foot', 'toe'])]),
+  // 클립에 맞는 무기와 표시 배율 (Mannequin_Arcade_v4/Arcade_v4_참고자료.txt)
+  clipGun: { Control_Check: 'ar_lancer_v_7', Pistol_Check: 'pt_talon_v_6', Melee_Check: 'knife_fang_v_2', SMG_Check: 'smg_hornet_v_5', Revolver_Check: 'pt_viper_v_8' },
+  gunScale: { ar_lancer: 0.68, smg_hornet: 0.72, pt_talon: 1.05, pt_viper: 1.15 },
+};
+RIGS.arcade_tp = { ...ARCADE, label: '아케이드 전신 (보기 전용)', tris: { good: 20000, max: 40000 }, clipPrefix: 'FPS_' };
+RIGS.arcade_fp = { ...ARCADE, label: '아케이드 1인칭 팔 (보기 전용)', tris: { good: 12000, max: 20000 }, clipPrefix: 'FP_',
+  eye: { pos: [-0.125, 1.173, 0.055], fov: 56.1 } }; // .blend 의 FPS_View_Camera (정면 +Z)
+
 export const WEAPON_CLASSES = ['rifle', 'smg', 'shotgun', 'sniper', 'pistol', 'melee'];
 
 // 뼈 이름으로 종류를 알아낸다 (없으면 null)
 export function detectRig(root) {
   const names = new Set(); root.traverse(o => names.add(o.name));
+  if (names.has('pelvis') && names.has('SOCKET_weapon')) return names.has('FPS_ViewRig') ? 'arcade_fp' : 'arcade_tp';
   if (names.has('ViewmodelRoot') || names.has('ViewmodelChest')) return 'fp';
   if (names.has('Hips')) return 'tp';
   return null;
@@ -67,6 +87,7 @@ export function checkCharacter(root, { bytes = 0, clips = [] } = {}) {
   ok(`종류: ${rig.label} (뼈 ${bonesOf(root).size}개)`);
   root.updateMatrixWorld(true);
   const bones = bonesOf(root);
+  if (rig.viewOnly) warn('게임 규격(HyperFPS 뼈대)과 다른 모델 — 여기서는 보기만 됩니다. 게임에 쓰려면 뼈 이름·부착 지점·크기를 맞춰 리타깃해야 합니다');
   const missing = rig.bones.filter(n => !bones.has(n));
   if (missing.length) fail(`필수 뼈가 없습니다: ${missing.join(', ')}`); else ok(`몸 뼈 ${rig.bones.length}개가 규칙 이름대로 있습니다`);
   const noFinger = rig.fingers.filter(n => !bones.has(n));
@@ -90,6 +111,8 @@ export function checkCharacter(root, { bytes = 0, clips = [] } = {}) {
     if (Math.abs(box.min.y) > 0.05) warn(`발바닥이 바닥(y = 0)에서 ${box.min.y.toFixed(2)}m 떨어져 있습니다 — 원점은 두 발 사이 바닥`);
     const head = bones.get('Head'), toeL = bones.get('LeftToe');
     if (toeL && head && toeL.getWorldPosition(new THREE.Vector3()).z < head.getWorldPosition(new THREE.Vector3()).z - 0.02) warn('발끝이 뒤(−Z)를 향합니다 — 정면은 +Z (Blender 에서 정면 −Y)');
+  } else if (rig.viewOnly) {
+    ok(`크기 ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}m (레스트 자세)`);
   } else {
     const chest = bones.get('ViewmodelChest');
     if (chest && chest.getWorldPosition(new THREE.Vector3()).z > 0.2) warn('가슴이 카메라 뒤에 있지 않습니다 — 1인칭은 원점 = 눈, 정면 −Z');
@@ -112,6 +135,7 @@ export function checkCharacter(root, { bytes = 0, clips = [] } = {}) {
   if (!clips.length) ok(`애니메이션 클립 없음 — 따로 내보낸 애니메이션 파일(.glb)을 "애니메이션 불러오기" 로 붙여 볼 수 있습니다`);
   for (const c of clips) {
     // 클립 이름: TP_<동작>[_<방향|무기종류>...] — 각 단어는 대문자로 시작 (예: TP_Walk_Left, FP_Reload_Rifle)
+    if (rig.viewOnly) { ok(`클립 ${c.name} (${c.duration.toFixed(2)}초)`); continue; }
     const re = new RegExp(`^${rig.clipPrefix}[A-Z][A-Za-z0-9]*(_[A-Z0-9][A-Za-z0-9]*)*$`);
     if (!re.test(c.name)) warn(`클립 이름 "${c.name}" — ${rig.clipPrefix}<동작>[_<방향|무기종류>] 규칙과 다릅니다 (예: ${rig.clipPrefix}Walk_Left, ${rig.clipPrefix}Idle_Rifle)`);
     const unknown = [...new Set(c.tracks.map(t => t.name.split('.')[0]).filter(n => !bones.has(n) && !root.getObjectByName(n)))];

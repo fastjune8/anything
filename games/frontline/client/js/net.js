@@ -8,11 +8,12 @@ import { addChatLine, clearChat, closeChat } from './chat.js';
 import { impact, addTracer, spawnGrenade, explode, clearGrenades, clearImpacts } from './fx.js';
 import { onKunaiEvent, clearKunai } from './kunai.js';
 import { playFx, vfx } from './vfx.js';
+import { clearMuzzleFx } from './muzzlefx.js';
 import { killFeed, feedNote, hurt, showHit, damageNumber, rosterSet, applyKD, showEnd, showDeath, setHudOn, banner, setZones } from './hud.js';
-import { remotes, addRemote, removeRemote, clearRemotes, remoteFired, remoteReload, onSnapshot, remoteSpawn, remoteDied, remoteHook } from './remotes.js';
+import { remotes, addRemote, removeRemote, clearRemotes, remoteFired, remoteMuzzle, remoteReload, onSnapshot, remoteSpawn, remoteDied, remoteHook } from './remotes.js';
 import { onSound, clearSounds } from './minimap.js';
 import { loadMap } from './scene.js';
-import { sfx, audioAt } from './sfx.js';
+import { sfx, audioAt, swingSound, reloadSoundAll } from './sfx.js';
 import { clock } from './clock.js';
 import { diag } from './netdiag.js';
 import { takeCmds, reconcile, resetSession, placeMe, bindSend, teleport } from './predict.js';
@@ -37,19 +38,21 @@ export function connect() {
     ws.send(JSON.stringify({ t: 'hello', token: localStorage.getItem('fd_token') || undefined, name: localStorage.getItem('fd_name') || undefined }));
   };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } diag.msg(m.t, e.data.length); onMessage(m); };
-  ws.onclose = () => {
+  ws.onclose = ev => {
     if (net.ws !== ws) return;
     net.open = false;
     if (game.joined) toLobbyScreen('서버와의 연결이 끊어졌습니다. 다시 연결하는 중…');
     else lobbyNote('서버에 연결하는 중…');
-    setTimeout(connect, Math.min(5000, 800 * ++retry));
+    const refused = REFUSED[ev.code]; // 서버가 거절: 이유를 보여 주고 천천히 다시 시도
+    if (refused) lobbyNote(refused);
+    setTimeout(connect, refused ? 5000 : Math.min(5000, 800 * ++retry));
   };
 }
 
 // 경기 화면 → 로비 화면 (상태 정리)
 function toLobbyScreen(message = '') {
   game.joined = false; game.matchState = 'idle'; game.room = null; game.end = null; game.death = null; game.dom = null;
-  clearRemotes(); roster.clear(); clearGrenades(); clearImpacts(); clearSounds(); vfx.clear(); clearKunai();
+  clearRemotes(); roster.clear(); clearGrenades(); clearImpacts(); clearSounds(); vfx.clear(); clearMuzzleFx(); clearKunai();
   me.alive = true; me.team = -1;
   inp.keys.clear(); inp.fireHeld = inp.adsHeld = false;
   if (inp.chatOpen) closeChat();
@@ -61,6 +64,12 @@ function toLobbyScreen(message = '') {
 }
 export function leaveMatch() { net.send({ t: 'leave' }); }
 
+// 서버가 접속을 거절할 때의 닫기 코드 (server/net.js CLOSE)
+const REFUSED = {
+  4001: '같은 인터넷 주소에서 접속이 너무 많습니다. 잠시 후 다시 시도합니다…',
+  4002: '서버가 가득 찼습니다. 잠시 후 다시 시도합니다…',
+  4003: '같은 인터넷 주소에서 새 계정이 너무 많이 만들어졌습니다. 나중에 다시 접속해 주세요.',
+};
 const DENIED = { not_found: '그 코드의 방이 없습니다.', full: '방이 가득 찼습니다.', limit: '지금은 방을 더 만들 수 없습니다.', password: '비밀번호가 틀렸습니다.' };
 
 function onMessage(m) {
@@ -93,7 +102,7 @@ function onMessage(m) {
       setMode(m.mode); loadMap(m.map);
       me.lo = makeLoadout(m.lo); me.ps.id = m.id;
       resetSession(); clock.reset(); clock.onTick(m.n, true);
-      clearRemotes(); roster.clear(); clearChat(); clearGrenades(); clearImpacts(); clearSounds(); vfx.clear(); clearKunai();
+      clearRemotes(); roster.clear(); clearChat(); clearGrenades(); clearImpacts(); clearSounds(); vfx.clear(); clearMuzzleFx(); clearKunai();
       startMatchState(m);
       for (const p of m.players) { rosterSet(p); if (p.id !== m.id) addRemote(p); }
       rosterSet({ id: m.id, name: me.name, team: me.team });
@@ -144,12 +153,12 @@ function onEvent(e) {
       sfx.shot(w, a.dist, a.pan);
       if (w.bolt) sfx.mech('bolt', a.att, a.pan, 0.5);
       const r = remotes.get(e.id);
-      if (r) { r.rig.flash.position.copy(_v); r.rig.flashT = 0.05; remoteFired(r); }
+      if (r) { remoteMuzzle(r, e); remoteFired(r); }
       for (const l of e.l) { _w.set(l[0], l[1], l[2]); addTracer(_v, _w); impact(_w, l[3]); }
       break;
     }
-    case 'mel': { const r = remotes.get(e.id); if (r) { remoteFired(r); sfx.whoosh(audioAt(r.pos).pan); } break; }
-    case 'rl': { const r = remotes.get(e.id); if (r) { if (!e.s) { const a = audioAt(r.pos); sfx.mech('magout', a.att, a.pan, 0.2); sfx.mech('magin', a.att, a.pan, 1.0); } remoteReload(r, e.w); } break; }
+    case 'mel': { const r = remotes.get(e.id); if (r) { remoteFired(r); const a = audioAt(r.pos); swingSound(WEAPONS[r.weapon], a.att, a.pan); } break; }
+    case 'rl': { const r = remotes.get(e.id); const w = WEAPONS[e.w]; if (r && w) { const a = audioAt(r.pos); reloadSoundAll(w, w.reload, a.att, a.pan); remoteReload(r, e.w); } break; }
     case 'sk': { const r = remotes.get(e.id); if (r) { const a = audioAt(r.pos); sfx.whoosh(a.pan); if (e.k === 'adrenaline') playFx('skill_adrenaline', r.pos); } break; }
     case 'sw': { const r = remotes.get(e.id); if (r) { r.weapon = e.w; r.reload = null; } break; }
     case 'hook': remoteHook(e.id, e.p); break;

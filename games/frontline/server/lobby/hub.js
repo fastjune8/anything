@@ -13,6 +13,10 @@ import { perf } from '../perf.js';
 
 const PARTY_MAX = 5;
 const MAX_CUSTOM = 30;
+const MAX_FRIENDS = 100, MAX_REQUESTS = 50;
+const PASS_TRIES = 5, PASS_WINDOW_MS = 60000; // 방 비밀번호를 계속 틀리면 잠시 막는다 (계정마다)
+const passFails = new Map();                  // 계정 id → 틀린 시각들
+const modeOf = m => (typeof m === 'string' && Object.hasOwn(MODES, m) ? m : DEFAULT_MODE); // 'constructor' 같은 이름 거르기
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 export const sessions = new Map();   // 계정 id → 세션
@@ -70,6 +74,7 @@ const LOBBY = {
     if (s.acc.friends.includes(t.id)) { send(s, { t: 'note', text: '이미 친구입니다' }); return; }
     if (t.requests.includes(s.id)) { send(s, { t: 'note', text: '이미 요청을 보냈습니다' }); return; }
     if (s.acc.requests.includes(t.id)) { LOBBY.fra(s, { id: t.id, ok: true }); return; } // 상대도 나에게 요청했다 → 바로 친구
+    if (t.requests.length >= MAX_REQUESTS || s.acc.friends.length >= MAX_FRIENDS) { send(s, { t: 'note', text: '친구 목록이나 상대의 요청함이 가득 찼습니다' }); return; }
     t.requests.push(s.id); saveSoon();
     send(s, { t: 'note', text: `${t.name}#${t.tag} 에게 친구 요청을 보냈습니다` });
     pushFriends(sessionOf(t.id));
@@ -77,6 +82,7 @@ const LOBBY = {
   fra(s, m) {
     const id = m.id | 0, i = s.acc.requests.indexOf(id), o = getAccount(id);
     if (i < 0 || !o) return;
+    if (m.ok && (s.acc.friends.length >= MAX_FRIENDS || o.friends.length >= MAX_FRIENDS)) { send(s, { t: 'note', text: `친구는 최대 ${MAX_FRIENDS}명입니다` }); return; }
     s.acc.requests.splice(i, 1);
     if (m.ok) { if (!s.acc.friends.includes(id)) s.acc.friends.push(id); if (!o.friends.includes(s.id)) o.friends.push(s.id); }
     saveSoon(); pushFriends(s); pushFriends(sessionOf(id));
@@ -107,7 +113,7 @@ const LOBBY = {
   pleave(s) { leaveParty(s); },
   // 빠른 매칭 (기획 12.3). 파티는 파티장이 시작한다
   qm(s, m) {
-    const mode = typeof m.mode === 'string' && MODES[m.mode] ? m.mode : DEFAULT_MODE;
+    const mode = modeOf(m.mode);
     if (s.room) return;
     if (s.party && s.party.leader !== s.id) { send(s, { t: 'note', text: '파티장만 매칭을 시작할 수 있습니다' }); return; }
     const group = s.party ? [...s.party.members].map(sessionOf).filter(x => x && !x.room) : [s];
@@ -124,7 +130,7 @@ const LOBBY = {
   rcreate(s, m) {
     if (s.room) return;
     if ([...rooms].filter(r => r.custom).length >= MAX_CUSTOM) { send(s, { t: 'denied', reason: 'limit' }); return; }
-    const mode = typeof m.mode === 'string' && MODES[m.mode] ? m.mode : DEFAULT_MODE, cfg = MODES[mode];
+    const mode = modeOf(m.mode), cfg = MODES[mode];
     const minutes = [3, 5, 8, 10, 15].includes(m.minutes) ? m.minutes : cfg.minutes;
     const max = Number.isInteger(m.max) ? Math.max(2, Math.min(cfg.max, m.max)) : cfg.max;
     const custom = {
@@ -141,7 +147,12 @@ const LOBBY = {
     if (s.room) return;
     const room = [...rooms].find(r => r.custom && r.custom.code === String(m.code || '').trim().toUpperCase());
     if (!room) { send(s, { t: 'denied', reason: 'not_found' }); return; }
-    if (room.custom.pass && room.custom.pass !== String(m.pass || '')) { send(s, { t: 'denied', reason: 'password' }); return; }
+    if (room.custom.pass) {
+      const fails = (passFails.get(s.id) || []).filter(t => Date.now() - t < PASS_WINDOW_MS);
+      if (fails.length >= PASS_TRIES) { send(s, { t: 'note', text: '비밀번호를 여러 번 틀렸습니다. 1분 뒤에 다시 시도하세요' }); return; }
+      if (room.custom.pass !== String(m.pass || '')) { passFails.set(s.id, [...fails, Date.now()]); send(s, { t: 'denied', reason: 'password' }); return; }
+      passFails.delete(s.id);
+    }
     if (room.humans().length >= room.custom.max) { send(s, { t: 'denied', reason: 'full' }); return; }
     room.joinGroup([s]);
     notifyFriends(s.id);
@@ -151,7 +162,7 @@ const LOBBY = {
 
 export function onMessage(s, m) {
   if (s.room && s.room.handle(s, m)) return; // 경기 메시지 (cmd · leave · rematch …)
-  const h = LOBBY[m.t];
+  const h = Object.hasOwn(LOBBY, m.t) ? LOBBY[m.t] : null;
   if (h) h(s, m);
 }
 

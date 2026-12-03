@@ -23,7 +23,7 @@ for a in "$@"; do
 done
 
 case "$TARGET" in
-  prod) HOST=$PROD_HOST; PORT=$PROD_PORT; DIR=$PROD_DIR; SERVICE=$PROD_SERVICE ;;
+  prod) HOST=$PROD_HOST; PORT=$PROD_PORT; DIR=$PROD_DIR; SERVICE=$PROD_SERVICE; STATUS_URL=${PROD_STATUS_URL:-} ;;
   *) echo "사용법: $0 prod [--rollback|--status] [--skip-tests] [--yes] [--even-if-users]"; exit 1 ;;
 esac
 
@@ -32,7 +32,7 @@ remote() { ssh "${SSH_BASE[@]}" "$SSH_USER@$HOST" "$@"; }
 
 # 서버가 알려주는 상태: "접속자수 버전 환경" 또는 "?"
 live_status() {
-  curl -s --max-time 5 "http://$HOST:$PORT/status" | node -e '
+  curl -s --max-time 5 "${STATUS_URL:-http://$HOST:$PORT}/status" | node -e '
     let d=""; process.stdin.on("data",c=>d+=c).on("end",()=>{ try{ const s=JSON.parse(d); console.log(s.humans+" "+s.version+" "+s.env); }catch{ console.log("?"); } })' 2>/dev/null || echo "?"
 }
 
@@ -89,6 +89,10 @@ User=$SSH_USER
 WorkingDirectory=/home/$SSH_USER/$DIR
 Environment=PORT=$PORT
 Environment=APP_ENV=$TARGET
+# 서버에만 두는 설정 (없어도 된다): 접속 제한·프록시. docs/SERVER.md
+EnvironmentFile=-/etc/frontier.env
+NoNewPrivileges=true
+LimitNOFILE=8192
 ExecStart=/usr/bin/env node server/index.js
 Restart=always
 RestartSec=2

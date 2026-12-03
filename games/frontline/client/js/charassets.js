@@ -8,7 +8,8 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COLOR_SLOTS } from '/shared/cosmetics.js';
 
-export const CHAR_FILES = { tp: 'hyperfps_thirdperson_v_10', fp: 'hyperfps_viewmodel_v_9' }; // v10/v9: independent fingers with MCP/PIP volume supports; geometry, regions and original clips retained.
+// mannequin_*: 아케이드 마네킹을 HyperFPS 뼈대로 옮긴 것 (tools/retarget_mannequin.py). 예전 몸으로 되돌리려면 'hyperfps_thirdperson_v_10' / 'hyperfps_viewmodel_v_9' + REF_SPEED { walk: 1.6, run: 4.6 }
+export const CHAR_FILES = { tp: 'mannequin_thirdperson_v_1', fp: 'mannequin_viewmodel_v_1' };
 
 // 게임 상태 → 클립 이름 (실제 파일에 있는 이름. 모델링/character/animation_spec.md)
 export const TP_CLIPS = {
@@ -20,7 +21,7 @@ export const TP_CLIPS = {
 };
 export const FP_CLIPS = { rifle: { idle: 'FP_Rifle_Idle', aim: 'FP_Rifle_Aim', fire: 'FP_Rifle_Fire', reload: 'FP_Rifle_Reload', walk: 'FP_Rifle_Walk' } };
 // 이동 클립의 기준 속도 (m/s): 딛은 발이 이 속도로 뒤로 간다 → 재생 빠르기 = 실제 속도 / 기준 속도
-export const REF_SPEED = { walk: 1.6, run: 4.6 };
+export const REF_SPEED = { walk: 1.36, run: 3.92 }; // 다리가 짧은 마네킹: 예전 몸(1.6 · 4.6)의 0.851 배
 
 // 하체 = 이동 클립이 맡는 뼈. 나머지(상체)는 이동 클립 또는 무기 클립이 맡는다 (같은 뼈를 두 층이 동시에 쓰지 않는다)
 export const LOWER = new Set(['Root', 'Hips', 'LeftUpperLeg', 'LeftLowerLeg', 'LeftFoot', 'LeftToe', 'RightUpperLeg', 'RightLowerLeg', 'RightFoot', 'RightToe']);

@@ -10,6 +10,7 @@ import { passive } from '/shared/sim/player.js';
 import { dress, setOutfit } from './outfit.js';
 import { camera, vm, vmSun, world } from './scene.js';
 import { flashTex } from './textures.js';
+import { firstPersonReady } from './muzzlefx.js';
 import { me, wp, inp, eff, hSpeed } from './state.js';
 import { $, V3, lerp, clamp, smooth } from './util.js';
 import { setDisplay } from './dom.js';
@@ -17,6 +18,7 @@ import { setGunFx } from './gunmat.js';
 import { viewOf, bindSight, sightFor, defaultParts } from './weaponview.js';
 import { applySkin, SKINS } from './modelrules.js';
 import { poseClip, hasClip, reloadMotion, resetClipPose } from './gunanim.js';
+import { sfx } from './sfx.js';
 import { createHands } from './viewmodel/hands.js';
 import { createOffhands } from './viewmodel/offhand.js';
 import { applyWeaponPose } from './viewmodel/poses.js';
@@ -29,6 +31,7 @@ const scopeEl = $('scope');
 // 기본 무기의 조준은 도트 사이트(weaponview.js): 총을 만들 때 기본 부품을 달고, 만들어진 총 모델이 조준경을 받을 수 있는지로 조준 방식을 정해 알려 준다
 
 const flashMat = new THREE.MeshBasicMaterial({ map: flashTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, toneMapped: false });
+firstPersonReady.then(ok => { flashMat.visible = !ok; }); // three.quarks 화염을 쓸 수 있으면 예전 화염은 숨긴다
 // 총구 불빛(화염) 메시를 총에 달아 준다. 평소엔 숨겨 두고 playerfx.js 가 쏠 때 켠다
 const newFlash = g => {
   const f = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), flashMat);
@@ -151,6 +154,14 @@ function updateArms(dt, w) {
   g.flash.visible = src.visible; g.flash.rotation.z = src.rotation.z; g.flash.scale.copy(src.scale);
 }
 
+// 지금 쏜 총의 총구 (화염이 따라갈 물체): 아킴보 왼손 총 · 팔이 든 총 · 그 밖의 총
+export function muzzleAnchor() {
+  let left = null;
+  if (wp.side === 1) offhands.each((wi, g) => { if (wi === wp.cur) left = g; });
+  const held = arms.anim && arms.anim.root.visible ? arms.guns[wp.cur] : null;
+  return (left || held || guns[wp.cur])?.flash;
+}
+
 // Keep the torso/shoulders stable; move the gun independently and solve each arm.
 function armsReload(g, f, dt) {
   if (g.mag) g.mag.visible = true;
@@ -228,7 +239,7 @@ export function updateViewmodel(dt) {
     shellRl = !!rl.shell; endT = -1; endShots = wp.shots;
   } else {
     // 산탄총: 장전이 끝나면 총을 내리며 한 손 펌프. 쏘면 바로 그만둔다
-    if (shellRl) { shellRl = false; if (hasClip(g, 'reload_end') && wp.shots === endShots) endT = 0; }
+    if (shellRl) { shellRl = false; if (hasClip(g, 'reload_end') && wp.shots === endShots) { endT = 0; sfx.mech('pump', 0.9, 0, 0.06); } } // 마무리 펌프 (클립: 0.10 당김 · 0.30 밀기)
     if (endT >= 0) { endT += dt; if (endT >= END_SEC || wp.shots !== endShots) endT = -1; }
     if (endT >= 0) {
       shellPose(P, 1 - smooth(0, 0.35, endT / END_SEC));

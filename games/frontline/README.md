@@ -27,6 +27,7 @@ npm run dev          # http://localhost:3002
 
 - [스튜디오](docs/STUDIO.md) — 설치, 화면, 맵·총 모델·게임 데이터 편집, git 으로 주고받기 (팀원용)
 - [총 모델 만들기](docs/GUN_MODELING.md) — Blender 규칙
+- [서버 운영·보호](docs/SERVER.md) — 접속 제한, 압축, 계정 백업, HTTPS
 - [개발 가이드](docs/DEV.md) — 실행, 협업 방식(브랜치·PR·자동 테스트), 테스트, 라이브 배포
 - [구조](docs/ARCHITECTURE.md) — 폴더·모듈 설명, 어디를 고치면 되는지
 - [통신 규약](docs/PROTOCOL.md) — 서버와 브라우저가 주고받는 메시지

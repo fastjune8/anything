@@ -1,0 +1,364 @@
+{
+  "rigs": {
+    "FPS_Rig": {
+      "bones": 95,
+      "deform": 68,
+      "drivers": 38,
+      "invalid_drivers": []
+    },
+    "FPS_ViewRig": {
+      "bones": 95,
+      "deform": 68,
+      "drivers": 38,
+      "invalid_drivers": []
+    }
+  },
+  "actions": {
+    "FPS_00_TPose": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 3.5762908130989014e-07,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FPS_01_Rifle_Ready": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 2.0939542292735362e-05,
+      "at": [
+        1,
+        "L"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FPS_02_Pistol_Ready": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 1.7158383006690197e-05,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FPS_03_Melee_Ready": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 3.61493816971081e-05,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FPS_04_Rifle_ADS": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 4.349956000518114e-05,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FPS_05_SMG_Ready": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 4.386461732858901e-05,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FPS_06_Revolver_Ready": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 1.9706594131815195e-05,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FPS_07_Arms_Lowered": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 3.7632513088112687e-06,
+      "at": [
+        1,
+        "L"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FPS_10_Control_Check": {
+      "frames": [
+        1.0,
+        96.0
+      ],
+      "max_hand_ik_error_m": 4.9988352251834536e-05,
+      "at": [
+        91,
+        "R"
+      ],
+      "space_switch_delta_m": 1.50678667546486e-07
+    },
+    "FPS_11_Pistol_Check": {
+      "frames": [
+        1.0,
+        64.0
+      ],
+      "max_hand_ik_error_m": 1.7500314755660323e-05,
+      "at": [
+        49,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FPS_12_Melee_Check": {
+      "frames": [
+        1.0,
+        56.0
+      ],
+      "max_hand_ik_error_m": 4.089602175347775e-05,
+      "at": [
+        40,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FPS_13_SMG_Check": {
+      "frames": [
+        1.0,
+        72.0
+      ],
+      "max_hand_ik_error_m": 4.387658236776922e-05,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FPS_14_Revolver_Check": {
+      "frames": [
+        1.0,
+        64.0
+      ],
+      "max_hand_ik_error_m": 2.059599371087374e-05,
+      "at": [
+        9,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FP_00_TPose": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 3.5762908130989014e-07,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FP_01_Rifle_Ready": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 4.58376116088816e-05,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FP_02_Pistol_Ready": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 2.7468365809580576e-05,
+      "at": [
+        1,
+        "L"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FP_03_Melee_Ready": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 2.4527655334887607e-05,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FP_04_Rifle_ADS": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 3.717497781708557e-05,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FP_05_SMG_Ready": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 3.585635860749698e-05,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FP_06_Revolver_Ready": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 2.9162825931546788e-05,
+      "at": [
+        1,
+        "L"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FP_07_Arms_Lowered": {
+      "frames": [
+        1.0,
+        1.0
+      ],
+      "max_hand_ik_error_m": 3.7632513088112687e-06,
+      "at": [
+        1,
+        "L"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FP_10_Control_Check": {
+      "frames": [
+        1.0,
+        96.0
+      ],
+      "max_hand_ik_error_m": 4.5824949654710305e-05,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": 1.4975481660844222e-07
+    },
+    "FP_11_Pistol_Check": {
+      "frames": [
+        1.0,
+        64.0
+      ],
+      "max_hand_ik_error_m": 2.7468365809580576e-05,
+      "at": [
+        1,
+        "L"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FP_12_Melee_Check": {
+      "frames": [
+        1.0,
+        56.0
+      ],
+      "max_hand_ik_error_m": 3.1747531539540545e-05,
+      "at": [
+        14,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FP_13_SMG_Check": {
+      "frames": [
+        1.0,
+        72.0
+      ],
+      "max_hand_ik_error_m": 3.5871357079155574e-05,
+      "at": [
+        1,
+        "R"
+      ],
+      "space_switch_delta_m": null
+    },
+    "FP_14_Revolver_Check": {
+      "frames": [
+        1.0,
+        64.0
+      ],
+      "max_hand_ik_error_m": 2.9186769622003153e-05,
+      "at": [
+        1,
+        "L"
+      ],
+      "space_switch_delta_m": null
+    }
+  },
+  "skin": {
+    "FPS_Mannequin": {
+      "verts": 14889,
+      "tris": 29774,
+      "weight_sum_range": [
+        0.999999949708581,
+        1.0000000447034836
+      ],
+      "max_influences": 4,
+      "shape_keys": [],
+      "topology": {
+        "boundary_edges": 0,
+        "nonmanifold_interior_edges": 0,
+        "loose_vertices": 0,
+        "quad_faces": 1557
+      }
+    },
+    "FPS_Arms_Only": {
+      "verts": 3134,
+      "tris": 6184,
+      "weight_sum_range": [
+        0.999999949708581,
+        1.0000000447034836
+      ],
+      "max_influences": 4,
+      "shape_keys": [],
+      "topology": {
+        "boundary_edges": 80,
+        "nonmanifold_interior_edges": 0,
+        "loose_vertices": 0,
+        "quad_faces": 511
+      }
+    }
+  }
+}

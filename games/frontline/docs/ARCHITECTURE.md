@@ -37,6 +37,9 @@ games/frontline/
 │   │   └── modes/          domination.js · deathmatch.js
 │   ├── bots/               brain.js(봇 = cmd 를 만드는 AI) · nav.js(A*) · names.js
 │   ├── chat.js             채팅 글자 정리·도배 방지
+│   ├── ratelimit.js        연결마다 메시지 빈도 제한 (토큰 버킷)
+│   ├── iplimit.js          IP 당 동시 접속 수 · 새 계정 수 제한
+│   ├── clientip.js         접속자 IP (프록시) · Origin 확인
 │   └── devtools.js         스튜디오 저장 API (개발 서버만)
 ├── client/js/
 │   ├── main.js             프레임 루프 · 3인칭(V) · 자동 입장(?auto) · 디버그 훅(window.__g)

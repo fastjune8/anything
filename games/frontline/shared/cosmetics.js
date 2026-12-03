@@ -45,7 +45,7 @@ export function sanitizeOutfit(raw, owned = null) {
     const it = typeof id === 'string' ? ITEMS.get(id) : null;
     if (it && it.slot === slot && (!owned || owned(id))) out.items[slot] = id;
   }
-  if (typeof raw.palette === 'string' && PALETTES[raw.palette]) out.palette = raw.palette;
+  if (typeof raw.palette === 'string' && Object.hasOwn(PALETTES, raw.palette)) out.palette = raw.palette;
   if (Number.isInteger(raw.skin) && raw.skin >= 0 && raw.skin < SKINS.length) out.skin = raw.skin;
   return out;
 }

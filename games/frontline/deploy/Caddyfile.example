@@ -1,0 +1,5 @@
+# HTTPS 프록시 예시 (Caddy: 인증서를 자동으로 받고 갱신한다). 순서는 docs/SERVER.md
+# game.example.com 을 서버를 가리키는 실제 도메인으로 바꾼다
+game.example.com {
+	reverse_proxy 127.0.0.1:3000
+}

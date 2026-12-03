@@ -32,6 +32,7 @@ export async function createCharacterDoc(ctx, id, opts = {}) {
   const root = new THREE.Group(); root.add(gltf.scene); root.updateMatrixWorld(true);
   const kind = detectRig(root), rig = RIGS[kind] || RIGS.tp;
   const bones = bonesOf(root);
+  const isFP = kind === 'fp' || kind === 'arcade_fp', viewOnly = !!rig.viewOnly, lowerSet = rig.lower || LOWER;
   const skinned = []; root.traverse(o => { if (o.isSkinnedMesh) { skinned.push(o); o.frustumCulled = false; } });
   const clips = [...gltf.animations];
   const checks = checkCharacter(root, { bytes: buffer.byteLength, clips });
@@ -42,16 +43,16 @@ export async function createCharacterDoc(ctx, id, opts = {}) {
   // ───────── 화면 조각 ─────────
   const overlay = html('div', '', '<div class="labels" data-r="labels"></div><div class="vhint" data-r="vhint"></div>');
   const sec = (title, inner) => `<div class="tbx-h">${title}</div><div>${inner}</div>`;
-  const tools = html('div', '', sec('보기', `<div class="seg" data-r="views"><button type="button" data-view="orbit" class="on" title="돌려 보기">살펴보기</button><button type="button" data-view="eye" title="${kind === 'fp' ? '게임 1인칭 카메라 그대로' : '캐릭터 눈높이에서 정면'}">${kind === 'fp' ? '1인칭' : '눈높이'}</button></div>`)
+  const tools = html('div', '', sec('보기', `<div class="seg" data-r="views"><button type="button" data-view="orbit" class="on" title="돌려 보기">살펴보기</button><button type="button" data-view="eye" title="${isFP ? '1인칭 카메라 그대로' : '캐릭터 눈높이에서 정면'}">${isFP ? '1인칭' : '눈높이'}</button></div>`)
     + sec('표시', `<label class="tog"><input type="checkbox" data-r="showMesh" checked> 몸 (메시)</label><label class="tog"><input type="checkbox" data-r="showBones" checked> 뼈대</label>
       <label class="tog"><input type="checkbox" data-r="showSockets" checked> 부착 지점</label><label class="tog"><input type="checkbox" data-r="showWire"> 와이어프레임</label>
       ${kind === 'tp' ? '<label class="tog" title="지금 게임의 상자 병사와 크기 비교"><input type="checkbox" data-r="showGhost"> 게임 병사 비교</label>' : ''}`)
     + sec('뼈', '<label class="tog" title="고른 뼈가 몸을 얼마나 움직이는지 (파랑 0 → 빨강 1)"><input type="checkbox" data-r="showWeights"> 웨이트 색으로 보기 (고른 뼈)</label><input type="search" data-r="boneFind" placeholder="뼈 찾기 (예: Hand)"><div class="bonetree" data-r="boneTree"></div>')
     + sec('무기 쥐기', `<label class="kv">무기<select data-r="gunSel"><option value="">없음</option></select></label>
-      <label class="kv">방식<select data-r="holdMode"><option value="hold">들기 (양손 IK)</option><option value="hand">손에 붙이기 (그립 그대로)</option></select></label>
+      <div ${viewOnly ? 'hidden' : ''}><label class="kv">방식<select data-r="holdMode"><option value="hold">들기 (양손 IK)</option><option value="hand">손에 붙이기 (그립 그대로)</option></select></label>
       <label class="tog"><input type="checkbox" data-r="leftIK" checked> 왼손 IK (socket_hand_l)</label>
       <label class="kv" title="들기 자세의 무기 위치 (앞뒤)">앞<input type="range" min="-0.2" max="0.3" step="0.005" value="0" data-r="holdF"></label>
-      <label class="kv" title="들기 자세의 무기 위치 (위아래)">높이<input type="range" min="-0.2" max="0.2" step="0.005" value="0" data-r="holdU"></label>
+      <label class="kv" title="들기 자세의 무기 위치 (위아래)">높이<input type="range" min="-0.2" max="0.2" step="0.005" value="0" data-r="holdU"></label></div>
       <p class="note" data-r="holdNote"></p>`)
     + sec('애니메이션', `<div data-r="clipBox"></div><button type="button" data-r="loadAnim" title="같은 뼈대로 만든 애니메이션 .glb (클립만 있어도 된다)">애니메이션 불러오기</button><input type="file" accept=".glb" data-r="animFile" hidden>`)
     + '<p class="note">규칙: docs/CHARACTER_MODELING.md · 조작법은 ? (F1)</p>');
@@ -70,7 +71,7 @@ export async function createCharacterDoc(ctx, id, opts = {}) {
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.5;
   scene.add(new THREE.HemisphereLight(0xdfe8f0, 0x3a4048, 1.1));
   const sun = new THREE.DirectionalLight(0xfff2e0, 2); sun.position.set(-2, 4, 3); scene.add(sun);
-  if (kind === 'tp') {
+  if (!isFP) {
     const grid = new THREE.GridHelper(6, 12, 0x000000, 0x000000); grid.material.opacity = 0.25; grid.material.transparent = true; scene.add(grid);
   }
   scene.add(root);
@@ -89,7 +90,7 @@ export async function createCharacterDoc(ctx, id, opts = {}) {
   for (const n of Object.keys(rig.sockets)) {
     const b = bones.get(n) || root.getObjectByName(n);
     if (!b) continue;
-    const m = new THREE.Mesh(new THREE.SphereGeometry(kind === 'fp' ? 0.006 : 0.015, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffb43a, depthTest: false, transparent: true }));
+    const m = new THREE.Mesh(new THREE.SphereGeometry(isFP ? 0.006 : 0.015, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffb43a, depthTest: false, transparent: true }));
     m.renderOrder = 21; b.add(m); socketMarks.push([n, m]);
   }
 
@@ -99,7 +100,7 @@ export async function createCharacterDoc(ctx, id, opts = {}) {
   function frame() {
     const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()).length();
     controls.target.copy(c);
-    camera.position.copy(c).add(kind === 'fp' ? new THREE.Vector3(0.5, 0.25, 0.6).multiplyScalar(size) : new THREE.Vector3(0.55, 0.15, 0.95).multiplyScalar(size));
+    camera.position.copy(c).add(isFP ? new THREE.Vector3(0.5, 0.25, 0.6).multiplyScalar(size) : new THREE.Vector3(0.55, 0.15, 0.95).multiplyScalar(size));
     controls.update();
   }
   function setView(v) {
@@ -107,9 +108,10 @@ export async function createCharacterDoc(ctx, id, opts = {}) {
     for (const b of r('views').children) b.classList.toggle('on', b.dataset.view === v);
     controls.enabled = v === 'orbit';
     if (v === 'orbit') { camera.fov = 40; frame(); r('vhint').textContent = '왼쪽 끌기 회전 · 오른쪽 끌기 이동 · 휠 확대 · 뼈를 클릭해 고르고 고리를 끌어 돌려 보기'; }
+    else if (rig.eye) { camera.fov = rig.eye.fov; camera.position.fromArray(rig.eye.pos); camera.lookAt(camera.position.clone().add(forward)); r('vhint').textContent = '모델 원본의 1인칭 카메라 (.blend 와 같은 자리 · 시야각)'; }
     else if (kind === 'fp') { camera.fov = VM_FOV; camera.position.set(0, 0, 0); camera.quaternion.identity(); r('vhint').textContent = '게임 1인칭 카메라 (원점 = 눈, 시야각 같음)'; }
     else {
-      const head = bones.get('Head'); const p = head ? head.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, 1.62, 0);
+      const head = bones.get('Head') || bones.get('head'); const p = head ? head.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, 1.62, 0);
       camera.fov = 70; camera.position.copy(p).addScaledVector(forward, 0.12); camera.lookAt(camera.position.clone().add(forward));
       r('vhint').textContent = '캐릭터 눈높이에서 정면 (무기 쥔 모습 확인)';
     }
@@ -198,7 +200,7 @@ export async function createCharacterDoc(ctx, id, opts = {}) {
   r('showWeights').addEventListener('change', paintWeights);
 
   // ───────── 무기 쥐기 ─────────
-  let gun = null, gunSpecV = null, lastHold = null;
+  let gun = null, gunId = '', gunSeq = 0, gunSpecV = null, lastHold = null;
   const gunIds = [...new Set([...(ctx.assets().guns || [])])];
   for (const g of gunIds) { const reg = ctx.registry().find(m => m.id === g); r('gunSel').appendChild(new Option(reg ? `${reg.name}${reg.kind === 'melee' ? ' (근접)' : ''}` : g, g)); }
   const gunLoader = new GLTFLoader();
@@ -206,11 +208,14 @@ export async function createCharacterDoc(ctx, id, opts = {}) {
     if (gun) { gun.removeFromParent(); gun = null; }
     for (const n of bones.keys()) if (/(Upper|Fore)Arm$|Hand$/.test(n)) resetBone(n);
     if (!gid) { r('holdNote').textContent = ''; return; }
+    const seq = ++gunSeq;
     const g = await gunLoader.loadAsync(`/content/guns/${gid}.glb`).catch(() => null);
     if (!g) { ctx.log(`무기 모델을 읽을 수 없음: ${gid}`, 'error'); return; }
+    if (seq !== gunSeq) return; // 그 사이에 다른 무기를 골랐다
+    if (gun) gun.removeFromParent();
     const group = new THREE.Group(); group.add(g.scene); group.updateMatrixWorld(true);
     dressGun({ group });
-    gun = group; gunSpecV = gunSpec(group);
+    gun = group; gunSpecV = gunSpec(group); gunId = gid;
     scene.add(gun); placeGun();
   }
   r('gunSel').addEventListener('change', () => setGun(r('gunSel').value));
@@ -218,6 +223,14 @@ export async function createCharacterDoc(ctx, id, opts = {}) {
   // 무기 위치를 정하고 (들기 = 가슴 앞 / 1인칭 = 게임의 허리 위치, 손에 = 오른손 그립), 팔을 맞춘다. 매 프레임 (애니메이션 뒤)
   function placeGun() {
     if (!gun) return;
+    if (viewOnly) { // 아케이드: 총을 SOCKET_weapon 뼈에 (손 모양·무기 움직임은 클립에 있다)
+      const s = bones.get('SOCKET_weapon') || root.getObjectByName('SOCKET_weapon');
+      if (gun.parent !== s) s.add(gun);
+      gun.position.set(0, 0, 0); gun.rotation.set(Math.PI / 2, 0, 0);
+      gun.scale.setScalar(rig.gunScale[gunId.replace(/_v_\d+$/, '')] || 1);
+      r('holdNote').textContent = '무기는 SOCKET_weapon 에 붙습니다. 동작 클립을 고르면 맞는 무기가 선택됩니다';
+      return;
+    }
     const mode = r('holdMode').value, grip = bones.get(rig.grip.right), hr = gun.getObjectByName('socket_hand_r');
     const hrLocal = hr ? hr.position.clone() : new THREE.Vector3();
     if (mode === 'hand' && grip) { // 규칙 그대로: 무기의 socket_hand_r 이 그립에, 회전 없음
@@ -251,7 +264,7 @@ export async function createCharacterDoc(ctx, id, opts = {}) {
   // ───────── 애니메이션 ─────────
   const mixer = new THREE.AnimationMixer(root);
   let actions = [], playing = false, t = 0, speed = 1, loop = true;
-  const masked = (clip, keepLower) => new THREE.AnimationClip(`${clip.name}${keepLower ? '·하체' : '·상체'}`, clip.duration, clip.tracks.filter(tr => LOWER.has(tr.name.split('.')[0]) === keepLower));
+  const masked = (clip, keepLower) => new THREE.AnimationClip(`${clip.name}${keepLower ? '·하체' : '·상체'}`, clip.duration, clip.tracks.filter(tr => lowerSet.has(tr.name.split('.')[0]) === keepLower));
   function renderClips() {
     const box2 = r('clipBox'); box2.replaceChildren();
     if (!clips.length) { box2.appendChild(el('p', 'note', `클립이 없습니다. Blender 에서 NLA 트랙(이름 ${rig.clipPrefix}<동작>)으로 내보내거나, 애니메이션만 담은 .glb 를 불러오세요.`)); return; }
@@ -277,6 +290,10 @@ export async function createCharacterDoc(ctx, id, opts = {}) {
     const list = b ? [masked(a, true), masked(b, false)] : [a];
     actions = list.map(c => { const x = mixer.clipAction(c); x.play(); x.paused = true; return x; });
     t = 0; poseAt(0);
+    if (rig.clipGun) { // 클립에 맞는 무기
+      const gid = rig.clipGun[a.name.replace(/^FPS?_\d+_/, '')];
+      if (gid && gunIds.includes(gid) && r('gunSel').value !== gid) { r('gunSel').value = gid; setGun(gid); }
+    }
   }
   function poseAt(time) {
     for (const a of actions) a.time = Math.min(time, a.getClip().duration);
@@ -322,7 +339,7 @@ export async function createCharacterDoc(ctx, id, opts = {}) {
   r('fname').textContent = savedId ? `content/characters/${savedId}.glb` : name;
   r('charId').value = savedId || name.replace(/\.glb$/i, '').toLowerCase().replace(/[^a-z0-9_]/g, '_');
   const idOk = () => /^[a-z0-9_]+$/.test(r('charId').value);
-  const updateSave = () => { r('save').disabled = hasFail() || !idOk(); };
+  const updateSave = () => { r('save').disabled = hasFail() || !idOk() || (viewOnly && !!savedId); };
   r('charId').addEventListener('input', updateSave); updateSave();
   async function save() {
     if (hasFail()) { ctx.flash('검사에서 고쳐야 할 것이 있어 저장할 수 없습니다'); return false; }
@@ -366,7 +383,7 @@ export async function createCharacterDoc(ctx, id, opts = {}) {
       }
       renderer.render(scene, camera);
     },
-    isDirty: () => !savedId,
+    isDirty: () => !savedId && !viewOnly,
     save,
     onKeyDown(e) {
       if (e.metaKey || e.ctrlKey) return;

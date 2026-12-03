@@ -1,0 +1,24 @@
+{
+  "mannequin_arcade_v4.glb": {
+    "bytes": 1206392,
+    "joints": 68,
+    "clips": [
+      "FPS_10_Control_Check",
+      "FPS_11_Pistol_Check",
+      "FPS_12_Melee_Check",
+      "FPS_13_SMG_Check",
+      "FPS_14_Revolver_Check"
+    ]
+  },
+  "mannequin_arcade_arms_v4.glb": {
+    "bytes": 567392,
+    "joints": 68,
+    "clips": [
+      "FP_10_Control_Check",
+      "FP_11_Pistol_Check",
+      "FP_12_Melee_Check",
+      "FP_13_SMG_Check",
+      "FP_14_Revolver_Check"
+    ]
+  }
+}

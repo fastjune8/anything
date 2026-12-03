@@ -14,6 +14,7 @@ import { buildGun, buildSoldier } from './guns.js';
 import { TPAnimator, holdsGun, newCharState } from './charanim.js';
 import { scene, camera } from './scene.js';
 import { flashTex } from './textures.js';
+import { worldMuzzle } from './muzzlefx.js';
 import { sfx, audioAt } from './sfx.js';
 import { isAlly } from './state.js';
 import { V3, MODE_CFG, lerp, smooth } from './util.js';
@@ -152,6 +153,19 @@ export function remoteSpawn(id, p, yaw) {
 }
 export function remoteDied(id) { const r = remotes.get(id); if (r) { r.alive = false; r.hp = 0; r.reload = null; r.hook = null; } }
 export function remoteFired(r) { if (r.reload && r.reload.shell) r.reload = null; r.endAt = 0; r.shots++; r.shotAt = performance.now(); r.flags &= ~PF.protect; }
+// 다른 플레이어의 총구 화염: 보이는 총의 총구에서, 첫 탄이 날아가는 방향으로. 새 화염을 못 쓰면 예전 화염
+const _mo = new V3(), _md = new V3();
+export function remoteMuzzle(r, e) {
+  const end = e.l[0];
+  if (end) {
+    _mo.fromArray(e.o); _md.set(end[0], end[1], end[2]).sub(_mo).normalize();
+    const g = r.rig.guns[e.w];
+    if (g && g.group.visible && r.rig.soldier.root.visible) g.group.localToWorld(_mo.set(0, 0, g.muzzleZ - 0.05));
+    else _mo.addScaledVector(_md, 0.6);
+    if (worldMuzzle(_mo, _md, 1.3)) return;
+  }
+  r.rig.flash.position.fromArray(e.o); r.rig.flashT = 0.05;
+}
 export function remoteReload(r, wi) { const w = WEAPONS[wi]; if (!w) return; r.endAt = 0; r.reload = { start: performance.now(), total: w.reload, wi, shell: !!w.shell }; }
 export function remoteHook(id, p) { const r = remotes.get(id); if (r) r.hook = new V3().fromArray(p); }
 export const RIFLE_INDEX = new Set(WEAPONS.map((w, i) => (holdsGun(w) ? i : -1)).filter(i => i >= 0));

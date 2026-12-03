@@ -2,14 +2,17 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { APP_ENV, CLIENT_DIR, CONTENT_DIR, STUDIO_DIR, SHARED_DIR, STARTED_AT, THREE_DIR, VERSION } from './config.js';
+import zlib from 'node:zlib';
+import { promisify } from 'node:util';
+import { APP_ENV, CLIENT_DIR, CONTENT_DIR, QUARKS_CORE_DIR, QUARKS_DIR, STUDIO_DIR, SHARED_DIR, STARTED_AT, THREE_DIR, VERSION } from './config.js';
 import { hubStats, rooms } from './lobby/hub.js';
 import { DEV_TOOLS, handleDevApi } from './devtools.js';
+import { clientIp, isLocalIp } from './clientip.js';
 import { last as perfLast, history as perfHistory } from './perf.js';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.wav': 'audio/wav',
   '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.glb': 'model/gltf-binary',
 };
 
@@ -19,48 +22,77 @@ const MOUNTS = [
   { prefix: '/content/', dir: CONTENT_DIR, cache: 'no-cache' },
   ...(DEV_TOOLS ? [{ prefix: '/studio/', dir: STUDIO_DIR, cache: 'no-cache' }] : []), // 스튜디오 (라이브에서는 없음)
   { prefix: '/vendor/three/', dir: THREE_DIR, cache: 'max-age=86400' },
+  { prefix: '/vendor/three.quarks/', dir: QUARKS_DIR, cache: 'max-age=86400' },
+  { prefix: '/vendor/quarks.core/', dir: QUARKS_CORE_DIR, cache: 'max-age=86400' },
   { prefix: '/', dir: CLIENT_DIR, cache: 'no-cache' },
 ];
 
+const gzip = promisify(zlib.gzip);
+const COMPRESS = new Set(['.html', '.js', '.css', '.json', '.svg', '.glb']);
+const cache = new Map(); // 파일 경로 → { tag, data, gz } (있는 파일만 담는다)
+
+// 파일을 메모리에 두고, 바뀌었으면 다시 읽는다. 글자 파일은 압축해 둔다 (전송량을 줄인다)
+async function load(file) {
+  const st = await fs.promises.stat(file);
+  if (!st.isFile()) throw new Error('not a file');
+  const tag = `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
+  const hit = cache.get(file);
+  if (hit && hit.tag === tag) return hit;
+  const data = await fs.promises.readFile(file);
+  const gz = COMPRESS.has(path.extname(file)) && data.length > 1024 ? await gzip(data) : null;
+  const entry = { tag, data, gz };
+  cache.set(file, entry);
+  return entry;
+}
+
+const json = (res, body) => { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
+
+async function handle(req, res) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');   // 파일 종류를 브라우저가 멋대로 추측하지 않게
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');       // 다른 사이트가 이 게임을 틀 안에 넣지 못하게
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  let url;
+  try { url = decodeURIComponent(new URL(req.url, 'http://x').pathname); }
+  catch { res.writeHead(400).end(); return; }
+  if (url.includes('\0')) { res.writeHead(400).end(); return; }
+
+  if (DEV_TOOLS && (url === '/studio' || url.startsWith('/editor'))) { res.writeHead(302, { Location: '/studio/' }).end(); return; } // 예전 에디터 주소도 스튜디오로
+  if (handleDevApi(req, res, url)) return; // 개발 서버: 에디터 저장 API
+  if (req.method !== 'GET' && req.method !== 'HEAD') { // 저장 API 는 라이브에 '없는 것'(404), 그 밖은 읽기만 된다(405)
+    if (url.startsWith('/api/')) res.writeHead(404).end('Not found'); else res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+    return;
+  }
+
+  // 라이브에서 성능 수치는 서버 컴퓨터 안에서만 본다
+  const inside = APP_ENV !== 'prod' || isLocalIp(clientIp(req));
+
+  // 상태 확인 (배포 전에 접속 중인 유저가 있는지 보는 용도)
+  if (url === '/status') { json(res, { env: APP_ENV, version: VERSION, editor: DEV_TOOLS, uptime: Math.round((Date.now() - STARTED_AT) / 1000), ...hubStats(), ...(inside ? { perf: perfLast } : {}) }); return; }
+  // 서버 성능 (최근 2분, 1초 단위) — 계측용
+  if (url === '/perf') { if (inside) json(res, { last: perfLast, history: perfHistory }); else res.writeHead(404).end('Not found'); return; }
+  // 공개 친선전 방 목록 (로비)
+  if (url === '/rooms') { json(res, { rooms: [...rooms].filter(r => r.custom).map(r => r.summary()) }); return; }
+
+  const mount = MOUNTS.find(m => url.startsWith(m.prefix));
+  let rel = url === '/' ? '/index.html' : url.slice(mount.prefix.length - 1);
+  if (rel.endsWith('/')) rel += 'index.html';
+  const file = path.join(mount.dir, rel);
+  if (file !== mount.dir && !file.startsWith(mount.dir + path.sep)) { res.writeHead(403).end(); return; } // 폴더 밖 접근 차단
+  let f;
+  try { f = await load(file); } catch { res.writeHead(404).end('Not found'); return; }
+  const headers = { 'Cache-Control': mount.cache, ETag: f.tag, Vary: 'Accept-Encoding' };
+  if (req.headers['if-none-match'] === f.tag) { res.writeHead(304, headers).end(); return; } // 브라우저에 있는 것이 그대로
+  const packed = f.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+  const body = packed ? f.gz : f.data;
+  res.writeHead(200, { ...headers, 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Content-Length': body.length, ...(packed ? { 'Content-Encoding': 'gzip' } : {}) });
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
+
 export function createHttpServer() {
-  return http.createServer((req, res) => {
-    let url;
-    try { url = decodeURIComponent(new URL(req.url, 'http://x').pathname); }
-    catch { res.writeHead(400).end(); return; }
-
-    if (DEV_TOOLS && (url === '/studio' || url.startsWith('/editor'))) { res.writeHead(302, { Location: '/studio/' }).end(); return; } // 예전 에디터 주소도 스튜디오로
-    if (handleDevApi(req, res, url)) return; // 개발 서버: 에디터 저장 API
-
-    // 상태 확인 (배포 전에 접속 중인 유저가 있는지 보는 용도)
-    if (url === '/status') {
-      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({ env: APP_ENV, version: VERSION, editor: DEV_TOOLS, uptime: Math.round((Date.now() - STARTED_AT) / 1000), ...hubStats(), perf: perfLast }));
-      return;
-    }
-
-    // 서버 성능 (최근 2분, 1초 단위) — 계측용
-    if (url === '/perf') {
-      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({ last: perfLast, history: perfHistory }));
-      return;
-    }
-
-    // 공개 친선전 방 목록 (로비)
-    if (url === '/rooms') {
-      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({ rooms: [...rooms].filter(r => r.custom).map(r => r.summary()) }));
-      return;
-    }
-
-    const mount = MOUNTS.find(m => url.startsWith(m.prefix));
-    let rel = url === '/' ? '/index.html' : url.slice(mount.prefix.length - 1);
-    if (rel.endsWith('/')) rel += 'index.html';
-    const file = path.join(mount.dir, rel);
-    if (file !== mount.dir && !file.startsWith(mount.dir + path.sep)) { res.writeHead(403).end(); return; } // 폴더 밖 접근 차단
-    fs.readFile(file, (err, data) => {
-      if (err) { res.writeHead(404).end('Not found'); return; }
-      res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Content-Length': data.length, 'Cache-Control': mount.cache });
-      res.end(data);
-    });
+  const server = http.createServer((req, res) => {
+    handle(req, res).catch(e => { console.error('[HTTP 오류]', e); if (!res.headersSent) res.writeHead(500); res.end(); });
   });
+  server.headersTimeout = 10000; server.requestTimeout = 30000; // 요청을 아주 느리게 보내며 자리를 차지하는 것 차단
+  server.maxConnections = 1000;
+  return server;
 }

@@ -10,6 +10,8 @@ export const SHARED_DIR = path.join(ROOT, 'shared');
 export const CONTENT_DIR = path.join(ROOT, 'content'); // 맵·무기·스킬 데이터 (스튜디오가 쓴다)
 export const STUDIO_DIR = path.join(ROOT, 'studio');   // FRONTIER Studio (개발 서버에서만 제공)
 export const THREE_DIR = path.join(ROOT, 'node_modules', 'three');
+export const QUARKS_DIR = path.join(ROOT, 'node_modules', 'three.quarks');
+export const QUARKS_CORE_DIR = path.join(ROOT, 'node_modules', 'quarks.core');
 export const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data'); // 계정·전적 저장 (git 에 올리지 않는다)
 
 export const PORT = Number(process.env.PORT) || 3000;
@@ -25,6 +27,18 @@ export const RESULTS_MS = process.env.RESULTS_SECONDS ? Number(process.env.RESUL
 export const VICTORY_MS = process.env.VICTORY_SECONDS ? Number(process.env.VICTORY_SECONDS) * 1000 : 3500;  // 승리 연출
 export const botFillFor = cfg => (process.env.BOT_FILL !== undefined ? Number(process.env.BOT_FILL) : cfg.fill);
 export const respawnFor = cfg => (process.env.RESPAWN_SECONDS ? Number(process.env.RESPAWN_SECONDS) : cfg.respawn);
+// ───── 접속 보호 (docs/SERVER.md). 숫자는 0 = 끔 ─────
+const count = (name, fallback) => (/^\d+$/.test(process.env[name] || '') ? Number(process.env[name]) : fallback);
+export const MAX_CONNECTIONS = count('MAX_CONNECTIONS', 200);   // 서버 전체 동시 접속
+export const MAX_CONN_PER_IP = count('MAX_CONN_PER_IP', 16);    // 같은 공유기(기숙사·학교·PC방)의 사람들은 IP 하나를 함께 쓰므로 너무 낮추지 않는다
+export const MAX_NEW_ACCOUNTS = count('MAX_NEW_ACCOUNTS', 60);  // IP 하나가 1시간에 만들 수 있는 새 계정
+export const HELLO_TIMEOUT_MS = count('HELLO_TIMEOUT_MS', 15000) || 15000; // 접속하고 이 시간 안에 hello 가 없으면 끊는다
+export const IP_LIMIT_LOCAL = process.env.IP_LIMIT_LOCAL === '1'; // 이 컴퓨터에서 온 접속도 IP 제한에 센다 (테스트용)
+export const TRUST_PROXY = process.env.TRUST_PROXY === '1';     // 같은 컴퓨터의 프록시 뒤에 있을 때만 켠다
+export const ALLOWED_ORIGINS = String(process.env.ALLOWED_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean); // 같은 주소 말고도 접속을 허용할 사이트
+export const DEV_REMOTE = process.env.DEV_REMOTE === '1';       // 개발 서버: 다른 컴퓨터에서의 스튜디오 저장 허용
+export const WS_COMPRESS = process.env.WS_COMPRESS === '1';   // WebSocket 압축: 전송량은 크게 줄고 CPU·메모리를 더 쓴다 (docs/SERVER.md)
+export const BIND_HOST = process.env.BIND_HOST || '0.0.0.0';    // 프록시 뒤에서는 127.0.0.1
 export const PERSIST = process.env.PERSIST !== 'off';
 // 입력 큐 (기본 켜짐): 받은 입력을 바로 몰아서 처리하지 않고 한 tick 에 1~2개씩 처리한다. 끄면 예전 방식 (시험 비교용)
 export const INPUT_QUEUE = process.env.INPUT_QUEUE !== 'off';
