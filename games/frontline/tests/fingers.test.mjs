@@ -28,7 +28,11 @@ for (const w of WEAPONS.filter(w => !['melee','kunai'].includes(w.kind))) {
     if (previous) maxStep = Math.max(maxStep, ...now.map((q,k) => q.angleTo(previous[k])));
     previous = now;
     if (['ar','mp5','awm'].includes(w.id) && f > .46 && f < .61) {
-      assert(flex(index) > 1.05 && flex(ring) > 1.15, `${w.id}: magazine transport must retain a wrapped grip`);
+      // A magazine is wider than a clenched fist: wrap the PIP joints around
+      // its front edge instead of forcing the knuckles deep into the mesh.
+      assert(flex(index) > .55 && flex(ring) > .64
+        && flex(a.bones.get('LeftIndex2')) > 1.20 && flex(a.bones.get('LeftRing2')) > 1.25,
+      `${w.id}: magazine transport must retain a wrapped grip`);
       assert(Math.abs(flex(index)-flex(ring)) > .06, `${w.id}: fingers should not move as one rigid claw`);
     }
     if (w.id === 'm870' && g.reloadRig.leftContact.position.x > .97 && f > .32 && f < .49) {

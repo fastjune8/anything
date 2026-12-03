@@ -291,7 +291,7 @@ export class TPAnimator {
     const active = f !== null && hasClip(g, name);
     const handWeight = !active ? 0 : s.shell && s.endF === null && this.shellFirst ? smooth(0, 0.3, f) : 1;
     if (!poseClip(g, active ? name : 'reload', active ? f : 0, false, this.frameDt, handWeight) && !poseClip(g, 'reload_shell', 0, false, this.frameDt, 0)) return;
-    if (g.mag) g.mag.visible = true;
+    if (g.mag && !g.reloadRig?.magazineVisibility) g.mag.visible = true;
     const fwd = _v2.set(0, 0, -1).applyQuaternion(this.root.getWorldQuaternion(_q)).clone();
     this.root.updateMatrixWorld(true);
     const rest = grip.matrixWorld.clone(); // 장전 동작을 빼고 총을 드는 자리

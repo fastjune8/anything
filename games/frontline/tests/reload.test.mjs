@@ -20,6 +20,9 @@ for (const [id, source] of Object.entries(report)) {
   for (const [name, original] of Object.entries(source.clips)) {
     const clip = doc.animations.find(a => a.name === name);
     for (const c of original.preservedChannels) {
+      // The v5 magazine exchange is intentionally reauthored and covered by
+      // magazine.test.mjs; gun/bolt/cover/shell/spin choreography stays intact.
+      if (doc.extras?.magazineReloadVersion === 2 && c.node === 'part_mag') continue;
       const ch = clip.channels.find(ch => doc.nodes[ch.target.node].name === c.node && ch.target.path === c.path);
       assert(ch, `${id}: keep ${c.node}.${c.path}`);
       const sampler = clip.samplers[ch.sampler];
@@ -30,7 +33,7 @@ for (const [id, source] of Object.entries(report)) {
     assert(Math.abs(Math.max(...times.map(b => b.readFloatLE(b.length - 4))) - original.duration) < 1e-6);
   }
 }
-console.log('✓ All original spin, bolt, magazine, cover and shell channels/durations preserved');
+console.log('✓ Original spin, bolt, cover, shell and non-rebuilt magazine channels/durations preserved');
 const pos = b => b.getWorldPosition(new THREE.Vector3());
 for (const hz of [30, 60, 120]) {
   let worstBend = 0, worstTwist = 0, worstContact = 0;

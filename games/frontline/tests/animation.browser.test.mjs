@@ -38,7 +38,12 @@ try {
         const thumbDelta = thumb.userData.rest.clone().invert().multiply(thumb.quaternion);
         const pinch = hand.getObjectByName(side+'Index3').localToWorld(new T.Vector3(0,.015,0))
           .add(hand.getObjectByName(side+'Thumb3').localToWorld(new T.Vector3(0,.017,0))).multiplyScalar(.5);
-        list.push({ side, pinch, thumbOpposition: Math.abs(new T.Euler().setFromQuaternion(thumbDelta,'XYZ').y), p: pos(lower), q: hand.quaternion.clone(), hinge: 2 * Math.acos(Math.min(1, Math.abs(offAxis.w))), bend: 2 * Math.acos(Math.min(1, Math.abs(swing.w))), twist: Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) });
+        const pip = ['Index','Middle','Ring','Little'].map(finger => {
+          const bone = hand.getObjectByName(side+finger+'2');
+          return -new T.Euler().setFromQuaternion(bone.userData.rest.clone().invert().multiply(bone.quaternion),'XYZ').x;
+        });
+        list.push({ side, pinch, grip: pos(hand.getObjectByName(`Viewmodel${side}Grip`)), palm: hand.getWorldQuaternion(new T.Quaternion()), pip,
+          thumbOpposition: Math.abs(new T.Euler().setFromQuaternion(thumbDelta,'XYZ').y), p: pos(lower), q: hand.quaternion.clone(), hinge: 2 * Math.acos(Math.min(1, Math.abs(offAxis.w))), bend: 2 * Math.acos(Math.min(1, Math.abs(swing.w))), twist: Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) });
       });
       return list;
     };
@@ -81,7 +86,8 @@ try {
       Object.assign(wp, { cur: wi, adsT: 0, drawT: 0, sprintT: 0, vmKick: 0, reload: null, swayX: 0, swayY: 0 });
       me.yaw = me.pitch = 0; me.onGround = true; me.vel.set(0, 0, 0);
       for (let frame = 0; frame < 90; frame++) view.updateViewmodel(dt);
-      const r = { id: w.id, arms: sample().length, elbow: 0, wrist: 0, cancel: 0, bend: 0, twist: 0, hinge: 0, skin: 1, thumb: 0, shell: 0, shellSamples: 0, finite: true };
+      const r = { id: w.id, arms: sample().length, elbow: 0, wrist: 0, cancel: 0, bend: 0, twist: 0, hinge: 0, skin: 1, thumb: 0, shell: 0, shellSamples: 0,
+        magazine: 0, magazineAngle: 0, magazineSamples: 0, magazinePip: Infinity, finite: true };
       if (!['melee', 'kunai'].includes(w.kind)) {
         let prev = sample();
         const phases = w.id === 'm870' ? [w.reload, w.reload, w.reload, .55] : [w.reload];
@@ -91,6 +97,21 @@ try {
             wp.reload = phase === 3 ? null : { t: frame / frames * w.reload, total: w.reload, shell: w.id === 'm870', first: phase === 0 };
             view.updateViewmodel(dt);
             const now = sample();
+            const f=frame/frames;
+            if (['ar','mp5','awm','m249'].includes(w.id) && ((f>.27 && f<.325) || (f>.47 && f<.61))) {
+              let mag, contact;
+              vmScene.traverseVisible(o=>{ if(o.name==='part_mag') mag=o; if(o.name==='anim_mag_contact') contact=o; });
+              const hand=now.find(b=>b.side==='Left');
+              if (hand && mag && contact?.position.x>.98) {
+                r.magazineSamples++;
+                r.magazine=Math.max(r.magazine,hand.grip.distanceTo(mag.localToWorld(new T.Vector3(...contact.userData.anchor))));
+                if (w.id!=='m249') {
+                  const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,1,0),new T.Vector3(0,0,-1),new T.Vector3(-1,0,0)));
+                  r.magazineAngle=Math.max(r.magazineAngle,hand.palm.angleTo(mag.getWorldQuaternion(new T.Quaternion()).multiply(q)));
+                  r.magazinePip=Math.min(r.magazinePip,...hand.pip);
+                }
+              }
+            }
             if (frame % 6 === 0 || frame === frames) { const check = skinVolume(); if (check.min < r.skin) { r.skin = check.min; r.skinDetail = { ...check.detail, frame, phase }; } }
             now.forEach((b, i) => {
               r.finite &&= b.p.toArray().every(Number.isFinite);
@@ -139,6 +160,11 @@ try {
     if (!['knife', 'kunai'].includes(r.id)) assert(r.thumb > .30, `${r.id}: independent thumb opposition was not applied`);
     assert(r.shell < .004, `${r.id}: FP shell detached from finger pads ${r.shell}`);
     if (r.id === 'm870') assert(r.shellSamples > 3, 'FP shell contact activates during insertion');
+    if (['ar','mp5','awm','m249'].includes(r.id)) {
+      assert(r.magazineSamples>8,`${r.id}: FP magazine contact must activate`);
+      assert(r.magazine<.02 && r.magazineAngle<.34,`${r.id}: FP magazine hand alignment (${r.magazine}m, ${r.magazineAngle}rad)`);
+      assert(r.magazinePip>1.18,`${r.id}: FP fingers open while transporting magazine`);
+    }
     assert(r.skin > .60, `${r.id}: collapsed FP arm skin ${r.skin}`);
     assert(r.hinge < .005, `${r.id}: elbow hinge plane ${r.hinge}`);
     assert(r.bend < .57 && r.twist < 1.76, `${r.id}: wrist anatomical limits (${r.bend}, ${r.twist})`);

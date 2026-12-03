@@ -11,6 +11,9 @@ export function attachClips(gun, root, clips, armL) {
     leftPole: root.getObjectByName('anim_pole_l'), rightPole: root.getObjectByName('anim_pole_r'),
     grip: root.getObjectByName('anim_grip'),
     leftContact: root.getObjectByName('anim_contact_l'),
+    magazineContact: root.getObjectByName('anim_mag_contact'),
+    magazineVisibility: root.getObjectByName('anim_mag_visibility'),
+    discardedMagazine: root.getObjectByName('discarded_part_mag'),
     fingers: Object.fromEntries(['Left', 'Right'].map(side => [side,
       Object.fromEntries(['Thumb', 'Index', 'Middle', 'Ring', 'Little'].flatMap(f => [1, 2, 3].map(k =>
         [f + k, root.getObjectByName(`anim_finger_${side === 'Left' ? 'l' : 'r'}_${f}${k}`)]))),
@@ -21,6 +24,7 @@ export function attachClips(gun, root, clips, armL) {
   root.traverse(o => { if (!gun.handTarget && /^anim_hand_l/i.test(o.name)) gun.handTarget = o; });
   gun.handRest = gun.handTarget ? gun.handTarget.position.clone() : null;
   gun.handRestQ = gun.handTarget ? gun.handTarget.quaternion.clone() : null;
+  if (gun.reloadRig?.discardedMagazine) gun.reloadRig.discardedMagazine.visible = false;
   gun.whole = restOf(root, /^anim_gun/i);  // 총 전체(팔 포함)의 움직임
   gun.spin = restOf(root, /^anim_spin/i);  // 총 모양만 돌리기 (팔은 그대로)
   gun.cover = restOf(root, /^part_cover/i); // 급탄 덮개 (그 위의 조준경이 따라간다)
@@ -167,6 +171,15 @@ export function poseClip(gun, name, f, whole = true, dt = 0, handWeight = 1) {
   if (gun.armL) steadyArm(gun, whole && w);
   if (gun.cover && gun.opticGroup) followCover(gun);
   if (gun.spin) spinGun(gun);
+  const visibility = gun.reloadRig?.magazineVisibility, discarded = gun.reloadRig?.discardedMagazine;
+  if (visibility && gun.mag) {
+    gun.mag.visible = visibility.position.x > .5;
+    if (discarded) {
+      discarded.visible = visibility.position.y > .5;
+      // Visibility must not overwrite the equipped extended/short magazine scale.
+      discarded.scale.copy(gun.mag.scale);
+    }
+  }
   return true;
 }
 
