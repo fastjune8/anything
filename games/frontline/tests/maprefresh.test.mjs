@@ -89,8 +89,9 @@ for (const base of makeThemedMaps()) {
   assert(Number.isFinite(bypass),`${base.id}: A/B bypass outside the entire central room`);
   // Walk each stair/ramp at human size, without jump or movement skills.
   const slopes = [];
-  for (const o of map.objects.filter(o => ['stairs','ramp'].includes(o.type) && !o.replacedBy)) {
-    const dirs = { n:[0,1],s:[0,-1],e:[1,0],w:[-1,0] }, [dx,dz] = dirs[o.dir];
+  for (const o of map.objects.filter(o => ['stairs','ramp'].includes(o.type) && (!o.replacedBy || /_(stairs|ramp)$/.test(o.replacedBy)))) {
+    const dirs = { n:[0,1],s:[0,-1],e:[1,0],w:[-1,0] };let [dx,dz]=dirs[o.dir];
+    for(let a=0;a<(o.rot||0);a+=90)[dx,dz]=[-dz,dx];
     for (const q of o.sym ? [1,-1] : [1]) {
       const sx=q*(o.x-dx*(o.len/2+1)), sz=q*(o.z-dz*(o.len/2+1));
       const state = newMove(sx,0,sz,Math.atan2(-dx*q,-dz*q));
@@ -102,6 +103,7 @@ for (const base of makeThemedMaps()) {
       slopes.push({type:o.type,width:o.w,length:o.len,top:state.y});
     }
   }
+  assert.equal(slopes.length,2,'Both authored ascent routes are walked');
   for (const zone of map.zones) {
     assert(insideZone({ x:zone.x, y:0,z:zone.z },zone));
     assert(!insideZone({x:zone.x,y:2.4,z:zone.z},zone));

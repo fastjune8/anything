@@ -37,7 +37,7 @@ console.log('✓ All four courtyard building models: no exposed coplanar box-fac
 // Back-wall/slab visual union equals the original physical union, including its top edge.
 const base=ARCHITECTURE.arcade.filter(p=>p.solid&&p.kind==='box'),visual=modelParts('arcade').filter(p=>p.solid&&p.kind==='box');
 let n=0;
-for(let x=-5.9;x<6;x+=.7)for(let z=3.55;z<4.06;z+=.05)for(let y=5.05;y<5.61;y+=.025) {
+for(let x=-5.9;x<6;x+=.7)for(let z=3.55;z<4.06;z+=.05)for(let y=3.55;y<4.11;y+=.025) {
   const v={x,y,z};assert.equal(visual.some(p=>contains(p,v)),base.some(p=>contains(p,v)),`Arcade visible/collision union mismatch: ${JSON.stringify(v)}`);n++;
 }
-console.log(`✓ Arcade wall/roof contact: ${n} samples preserve the original occupied volume without duplicate wall faces`);
+console.log(`✓ Arcade wall/roof contact: ${n} samples match the revised occupied volume without duplicate wall faces`);

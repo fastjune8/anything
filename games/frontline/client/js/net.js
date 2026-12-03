@@ -14,7 +14,7 @@ import { clearMuzzleFx } from './muzzlefx.js';
 import { killFeed, feedNote, hurt, showHit, damageNumber, rosterSet, applyKD, showEnd, showDeath, setHudOn, banner, setZones } from './hud.js';
 import { remotes, addRemote, removeRemote, clearRemotes, remoteFired, remoteMuzzle, remoteReload, onSnapshot, remoteSpawn, remoteDied, remoteHook } from './remotes.js';
 import { onSound, clearSounds } from './minimap.js';
-import { loadMap } from './scene.js';
+import { loadMap, world } from './scene.js';
 import { sfx, audioAt, swingSound, reloadSoundAll } from './sfx.js';
 import { clock } from './clock.js';
 import { diag } from './netdiag.js';
@@ -133,6 +133,7 @@ function onMessage(m) {
   }
 }
 function startMatchState(m) {
+  world.setConsoleStates(m.brokenConsoles||[]);
   game.matchState = 'playing'; game.goal = m.goal; game.teamScores = m.sc || [0, 0];
   game.endsAt = performance.now() + (m.left || 0); game.overtime = !!m.ot; game.respawn = m.respawn || game.respawn;
   game.end = null; game.death = null; game.rematch = null;
@@ -143,6 +144,10 @@ const setText = (id, v) => { $(id).textContent = v; setDisplay($(id), !!v); };
 
 function onEvent(e) {
   switch (e.e) {
+    case 'console': {
+      if(world.breakConsole(e.id,false,e.p)){_v.fromArray(e.p);const a=audioAt(_v);sfx.powerFault(a.dist,a.pan);}
+      break;
+    }
     case 'spawn':
       if (e.id === me.id) {
         placeMe(e.p, e.y); me.hp = HEALTH.max; game.death = null;

@@ -1,3 +1,4 @@
+import { consoleDefs, consoleAtHit } from '../../shared/maps/consoles.js';
 // 경기 방 하나. 60Hz 고정 시뮬레이션 (서버 권한):
 //   사람: 브라우저가 1/60초 입력(cmd)을 보내면 도착하는 대로 shared/sim/player.js 로 계산 (실제 흐른 시간만큼만 받는다 — 속도 핵 방지)
 //   봇: 매 tick server/bots/brain.js 가 같은 형식의 cmd 를 만든다 → 사람과 똑같은 이동·무기·스킬 규칙
@@ -55,7 +56,7 @@ export class Room {
     this.timer = setInterval(() => this.pump(), 4);
   }
 
-  setMap(id) { this.mapId = id; this.map = getMap(id); this.nav = navFor(id); }
+  setMap(id) { this.mapId = id; this.map = getMap(id); this.nav = navFor(id); this.consoleDefs=consoleDefs(this.map.layout);this.brokenConsoles=new Set(); }
 
   // ───── 시간: 4ms 마다 깨어나 밀린 tick 을 돌린다 (setInterval 의 들쭉날쭉함과 상관없이 1초에 60번) ─────
   pump() {
@@ -151,6 +152,7 @@ export class Room {
       left: Math.max(0, this.endsAt - this.time) * 1000, ot: this.overtime ? 1 : 0, goal: this.goal, sc: this.scores, respawn: this.respawnS,
       room: this.custom ? { code: this.custom.code, name: this.custom.name, locked: !!this.custom.pass, host: this.custom.host } : null,
       players: [...this.players.values()].map(Q => this.info(Q)), lo: loadoutWire(P.lo), ...this.rules.snapshot(),
+      brokenConsoles:[...this.brokenConsoles],
       lan: APP_ENV !== 'prod' ? lanAddresses() : [], port: PORT,
     });
   }
@@ -373,6 +375,11 @@ export class Room {
     } else {
       for (const d of shot.dirs) {
         const r = castRay(shot.o, d, shot.range, cs, targets, shot.pierce);
+        const consoleId=consoleAtHit(this.consoleDefs,r.end,r.n);
+        if(consoleId>=0&&!this.brokenConsoles.has(consoleId)) {
+          this.brokenConsoles.add(consoleId);
+          this.emit({e:'console',id:consoleId,p:[r2(r.end.x),r2(r.end.y),r2(r.end.z)]});
+        }
         ends.push([r2(r.end.x), r2(r.end.y), r2(r.end.z), r.n]);
         this.cutWires(P, shot.o, r.end);
         r.hits.forEach((h, k) => {
@@ -570,11 +577,12 @@ export class Room {
     this.overtime = false; this.overtimeAt = 0;
     this.scores = [0, 0]; this.grenades = [];
     if (!first && this.rotates) { this.setMap(pickMap(this.pool, this.mapId)); this.rules = createRules(this); } // 재매치: 다른 맵으로 (거점은 맵에서 오므로 규칙 객체도 새로)
+    this.brokenConsoles.clear();
     this.rules.reset();
     this.spawnUse.clear();
     for (const P of this.players.values()) { P.kills = P.deaths = P.assists = P.caps = 0; P.m = { weapons: {} }; P.rematch = null; P.joinedAt = this.time; P.inq = []; }
     if (!first) {
-      this.broadcast({ t: 'start', n: this.tickN, map: this.mapId, left: this.matchMs, goal: this.goal, sc: this.scores, players: [...this.players.values()].map(Q => this.info(Q)), ...this.rules.snapshot() });
+      this.broadcast({ t: 'start', brokenConsoles:[], n: this.tickN, map: this.mapId, left: this.matchMs, goal: this.goal, sc: this.scores, players: [...this.players.values()].map(Q => this.info(Q)), ...this.rules.snapshot() });
       for (const P of this.players.values()) this.spawn(P);
     }
   }

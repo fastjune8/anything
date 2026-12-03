@@ -58,14 +58,14 @@ try {
           camera.position.set(x,2.1,z-6);camera.lookAt(x,1.2,z);
         }
         world.beginShadowCull(camera);renderer.render(scene,camera);
-        return {id,view,scale:s,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,assets:world.mapStats.assetInstances,lights:world.ambienceStats.lights};
+        return {id,view,scale:s,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,expectedAssets:map.layout.assets.length,assets:world.mapStats.assetInstances,lights:world.ambienceStats.lights};
       };
       return metrics;
     });
     check(characters.every(c=>c.scale.every(s=>s===1)),`${version}: both character reference scales remain 1`);
     for(const id of ['courtyard','aster','shiftcore'])for(const view of ['overview','lane','characters']) {
       const sample=await page.evaluate(({id,view})=>window.drawCompact(id,view),{id,view});
-      check(sample.assets==={courtyard:12,aster:11,shiftcore:9}[id],`${version} ${id} ${view}: all architecture loaded`);
+      check(sample.assets===sample.expectedAssets,`${version} ${id} ${view}: all architecture loaded`);
       check(sample.calls<420,`${version} ${id} ${view}: ${sample.calls} draw calls`);
       await page.screenshot({path:path.join(out,`${id}-${version}-${view}.png`)});
       samples.push({version,...sample,characters});

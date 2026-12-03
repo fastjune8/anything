@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import * as THREE from 'three';
 import { modelParts, geometry } from '../tools/maps/themed/build_assets.mjs';
-import { MAP_SCALE as S } from '../shared/maps/architecture.js';
+import { ARCHITECTURE, MAP_SCALE as S } from '../shared/maps/architecture.js';
 const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
 for(const [id,x,z,end] of [['harbor_shed',0,-9,9],['arcade',-2.85,-3,3.3],['arcade',2.85,-3,3.3],['theatre',0,-7,-2.3]]) {
   const meshes=modelParts(id).map(p=>new THREE.Mesh(geometry(p,id),material));
@@ -26,9 +26,11 @@ for(const s of sources) {
   for(const [file,sha] of Object.entries(s.outputs))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(new URL(file,dir))).digest('hex'),sha,`${file} source hash`);
 }
 console.log('✓ Three attributed CC0 PBR sources, all baked tile hashes match');
+const wood=JSON.parse(fs.readFileSync(new URL('wood-source.json',dir)));
+for(const [file,sha] of Object.entries(wood.outputs))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(new URL(file,dir))).digest('hex'),sha,`${file} original timber tile hash`);
 // GLBs must really reference the new normal/roughness/color maps, have complete
 // finite UVs, and remain self-contained for offline play (no external URI).
-for(const id of ['town_house','town_block','theatre','arcade','harbor_shed','lighthouse','dock_crane','turbine','reactor','planter','cargo_stack','transformer','machine_gate']) {
+for(const id of Object.keys(ARCHITECTURE)) {
   const b=fs.readFileSync(new URL(`../content/assets/theme_${id}.glb`,import.meta.url));
   const n=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+n)),bin=b.subarray(28+n);
   assert(j.images.length>=3 && j.images.every(i=>i.bufferView!==undefined&&!i.uri));
@@ -40,5 +42,5 @@ for(const id of ['town_house','town_block','theatre','arcade','harbor_shed','lig
     for(let i=0;i<v.byteLength;i+=4)assert(Number.isFinite(bin.readFloatLE(v.byteOffset+i)),`${id} finite UV`);
   }
 }
-console.log('✓ All 13 detailed models carry complete UVs and embedded PBR maps without external requests');
+console.log(`✓ All ${Object.keys(ARCHITECTURE).length} models carry complete UVs and embedded PBR maps without external requests; original timber hashes match`);
 material.dispose();

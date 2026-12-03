@@ -88,7 +88,7 @@ for (const [id, def] of Object.entries(mapDefs)) {
   check(assets.every(a => index.includes(a.id)), `${id}: asset 물체의 id 가 모두 등록돼 있다`, assets.map(a => a.id).join(','));
   const rep = def.objects.filter(o => o.replacedBy);
   // replacedBy 가 붙은 물체의 박스는 모두 그 모델의 선택 상자(asset 의 w·d) 안에 있다 → 모델이 그 자리를 덮는다
-  const inside = (o, a) => expandObject(o).boxes.every(b => Math.abs(b.x - a.x) + b.w / 2 <= (a.w || 2) / 2 + 1e-6 && Math.abs(b.z - a.z) + b.d / 2 <= (a.d || 2) / 2 + 1e-6);
+  const inside = (o, a) => expandObject(o).boxes.every(b => Math.abs(b.x - a.x) + b.w / 2 <= ((a.rot||0)%180 ? (a.d||2):(a.w||2)) / 2 + 1e-6 && Math.abs(b.z - a.z) + b.d / 2 <= ((a.rot||0)%180 ? (a.w||2):(a.d||2)) / 2 + 1e-6);
   check(rep.every(o => assets.some(a => a.id === o.replacedBy && inside(o, a))), `${id}: replacedBy 물체마다 그 모델의 선택 상자 안에 있다 (${rep.length}개)`,
     rep.filter(o => !assets.some(a => a.id === o.replacedBy && inside(o, a))).map(o => o.type + '@' + o.x + ',' + o.z).join(' '));
   // 모델의 실제 크기도 선택 상자 안 (원점 = 바닥, 회전 없음 기준)

@@ -1,3 +1,4 @@
+import { createPowerEffects } from './power-effects.js';
 import * as THREE from 'three';
 import { FOOTPRINTS, CORE_CEILING, CORE_LIGHTS } from '../../../shared/maps/architecture.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -8,9 +9,10 @@ export function createAmbience(scene) {
   const root = new THREE.Group(); root.name = 'Map ambience'; scene.add(root);
   const resources = new Set();
   const own = value => { resources.add(value); return value; };
+  let power=null;
   const stats = { signs: 0, particles: 0, meshes: 0, lights: 0 };
   function clear() {
-    root.clear();
+    power=null;root.clear();
     for (const r of resources) r.dispose();
     resources.clear();
     stats.signs = stats.particles = stats.meshes = stats.lights = 0;
@@ -76,6 +78,8 @@ export function createAmbience(scene) {
         root.add(light); stats.lights++;
       }
     }
+    power=createPowerEffects({root,own,add,layout});
+    if(theme==='shiftcore')stats.lights++;
     // Sparse motes float above rooftops (base y>=7.5m, vertical sway +/-0.35m).
     const count = theme === 'shiftcore' ? 40 : 64, points = [], phase = [];
     for (let i = 0; i < count; i++) {
@@ -107,5 +111,5 @@ export function createAmbience(scene) {
       for(const q of [-1,1]) add(new THREE.BoxGeometry(80,1.5,5).translate(q*70,-.8,q*80),jetty);
     }
   }
-  return { setMap, stats, dispose() { clear(); scene.remove(root); } };
+  return { setMap, stats, get powerStats(){return power?.stats||{consoles:0,broken:0,glows:0};}, breakConsole:(...args)=>power?.breakConsole(...args),setConsoleStates:ids=>power?.setConsoleStates(ids), dispose() { clear(); scene.remove(root); } };
 }

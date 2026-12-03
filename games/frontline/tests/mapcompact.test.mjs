@@ -46,9 +46,7 @@ for(const id of ['courtyard','aster','shiftcore']) {
     const a=map.layout.assets.find(a=>a.id==='theme_theatre'),l=lamps.find(l=>l.w>8);
     assert(Math.abs(l.z-(a.z-4.1*s))<1e-6);
   }
-  if(id==='aster')for(const a of map.layout.assets.filter(a=>a.id==='theme_lighthouse')) {
-    assert(lamps.some(l=>Math.abs(l.x-a.x)<1e-6&&Math.abs(Math.abs(l.z-a.z)-.01-1.49*s)<1e-6));
-  }
+  if(id==='aster')assert(!lamps.some(l=>l.y===8.4),'Lighthouse surface boards replaced by internal Fresnel lenses');
   if(id==='shiftcore') {
     assert(lamps.filter(l=>l.y>9).every(l=>Math.abs(l.y-(CORE_CEILING-.365))<1e-6));
     assert.equal(CORE_CEILING,10.5);

@@ -24,7 +24,7 @@ export function detailParts(id, base) {
     }
   }
   // Gabled roofs get broad eaves, ridge caps, verge boards and attached drain pipes.
-  for(const p of base.filter(p=>p.kind==='ramp' && p.dir==='e')) {
+  for(const p of base.filter(p=>p.kind==='ramp' && p.dir==='e' && p.role!=='walk-ramp')) {
     const cx=p.x+p.w/2, left=cx-p.w, right=cx+p.w;
     beam([cx,p.y+p.h+.035,p.z-p.d/2],[cx,p.y+p.h+.035,p.z+p.d/2],.095,'#8b9a8e','roof');
     for(const q of [-1,1]) {
@@ -79,13 +79,14 @@ export function detailParts(id, base) {
     for(const x of [-6,0,6]) {
       // Keystone occupies the top of the ring, clear of the doorway.
       box(x,5.06,-6.015,.42,.45,.18,'#eee0b9');
-      box(x,0,-2.085,.065,2.8,.06,'#bfa779');
-      box(x,2.8,-2.085,1.98,.1,.06,'#a48c5b');
-      for(const q of [-1,1]) {
-        box(x+q*.94,0,-2.085,.12,2.8,.06,'#a48c5b');
-        for(const y of [.35,1.45])box(x+q*.46,y,-2.085,.65,.88,.06,'#465b56','roof');
-        box(x+q*.15,1.3,-2.16,.05,.4,.09,'#d7b96e','metal');
-      }
+    }
+    // One wide double-leaf entrance, entirely between the middle portico piers.
+    for(const x of [-2.3,2.3])box(x,0,-2.10,.2,3.48,.18,'#d5c6a5');
+    box(0,3.3,-2.10,4.4,.18,.18,'#d5c6a5');
+    box(0,0,-2.11,.06,3.3,.06,'#bfa779','metal');
+    for(const q of [-1,1]) {
+      for(const y of [.25,1.4,2.5])box(q*1.1,y,-2.11,1.8,.65,.08,'#435953','roof');
+      box(q*.22,1.15,-2.2,.07,.65,.14,'#d7b96e','metal');
     }
     for(const q of [-1,1]) {
       box(0,7.72,3+q*5.07,14.16,.08,.22,'#d3c5a5');
@@ -97,25 +98,24 @@ export function detailParts(id, base) {
     for(const x of [-3,-2,-1,0,1,2,3])box(x,8.2,1.96,.16,2.45-Math.abs(x)*.18,.16,'#dcc9a1');
   }
   if(id==='arcade') {
-    for(const x of [-5.7,0,5.7]) {
+    for(const x of [-5.7,-1.9,1.9,5.7]) {
       box(x,0,-1.15,.68,.2,.76);
-      box(x,4.83,-1.15,.72,.32,.82,'#d9c8a6');
+      box(x,3.4,-1.15,.72,.25,.82,'#d9c8a6');
     }
-    for(let x=-5.5;x<6;x+=.65)box(x,5.19,-1.66,.22,.2,.14,'#b2a080');
+    for(let x=-5.5;x<6;x+=.65)box(x,3.69,-1.66,.22,.2,.14,'#b2a080');
   }
   if(id==='harbor_shed') {
     // Tall portal frame with clear 4.3m-wide / 3.5m-high central opening.
     for(const q of [-1,1]) {
       for(const x of [-2.35,2.35])box(x,0,q*8.04,.22,5.18,.19,'#667a76','metal');
       box(0,4.0,q*8.05,4.5,.16,.18,'#8f9c8d','metal');
-      box(0,4.35,q*8.06,3.3,.42,.08,'#344c4a','glass');
+      box(0,4.35,q*8.06,3.3,.42,.08,'#344c4a','roof');
       for(const x of [-1.1,0,1.1])box(x,4.35,q*8.12,.045,.42,.045,'#d0c5a5','metal');
       beam([-6.6,5.2,q*8.06],[6.6,5.2,q*8.06],.075);
       beam([-6,5.25,q*8.05],[0,5.25,q*8.05],.08);
       for(const x of [-4,-2,0,2,4])beam([x,5.24,q*8.06],[x,8.2-Math.abs(x)*3/7,q*8.06],.06);
-      for(const x of [-5.3,-3.5,3.5,5.3]) {
-        box(x,1,q*8.035,1.3,1.45,.09,'#516963','metal');
-        for(const y of [1.05,2.35])box(x,y,q*8.1,1.35,.08,.12,'#9aab9c','metal');
+      for(const x of [-5.3,-3.5,3.5,5.3])for(const side of [-1,1]) {
+        parts.push(...windowParts({x,y:1,z:q*(side===1?8.01:7.39),w:1.3,h:1.45,d:.06,face:(q*side>0?'p':'n')+'z'}));
       }
       for(let z=-7.5;z<=7.5;z+=.5)box(q*7.02,.38,z,.07,4.7,.065,'#adbaad','metal',0);
       for(const z of [-7,-3.5,0,3.5,7]) {
@@ -204,10 +204,6 @@ export function detailParts(id, base) {
   if(id==='planter')for(const q of [-1,1]) {
     box(0,.97,q*.72,6,.1,.16,'#d6c8a8');
     for(let x=-2.8;x<3;x+=.7)box(x,.05,q*.725,.025,.87,.02,'#9c927a','stone',0);
-  }
-  if(id==='cargo_stack')for(const q of [-1,1]) {
-    for(let x=-2.8;x<3;x+=.45)box(x,.05,q*.724,.025,1,.025,'#81775d','stone',0);
-    for(const x of [-2.7,0,2.7])for(const y of [.12,.94])bolt(x,y,q*.77,'z');
   }
   return parts;
 }
