@@ -90,7 +90,10 @@ export function geometry(p,id='') {
 }
 export function modelBounds(id) {
   const gs=modelParts(id).map(p=>geometry(p,id)),g=mergeGeometries(gs);g.computeBoundingBox();const b=g.boundingBox;
-  const out={w:Math.max(.5,2*Math.max(-b.min.x,b.max.x)),d:Math.max(.5,2*Math.max(-b.min.z,b.max.z)),h:Math.max(.5,b.max.y)};g.dispose();gs.forEach(x=>x.dispose());return out;
+  // Float32 mesh positions can round inside the authored collision, especially
+  // for the district-wide perimeter. Round selection extents outward by 0.1mm.
+  const outward=v=>Math.ceil(Math.max(.5,v)*1e4)/1e4;
+  const out={w:outward(2*Math.max(-b.min.x,b.max.x)),d:outward(2*Math.max(-b.min.z,b.max.z)),h:outward(b.max.y)};g.dispose();gs.forEach(x=>x.dispose());return out;
 }
 function encode(id) {
   const parts=modelParts(id),bin=[],bufferViews=[],accessors=[],images=[],textures=[],materials=[],primitives=[];let offset=0;

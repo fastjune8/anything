@@ -13,12 +13,15 @@ export function windowParts(p, shutters=false) {
       facade:group,face:p.face,role});
   };
   const stone='#c8bca2',metal='#8d9b94',jamb=.12,mullion=.055;
-  for(const q of [-1,1])add(q*(span/2+jamb/2),p.y,jamb,p.h,.16,-.01,stone,'jamb');
-  add(0,p.y+p.h,span+2*jamb,.14,.16,-.01,stone,'lintel');
-  add(0,p.y-.14,span+2*jamb,.14,.24,-.01,stone,'sill');
-  add(0,p.y,mullion,p.h,.10,.055,stone,'mullion');
-  // Two transoms meet the mullion's edges instead of crossing its front face.
-  for(const q of [-1,1])add(q*(span+mullion)/4,p.y+p.h*.53-.025,(span-mullion)/2,.05,.10,.055,metal,'transom');
+  const front=p.revealDepth?p.revealDepth/2+depth/2:.16,back=p.revealDepth?-p.revealDepth/2+depth/2:-.01;
+  for(const q of [-1,1])add(q*(span/2+jamb/2),p.y,jamb,p.h,front,back,stone,'jamb');
+  add(0,p.y+p.h,span+2*jamb,.14,front,back,stone,'lintel');
+  add(0,p.y-.14,span+2*jamb,.14,front+.08,back,stone,'sill');
+  if(p.crossbars!==false) {
+    add(0,p.y,mullion,p.h,.10,.055,stone,'mullion');
+    // Two transoms meet the mullion's edges instead of crossing its front face.
+    for(const q of [-1,1])add(q*(span+mullion)/4,p.y+p.h*.53-.025,(span-mullion)/2,.05,.10,.055,metal,'transom');
+  }
   if(shutters)for(const q of [-1,1]) {
     const u=q*(span/2+jamb+.06+.11);
     add(u,p.y,.22,p.h,.11,0,'#506d68','shutter');

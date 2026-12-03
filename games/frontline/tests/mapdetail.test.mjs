@@ -17,6 +17,19 @@ for(const [id,x,z,end] of [['harbor_shed',0,-9,9],['arcade',-2.85,-3,3.3],['arca
   meshes.forEach(m=>m.geometry.dispose());
 }
 console.log('✓ Actual GLB geometry keeps warehouse portals, arcade bays and theatre portico clear');
+// Probe the transparent apertures from both sides. Old doubled cross-frames
+// obstructed these optical rays despite having a transparent pane between them.
+const shed=modelParts('harbor_shed'),glass=shed.filter(p=>p.role==='warehouse-glass');
+const opaque=shed.filter(p=>p.surface!=='glazing').map(p=>new THREE.Mesh(geometry(p,'harbor_shed'),material));
+opaque.forEach(m=>m.updateMatrixWorld());
+let windowRays=0;
+for(const p of glass)for(const q of [-1,1])for(const dx of [-.45,0,.45])for(const dy of [.2,.77,1.25]) {
+  const ray=new THREE.Raycaster(new THREE.Vector3((p.x+dx)*S,p.y+dy,(p.z+q*.8)*S),new THREE.Vector3(0,0,-q),0,1.6*S);
+  assert.equal(ray.intersectObjects(opaque).length,0,`Warehouse window blocked at ${p.x},${p.z},${dx},${dy},${q}`);windowRays++;
+}
+assert.equal(glass.length,8,'Eight separate single panes per warehouse');
+opaque.forEach(m=>m.geometry.dispose());
+console.log(`✓ Warehouse windows: ${windowRays} optical rays clear of cross-bars on both faces`);
 // These repeatable source files are the inputs embedded in the shipping GLBs.
 const dir=new URL('../tools/maps/themed/surfaces/',import.meta.url);
 const sources=JSON.parse(fs.readFileSync(new URL('sources.json',dir)));

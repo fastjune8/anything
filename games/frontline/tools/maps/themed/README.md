@@ -10,9 +10,9 @@ npm run check
 npm run test:maps
 ```
 
-`maps:build` rebuilds the 35 GLBs and three map JSON files. The previous `gen_v2_maps.mjs` entry point also generates the new layouts; `--blockout` explicitly restores the original PDF blockout for reference. Do not use that flag when preparing a normal release.
+`maps:build` rebuilds the 36 GLBs and three map JSON files. The previous `gen_v2_maps.mjs` entry point also generates the new layouts; `--blockout` explicitly restores the original PDF blockout for reference. Do not use that flag when preparing a normal release.
 
-- **Courtyard:** attached houses with staggered roofs, a setback theatre with three arched bays, open arcades, stone paving, two upper galleries and an open colonnaded central court. Reflection symmetry across x remains.
+- **Courtyard:** attached houses with staggered roofs, a setback theatre with three arched bays and a tall recessed entrance, matching brick perimeter walls, limestone paving, two upper galleries and an open colonnaded central court. Reflection symmetry across x remains.
 - **Aster:** a stepped quay outline, visible water, pass-through gabled warehouses, loading cranes, wooden dock inlays, lighthouses and cargo cover. Rotation symmetry remains.
 - **Shiftcore:** an enclosed cross-shaped power hall, twin turbine housings, radial reactor, vented transformers, entry portals and 4m galleries with ground underpasses. Rotation symmetry remains.
 
@@ -22,9 +22,21 @@ Circular machinery uses conservative collision strips up to 0.22m wide. Small su
 
 The WebGL review captures facade and connection views for each map, checks draw-call budgets and repeated map switching, and verifies capture HUD/server integration. Real GPU frame pacing and human multiplayer balance still require playtesting.
 
+## December 4 courtyard and harbor refinement
+
+All three freestanding shopping arcades and their generated collision are removed. The theatre entrance grows from 4.4 × 3.3 to 5.2 × 4.7 authored metres (horizontal dimensions still use `MAP_SCALE`), with a recessed stone reveal, tall double leaves and an upper fanlight. The large white facade patch becomes brick continuous with the side wings.
+
+The four harbor warehouses retain one transparent closed pane per opening (32 total), now surrounded by one continuous reveal spanning the wall thickness. Inside/outside duplicate frames and all crossbars are removed from these windows. Opaque residential windows retain their existing detailing.
+
+The courtyard perimeter is generated as `theme_town_perimeter`, sharing the exact `District_brick` and stone materials, tint and UV scale used by buildings. Its masonry collision matches the original boundary footprint; the taller invisible safety walls remain. Asset selection extents round outward to 0.1mm so Float32 mesh rounding cannot put authored collision outside the selection box.
+
+The pale ground overlays are removed. `client/js/world/paving.js` generates original seeded limestone paving with unequal courses, varied stone widths, subtle edge wear, normal and roughness maps. Ambience owns and disposes every generated resource when changing maps; no downloaded inputs are used.
+
+`mapdetail.test.mjs` checks 144 inside/outside rays through the warehouse openings. `maprefresh.test.mjs` checks clear former arcade sites and ground/high perimeter blocking alongside existing route, movement and symmetry checks. `mapart.browser.test.mjs` checks actual shared brick materials, floor PBR maps, absence of overlays, repeated map switching and gameplay integration.
+
 ## December 3 photo feedback (1–24)
 
-The current revision addresses the numbered photos through `furnishings.js` and the existing architecture source. New solid components generate their visual meshes and collision together. `MAP_SCALE=.7744`, character scale, movement constants, capture zones and the 10.5m core ceiling stay unchanged.
+This earlier revision addressed the numbered photos through `furnishings.js` and the existing architecture source; the December 4 pass above supersedes its arcade, entrance and warehouse-window treatment. New solid components generate their visual meshes and collision together. `MAP_SCALE=.7744`, character scale, movement constants, capture zones and the 10.5m core ceiling stay unchanged.
 
 | Photos | Current result |
 | --- | --- |
