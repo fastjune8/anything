@@ -5,7 +5,9 @@ import { startServer } from '../tests/helpers.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 const out = path.resolve(process.argv[2] || '/tmp/frontline-reload-review');
-const detail = process.argv.includes('--hands');
+const fpDetail = process.argv.includes('--fp-hands');
+const detail = process.argv.includes('--hands') || fpDetail;
+const lead = Number(process.argv.find(a=>a.startsWith('--idle='))?.slice(7) || .2);
 const only = process.argv.find(a => a.startsWith('--weapon='))?.slice(9);
 await mkdir(out, { recursive: true });
 const server = await startServer();
@@ -17,7 +19,7 @@ try {
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
   await page.goto(`http://localhost:${server.port}/?nolock`);
   await page.waitForFunction(() => window.__g, null, { polling: 100, timeout: 60000 });
-  const ids = await page.evaluate(async detail => {
+  const ids = await page.evaluate(async ({detail,fpDetail,lead}) => {
     const T = await import('three'), { TPAnimator, newCharState } = await import('/js/charanim.js');
     const { buildGun } = await import('/js/guns.js'), { WEAPONS } = await import('/shared/weapons.js');
     const sc = await import('/js/scene.js'), state = await import('/js/state.js'), view = await import('/js/viewmodel.js');
@@ -30,9 +32,9 @@ try {
     sc.vmCam.aspect = 4 / 3; sc.vmCam.updateProjectionMatrix(); sc.vmScene.background = new T.Color('#adb7c3');
     const canvas = document.createElement('canvas'); canvas.width = detail ? 1920 : 1280; canvas.height = 514;
     const handCamera = new T.PerspectiveCamera(38,4/3,.01,100);
-    window.review = { T, TPAnimator, newCharState, buildGun, WEAPONS, sc, state, view, scene, camera, handCamera, canvas, detail };
+    window.review = { T, TPAnimator, newCharState, buildGun, WEAPONS, sc, state, view, scene, camera, handCamera, canvas, detail, fpDetail, lead };
     return WEAPONS.filter(w => !['melee', 'kunai'].includes(w.kind)).map(w => w.id);
-  }, detail);
+  }, {detail,fpDetail,lead});
   for (const id of ids.filter(id => !only || id === only)) {
     const frames = await page.evaluate(id => {
       const r = window.review, { state, view } = r, wi = r.WEAPONS.findIndex(w => w.id === id), w = r.WEAPONS[wi];
@@ -45,23 +47,23 @@ try {
       for (let i = 0; i < 120; i++) { r.a.update(1 / 60, r.s); view.updateViewmodel(1 / 60); }
       r.duration = id === 'm870' ? w.reload * 3 + .55 : w.reload;
       r.w = w; r.time = 0;
-      return Math.ceil((r.duration + .6) * 30);
+      return Math.ceil((r.duration + r.lead + .4) * 30);
     }, id);
     const dir = path.join(out, id); await mkdir(dir, { recursive: true });
     for (let frame = 0; frame <= frames; frame++) {
       const png = await page.evaluate(frame => {
         const r = window.review, { state, view, sc, w } = r;
         for (let sub = 0; sub < 2; sub++) {
-          const t = Math.max(0, frame / 30 + sub / 60 - .2);
+          const t = frame / 30 + sub / 60 - r.lead;
           r.s.endF = null; r.s.shell = w.id === 'm870';
-          if (t < r.duration && (w.id !== 'm870' || t < w.reload * 3)) {
+          if (t >= 0 && t < r.duration && (w.id !== 'm870' || t < w.reload * 3)) {
             const cycle = w.id === 'm870' ? Math.floor(t / w.reload) : 0;
             const phase = (t - cycle * w.reload) / w.reload;
             r.s.reloadF = phase;
             state.wp.reload = { t: phase * w.reload, total: w.reload, shell: w.id === 'm870', first: cycle === 0 };
           } else {
             r.s.reloadF = null; state.wp.reload = null;
-            if (w.id === 'm870' && t < r.duration) r.s.endF = (t - w.reload * 3) / .55;
+            if (w.id === 'm870' && t >= w.reload*3 && t < r.duration) r.s.endF = (t - w.reload * 3) / .55;
           }
           r.a.update(1 / 60, r.s); view.updateViewmodel(1 / 60);
         }
@@ -69,15 +71,17 @@ try {
         renderer.setViewport(0, 0, 640, 480); renderer.setScissor(0, 0, 640, 480); renderer.clear(); renderer.render(sc.vmScene, sc.vmCam);
         renderer.setViewport(640, 0, 640, 480); renderer.setScissor(640, 0, 640, 480); renderer.clear(); renderer.render(r.scene, r.camera);
         if (r.detail) {
-          const focus=r.a.bones.get('LeftHand').getWorldPosition(new r.T.Vector3());
-          r.handCamera.position.copy(focus).add(new r.T.Vector3(w.id === 'm249' ? -.23 : .23,.16,-.32));r.handCamera.lookAt(focus);
-          renderer.setViewport(1280,0,640,480);renderer.setScissor(1280,0,640,480);renderer.clear();renderer.render(r.scene,r.handCamera);
+          let hand=r.a.bones.get('LeftHand');
+          if (r.fpDetail) sc.vmScene.traverseVisible(o=>{if(o.name==='LeftHand' && o.getWorldScale(new r.T.Vector3()).length()>.5) hand=o;});
+          const focus=hand.getWorldPosition(new r.T.Vector3());
+          r.handCamera.position.copy(focus).add(r.fpDetail ? new r.T.Vector3(-.25,.10,.28) : new r.T.Vector3(w.id === 'm249' ? -.23 : .23,.16,-.32));r.handCamera.lookAt(focus);
+          renderer.setViewport(1280,0,640,480);renderer.setScissor(1280,0,640,480);renderer.clear();renderer.render(r.fpDetail ? sc.vmScene : r.scene,r.handCamera);
         }
         renderer.setScissorTest(false);
         const ctx = r.canvas.getContext('2d'); ctx.drawImage(renderer.domElement, 0, 0);
         ctx.fillStyle = '#1b2433'; ctx.fillRect(0, 480, r.canvas.width, 34); ctx.fillStyle = '#f5f7fa'; ctx.font = '20px sans-serif';
         ctx.fillText(`${w.id.toUpperCase()} / FIRST PERSON`, 14, 504); ctx.fillText(`THIRD PERSON / ${(frame / 30).toFixed(2)}s`, 654, 504);
-        if (r.detail) ctx.fillText('LEFT HAND / CONTACT DETAIL',1294,504);
+        if (r.detail) ctx.fillText(r.fpDetail ? 'FIRST PERSON / LEFT WRIST DETAIL' : 'LEFT HAND / CONTACT DETAIL',1294,504);
         return r.canvas.toDataURL('image/png').split(',')[1];
       }, frame);
       await writeFile(path.join(dir, `${String(frame).padStart(4, '0')}.png`), Buffer.from(png, 'base64'));

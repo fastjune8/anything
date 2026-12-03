@@ -168,8 +168,8 @@ function armsReload(g, f, dt) {
 
 // 한 발씩 장전하는 동안 총을 들어 올려 눕혀서 장전구와 왼손이 보이게 한다 (k 0~1)
 function shellPose(P, k) {
-  P.p.x -= 0.06 * k; P.p.y += 0.065 * k; P.p.z -= 0.07 * k;
-  P.rx += 0.28 * k; P.ry += 0.12 * k; P.rz -= 0.55 * k;
+  P.p.x -= 0.035 * k; P.p.y += 0.055 * k; P.p.z -= 0.035 * k;
+  P.rx += 0.18 * k; P.ry += 0.06 * k; P.rz -= 0.32 * k;
 }
 
 export function updateViewmodel(dt) {

@@ -23,6 +23,8 @@ for (const [id, source] of Object.entries(report)) {
       // The v5 magazine exchange is intentionally reauthored and covered by
       // magazine.test.mjs; gun/bolt/cover/shell/spin choreography stays intact.
       if (doc.extras?.magazineReloadVersion === 2 && c.node === 'part_mag') continue;
+      if (doc.extras?.compactReloadVersion === 1 && (id === 'm870' ? c.node === 'part_shell'
+        : ['anim_gun','anim_spin','part_crane','part_cylinder','part_ejector'].includes(c.node))) continue;
       const ch = clip.channels.find(ch => doc.nodes[ch.target.node].name === c.node && ch.target.path === c.path);
       assert(ch, `${id}: keep ${c.node}.${c.path}`);
       const sampler = clip.samplers[ch.sampler];
@@ -33,7 +35,7 @@ for (const [id, source] of Object.entries(report)) {
     assert(Math.abs(Math.max(...times.map(b => b.readFloatLE(b.length - 4))) - original.duration) < 1e-6);
   }
 }
-console.log('✓ Original spin, bolt, cover, shell and non-rebuilt magazine channels/durations preserved');
+console.log('✓ Unmodified weapon channels and gameplay clip durations preserved');
 const pos = b => b.getWorldPosition(new THREE.Vector3());
 for (const hz of [30, 60, 120]) {
   let worstBend = 0, worstTwist = 0, worstContact = 0;
@@ -84,6 +86,8 @@ for (const id of ['akimbo', 'revolver']) {
     poseClip(g, 'reload', i / 240, false, duration / 240);
     travel += previous.angleTo(g.animRoot.quaternion); previous.copy(g.animRoot.quaternion);
   }
-  assert(travel > Math.PI * 2 * (id === 'akimbo' ? 1.7 : 2), `${id}: visible full-turn flourish survives playback (${travel})`);
-  console.log(`✓ ${id}: ${(travel / (Math.PI * 2)).toFixed(2)} turns of visible spin retained`);
+  if (id==='revolver' && g.reloadRig.roundsVisibility) assert(travel<.01,'speedloader reload keeps the gun steady instead of crossing the hand with full spins');
+  else assert(travel > Math.PI * 2 * (id === 'akimbo' ? 1.7 : 2), `${id}: visible full-turn flourish survives playback (${travel})`);
+  console.log(id==='revolver' && g.reloadRig.roundsVisibility ? '✓ revolver: stable one-stroke speedloader insertion'
+    : `✓ ${id}: ${(travel / (Math.PI * 2)).toFixed(2)} turns of visible spin retained`);
 }

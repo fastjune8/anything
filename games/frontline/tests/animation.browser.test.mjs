@@ -20,6 +20,7 @@ try {
     const { wp, me } = await import('/js/state.js'), view = await import('/js/viewmodel.js');
     const { vmScene, vmCam, renderer } = await import('/js/scene.js');
     const { viewOf } = await import('/js/weaponview.js');
+    const { reloadHand } = await import('/js/reloadrig.js');
     const dt = 1 / 60, result = [];
     const pos = b => b.getWorldPosition(new T.Vector3());
     const sample = () => {
@@ -42,7 +43,9 @@ try {
           const bone = hand.getObjectByName(side+finger+'2');
           return -new T.Euler().setFromQuaternion(bone.userData.rest.clone().invert().multiply(bone.quaternion),'XYZ').x;
         });
-        list.push({ side, pinch, grip: pos(hand.getObjectByName(`Viewmodel${side}Grip`)), palm: hand.getWorldQuaternion(new T.Quaternion()), pip,
+        const index=hand.getObjectByName(side+'Index1');
+        const indexBase=-new T.Euler().setFromQuaternion(index.userData.rest.clone().invert().multiply(index.quaternion),'XYZ').x;
+        list.push({ side, pinch, indexBase, gripQ: hand.getObjectByName(`Viewmodel${side}Grip`).getWorldQuaternion(new T.Quaternion()), grip: pos(hand.getObjectByName(`Viewmodel${side}Grip`)), palm: hand.getWorldQuaternion(new T.Quaternion()), pip,
           thumbOpposition: Math.abs(new T.Euler().setFromQuaternion(thumbDelta,'XYZ').y), p: pos(lower), q: hand.quaternion.clone(), hinge: 2 * Math.acos(Math.min(1, Math.abs(offAxis.w))), bend: 2 * Math.acos(Math.min(1, Math.abs(swing.w))), twist: Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) });
       });
       return list;
@@ -87,7 +90,9 @@ try {
       me.yaw = me.pitch = 0; me.onGround = true; me.vel.set(0, 0, 0);
       for (let frame = 0; frame < 90; frame++) view.updateViewmodel(dt);
       const r = { id: w.id, arms: sample().length, elbow: 0, wrist: 0, cancel: 0, bend: 0, twist: 0, hinge: 0, skin: 1, thumb: 0, shell: 0, shellSamples: 0,
-        magazine: 0, magazineAngle: 0, magazineSamples: 0, magazinePip: Infinity, finite: true };
+        magazine: 0, magazineAngle: 0, magazineSamples: 0, magazinePip: Infinity,
+        idleIndex: sample().find(b=>b.side==='Left')?.indexBase, loader: 0, loaderSamples: 0, finite: true };
+      if (w.id === 'm870') r.idleGripAngle = sample().find(b=>b.side==='Left').gripQ.angleTo(new T.Quaternion().setFromRotationMatrix(reloadHand(view.guns[wi], 'Left')));
       if (!['melee', 'kunai'].includes(w.kind)) {
         let prev = sample();
         const phases = w.id === 'm870' ? [w.reload, w.reload, w.reload, .55] : [w.reload];
@@ -121,6 +126,10 @@ try {
                   && view.guns[wi].reloadRig.leftContact.position.x > .97) {
                 r.shell = Math.max(r.shell,b.pinch.distanceTo(pos(view.guns[wi].animRoot.getObjectByName('part_shell'))));
                 r.shellSamples++;
+              }
+              if (w.id==='revolver' && b.side==='Left' && f>.40 && f<.61 && view.guns[wi].reloadRig.leftContact.position.x>.98) {
+                const target=view.guns[wi].animRoot.getObjectByName('part_speedloader').localToWorld(new T.Vector3(0,0,.032));
+                r.loader=Math.max(r.loader,b.pinch.distanceTo(target));r.loaderSamples++;
               }
               if (b.p.distanceTo(prev[i].p) > r.elbow) { r.elbow = b.p.distanceTo(prev[i].p); r.elbowFrame = frame; r.elbowSide = i; }
               r.wrist = Math.max(r.wrist, b.q.angleTo(prev[i].q));
@@ -159,13 +168,21 @@ try {
     if (!['knife', 'kunai'].includes(r.id)) assert.equal(r.arms, 2, `${r.id}: both arms visible`);
     if (!['knife', 'kunai'].includes(r.id)) assert(r.thumb > .30, `${r.id}: independent thumb opposition was not applied`);
     assert(r.shell < .004, `${r.id}: FP shell detached from finger pads ${r.shell}`);
-    if (r.id === 'm870') assert(r.shellSamples > 3, 'FP shell contact activates during insertion');
+    if (r.id === 'm870') {
+      assert(r.shellSamples > 3, 'FP shell contact activates during insertion');
+      assert(r.idleGripAngle < .20, `FP resting palm misses the fore-end orientation (${r.idleGripAngle}rad)`);
+    }
+    if (['m870','revolver'].includes(r.id)) {
+      assert(r.bend<.30 && r.twist<1.17,`${r.id}: neutral FP wrist limit (${r.bend}, ${r.twist})`);
+      assert(r.idleIndex>.80 && r.idleIndex<.96,`${r.id}: FP idle must use support fingers, not the loading pinch`);
+    }
+    if (r.id==='revolver') assert(r.loaderSamples>10 && r.loader<.004,`FP loader left the finger pads (${r.loaderSamples}, ${r.loader}m)`);
     if (['ar','mp5','awm','m249'].includes(r.id)) {
       assert(r.magazineSamples>8,`${r.id}: FP magazine contact must activate`);
       assert(r.magazine<.02 && r.magazineAngle<.34,`${r.id}: FP magazine hand alignment (${r.magazine}m, ${r.magazineAngle}rad)`);
       assert(r.magazinePip>1.18,`${r.id}: FP fingers open while transporting magazine`);
     }
-    assert(r.skin > .60, `${r.id}: collapsed FP arm skin ${r.skin}`);
+    assert(r.skin > .60, `${r.id}: collapsed FP arm skin ${r.skin}: ${JSON.stringify(r.skinDetail)}`);
     assert(r.hinge < .005, `${r.id}: elbow hinge plane ${r.hinge}`);
     assert(r.bend < .57 && r.twist < 1.76, `${r.id}: wrist anatomical limits (${r.bend}, ${r.twist})`);
     assert.equal(r.guns, ['knife', 'kunai'].includes(r.id) ? 0 : r.id === 'akimbo' ? 2 : 1, `${r.id}: previous weapon hidden after switching`);

@@ -14,6 +14,7 @@ export function attachClips(gun, root, clips, armL) {
     magazineContact: root.getObjectByName('anim_mag_contact'),
     magazineVisibility: root.getObjectByName('anim_mag_visibility'),
     discardedMagazine: root.getObjectByName('discarded_part_mag'),
+    roundsVisibility: root.getObjectByName('anim_round_visibility'),
     fingers: Object.fromEntries(['Left', 'Right'].map(side => [side,
       Object.fromEntries(['Thumb', 'Index', 'Middle', 'Ring', 'Little'].flatMap(f => [1, 2, 3].map(k =>
         [f + k, root.getObjectByName(`anim_finger_${side === 'Left' ? 'l' : 'r'}_${f}${k}`)]))),
@@ -25,6 +26,11 @@ export function attachClips(gun, root, clips, armL) {
   gun.handRest = gun.handTarget ? gun.handTarget.position.clone() : null;
   gun.handRestQ = gun.handTarget ? gun.handTarget.quaternion.clone() : null;
   if (gun.reloadRig?.discardedMagazine) gun.reloadRig.discardedMagazine.visible = false;
+  const rounds = gun.reloadRig?.roundsVisibility;
+  for (const [axis, name] of Object.entries(rounds?.userData.targets || {})) {
+    const part = root.getObjectByName(name);
+    if (part) part.visible = rounds.position[axis] > .5;
+  }
   gun.whole = restOf(root, /^anim_gun/i);  // 총 전체(팔 포함)의 움직임
   gun.spin = restOf(root, /^anim_spin/i);  // 총 모양만 돌리기 (팔은 그대로)
   gun.cover = restOf(root, /^part_cover/i); // 급탄 덮개 (그 위의 조준경이 따라간다)
@@ -145,6 +151,12 @@ function softenPose(gun, dt, handWeight, spinning) {
       v.node.quaternion.slerp(gun.handRestQ, 1 - handWeight);
     }
     if (v.node === gun.reloadRig?.leftContact) v.node.position.x *= handWeight;
+    if (handWeight < 1 && v.node.userData.idleRotation) {
+      v.node.quaternion.slerp(new THREE.Quaternion().fromArray(v.node.userData.idleRotation), 1-handWeight);
+    }
+    if (handWeight < 1 && v.node.userData.idlePosition) {
+      v.node.position.lerp(new THREE.Vector3().fromArray(v.node.userData.idlePosition), 1-handWeight);
+    }
     v.node.position.copy(v.p.lerp(v.node.position, k)); v.node.quaternion.copy(v.q.slerp(v.node.quaternion, spinning && v.node === gun.spin?.node ? 1 : k));
   }
 }
@@ -179,6 +191,11 @@ export function poseClip(gun, name, f, whole = true, dt = 0, handWeight = 1) {
       // Visibility must not overwrite the equipped extended/short magazine scale.
       discarded.scale.copy(gun.mag.scale);
     }
+  }
+  const rounds = gun.reloadRig?.roundsVisibility;
+  if (rounds) for (const [axis, name] of Object.entries(rounds.userData.targets || {})) {
+    const part = gun.animRoot.getObjectByName(name);
+    if (part) part.visible = rounds.position[axis] > .5;
   }
   return true;
 }

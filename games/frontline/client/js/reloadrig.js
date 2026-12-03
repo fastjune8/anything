@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { elbowPole, palmToBore, curlHand } from './charik.js';
 
 export const RELOAD_LIMITS = { maxBend: 0.55, maxTwist: 1.75 };
+export const reloadLimits = gun => gun?.reloadRig?.grip.userData.wristLimits || RELOAD_LIMITS;
 
 export function reloadHand(g, side, gunWorld = g.group.matrixWorld) {
   const control = side === 'Left' ? g.handTarget : g.reloadRig?.right;

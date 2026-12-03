@@ -228,3 +228,28 @@ AR, SMG, 산탄총(반복/마무리), AWM, 리볼버, 아킴보, LMG의 손 경�
 전체 검수 파일을 다시 만들 때는 `reload_fingers.blend`를 연 상태에서 제작 스크립트를 실행해 TP/FP 스킨 장면을 함께 보존한다. 그다음 `export-reload-review.mjs`로 자세 JSON을 생성하고 `bake_joint_review.py`를 `REVIEW_OUT=<reloads_v5 경로>`, `REVIEW_BLEND='magazine_reload.blend'`, `ACTION_PREFIX='RuntimeReload_Magazine_'`로 실행한다. Blender 참조 장면의 탄창 표시용 scale 키는 게임 GLB에 쓰지 않는다.
 
 `tests/magazine.test.mjs`는 실제 TP 애니메이터에서 손을 쥔 뒤 탄창이 빠지는 순서, 이전/새 탄창 분리, 그립 접촉과 방향, 확장 탄창 크기 보존 및 취소 복구를 검사한다. `tests/animation.browser.test.mjs`에도 실제 FP 팔의 탄창 접촉·손바닥 방향·손가락 유지 검사를 추가했다. v5에서 재작성한 탄창 채널은 원본 해시 비교에서 제외하되 나머지 총/볼트/덮개/산탄/회전 채널과 장전 시간은 계속 비교한다.
+
+## 15. 산탄총 받침 손목과 리볼버 일괄 장전 (2026-12-03)
+
+산탄총의 대기 자세가 `reload_shell` 첫 키의 집기 모양을 쓰고, 전방 펌프를 잡을 때 손바닥 방향과 아래팔 축이 어긋나 있었다. M870의 대기/펌프 손 방향과 팔꿈치 pole을 함께 재작성했다. 대기 손가락은 받침 그립, 탄을 집는 구간은 엄지·검지 집기, 삽입 구간은 밀기, 마지막은 펌프를 감싸는 그립으로 구분한다. 총 전체의 장전 기울기도 줄였다. 원래 1발씩 넣는 방식, 삽입 시간, 마지막 펌프 부품의 이동은 유지한다.
+
+리볼버는 요청에 따라 이전의 두 바퀴 회전 장전을 **실린더 열기 → 배출 → 6발 스피드로더 정렬 → 한 번에 삽입 → 빈 로더 회수 → 닫기**로 바꿨다. [Ultraclocked의 Overwatch 재장전 슬로모션 영상](https://www.youtube.com/watch?v=pEA2QbImmw4&t=19s)에 나오는 캐서디의 실린더/일괄 삽입 순서를 시각적으로 참고했다. 외부 모션이나 메시를 가져오지 않았으며, 현재 게임 총기의 실린더 위치와 캐릭터 비율에 맞춰 Blender에서 새로 작성했다. 아킴보 회전 연출과 다른 총기의 v5 탄창 교체는 유지한다.
+
+- `part_speedloader`의 6발이 같은 변환으로 실린더에 접근한다. 회전과 6개 탄실 위치를 맞춘 뒤 한 번만 전진한다. 착좌 시 운반 탄 6발을 동시에 숨기고 실린더의 6개 탄저부를 표시하며, 빈 로더만 손을 따라 빠진다.
+- `anim_contact_l`은 로더 손잡이의 실제 점과 엄지·검지 패드 중점을 연결한다. 산탄도 기존과 같이 손끝 접촉을 유지한다.
+- 두 총기의 `anim_grip.wristLimits`는 굽힘 0.28 rad(약 16°), 축 비틀림 1.15 rad(약 66°)다. 기존 아래팔 twist/손목 보조 뼈를 함께 사용하며 다른 무기의 한계는 바꾸지 않는다. 각도 제한만으로 받침 방향이 틀어지지 않도록 M870의 대기 그립 방향도 별도로 검사한다.
+- `idleRotation`/`idlePosition`은 대기 때의 손가락·팔꿈치·소품 표시 상태를 저장한다. `anim_round_visibility`로 삽입 뒤 탄을 숨기고, 장전 취소/재시작/무기 교체 때 표시 상태를 복구한다.
+- 게임 장전 시간은 그대로다. M870은 1발 0.45초와 마무리 0.55초, 리볼버는 1.8초다.
+
+### 제작 소스와 검증
+
+`tools/blender/build_compact_reloads.py`를 Blender MCP에서 실행하면 `art/animations/reloads_v6/source_guns.zip`의 수정 직전 두 총기를 입력으로 GLB와 `compact_reloads.blend`를 재생성한다. 이전 검수 blend를 연 상태에서 실행해 TP/FP 관절 검수 장면을 보존한다. `CompactReload_*`는 편집 컨트롤/총기 참조, `RuntimeReload_Compact_*`는 15Hz로 베이크한 **3인칭 검수 액션**이다. 실제 게임은 1·3인칭 각각 매 프레임 IK를 계산한다.
+
+베이크는 `node tools/export-reload-review.mjs <자세 JSON>` 다음 `bake_joint_review.py`를 `POSE_FILE=<자세 JSON>`, `REVIEW_OUT=<reloads_v6 경로>`, `REVIEW_BLEND='compact_reloads.blend'`, `ACTION_PREFIX='RuntimeReload_Compact_'`로 실행한다. 표본 스킨 정점을 실제 런타임 결과와 비교한다.
+
+- `tests/compactreload.test.mjs`: 대기 손가락, 두 총기 손목 범위, 실제 손끝–로더 접촉, 6발의 동시 이동·정렬·착좌, 취소 시 소품 복구.
+- `tests/animation.browser.test.mjs`: 실제 1인칭에서도 같은 손목 범위, M870 받침 손의 방향, 산탄/로더 접촉, 팔·손가락 스킨 변형과 취소/교체를 검사한다.
+- `tests/reload.test.mjs`: 새로 작성한 두 총기의 채널은 변경 허용 목록으로 구분한다. 나머지 부품 채널과 전체 게임 장전 시간, 아킴보 회전량은 계속 보존 검사한다.
+- `node tools/review-reloads.mjs <출력폴더> --fp-hands --idle=0.7 --weapon=m870` 및 `--weapon=revolver`: **1인칭 / 3인칭 / 1인칭 왼손 확대** 세 화면을 실제 게임 타이밍으로 렌더링한다.
+
+수치 검사는 접촉 이탈·축 반전·스킨 붕괴를 찾기 위한 회귀 검사이며, 모든 체형/부착물/새 무기의 외관을 보장하지 않는다. 기본 체형의 두 무기는 대기, 반복 삽입, 펌프, 6발 삽입/회수 프레임을 별도로 시각 검수했다.
