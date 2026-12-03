@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { ARCHITECTURE } from '../shared/maps/architecture.js';
+import { ARCHITECTURE, FOOTPRINTS, footprintBorder, MAP_SCALE } from '../shared/maps/architecture.js';
+import { getMap } from '../shared/maps/index.js';
 import { modelParts } from '../tools/maps/themed/build_assets.mjs';
 import { range, overlapVolume, coplanarFaces } from '../tools/maps/themed/face_audit.mjs';
 const ids=['town_house','town_block','theatre','arcade'];
@@ -41,3 +42,36 @@ for(let x=-5.9;x<6;x+=.7)for(let z=3.55;z<4.06;z+=.05)for(let y=3.55;y<4.11;y+=.
   const v={x,y,z};assert.equal(visual.some(p=>contains(p,v)),base.some(p=>contains(p,v)),`Arcade visible/collision union mismatch: ${JSON.stringify(v)}`);n++;
 }
 console.log(`✓ Arcade wall/roof contact: ${n} samples match the revised occupied volume without duplicate wall faces`);
+
+// Audit the assembled district, including stair treads and joints between
+// separate models. Per-model facade checks cannot see these shared seams.
+const placed=[];
+for(const a of getMap('courtyard').layout.assets) {
+  const co=Math.round(Math.cos((a.rot||0)*Math.PI/180)),si=Math.round(Math.sin((a.rot||0)*Math.PI/180));
+  for(const p of modelParts(a.id.slice(6))) {
+    const boxes=[];
+    if(p.kind==='box')boxes.push(p);
+    if(p.kind==='steps') {
+      const count=Math.ceil(p.h/.3),run=p.d/count;
+      for(let j=0;j<count;j++)boxes.push({...p,kind:'box',z:p.z-p.d/2+run*(j+.5),d:run,h:p.h*(j+1)/count});
+    }
+    for(const b of boxes)placed.push({...b,x:a.x/MAP_SCALE+b.x*co-b.z*si,z:a.z/MAP_SCALE+b.x*si+b.z*co,y:(a.y||0)+b.y,w:co?b.w:b.d,d:co?b.d:b.w});
+  }
+}
+assert.deepEqual(coplanarFaces(placed),[],'Whole courtyard: exposed shared faces must not overlap');
+const tread=placed.find(p=>p.kind==='box'&&p.color==='#e0d1b4');
+assert(coplanarFaces([tread,{...tread}]).length>0,'Duplicate stair nosing is detected');
+console.log(`✓ Whole courtyard: ${placed.length} boxes including step treads and placed joints have no exposed coplanar overlaps`);
+
+// The new corner partition changes geometry ownership, never the wall volume.
+const border=footprintBorder(FOOTPRINTS.courtyard),old=FOOTPRINTS.courtyard.map((a,i)=>{
+  const b=FOOTPRINTS.courtyard[(i+1)%FOOTPRINTS.courtyard.length];
+  return {x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,w:Math.abs(a[0]-b[0])||.5,d:Math.abs(a[1]-b[1])||.5};
+});
+const edges=k=>[...new Set([...old,...border].flatMap(p=>range(p,k)))].sort((a,b)=>a-b),xs=edges('x'),zs=edges('z');
+const covered=(rs,x,z)=>rs.some(p=>Math.abs(x-p.x)<p.w/2&&Math.abs(z-p.z)<p.d/2);
+for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++) {
+  const x=(xs[i]+xs[i+1])/2,z=(zs[j]+zs[j+1])/2;
+  assert.equal(covered(border,x,z),covered(old,x,z),'Perimeter union is unchanged');
+}
+console.log('✓ Partitioned perimeter exactly preserves all original edge-strip cells');

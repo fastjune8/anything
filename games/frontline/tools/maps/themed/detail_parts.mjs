@@ -207,7 +207,7 @@ export function detailParts(id, base) {
     }
   }
   if(id==='planter')for(const q of [-1,1]) {
-    box(0,.97,q*.72,6,.1,.16,'#d6c8a8');
+    box(0,.97,q*.72,6.08,.1,.16,'#d6c8a8');
     for(let x=-2.8;x<3;x+=.7)box(x,.05,q*.725,.025,.87,.02,'#9c927a','stone',0);
   }
   return parts;

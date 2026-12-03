@@ -2,6 +2,7 @@
 // 어디로 어떻게 넘어갈지 계산한다. 순수 함수 (THREE·DOM 의존 없음, 단위 테스트 대상).
 //  - vault  : 얇은 장애물을 넘어 반대편에 내려선다 (창문은 몸을 숙여 통과)
 //  - mantle : 넓은 장애물 위로 올라선다
+import { rampTop } from './collision.js';
 export const VAULT = {
   REACH: 0.9,       // 몸 중심에서 이 거리(+몸 반지름) 안에 장애물 앞면이 있어야 한다 (m)
   MAX_H: 1.35,      // 발 기준 이 높이까지 넘을 수 있다
@@ -13,13 +14,14 @@ export const VAULT = {
 const SD = 0.05;    // 앞으로 훑는 간격 (m)
 
 // (x, z) 를 중심으로 반지름 r 인 사각 기둥이 높이 [y0, y1] 에서 겹치는 물체들의 가장 높은 윗면 / 가장 낮은 아랫면
-function scan(cs, x, z, r, y0, y1) {
+function scan(cs, x, z, r, y0, y1, includeRamps = true) {
   let top = -Infinity, bottom = Infinity;
   for (let i = 0; i < cs.length; i++) {
     const c = cs[i];
-    if (c.ramp) continue; // 경사로는 걸어 오른다 (넘어가기 대상 아님)
-    if (x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ && y1 > c.minY && y0 < c.maxY) {
-      if (c.maxY > top) top = c.maxY;
+    if (c.ramp && !includeRamps) continue;
+    const t = c.ramp ? rampTop(c, x, z, r) : c.maxY;
+    if (x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ && y1 > c.minY && y0 < t) {
+      if (t > top) top = t;
       if (c.minY < bottom) bottom = c.minY;
     }
   }
@@ -28,7 +30,11 @@ function scan(cs, x, z, r, y0, y1) {
 // 발밑을 받쳐 주는 가장 높은 면 (yMax 이하). 없으면 지면 0
 function support(cs, x, z, r, yMax) {
   let s = 0;
-  for (const c of cs) if (!c.ramp && x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ && c.maxY <= yMax + 0.001 && c.maxY > s) s = c.maxY;
+  for (const c of cs) {
+    if (!(x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ)) continue;
+    const t = c.ramp ? rampTop(c, x, z, r) : c.maxY;
+    if (t <= yMax + 0.001 && t > s) s = t;
+  }
   return s;
 }
 const fits = (cs, x, z, r, y, h) => scan(cs, x, z, r, y + 0.01, y + h).top === -Infinity;
@@ -44,13 +50,14 @@ export function findVault(cs, pos, dir, opts) {
   let d0 = -1;
   for (let d = 0; d <= VAULT.REACH + 1e-9; d += SD) {
     const [x, z] = at(d);
-    if (scan(cs, x, z, R, pos.y + minH + 0.01, pos.y + standH).top > -Infinity) { d0 = d; break; }
+    // Slopes are not vault obstacles, but must support/obstruct the landing.
+    if (scan(cs, x, z, R, pos.y + minH + 0.01, pos.y + standH, false).top > -Infinity) { d0 = d; break; }
   }
   if (d0 < 0) return null;
 
   // 2) 앞면 바로 안쪽의 윗면 높이 = 넘을 높이. 너무 높거나(벽) 위가 막혀 있으면(낮은 틈) 안 된다.
   const [fx, fz] = at(d0 + R + 0.06);
-  const top = scan(cs, fx, fz, 0.05, pos.y + 0.01, pos.y + VAULT.MAX_H).top;
+  const top = scan(cs, fx, fz, 0.05, pos.y + 0.01, pos.y + VAULT.MAX_H, false).top;
   const h = top - pos.y;
   if (!(h > minH && h <= VAULT.MAX_H)) return null;
   if (scan(cs, fx, fz, 0.05, top + 0.01, top + VAULT.MIN_CLEAR).top > -Infinity) return null;

@@ -34,12 +34,13 @@ export function storageCrate(w=2.8,h=1.4,d=3) {
 }
 function masonry(w,d,h) {
   const {parts,box}=partsBuilder();
-  box(0,0,0,w,h,d,'#ae8b65','brick');
+  // The cap owns the top surface; the collision core still reaches full height.
+  box(0,0,0,w,h,d,'#ae8b65','brick').renderHeight=h-.18;
   const along=w>d,span=Math.max(w,d),depth=Math.min(w,d);
   const b=(u,y,l,hh,dd,c,s)=>box(along?u:0,y,along?0:u,along?l:dd,hh,along?dd:l,c,s,false);
-  b(0,0,span,.22,depth+.08,stone,'stone');
+  b(0,0,span+.08,.22,depth+.08,stone,'stone');
   b(0,h-.18,span+.08,.18,depth+.14,'#d8c7a7','stone');
-  for(const q of [-1,1])b(q*(span/2-.22),.22,.44,h-.4,depth+.04,'#b99b77','brick');
+  for(const q of [-1,1])b(q*(span/2-.18),.22,.44,h-.4,depth+.04,'#b99b77','brick');
   return parts;
 }
 function bulkhead(w,d,h) {
@@ -60,7 +61,8 @@ function stair(w,len,h,theme) {
   const n=Math.ceil(h/.3),run=len/n,rise=h/n;
   for(let i=0;i<n;i++) {
     const z=-len/2+(i+.5)*run,top=rise*(i+1);
-    box(0,top-.04,z-run/2+.05,w,.04,.1,town?'#e0d1b4':brass,town?'stone':'metal',false);
+    // A proud nosing wraps the step edge; none of its faces coincide with it.
+    box(0,top-.025,z-run/2+.045,w+.04,.04,.11,town?'#e0d1b4':brass,town?'stone':'metal',false);
     if(!town)for(const dz of [-.1,.1])box(0,top+.003,z+dz,w-.25,.009,.025,dark,'metal',false);
   }
   for(const q of [-1,1]) {
@@ -84,8 +86,12 @@ function gallery(w,d,y,theme,s) {
     box(x,y-.6,z,.46/s,.25,.46/s,color,town?'stone':'metal',false);
   }
   for(const q of [-1,1]) {
-    box(0,y-.3,q*d/2,w,.16,.08,town?'#daccb0':dark,town?'stone':'metal',false);
-    box(q*w/2,y-.3,0,.08,.16,d,town?'#daccb0':dark,town?'stone':'metal',false);
+    // Stone slabs meet directly at the town landing. Separate trim bands on
+    // both slabs overlapped along that shared edge and the stair connection.
+    if(!town) {
+      box(0,y-.3,q*d/2,w,.16,.08,dark,'metal',false);
+      box(q*w/2,y-.3,0,.08,.16,d,dark,'metal',false);
+    }
     if(!town)for(const x of [-w*.28,w*.28])beam([x,y-.35,q*(d/2-.4)],[x+q*.6,y-1.1,q*(d/2-.4)],.06);
   }
   // Inlaid paving / anti-slip strips remain flush with the walkable top.
@@ -110,7 +116,7 @@ export function makeFurnishings(s) {
     for(const y of [.6,.82,1.04])box(0,y,.34,5,.17,.14,wood,'wood');
     for(const q of [-1,1])box(q*1.95,0,0,.22,.42,.75,dark,'metal');
     for(const q of [-1,1]) {
-      box(q*1.95,.42,.42,.1,.79,.1,dark,'metal',false);
+      box(q*1.95,.38,.42,.1,.86,.1,dark,'metal',false);
       beam([q*2.2,.5,-.3],[q*2.2,.83,-.3],.045,dark);
       beam([q*2.2,.83,-.3],[q*2.2,.83,.3],.045,dark);
     }

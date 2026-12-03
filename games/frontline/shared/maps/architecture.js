@@ -46,7 +46,7 @@ export const ARCHITECTURE = {
       for(const q of [-1,1])for(const dz of [-2.7,0,2.7])for(let f=0;f<floors;f++) {
         pane(q*4.54,.65+f*storey,z+dz,.08,1.35,1.3,q>0?'px':'nx');
       }
-      for(const q of [-1,1])for(let f=1;f<floors;f++)detail(q*4.54,f*storey-.12,z,.08,.1,d,C.trim);
+      for(const q of [-1,1])for(let f=1;f<floors;f++)detail(q*4.54,f*storey-.12,z,.08,.1,d-.08,C.trim);
     }
   }),
   theatre: recipe(({box,roof,detail,arch,pane})=>{
@@ -179,15 +179,35 @@ export const FOOTPRINTS = {
 // Perimeter masonry uses the identical brick/stone textures, tint and metre UVs
 // as the district buildings. Its three solid courses also define collision.
 ARCHITECTURE.town_perimeter=recipe(({box})=>{
-  const points=FOOTPRINTS.courtyard;
-  for(let i=0;i<points.length;i++) {
-    const a=points[i],b=points[(i+1)%points.length];
-    const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,w=Math.abs(a[0]-b[0])||.5,d=Math.abs(a[1]-b[1])||.5;
+  for(const {x,z,w,d} of footprintBorder(FOOTPRINTS.courtyard)) {
     for(const [y,h,color,surface] of [[0,.22,C.stone,'stone'],[.22,2.82,C.clay,'brick'],[3.04,.16,C.trim,'stone']]) {
       Object.assign(box(x,y,z,w,h,d,color),{surface,bevel:0,role:'district-boundary'});
     }
   }
 });
+// Partition the union of edge strips into disjoint rectangles. This preserves
+// the exact boundary volume without two cap surfaces occupying each corner.
+export function footprintBorder(points, thickness=.5) {
+  const edges=points.map((a,i)=>{
+    const b=points[(i+1)%points.length],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,w=Math.abs(a[0]-b[0])||thickness,d=Math.abs(a[1]-b[1])||thickness;
+    return {loX:x-w/2,hiX:x+w/2,loZ:z-d/2,hiZ:z+d/2};
+  });
+  const xs=[...new Set(edges.flatMap(e=>[e.loX,e.hiX]))].sort((a,b)=>a-b),zs=[...new Set(edges.flatMap(e=>[e.loZ,e.hiZ]))].sort((a,b)=>a-b),rects=[];
+  for(let j=0;j<zs.length-1;j++) {
+    const loZ=zs[j],hiZ=zs[j+1],z=(loZ+hiZ)/2;
+    let start=null;
+    for(let i=0;i<xs.length;i++) {
+      const x=(xs[i]+xs[i+1])/2,filled=i<xs.length-1&&edges.some(e=>x>e.loX&&x<e.hiX&&z>e.loZ&&z<e.hiZ);
+      if(filled&&start===null)start=xs[i];
+      if(!filled&&start!==null) {
+        const last=rects.find(r=>r.loX===start&&r.hiX===xs[i]&&r.hiZ===loZ);
+        if(last)last.hiZ=hiZ;else rects.push({loX:start,hiX:xs[i],loZ,hiZ});
+        start=null;
+      }
+    }
+  }
+  return rects.map(r=>({x:(r.loX+r.hiX)/2,z:(r.loZ+r.hiZ)/2,w:r.hiX-r.loX,d:r.hiZ-r.loZ}));
+}
 // Collision approximates circular cross-sections with <=0.12m conservative steps.
 export function architectureSolids(id) {
   const out=[];
