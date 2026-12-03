@@ -2,36 +2,36 @@
   "ar": {
     "weaponSamples": 89,
     "maxMatrixError": 3.5762786865234375e-07,
-    "maxSceneSkinDifferenceMetres": 1.2735917081142425e-06
+    "maxSceneSkinDifferenceMetres": 1.2867090135194767e-06
   },
   "mp5": {
     "weaponSamples": 74,
     "maxMatrixError": 4.76837158203125e-07,
-    "maxSceneSkinDifferenceMetres": 1.153493295976192e-06
+    "maxSceneSkinDifferenceMetres": 1.1653432128439637e-06
   },
   "m870": {
     "weaponSamples": 90,
     "maxMatrixError": 3.725290298461914e-07,
-    "maxSceneSkinDifferenceMetres": 1.244581521619624e-06
+    "maxSceneSkinDifferenceMetres": 1.1995203374325102e-06
   },
   "awm": {
     "weaponSamples": 170,
     "maxMatrixError": 4.470348358154297e-07,
-    "maxSceneSkinDifferenceMetres": 1.196925975562525e-06
+    "maxSceneSkinDifferenceMetres": 1.206953813697308e-06
   },
   "revolver": {
     "weaponSamples": 96,
     "maxMatrixError": 4.172325134277344e-07,
-    "maxSceneSkinDifferenceMetres": 1.2146960112418387e-06
+    "maxSceneSkinDifferenceMetres": 1.09602067163189e-06
   },
   "akimbo": {
     "weaponSamples": 162,
     "maxMatrixError": 5.066394805908203e-07,
-    "maxSceneSkinDifferenceMetres": 1.4512384634214743e-06
+    "maxSceneSkinDifferenceMetres": 1.4447980242581381e-06
   },
   "m249": {
     "weaponSamples": 253,
     "maxMatrixError": 4.3213367462158203e-07,
-    "maxSceneSkinDifferenceMetres": 1.0461633991282047e-06
+    "maxSceneSkinDifferenceMetres": 1.0195051719604328e-06
   }
 }

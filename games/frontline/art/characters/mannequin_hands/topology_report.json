@@ -1,0 +1,14 @@
+{
+  "mannequin_arcade_v4.glb": {
+    "originalVertices": 14889,
+    "vertices": 17971,
+    "triangles": 35938,
+    "gapWidthMetres": 0.0036
+  },
+  "mannequin_arcade_arms_v4.glb": {
+    "originalVertices": 3134,
+    "vertices": 6216,
+    "triangles": 12348,
+    "gapWidthMetres": 0.0036
+  }
+}

@@ -1,23 +1,26 @@
 {
   "branch": "release/mannequin-integration",
-  "baselineCommit": "c94d2b3",
+  "baselineCommit": "00c49d2a81969219f0ca507f8fd96fed1464d88d",
   "characters": {
     "tp": "mannequin_thirdperson_v_2",
     "fp": "mannequin_viewmodel_v_2"
   },
   "passed": [
     "npm run check (eslint + all unit/asset/animation/server tests; exit 0)",
-    "npm run test:browser (animation, game, network, studio sequentially; exit 0)",
-    "Blender pose and weapon comparison against runtime samples",
-    "7 weapon FP/TP/hand-detail previews",
-    "Runtime pose regression against 5619c32: all 7 TP bone, weapon and sampled skin poses identical"
+    "Browser components sequentially: animation, game, shop, battle pass, network and studio; each passed in its final invocation",
+    "Blender pose and weapon comparison regenerated with the repaired runtime skins",
+    "7 weapon FP/TP/both-hand-detail before/after previews, 5 poses each",
+    "Hand topology and continuous surface-stretch regressions in TP and actual FP",
+    "All 7 sampled TP bone and weapon matrices unchanged; the hand surface intentionally changed"
   ],
   "outstanding": {},
   "notes": [
-    "The previous outstanding failures are fixed; browser checks passed in one sequential run.",
+    "Hand repair verification predates publication. User requested commit/push on 2026-12-04; see Git history. No server deployment.",
     "Lint has 0 errors and 4 pre-existing unused-variable warnings.",
-    "All character/weapon assets and production mannequin reload poses are unchanged by these follow-up fixes.",
-    "Preview and Blender review use the official mannequin, not the archived HyperFPS character."
+    "Browser components ran sequentially; animation passed in the combined invocation, and game/shop/pass/network/studio passed in separate invocations. A complete single npm run test:browser invocation is not claimed.",
+    "Initial game/network failures and final rerun outcomes are recorded in hand_surface_verification.json.",
+    "Official mannequin v2 IDs and 26 helper bones retained. Runtime control/IK code, gun models and reload durations unchanged.",
+    "runtime_pose_regression.json is historical evidence for the earlier imported-IK fix; its sampled-skin identity does not apply to the new hand mesh."
   ],
   "verifiedDate": "2026-12-03",
   "resolvedFailures": [
@@ -42,6 +45,12 @@
       "cause": "Movement was judged using only end-of-frame speed and a 250ms time cap; vault snapshots reported zero physics velocity despite curve-driven motion.",
       "fix": "Integrate reported speeds over the rendered interval, use uncapped diagnostic wall time, and publish the derivative of the vault position curve without changing physics state.",
       "validation": "Unchanged jump thresholds; regression tests still detect real position/clock jumps; calm and loss-network browser phases both report 0 jumps."
+    },
+    {
+      "area": "hand surface under grip poses",
+      "cause": "Four fingers were joined into one surface in the original source.; Hard nearest-finger assignment created discontinuities at the palm/thumb boundary.; FP geometric fitting and final skin weights disagreed.",
+      "fix": "Separate the fused finger surfaces in Blender, blend palm/thumb ownership continuously, use identical semantic weights for FP fitting and binding.",
+      "validation": "See hand_surface_verification.json for all 7 guns, mesh stretch measurements, unchanged bone/weapon poses and Blender agreement."
     }
   ],
   "weapons": {
@@ -79,10 +88,22 @@
     "move/strafe, ADS, switching",
     "arm/shoulder skin deformation, wrist bend and forearm twist",
     "finger articulation, magazine or shell/speedloader contact",
-    "akimbo dual focus alignment and retained rotation"
+    "akimbo dual focus alignment and retained rotation",
+    "actual hand-surface edge stretch and separated finger geometry"
   ],
   "assetsSha256": {
-    "content/characters/mannequin_thirdperson_v_2.glb": "4b582a0f7697a872218cf219360eaa6e95f0cb380bce12230d08a52ff1fc721d",
-    "content/characters/mannequin_viewmodel_v_2.glb": "0db8c9df79bf33b2d1aae3b5bb523297cc8bade959eaf80d68fd4372b8b51c70"
-  }
+    "content/characters/mannequin_thirdperson_v_2.glb": "05f130a3768dd39cb024e8c5a01638c534bc4baece7439baa4192a95bbe549f9",
+    "content/characters/mannequin_viewmodel_v_2.glb": "df33553fe05e5a3110035370b279789dd18d265af22ee5c03c4c67c8906cb722"
+  },
+  "priorIntegrationVerification": {
+    "commit": "1d426495c365ff24a123d94b93da1432c3a9de09",
+    "assetsSha256": {
+      "mannequin_thirdperson_v_2": "4b582a0f7697a872218cf219360eaa6e95f0cb380bce12230d08a52ff1fc721d",
+      "mannequin_viewmodel_v_2": "0db8c9df79bf33b2d1aae3b5bb523297cc8bade959eaf80d68fd4372b8b51c70"
+    },
+    "note": "The previous full-suite pass and unchanged sampled skin poses applied before this hand-surface revision. See git history for that record."
+  },
+  "handSurfaceVerification": "hand_surface_verification.json",
+  "handTopologyRevision": 1,
+  "handSkinRevision": 1
 }

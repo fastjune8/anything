@@ -1,0 +1,212 @@
+{
+  "date": "2026-12-03",
+  "baseCommit": "00c49d2a81969219f0ca507f8fd96fed1464d88d",
+  "characters": {
+    "tp": "mannequin_thirdperson_v_2",
+    "fp": "mannequin_viewmodel_v_2"
+  },
+  "handTopologyRevision": 1,
+  "handSkinRevision": 1,
+  "causes": [
+    "Four fingers were joined into one surface in the original source.",
+    "Hard nearest-finger assignment created discontinuities at the palm/thumb boundary.",
+    "FP geometric fitting and final skin weights disagreed."
+  ],
+  "poseComparison": [
+    {
+      "weapon": "ar",
+      "samples": 30,
+      "maxBoneMatrixDifference": 0,
+      "maxWeaponMatrixDifference": 0
+    },
+    {
+      "weapon": "mp5",
+      "samples": 25,
+      "maxBoneMatrixDifference": 0,
+      "maxWeaponMatrixDifference": 0
+    },
+    {
+      "weapon": "m870",
+      "samples": 30,
+      "maxBoneMatrixDifference": 0,
+      "maxWeaponMatrixDifference": 0
+    },
+    {
+      "weapon": "awm",
+      "samples": 43,
+      "maxBoneMatrixDifference": 0,
+      "maxWeaponMatrixDifference": 0
+    },
+    {
+      "weapon": "revolver",
+      "samples": 28,
+      "maxBoneMatrixDifference": 0,
+      "maxWeaponMatrixDifference": 0
+    },
+    {
+      "weapon": "akimbo",
+      "samples": 27,
+      "maxBoneMatrixDifference": 0,
+      "maxWeaponMatrixDifference": 0
+    },
+    {
+      "weapon": "m249",
+      "samples": 64,
+      "maxBoneMatrixDifference": 0,
+      "maxWeaponMatrixDifference": 0
+    }
+  ],
+  "scope": "Hand surface topology and weights. Original source body/arm surface, skeleton poses, weapon paths, reload timing and authored finger curves retained.",
+  "blenderValidation": {
+    "ar": {
+      "weaponSamples": 89,
+      "maxMatrixError": 3.5762786865234375e-07,
+      "maxSceneSkinDifferenceMetres": 1.2867090135194767e-06
+    },
+    "mp5": {
+      "weaponSamples": 74,
+      "maxMatrixError": 4.76837158203125e-07,
+      "maxSceneSkinDifferenceMetres": 1.1653432128439637e-06
+    },
+    "m870": {
+      "weaponSamples": 90,
+      "maxMatrixError": 3.725290298461914e-07,
+      "maxSceneSkinDifferenceMetres": 1.1995203374325102e-06
+    },
+    "awm": {
+      "weaponSamples": 170,
+      "maxMatrixError": 4.470348358154297e-07,
+      "maxSceneSkinDifferenceMetres": 1.206953813697308e-06
+    },
+    "revolver": {
+      "weaponSamples": 96,
+      "maxMatrixError": 4.172325134277344e-07,
+      "maxSceneSkinDifferenceMetres": 1.09602067163189e-06
+    },
+    "akimbo": {
+      "weaponSamples": 162,
+      "maxMatrixError": 5.066394805908203e-07,
+      "maxSceneSkinDifferenceMetres": 1.4447980242581381e-06
+    },
+    "m249": {
+      "weaponSamples": 253,
+      "maxMatrixError": 4.3213367462158203e-07,
+      "maxSceneSkinDifferenceMetres": 1.0195051719604328e-06
+    }
+  },
+  "assetsSha256": {
+    "content/characters/mannequin_thirdperson_v_2.glb": "05f130a3768dd39cb024e8c5a01638c534bc4baece7439baa4192a95bbe549f9",
+    "content/characters/mannequin_viewmodel_v_2.glb": "df33553fe05e5a3110035370b279789dd18d265af22ee5c03c4c67c8906cb722"
+  },
+  "validation": {
+    "check": "passed: npm run check; 0 errors and 4 existing warnings",
+    "animationBrowser": "passed: all nine weapon types including seven firearms; actual FP hand surface, contact, reload/cancel/move/ADS/switch",
+    "generalBrowser": "passed: all assertions after waiting for observed states instead of fixed delays",
+    "networkBrowser": "passed on isolated rerun: calm 0 jumps, 1% loss 0 jumps; diagnostic thresholds unchanged",
+    "studioBrowser": "passed: all assertions",
+    "shopBrowser": "passed: all assertions",
+    "passBrowser": "passed: all assertions",
+    "execution": "Browser components ran sequentially; animation passed in the combined invocation, and game/shop/pass/network/studio passed in separate invocations. A complete single npm run test:browser invocation is not claimed."
+  },
+  "beforeRevolverADSSurfaceMaxRatio": 12.496230697257014,
+  "originalAssetsSha256": {
+    "mannequin_thirdperson_v_2": "4b582a0f7697a872218cf219360eaa6e95f0cb380bce12230d08a52ff1fc721d",
+    "mannequin_viewmodel_v_2": "0db8c9df79bf33b2d1aae3b5bb523297cc8bade959eaf80d68fd4372b8b51c70"
+  },
+  "reruns": [
+    "The initial game smoke test missed transient states on slow SwiftShader frames. State-based waits replaced fixed delays; the revised game test passed.",
+    "Initial network run reported 1 calm / 3 lossy jumps during concurrent external Blender CPU load. No network code or thresholds changed. Isolated rerun passed with 0 / 0. The load is a possible contributor, not a proven cause."
+  ],
+  "workingTreeBasedOn": "00c49d2a81969219f0ca507f8fd96fed1464d88d",
+  "deployment": "Verification was captured before publication. User requested commit/push on 2026-12-04; publication is tracked by Git history. No server deployment.",
+  "previewSampling": {
+    "weapons": [
+      "ar",
+      "mp5",
+      "m870",
+      "awm",
+      "revolver",
+      "akimbo",
+      "m249"
+    ],
+    "poses": [
+      "idle",
+      "ads",
+      "reload33",
+      "reload55",
+      "reload80"
+    ],
+    "awmADS": 0.85,
+    "views": [
+      "FP",
+      "TP",
+      "FP left hand detail",
+      "FP right hand detail"
+    ]
+  },
+  "surfaceMaxEdgeRatioInPreviewSamples": {
+    "before": {
+      "ar": {
+        "fp": 12.63400945565762,
+        "tp": 14.3610553160513
+      },
+      "mp5": {
+        "fp": 12.826429463239604,
+        "tp": 14.361055316051404
+      },
+      "m870": {
+        "fp": 12.59221786140401,
+        "tp": 16.152067574704965
+      },
+      "awm": {
+        "fp": 12.624071539069059,
+        "tp": 14.361055093909748
+      },
+      "revolver": {
+        "fp": 12.496230697257014,
+        "tp": 28.823409961662417
+      },
+      "akimbo": {
+        "fp": 12.607337012260183,
+        "tp": 19.921288224039525
+      },
+      "m249": {
+        "fp": 12.752225800399653,
+        "tp": 14.722665398040716
+      }
+    },
+    "after": {
+      "ar": {
+        "fp": 2.3725043112558564,
+        "tp": 2.935570125889782
+      },
+      "mp5": {
+        "fp": 2.3724994102341097,
+        "tp": 2.935569932534465
+      },
+      "m870": {
+        "fp": 2.372498216980522,
+        "tp": 3.3239705194899836
+      },
+      "awm": {
+        "fp": 2.372499025507122,
+        "tp": 2.935570054366438
+      },
+      "revolver": {
+        "fp": 2.3724984984500828,
+        "tp": 3.3220362531161083
+      },
+      "akimbo": {
+        "fp": 2.372499094112015,
+        "tp": 2.963332243399348
+      },
+      "m249": {
+        "fp": 2.372499072673214,
+        "tp": 3.002515373618055
+      }
+    }
+  },
+  "surfaceMetricNote": "Maximum deformed/rest edge-length ratio for actual hand mesh edges longer than 0.1mm. Topology differs between versions. This regression metric detects the reported spikes but does not by itself establish natural appearance.",
+  "visualReview": "Inspected actual FP/TP/hand-detail renders of all seven firearms, including ADS and reload phases. Final preview contains 35 same-camera poses per version.",
+  "integratedRemoteBase": "468bd5e"
+}

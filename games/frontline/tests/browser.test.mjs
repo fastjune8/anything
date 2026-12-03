@@ -19,7 +19,7 @@ try {
 
   console.log('[로비]');
   await page.goto(`http://localhost:${srv.port}/?nolock`);
-  await page.waitForFunction(() => window.__g && window.__g.lobby.me, null, { timeout: 20000 });
+  await page.waitForFunction(() => window.__g && window.__g.lobby.me, null, { timeout: 60000 });
   check(await page.isVisible('#menu') && (await page.textContent('#meTag')).startsWith('#'), '로비: 내 이름·친구 코드·레벨');
   check(await page.locator('#modes .mode').count() === 3, '모드 3개 (점령전·팀 데스매치·개인전)');
   check(await page.locator('#wList .w').count() === 9, '출전 무기 9종(8종 + 듀얼 쿠나이)에서 고른다');
@@ -36,7 +36,7 @@ try {
   await page.click('#nav [data-pg="play"]');
   await page.click('#modes .mode:has-text("점령전")');
   await page.click('#join');
-  await page.waitForFunction(() => window.__g.joined && window.__g.me.alive && window.__g.remotes.size >= 5, null, { timeout: 20000 });
+  await page.waitForFunction(() => window.__g.joined && window.__g.me.alive && window.__g.remotes.size >= 5, null, { timeout: 60000 });
   check(await page.isVisible('#hud') && !(await page.isVisible('#menu')), '경기 화면 (HUD)');
   check(await page.locator('#zones .zp').count() === 3, '위쪽: 거점 A·B·C 소유 표시');
   await sleep(800);
@@ -45,11 +45,14 @@ try {
   await sleep(300);
   await g(page, () => { window.__g.input({ key: 'KeyW' }); window.__g.input({ key: 'ShiftLeft' }); });
   await sleep(1200);
-  const run = await g(page, () => ({ z: window.__g.me.pos.z, sprint: window.__g.me.ps.sprinting }));
+  const run = await g(page, () => {
+    const state = { z: window.__g.me.pos.z, sprint: window.__g.me.ps.sprinting };
+    window.__g.input({ key: 'KeyC' });
+    return state;
+  });
   check(run.z > -16 && run.sprint, `달리기 (예측 이동, z=${run.z.toFixed(1)})`);
-  await g(page, () => window.__g.input({ key: 'KeyC' }));
-  await page.waitForFunction(() => window.__g.me.ps.slide > 0, null, { timeout: 2000 }).catch(() => {});
-  check(await g(page, () => window.__g.me.ps.slide > 0), '달리다 C = 슬라이딩');
+  const slid = await page.waitForFunction(() => window.__g.me.ps.slide > 0, null, { timeout: 5000 }).then(() => true).catch(() => false);
+  check(slid, '달리다 C = 슬라이딩');
   await g(page, () => { window.__g.input({ keyUp: 'KeyC' }); window.__g.input({ keyUp: 'ShiftLeft' }); window.__g.input({ keyUp: 'KeyW' }); });
   await sleep(600);
   const ns = await g(page, () => window.__g.netStats);
@@ -59,23 +62,30 @@ try {
   await g(page, () => window.__g.input({ fire: true })); await sleep(1200); await g(page, () => window.__g.input({ fire: false }));
   check(await g(page, () => window.__g.me.ps.fireN) > f0 + 2, '사격 (탄약이 준다)');
   // 스킬 Q (대쉬)
-  await g(page, () => window.__g.input({ skill: 0 })); await sleep(200);
+  await g(page, () => window.__g.input({ skill: 0 }));
+  // SwiftShader can take longer than 200ms to present the input's frame.
+  // Observe the actual state change instead of assuming a frame has elapsed.
+  await page.waitForFunction(() => window.__g.me.ps.sk[0].cd > 0, null, { timeout: 5000 }).catch(() => {});
   check(await g(page, () => window.__g.me.ps.sk[0].cd > 0), 'Q = 주무기 스킬 (대쉬 쿨타임 시작)');
   // 무기 교체
-  await g(page, () => window.__g.input({ slot: 1 })); await sleep(700);
+  await g(page, () => window.__g.input({ slot: 1 }));
+  await page.waitForFunction(() => window.__g.slot === 1, null, { timeout: 5000 }).catch(() => {});
   check(await g(page, () => window.__g.slot) === 1, '2번 = 보조무기로 교체');
   // HUD
   check((await page.textContent('#wN')).length > 0 && (await page.textContent('#hpV')) !== '', '아래: 체력·무기·탄약');
   check(await page.locator('#skills .sk').count() === 2, '아래: 스킬 Q·E');
   await page.keyboard.down('KeyM'); await page.keyboard.up('KeyM');
-  await g(page, () => { window.__g.inp.tactical = true; }); await sleep(600);
+  await g(page, () => { window.__g.inp.tactical = true; });
+  await page.locator('#tactical').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
   check(await page.isVisible('#tactical'), 'M = 전술 지도 (게임은 계속)');
-  await g(page, () => { window.__g.inp.tactical = false; window.__g.inp.board = true; }); await sleep(600);
+  await g(page, () => { window.__g.inp.tactical = false; window.__g.inp.board = true; });
+  await page.locator('#board').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
   check(await page.isVisible('#board'), 'Tab = 점수판');
   await g(page, () => { window.__g.inp.board = false; });
   // 3인칭
-  await g(page, () => { window.__g.localTP.view = true; }); await sleep(300);
-  check(await g(page, () => window.__g.localTP.anim ? window.__g.localTP.anim.root.visible : true), 'V = 3인칭 (내 캐릭터가 보인다)');
+  await g(page, () => { window.__g.localTP.view = true; });
+  const bodyVisible = await page.waitForFunction(() => window.__g.localTP.anim?.root.visible, null, { timeout: 5000 }).then(() => true).catch(() => false);
+  check(bodyVisible, 'V = 3인칭 (내 캐릭터가 보인다)');
   await g(page, () => { window.__g.localTP.view = false; });
   // 봇과의 교전 → 킬피드
   await page.waitForFunction(() => document.querySelectorAll('#feed .kf:not(.note)').length > 0, null, { timeout: 30000 }).catch(() => {});

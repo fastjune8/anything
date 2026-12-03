@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
 import { startServer } from './helpers.mjs';
+import { makeHandSurfaceProbe } from './hand-surface.mjs';
 const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 if (!fs.existsSync(chrome)) { console.log('Chrome 없음: animation browser test 생략'); process.exit(0); }
 const browser = await chromium.launch({ executablePath: chrome, headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -15,6 +16,7 @@ try {
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
   await page.goto(`http://localhost:${server.port}/?nolock`);
   await page.waitForFunction(() => window.__g, null, { polling: 100, timeout: 60000 });
+  await page.addScriptTag({ content: `window.makeHandSurfaceProbe = ${makeHandSurfaceProbe.toString()};` });
   const results = await page.evaluate(async () => {
     const T = await import('three'), { WEAPONS } = await import('/shared/weapons.js');
     const { wp, me } = await import('/js/state.js'), view = await import('/js/viewmodel.js');
@@ -52,7 +54,7 @@ try {
     };
     const skinCache = new WeakMap();
     const skinVolume = () => {
-      let min = 1, detail = null;
+      let min = 1, detail = null, surfaceRatio = 1;
       vmScene.updateMatrixWorld(true);
       vmScene.traverseVisible(mesh => {
         if (!mesh.isSkinnedMesh) return;
@@ -69,11 +71,12 @@ try {
               .map(k => /^(Left|Right)/.exec(mesh.skeleton.bones[j.getComponent(i,k)].name)?.[1]).filter(Boolean));
             if (match && sides.size === 1) vertices.push({ i, side: match[1] });
           }
-          data = { j, wt, vertices, bones: new Map(mesh.skeleton.bones.map(b => [b.name,b])) }; skinCache.set(mesh,data);
+          data = { j, wt, vertices, surface: window.makeHandSurfaceProbe(T,mesh), bones: new Map(mesh.skeleton.bones.map(b => [b.name,b])) }; skinCache.set(mesh,data);
         }
         const { j, wt, vertices, bones } = data, active = {};
         for (const side of ['Left','Right']) active[side] = pos(bones.get(side+'UpperArm')).distanceTo(pos(bones.get(side+'ForeArm'))) > .05;
         mesh.skeleton.update(); const bm = mesh.skeleton.boneMatrices, m = new T.Matrix4();
+        surfaceRatio=Math.max(surfaceRatio,data.surface().ratio);
         for (const { i, side } of vertices) {
           if (!active[side]) continue; // The unused arm in each FP clone is intentionally collapsed/hidden.
           m.elements.fill(0);
@@ -82,7 +85,7 @@ try {
           if (volume < min) { min = volume; detail = { mesh: mesh.name, vertex: i, side, weights: [0,1,2,3].map(k => [mesh.skeleton.bones[j.getComponent(i,k)].name,wt.getComponent(i,k)]), position: pos(mesh.skeleton.bones[j.getComponent(i,0)]).toArray() }; }
         }
       });
-      return { min, detail };
+      return { min, detail, surfaceRatio };
     };
     for (let wi = 0; wi < WEAPONS.length; wi++) {
       const w = WEAPONS[wi];
@@ -91,7 +94,7 @@ try {
       for (let frame = 0; frame < 90; frame++) view.updateViewmodel(dt);
       const r = { id: w.id, arms: sample().length, elbow: 0, wrist: 0, cancel: 0, bend: 0, twist: 0, hinge: 0, skin: 1, thumb: 0, shell: 0, shellSamples: 0,
         magazine: 0, magazineAngle: 0, magazineSamples: 0, magazinePip: Infinity,
-        idleIndex: sample().find(b=>b.side==='Left')?.indexBase, loader: 0, loaderSamples: 0, brace:0, braceSamples:[0,0], finite: true };
+        idleIndex: sample().find(b=>b.side==='Left')?.indexBase, loader: 0, loaderSamples: 0, brace:0, braceSamples:[0,0], finite: true, surface: skinVolume().surfaceRatio };
       if (w.id === 'm870') r.idleGripAngle = sample().find(b=>b.side==='Left').gripQ.angleTo(new T.Quaternion().setFromRotationMatrix(reloadHand(view.guns[wi], 'Left')));
       if (!['melee', 'kunai'].includes(w.kind)) {
         let prev = sample();
@@ -117,7 +120,7 @@ try {
                 }
               }
             }
-            if (frame % 6 === 0 || frame === frames) { const check = skinVolume(); if (check.min < r.skin) { r.skin = check.min; r.skinDetail = { ...check.detail, frame, phase }; } }
+            if (frame % 6 === 0 || frame === frames) { const check = skinVolume();r.surface=Math.max(r.surface,check.surfaceRatio); if (check.min < r.skin) { r.skin = check.min; r.skinDetail = { ...check.detail, frame, phase }; } }
             now.forEach((b, i) => {
               r.finite &&= b.p.toArray().every(Number.isFinite);
               r.hinge = Math.max(r.hinge, b.hinge); r.bend = Math.max(r.bend, b.bend); r.twist = Math.max(r.twist, b.twist);
@@ -144,6 +147,7 @@ try {
         // 장전 취소와 산탄총 마무리 → 다시 준비 자세.
         wp.reload = { t: w.reload * .45, total: w.reload, shell: w.id === 'm870', first: true };
         for (let frame = 0; frame < 30; frame++) view.updateViewmodel(dt);
+        r.surface=Math.max(r.surface,skinVolume().surfaceRatio);
         prev = sample(); wp.reload = null; view.updateViewmodel(dt);
         sample().forEach((b, i) => { r.cancel = Math.max(r.cancel, b.p.distanceTo(prev[i].p)); });
         for (let frame = 0; frame < 90; frame++) view.updateViewmodel(dt);
@@ -168,6 +172,7 @@ try {
     return result;
   });
   for (const r of results) {
+    assert(r.surface<4,`${r.id}: FP hand surface stretched ${r.surface.toFixed(2)}x`);
     assert(r.finite, `${r.id}: finite arm transforms`);
     if (!['knife', 'kunai'].includes(r.id)) assert.equal(r.arms, 2, `${r.id}: both arms visible`);
     if (!['knife', 'kunai'].includes(r.id)) assert(r.thumb > .30, `${r.id}: independent thumb opposition was not applied`);

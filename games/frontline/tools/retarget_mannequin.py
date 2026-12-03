@@ -19,6 +19,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 CHARS = ROOT / 'content' / 'characters'
 SRC = ROOT.parent.parent / 'Mannequin_Arcade_v4'
+HAND_SOURCE = ROOT / 'art/characters/mannequin_hands'
 HEIGHT = 1.60  # 게임 캐릭터 키 (shared/hitbox.js)
 
 CTYPE = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
@@ -205,60 +206,92 @@ def skin_weights(m, game_index, joints_k, k, supports=False):
     return W
 
 
-def isolate_finger_weights(W, positions, names, joints):
-    """Finger pads must follow their own chain, not adjacent fingers.
-    Source automatic weights crossed ring/little and index/middle phalanges.
-    Assign distal vertices to the closest anatomical finger centreline and
-    blend only adjacent joints of that chain, including the palm transition.
+def bind_hand_surface(W, positions, indices, names, joints):
+    """Continuous anatomical weights on the repaired, separated fingers.
+
+    The previous nearest-chain assignment had a hard .48 influence cutoff:
+    adjacent palm vertices became 100% Hand and 100% Thumb1. It also assigned
+    different fingers to the fused source surface. Use continuous palm/knuckle
+    transitions and smooth over actual mesh edges, never across finger gaps.
+    Keep these same weights for the FP geometry fit and final skin binding.
     """
     index = {name: i for i, name in enumerate(names)}
+    def smooth(a, b, x):
+        t = np.clip((x-a)/(b-a), 0, 1)
+        return t*t*(3-2*t)
+    faces = indices.reshape(-1,3)
+    edges = np.vstack([faces[:,[0,1]],faces[:,[1,2]],faces[:,[2,0]]])
+    edges = np.unique(np.sort(edges,axis=1),axis=0)
+    edges = np.vstack([edges,edges[:,::-1]])
+    edge_weight = 1 / np.maximum(np.linalg.norm(positions[edges[:,0]]-positions[edges[:,1]],axis=1),.0005)
+    degree = np.bincount(edges[:,0],weights=edge_weight,minlength=len(W)).clip(1)
     for side in SIDE:
-        digit_cols = [index[side+finger+str(k)] for finger in FINGER for k in (1,2,3)]
-        candidates = np.nonzero(W[:, digit_cols].sum(1) > .48)[0]
-        p = positions[candidates]
-        rows = []
-        for finger in FINGER:
+        wrist = joints[side+'Hand']
+        forward = (joints[side+'Index1']+joints[side+'Little1'])/2-wrist
+        main_axis = int(np.argmax(abs(forward)))
+        scale = abs(forward[main_axis])/.057
+        forward = np.eye(3)[main_axis]*np.sign(forward[main_axis])
+        across = joints[side+'Index1']-joints[side+'Little1']
+        across -= forward*np.dot(across,forward);across /= np.linalg.norm(across)
+        u = (positions-wrist)@forward
+        v = (positions-wrist)@across
+        mask = (u>-.025*scale)&(np.linalg.norm(positions-wrist,axis=1)<.16*scale)
+        rows = np.nonzero(mask)[0]
+        p = positions[rows]
+        uu, vv = u[rows]/scale, v[rows]/scale
+        palm = np.zeros((len(rows),len(names)))
+        # Beyond the thumb web (.584 source X), thumb and fingers are separate
+        # surface components. Fix their ownership there, then solve a smooth
+        # transition through the palm. Euclidean proximity alone makes the
+        # index surface follow the thumb when both are close together.
+        thumb_field=np.zeros(len(W))
+        thumb_field[rows]=smooth(.018,.047,vv)
+        distal=rows[uu>.049]
+        thumb_field[distal]=(v[distal]/scale>.045).astype(float)
+        thumb_field[rows[vv>.052]]=1
+        thumb_field[rows[uu<.008]]=0
+        free=rows[(uu>=.008)&(uu<=.049)&(vv<=.052)]
+        for _ in range(120):
+            sums=np.bincount(edges[:,0],weights=thumb_field[edges[:,1]]*edge_weight,minlength=len(W))
+            thumb_field[free]=sums[free]/degree[free]
+        thumb=thumb_field[rows]
+        # Thumb web blends into the palm, not into the index knuckle.
+        knuckle = smooth(.037,.068,uu)*(1-smooth(.02,.25,thumb))
+        digits = ['Index','Middle','Ring','Little']
+        centres = np.array([(joints[side+f+'1']-wrist)@across/scale for f in digits])
+        distance = abs(vv[:,None]-centres)
+        share = np.exp(-.5*(distance/.007)**2)
+        share /= share.sum(1,keepdims=True).clip(1e-12)
+        exclusive = np.eye(4)[distance.argmin(1)]
+        hard = smooth(.055,.069,uu)[:,None]
+        share = share*(1-hard)+exclusive*hard
+        palm[:,index[side+'Hand']] = (1-thumb)*(1-knuckle)
+        for fi,finger in enumerate(digits+['Thumb']):
             points = np.array([joints[side+finger+str(k)] for k in (1,2,3)])
-            axis = points[-1]-points[-2];axis /= np.linalg.norm(axis)
-            end = points[-1]+axis*(.017 if finger=='Thumb' else .015)
-            chain = np.vstack([points,end])
-            distance = np.full(len(p), np.inf)
-            for a,b in zip(chain,chain[1:]):
-                t = np.clip((p-a)@(b-a)/np.dot(b-a,b-a), 0, 1)
-                distance = np.minimum(distance, np.linalg.norm(p-a-t[:,None]*(b-a),axis=1))
-            rows.append(distance)
-        owner = np.argmin(rows,axis=0)
-        for fi,finger in enumerate(FINGER):
-            selected = candidates[owner==fi]
-            if not len(selected):continue
-            points = np.array([joints[side+finger+str(k)] for k in (1,2,3)])
-            axis=points[-1]-points[0];axis/=np.linalg.norm(axis)
-            u=(positions[selected]-points[0])@axis
-            knots=(points-points[0])@axis
-            W[selected]=0
-            # Narrow joint transitions preserve the phalanx volumes.
-            b0=np.clip((u+.007)/.014,0,1)
-            b1=np.clip((u-knots[1]+.005)/.010,0,1)
-            b2=np.clip((u-knots[2]+.004)/.008,0,1)
-            W[selected,index[side+'Hand']]=1-b0
-            W[selected,index[side+finger+'1']]=b0*(1-b1)
-            W[selected,index[side+finger+'2']]=b0*b1*(1-b2)
-            W[selected,index[side+finger+'3']]=b0*b1*b2
-
-
-def smooth_hand_weights(W, indices, names):
-    """Smooth along real mesh edges, never across the gap between fingers."""
-    faces=indices.reshape(-1,3)
-    edges=np.vstack([faces[:,[0,1]],faces[:,[1,2]],faces[:,[2,0]]])
-    edges=np.vstack([edges,edges[:,::-1]])
-    degree=np.bincount(edges[:,0],minlength=len(W)).clip(1)
-    hand_cols=[i for i,n in enumerate(names) if any(n==s+'Hand' or any(n.startswith(s+f) for f in FINGER) for s in SIDE)]
-    mask=W[:,hand_cols].sum(1)>.65
-    allowed=W>1e-6
-    for _ in range(3):
-        sums=np.zeros_like(W);np.add.at(sums,edges[:,0],W[edges[:,1]])
-        W[mask]=W[mask]*.65+(sums/degree[:,None])[mask]*.35
-        W[~allowed]=0
+            axis = points[-1]-points[0];axis/=np.linalg.norm(axis)
+            along = (p-points[0])@axis
+            knots = (points-points[0])@axis
+            widths = (.016,.012) if finger=='Thumb' else (.014,.011)
+            b1 = smooth(knots[1]-widths[0]*scale/2,knots[1]+widths[0]*scale/2,along)
+            b2 = smooth(knots[2]-widths[1]*scale/2,knots[2]+widths[1]*scale/2,along)
+            amount = thumb if finger=='Thumb' else (1-thumb)*knuckle*share[:,fi]
+            for k,weight in enumerate([1-b1,b1*(1-b2),b1*b2],1):
+                palm[:,index[side+finger+str(k)]] = amount*weight
+        blend = smooth(-.018,.016,uu)[:,None]
+        W[rows] = W[rows]*(1-blend)+palm*blend
+        # A geometric-distance average also removes weight jumps on the tiny
+        # triangles near the thumb web. Distal finger pads remain isolated.
+        smooth_rows = rows[(uu<.069)&(vv<.045)]
+        for _ in range(12):
+            sums=np.zeros_like(W)
+            np.add.at(sums,edges[:,0],W[edges[:,1]]*edge_weight[:,None])
+            W[smooth_rows]=.55*W[smooth_rows]+.45*(sums/degree[:,None])[smooth_rows]
+        # Diffusion may bring a little index-knuckle influence back into the
+        # thumb web. Transfer it continuously to the palm, its real neighbour.
+        finger_cols=[index[side+f+str(k)] for f in digits for k in (1,2,3)]
+        transfer=W[np.ix_(rows,finger_cols)]*smooth(.05,.25,thumb)[:,None]
+        W[np.ix_(rows,finger_cols)]-=transfer
+        W[rows,index[side+'Hand']]+=transfer.sum(1)
         W/=W.sum(1,keepdims=True)
 
 
@@ -354,7 +387,8 @@ def regions(old, names, kind):
 
 def build(old_name, new_name, mannequin_file, kind):
     g = Glb(CHARS / f'{old_name}.glb')
-    m = Glb(SRC / mannequin_file)
+    m = Glb(HAND_SOURCE / mannequin_file)
+    joint_source = Glb(SRC / mannequin_file)
     skin = g.j['skins'][0]
     names = [g.nodes[n]['name'] for n in skin['joints']]
     game_index = {n: i for i, n in enumerate(names)}
@@ -366,7 +400,7 @@ def build(old_name, new_name, mannequin_file, kind):
 
     if kind == 'tp':
         k = HEIGHT / raw[:, 1].max()
-        J = mannequin_joints(m, k)
+        J = mannequin_joints(joint_source, k)
         new_pos = dict(J)
         hand_k = np.linalg.norm(J['RightMiddle1'] - J['RightHand']) / np.linalg.norm(old_pos['RightMiddle1'] - old_pos['RightHand'])
         for S in SIDE:  # 손바닥 그립: 손 크기에 맞춘 자리
@@ -381,13 +415,14 @@ def build(old_name, new_name, mannequin_file, kind):
         move_k = (J['Hips'][1] - J['LeftFoot'][1]) / (old_pos['Hips'][1] - old_pos['LeftFoot'][1])
         W = skin_weights(m, game_index, J, k)
         P, N = raw * k, nrm
+        bind_hand_surface(W, P, m.acc(mprim['indices']), names, J)
         print(f'3인칭: 배율 {k:.3f}, 이동 키·걸음 길이 배율 {move_k:.3f}, 손 배율 {hand_k:.3f}')
         for n in ('Hips', 'Chest', 'Neck', 'Head', 'RightUpperArm', 'RightHand'):
             print(f'  {n:14s} 높이 {old_pos[n][1]:.3f} → {new_pos[n][1]:.3f}')
     else:
         # 마네킹(정면 +Z, 캐릭터 오른쪽 -X) → 카메라 공간(정면 -Z, 오른쪽 +X): Y 축으로 180°, 위팔 관절 가운데를 맞춘다
         flip = np.array([-1.0, 1.0, -1.0])
-        J = {n: p * flip for n, p in mannequin_joints(m, 1.0).items()}
+        J = {n: p * flip for n, p in mannequin_joints(joint_source, 1.0).items()}
         mid = lambda d: (d['LeftUpperArm'] + d['RightUpperArm']) / 2
         shift = mid(old_pos) - mid(J)
         J = {n: p + shift for n, p in J.items()}
@@ -396,8 +431,7 @@ def build(old_name, new_name, mannequin_file, kind):
         src = {n: J.get(n, old_pos[n]) for n in game_index}
         src['ViewmodelChest'] = old_pos['ViewmodelChest']
         dst = {n: old_pos[n] for n in game_index}
-        isolate_finger_weights(W, raw * flip + shift, names, src)
-        smooth_hand_weights(W, m.acc(mprim['indices']), names)
+        bind_hand_surface(W, raw * flip + shift, m.acc(mprim['indices']), names, src)
         P, N = warp(W, raw * flip + shift, nrm * flip, names, src, dst)
         # The blended non-uniform fit changes the surface tangent. Recompute
         # smooth normals from that surface, rather than blending rigid normals.
@@ -410,8 +444,14 @@ def build(old_name, new_name, mannequin_file, kind):
 
     # Geometry fitting uses the original semantic joints. Only then distribute
     # the deformation weights onto the v10/v9 shoulder/elbow/wrist/finger supports.
-    W = skin_weights(m, game_index, J, k if kind == 'tp' else 1.0, supports=True)
-    isolate_finger_weights(W, P, names, new_pos if kind == 'tp' else old_pos)
+    # Preserve the hand weights used during the geometric fit. Recomputing them
+    # from the old source after warping made skinning disagree with the surface.
+    # Retain the authored shoulder/elbow support assignment outside the hands.
+    supported = skin_weights(m, game_index, J, k if kind == 'tp' else 1.0, supports=True)
+    original = skin_weights(m, game_index, J, k if kind == 'tp' else 1.0)
+    W += supported-original
+    assert W.min()>-1e-7, 'hand binding must not overlap shoulder/elbow support edits'
+    W = np.maximum(W,0)
     helpers = support_weights(W, names)
 
     # ── 뼈: 방향(월드 회전)은 그대로, 자리만 옮긴다 ──
@@ -472,7 +512,7 @@ def build(old_name, new_name, mannequin_file, kind):
             'ar_lancer_v_7': [-.15,-.4,.6], 'smg_hornet_v_5': [-.15,-.6,.6], 'sr_longbow_v_2': [-.15,-.4,.6]}
         for side in SIDE:
             g.nodes[g.index[side+'Thumb1']].setdefault('extras', {})['reloadFingerOffset'] = [-.125, -.25, -.25]
-    g.j.setdefault('extras', {}).update(mannequinRuntimeVersion=2, mannequinSource=mannequin_file, skeletonSource=old_name, supportJointCount=26, weaponHoldInset=.035 if kind == 'tp' else 0)
+    g.j.setdefault('extras', {}).update(mannequinRuntimeVersion=2, mannequinSource=mannequin_file, skeletonSource=old_name, supportJointCount=26, handTopologyRevision=1, handSkinRevision=1, weaponHoldInset=.035 if kind == 'tp' else 0)
     g.save(CHARS / f'{new_name}.glb')
     return {'source': mannequin_file, 'skeleton': old_name, 'output': new_name, 'helpers': helpers, 'vertices': len(P), 'triangles': tris}
 
