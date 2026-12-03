@@ -16,7 +16,8 @@
     "check": "eslint . && npm test",
     "test:unit": "node tests/engine.test.mjs",
     "netsim": "node tools/netsim/run.mjs",
-    "test:maps": "node tests/maprefresh.test.mjs && node tests/mapart.browser.test.mjs"
+    "test:maps": "node tests/maprefresh.test.mjs && node tests/mapart.browser.test.mjs",
+    "maps:build": "node tools/maps/themed/build_assets.mjs && node tools/maps/themed/gen_maps.mjs"
   },
   "dependencies": {
     "three": "0.170.0",

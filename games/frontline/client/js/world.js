@@ -88,6 +88,12 @@ export function buildWorld(scene, renderer, look, opts = {}) {
 
   // ── 구조물 / 나무: 맵마다 다르므로 setMap 으로 통째로 갈아 끼운다 ──
   const ambience = createAmbience(scene);
+  // r170's shared depth material can retain an old albedo sampler when textured
+  // boxes and texture-free GLBs alternate. Opaque static geometry needs no sampler.
+  const opaqueDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  const clearDepthMaps = (_renderer, _object, _camera, _shadowCamera, _geometry, depth) => {
+    depth.map = null; depth.alphaMap = null;
+  };
   const mapGroup = new THREE.Group();
   scene.add(mapGroup);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 1 });
@@ -106,6 +112,8 @@ export function buildWorld(scene, renderer, look, opts = {}) {
       textures[k] = canvasTex(k === 'ground' ? 1024 : 512, drawMat(k, lk.materials[k]), aniso);
       if (derived[k]) { derived[k].normal.dispose(); derived[k].orm.dispose(); }
       derived[k] = derivedMaps(textures[k].image, lk.materials[k], presetOf(k, lk.materials[k]), aniso);
+      textures[k].name = `${lk.id}/${k}/color`;
+      derived[k].normal.name = `${lk.id}/${k}/normal`; derived[k].orm.name = `${lk.id}/${k}/orm`;
     }
     sunDir.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - lk.sun.elev), THREE.MathUtils.degToRad(lk.sun.azim));
     u.turbidity.value = lk.sky.turbidity; u.rayleigh.value = lk.sky.rayleigh; u.mieCoefficient.value = lk.sky.mie; u.mieDirectionalG.value = lk.sky.mieG;
@@ -214,6 +222,7 @@ export function buildWorld(scene, renderer, look, opts = {}) {
 
   function setMap(layout) {
     lastLayout = layout;
+    ground.visible = !(layout.presentation?.revision === 2 && layout.presentation.theme === 'aster');
     ambience.setMap(layout);
     { let half = 0; for (const b of layout.boxes) if (!b.invisible && b.h >= 4) half = Math.max(half, Math.abs(b.x) - b.w / 2, Math.abs(b.z) - b.d / 2); paintGround(half > 20 ? half : 56); } // 외곽 벽 안쪽 면
     for (const child of [...mapGroup.children]) { // 이전 맵 치우기 (재질은 공유하므로 모양만 해제)
@@ -312,6 +321,13 @@ export function buildWorld(scene, renderer, look, opts = {}) {
         for (const x of g.geoms) { const mesh = new THREE.Mesh(x, g.mat); mesh.castShadow = g.cast; mesh.receiveShadow = g.recv; mesh.userData.cs = g.cast; mapGroup.add(mesh); mapStats.meshes++; mapStats.unmerged++; }
       }
     }
+    for (const mesh of mapGroup.children) {
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      if (mats.every(m => !m.transparent && !m.alphaTest && !m.displacementMap)) {
+        mesh.customDepthMaterial = opaqueDepth; mesh.onBeforeShadow = clearDepthMaps;
+      }
+    }
+
   }
 
   setLook(look);

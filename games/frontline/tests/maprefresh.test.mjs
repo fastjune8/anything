@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { makeBlockouts } from '../tools/maps/gen_v2_maps.mjs';
-import { compactMap } from '../tools/maps/compact.mjs';
-import { buildLayout, expandObject } from '../shared/maps/build.js';
+import { makeThemedMaps } from '../tools/maps/themed/gen_maps.mjs';
+import { rayWorld } from '../shared/collision.js';
+import { FOOTPRINTS } from '../shared/maps/architecture.js';
+import { buildLayout } from '../shared/maps/build.js';
 import { checkMap } from '../shared/content/schema.js';
 import { getLook } from '../shared/looks.js';
-import { rayWorld } from '../shared/collision.js';
 import { insideZone } from '../shared/sim/domination.js';
 import { createDomination } from '../server/game/modes/domination.js';
 import { BODY, DT } from '../shared/sim/config.js';
@@ -36,32 +36,28 @@ function route(map, start, goal, avoid) {
   }
   return Infinity;
 }
-for (const base of makeBlockouts()) {
+for (const base of makeThemedMaps()) {
   const map = JSON.parse(fs.readFileSync(new URL(`../content/maps/${base.id}.json`, import.meta.url)));
   assert.deepEqual(checkMap(map), []);
-  assert.deepEqual(map, compactMap(base), `${base.id}: generated data is reproducible`);
-  const old = buildLayout(base), current = buildLayout(map), physical = buildLayout({ ...map, presentation: undefined });
-  assert.deepEqual(current.colliders, physical.colliders, 'Dressing cannot change movement or bullet collision');
-  assert.equal(current.colliders.length, old.colliders.length);
-  assert(current.boxes.filter(b => b.decor).every(b => b.noCollide && b.noShadow));
-  assert(map.spawns.team.flat().concat(map.spawns.ffa).every(([x,z]) => overlapTop(current.colliders,x,0,z,BODY.STAND_H) === -Infinity));
-  assert(close(map.half, base.half * 0.88));
-  // Every collidable part keeps its vertical interval. Platforms retain standard 0.35m support posts.
-  for (let i = 0; i < base.objects.length; i++) {
-    const a = expandObject(base.objects[i]).boxes.filter(b => !b.noCollide), b = expandObject(map.objects[i]).boxes.filter(b => !b.noCollide);
-    assert.equal(a.length,b.length);
-    for (let j = 0; j < a.length; j++) {
-      assert(close(a[j].y,b[j].y) && close(a[j].h,b[j].h));
-      if (base.objects[i].type === 'platform' && close(a[j].w,.35) && close(a[j].d,.35)) { assert(close(b[j].w, 0.35) && close(b[j].d, 0.35)); continue; }
-      for (const k of ['x','z','w','d']) assert(close(b[j][k],a[j][k]*.88), `${base.id} ${i}/${j}: horizontal ${k}`);
-    }
-  }
-  // Both versions must block the same horizontal firing lanes at player eye height.
-  for (const [x,z] of base.spawns.team.flat()) {
-    const length = Math.hypot(x,z), direction = {x:-x/length,y:0,z:-z/length};
-    const originalHit = rayWorld({x,y:1.52,z},direction,old.colliders,200).t;
-    const compactHit = rayWorld({x:x*.88,y:1.52,z:z*.88},direction,current.colliders,176).t;
-    assert(close(compactHit,originalHit*.88,.06), `${base.id}: spawn firing lane preserved`);
+  assert.deepEqual(map, base, `${base.id}: generated data is reproducible`);
+  const current = buildLayout(map), physical = buildLayout({ ...map, presentation: undefined });
+  assert.deepEqual(current.colliders, physical.colliders, 'Visual dressing cannot change movement or bullet collision');
+  assert.equal(current.signs.length,0,'All decorative signs removed');
+  assert(map.objects.filter(o=>o.type==='asset').length>=7,'Real architecture models are placed');
+  assert(map.spawns.team.flat().concat(map.spawns.ffa).every(([x,z]) => overlapTop(current.colliders,x,0,z,BODY.STAND_H) === -Infinity),'All spawn volumes clear at full player height');
+  assert.equal(map.presentation.scale,.88);
+  assert(FOOTPRINTS[map.id].length>=16,'Theme footprint is shaped rather than square');
+  const [spawn0,spawn1]=map.spawns.team.map(t=>t[0]);
+  const distance=Math.hypot(spawn1[0]-spawn0[0],spawn1[1]-spawn0[1]);
+  assert(rayWorld({x:spawn0[0],y:1.52,z:spawn0[1]}, {x:(spawn1[0]-spawn0[0])/distance,y:0,z:(spawn1[1]-spawn0[1])/distance}, current.colliders,distance).t<distance-2,'Opposing spawns have solid sightline protection');
+  // Walk through the real warehouse portals and open arcade at full standing height.
+  for(const a of map.objects.filter(o=>o.type==='asset' && ['theme_harbor_shed','theme_arcade'].includes(o.id))) {
+    const shed=a.id==='theme_harbor_shed', distance=(shed?18:15)*.88;
+    const dx=shed?0:1,dz=shed?1:0;
+    const state=newMove(a.x-dx*distance/2,0,a.z+(shed?-distance/2:1.3*.88),Math.atan2(-dx,-dz));
+    const start=[state.x,state.z];
+    for(let i=0;i<Math.ceil((distance/4.8+.1)/DT);i++)stepMove(state,{...NO_MOVE,fwd:1},current.colliders,DT);
+    assert(Math.hypot(state.x-start[0],state.z-start[1])>=distance-.2,`${map.id}: ${a.id} passage clear at human scale`);
   }
   // High-saturation team reds/blues are reserved for players and control-point ownership.
   for (const m of Object.values(getLook(map.look).materials)) for (const key of ['base','line','accent','trim']) {
@@ -73,10 +69,10 @@ for (const base of makeBlockouts()) {
   }
   // Geometry symmetry (original exterior height variations are excluded; navigable occupancy is checked).
   let symmetry = 0;
-  for (let ix = -base.half; ix < 0; ix++) for (let iz = -base.half; iz <= base.half; iz++) {
+  for (let ix = -Math.ceil(base.half/.88); ix < 0; ix++) for (let iz = -Math.ceil(base.half/.88); iz <= Math.ceil(base.half/.88); iz++) {
     const x = Math.round(ix*.88*1e6)/1e6, z = Math.round(iz*.88*1e6)/1e6;
     const zz = map.id === 'courtyard' ? z : -z;
-    for (const y of [0, map.id === 'courtyard' ? 3.5 : map.id === 'aster' ? 3 : 4]) {
+    for (const y of [0, map.id === 'courtyard' ? 3.5 : map.id === 'aster' ? 3 : 4, 7, 9]) {
       const a = overlapTop(current.colliders,x,y,z,BODY.STAND_H), b = overlapTop(current.colliders,-x,y,zz,BODY.STAND_H);
       if ((a === -Infinity) !== (b === -Infinity)) symmetry++;
     }
@@ -92,7 +88,7 @@ for (const base of makeBlockouts()) {
   assert(Number.isFinite(bypass),`${base.id}: A/B bypass outside the entire central room`);
   // Walk each stair/ramp at human size, without jump or movement skills.
   const slopes = [];
-  for (const o of map.objects.filter(o => ['stairs','ramp'].includes(o.type))) {
+  for (const o of map.objects.filter(o => ['stairs','ramp'].includes(o.type) && !o.replacedBy)) {
     const dirs = { n:[0,1],s:[0,-1],e:[1,0],w:[-1,0] }, [dx,dz] = dirs[o.dir];
     for (const q of o.sym ? [1,-1] : [1]) {
       const sx=q*(o.x-dx*(o.len/2+1)), sz=q*(o.z-dz*(o.len/2+1));
@@ -111,7 +107,7 @@ for (const base of makeBlockouts()) {
     assert(!insideZone({x:zone.x,y:-.3,z:zone.z},zone));
   }
   report.push({id:map.id,side:map.half*2,colliders:current.colliders.length,decor:current.boxes.filter(b=>b.decor).length,routes,bypass,slopes});
-  console.log(`✓ ${map.id}: scale, unchanged heights/collision count, symmetry, routes, stairs, ground-only zones`);
+  console.log(`✓ ${map.id}: new architecture, no signs, symmetry, routes, stairs, ground-only zones`);
 }
 // Real server capture integration: a player above C must contribute zero players/score.
 const zone={id:'C',x:0,z:0,r:7,height:2.4,below:.25};

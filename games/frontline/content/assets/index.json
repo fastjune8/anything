@@ -1,1 +1,18 @@
-["warehouse", "watchtower", "centerdeck"]
+[
+  "warehouse",
+  "watchtower",
+  "centerdeck",
+  "theme_town_house",
+  "theme_town_block",
+  "theme_theatre",
+  "theme_arcade",
+  "theme_harbor_shed",
+  "theme_lighthouse",
+  "theme_dock_crane",
+  "theme_turbine",
+  "theme_reactor",
+  "theme_machine_gate",
+  "theme_planter",
+  "theme_cargo_stack",
+  "theme_transformer"
+]

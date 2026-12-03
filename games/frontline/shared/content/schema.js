@@ -84,7 +84,7 @@ export const ZONE = obj('거점', { height: num('점령 유효 높이', opt({ mi
 export const MAP_SCHEMA = obj('맵', {
   id: str('id', { pattern: '^[a-z0-9_]+$', hint: '영문 소문자·숫자·_ (파일 이름이 된다)' }),
   name: str('이름'),
-  presentation: obj('환경 연출', { theme: oneOf('테마', ['courtyard', 'aster', 'shiftcore']), scale: num('원본 대비 수평 크기', { min: 0.85, max: 1 }) }, opt()),
+  presentation: obj('환경 연출', { theme: oneOf('테마', ['courtyard', 'aster', 'shiftcore']), revision: num('건축 버전', opt({ min: 1, max: 2 })), scale: num('원본 대비 수평 크기', { min: 0.85, max: 1 }) }, opt()),
   half: num('맵 절반 크기 (m)', { min: 10, max: 250 }),
   spawns: obj('스폰 지점', {
     ffa: list('개인전 스폰', point('지점'), { minLen: 2 }),

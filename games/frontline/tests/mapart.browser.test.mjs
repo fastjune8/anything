@@ -33,6 +33,10 @@ try {
       if (loaded !== key) { if (world.look !== lk) world.setLook(lk); world.setMap(map.layout || buildLayout(map)); loaded = key; }
       const s = map.presentation?.scale || 1;
       if (view === 'overview') { camera.position.set(-47 * s, 53, -66 * s); camera.lookAt(0, 0, 0); }
+      else if (view === 'detail') {
+        const shots={courtyard:[[0,2,13],[0,5,29]],aster:[[-18*s,2,-39*s],[-18*s,3,-24*s]],shiftcore:[[-41*s,2,-16*s],[-29*s,4,0]]};
+        camera.position.set(...shots[id][0]);camera.lookAt(...shots[id][1]);
+      }
       else if (id === 'courtyard') { camera.position.set(-23 * s, 1.52, 0); camera.lookAt(0, 2.8, 0); }
       else if (id === 'aster') { camera.position.set(-23 * s, 1.52, -7 * s); camera.lookAt(0, 2.5, -3 * s); }
       else { camera.position.set(-20 * s, 1.52, 0); camera.lookAt(0, 2.8, 0); }
@@ -44,12 +48,13 @@ try {
   });
   for (const id of ['courtyard', 'aster', 'shiftcore']) {
     for (const before of baseline ? [true, false] : [false]) {
-      for (const view of ['overview', 'ground']) {
+      for (const view of ['overview', 'ground', 'detail']) {
         const sample = await page.evaluate(({ id, before, view }) => window.review.draw(id, before, view), { id, before, view });
         samples.push(sample);
         await page.screenshot({ path: path.join(out, `${id}-${before ? 'before' : 'after'}-${view}.png`) });
         check(sample.calls < 420, `${id} ${before ? 'before' : 'after'} ${view}: ${sample.calls} draw calls`);
-        if (!before) check(sample.ambience.particles <= 64 && sample.ambience.signs > 0, `${id}: bounded effects and readable signs`);
+        if (!before) check(sample.map.assetMeshes === {courtyard:12,aster:11,shiftcore:9}[id], `${id}: every placed GLB loaded`);
+        if (!before) check(sample.ambience.particles <= 64 && sample.ambience.signs === 0, `${id}: bounded effects, no decorative signs`);
       }
     }
   }
