@@ -1,6 +1,6 @@
 // Regenerate the three playable maps together with their shared collision recipes.
 import fs from 'node:fs';
-import { ARCHITECTURE, architectureSolids, MAP_SCALE as S, FOOTPRINTS } from '../../../shared/maps/architecture.js';
+import { ARCHITECTURE, architectureSolids, MAP_SCALE as S, FOOTPRINTS, CORE_CEILING, CORE_LIGHTS, footprintSlabs } from '../../../shared/maps/architecture.js';
 import { modelBounds } from './build_assets.mjs';
 import { buildLayout } from '../../../shared/maps/build.js';
 import { overlapTop } from '../../../shared/sim/movement.js';
@@ -29,8 +29,9 @@ function create(id,name,spawn,A,half) {
   const P=FOOTPRINTS[id];
   for(let i=0;i<P.length;i++) {
     const [a,b]=[P[i],P[(i+1)%P.length]],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,w=Math.abs(a[0]-b[0])||.5,d=Math.abs(a[1]-b[1])||.5;
-    box(x,z,w,d,id==='aster'?1.2:3.2,'concrete',id==='aster'?'#b7aa8e':id==='shiftcore'?'#4e6260':'#b4a788');
-    box(x,z,w,d,28,'concrete','#ffffff',0,{invisible:true});
+    const wallHeight=id==='shiftcore'?CORE_CEILING+.6:id==='aster'?1.2:3.2;
+    box(x,z,w,d,wallHeight,'concrete',id==='aster'?'#b7aa8e':id==='shiftcore'?'#64716c':'#b4a788');
+    box(x,z,w,d,28-wallHeight,'concrete','#ffffff',wallHeight,{invisible:true,noImpact:true});
   }
   if(id==='courtyard') {
     pair('town_block',-53.5,-4); pair('town_house',-40,-17.5); pair('town_house',-20.5,-20.5);
@@ -65,6 +66,9 @@ function create(id,name,spawn,A,half) {
     }
     model('lighthouse',0,0);
   } else {
+    // Closed roof and walls share exact footprint edges and physically block rays/movement.
+    for(const r of footprintSlabs(P)) box(r.x,r.z,r.w,r.d,.35,'metal','#55635f',CORE_CEILING);
+    for(const [x,z] of CORE_LIGHTS) box(x,z,5,.8,.35,'metal','#354742',CORE_CEILING-.35);
     pair('turbine',-29,0); pair('machine_gate',-44,0); model('reactor',0,0);
     pair('machine_gate',0,-29);
     for(const q of [-1,1]) {
@@ -82,10 +86,11 @@ function create(id,name,spawn,A,half) {
       box(q*-17,q*-17,.7,.7,8,'metal','#9b895f');
       box(q*-17,0,.8,35,.8,'metal','#9b895f',7.2);
       box(q*-8,q*23,16,.7,.7,'metal','#8a987e',7.5);
+      for(const x of [-16,0]) box(q*x,q*23,.35,.35,CORE_CEILING-8.2,'metal','#8a987e',8.2);
     }
   }
   const team0=[spawn,[spawn[0],spawn[1]+2],[spawn[0],spawn[1]-2],[spawn[0]+2,spawn[1]],[spawn[0]-2,spawn[1]]];
-  const map={id,name,half:half*S,look:id,presentation:{theme:id,scale:S,revision:2},objects,spawns:{team:[team0,team0.map(flip)].map(t=>t.map(p=>p.map(v=>v*S))),ffa:[]},zones:[{id:'A',x:A[0]*S,z:A[1]*S,r:5.5*S},{id:'B',x:flip(A)[0]*S,z:flip(A)[1]*S,r:5.5*S},{id:'C',x:0,z:0,r:7.5*S}].map(z=>({...z,name:z.id+' '+(id==='courtyard'?'극장 지구':id==='aster'?'항만':'동력실'),height:2.4,below:.25}))};
+  const map={id,name,half:half*S,look:id,presentation:{theme:id,scale:S,revision:2,...(id==='shiftcore'?{enclosed:true}:{})},objects,spawns:{team:[team0,team0.map(flip)].map(t=>t.map(p=>p.map(v=>v*S))),ffa:[]},zones:[{id:'A',x:A[0]*S,z:A[1]*S,r:5.5*S},{id:'B',x:flip(A)[0]*S,z:flip(A)[1]*S,r:5.5*S},{id:'C',x:0,z:0,r:7.5*S}].map(z=>({...z,name:z.id+' '+(id==='courtyard'?'극장 지구':id==='aster'?'항만':'동력실'),height:2.4,below:.25}))};
   const cs=buildLayout(map).colliders;
   for(const t of map.spawns.team) for(const p of t) map.spawns.ffa.push(p);
   for(const [x,z] of [[-8,18],[8,-18],[-25,-12],[25,12],[-39,6],[39,-6]]) if(overlapTop(cs,x*S,0,z*S,1.7)===-Infinity) map.spawns.ffa.push([x*S,z*S]);

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FOOTPRINTS } from '../../../shared/maps/architecture.js';
+import { FOOTPRINTS, CORE_CEILING, CORE_LIGHTS } from '../../../shared/maps/architecture.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Bounded visual ambience: theme terrain, one paving batch and one particle draw.
@@ -8,12 +8,12 @@ export function createAmbience(scene) {
   const root = new THREE.Group(); root.name = 'Map ambience'; scene.add(root);
   const resources = new Set();
   const own = value => { resources.add(value); return value; };
-  const stats = { signs: 0, particles: 0, meshes: 0 };
+  const stats = { signs: 0, particles: 0, meshes: 0, lights: 0 };
   function clear() {
     root.clear();
     for (const r of resources) r.dispose();
     resources.clear();
-    stats.signs = stats.particles = stats.meshes = 0;
+    stats.signs = stats.particles = stats.meshes = stats.lights = 0;
   }
   function add(geometry, material) {
     const mesh = new THREE.Mesh(own(geometry), material); mesh.frustumCulled = true;
@@ -62,16 +62,24 @@ export function createAmbience(scene) {
       }
       if(pavement.length) {const m=own(new THREE.MeshStandardMaterial({color:theme==='shiftcore'?'#b3a474':theme==='aster'?'#8e8061':'#ccc4ad',roughness:.9})); const p=add(mergeGeometries(pavement),m);p.receiveShadow=true;pavement.forEach(g=>g.dispose());}
     }
-    const lamps = (layout.lamps || []).map(l => new THREE.BoxGeometry(l.w, 0.045, l.d).translate(l.x, l.y, l.z));
+    const lamps = (layout.lamps || []).map(l => new THREE.BoxGeometry(l.w, l.h ?? 0.045, l.d).translate(l.x, l.y, l.z));
     if (lamps.length) {
       const mat = own(new THREE.MeshBasicMaterial({ color: amber, toneMapped: false }));
       add(mergeGeometries(lamps), mat); lamps.forEach(g => g.dispose());
+    }
+    if(layout.presentation.enclosed) {
+      // Six finite-range, shadow-free ceiling lights: broad pools with soft falloff.
+      for(const [x,z] of CORE_LIGHTS) {
+        const light=own(new THREE.PointLight(x===0?'#c5ddd0':'#e4d1ad',170,32,2));
+        light.position.set(x*s,CORE_CEILING-1.4,z*s); light.castShadow=false;
+        root.add(light); stats.lights++;
+      }
     }
     // Sparse motes float above rooftops (base y>=7.5m, vertical sway +/-0.35m).
     const count = theme === 'shiftcore' ? 40 : 64, points = [], phase = [];
     for (let i = 0; i < count; i++) {
       const a = i * 2.399963, r = 8 + (i * 17 % 35);
-      points.push(Math.cos(a) * r * s, 7.5 + i % 9, Math.sin(a) * r * s); phase.push(i * 0.73);
+      points.push(Math.cos(a) * r * s, 7.5 + i % (layout.presentation.enclosed?4:9), Math.sin(a) * r * s); phase.push(i * 0.73);
     }
     const geo = own(new THREE.BufferGeometry());
     geo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));

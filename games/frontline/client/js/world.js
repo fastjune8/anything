@@ -75,6 +75,7 @@ export function buildWorld(scene, renderer, look, opts = {}) {
   const hillMat = new THREE.MeshStandardMaterial({ color: 0x4d5a45, roughness: 1, flatShading: true });
   const hillFarMat = new THREE.MeshStandardMaterial({ color: 0x4d5a45, roughness: 1, flatShading: true });
   let leafMats = [], leafKey = '';
+  const hills = [];
   for (let i = 0; i < 40; i++) {
     const far = i >= 26, a = far ? ((i - 26) / 14) * Math.PI * 2 + r() * 0.3 : (i / 26) * Math.PI * 2 + r() * 0.2;
     const dist = far ? 480 + r() * 90 : 330 + r() * 120, h = far ? 45 + r() * 45 : 22 + r() * 40;
@@ -83,7 +84,7 @@ export function buildWorld(scene, renderer, look, opts = {}) {
     for (let k = 0; k < pos.count; k++) pos.setXYZ(k, pos.getX(k) + (r() - 0.5) * 22, pos.getY(k) + (r() - 0.5) * 6, pos.getZ(k) + (r() - 0.5) * 22);
     hill.geometry.computeVertexNormals();
     hill.position.set(Math.cos(a) * dist, h / 2 - 3, Math.sin(a) * dist);
-    scene.add(hill);
+    scene.add(hill); hills.push(hill);
   }
 
   // ── 구조물 / 나무: 맵마다 다르므로 setMap 으로 통째로 갈아 끼운다 ──
@@ -123,13 +124,14 @@ export function buildWorld(scene, renderer, look, opts = {}) {
     scene.fog.color.set(lk.fog.color); scene.fog.density = lk.fog.density * (opts.fogScale ?? 1);
     // 주변 반사: 하늘을 한 번 찍어서
     envGround.material.color.set(lk.fill.ground).lerp(_grey, 0.55).multiplyScalar(lk.envGround ?? 0); envGround.visible = (lk.envGround ?? 0) > 0; // 반사 아래쪽 = 땅 (없으면 하늘 셰이더의 지평선 아래)
+    const skyWasVisible=sky.visible; sky.visible=true;
     scene.remove(sky); envScene.add(sky);
     const pmrem = new THREE.PMREMGenerator(renderer);
     if (environmentTarget) environmentTarget.dispose();
     environmentTarget = pmrem.fromScene(envScene, 0, 1, 5000);
     scene.environment = environmentTarget.texture;
     pmrem.dispose();
-    envScene.remove(sky); scene.add(sky);
+    envScene.remove(sky); scene.add(sky); sky.visible=skyWasVisible;
     scene.environmentIntensity = lk.env;
     renderer.toneMappingExposure = lk.exposure;
     renderer.toneMapping = TONE[lk.tone] ?? THREE.ACESFilmicToneMapping;
@@ -222,6 +224,9 @@ export function buildWorld(scene, renderer, look, opts = {}) {
 
   function setMap(layout) {
     lastLayout = layout;
+    const enclosed=!!layout.presentation?.enclosed;
+    sky.visible=!enclosed; sun.visible=!enclosed;
+    for(const hill of hills) hill.visible=!enclosed;
     ground.visible = !(layout.presentation?.revision === 2 && layout.presentation.theme === 'aster');
     ambience.setMap(layout);
     { let half = 0; for (const b of layout.boxes) if (!b.invisible && b.h >= 4) half = Math.max(half, Math.abs(b.x) - b.w / 2, Math.abs(b.z) - b.d / 2); paintGround(half > 20 ? half : 56); } // 외곽 벽 안쪽 면

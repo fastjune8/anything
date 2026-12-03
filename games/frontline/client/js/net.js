@@ -5,7 +5,7 @@ import { me, inp, game, roster, net, lobby } from './state.js';
 import { fromServer } from './loadout.js';
 import { makeLoadout } from '/shared/sim/player.js';
 import { addChatLine, clearChat, closeChat } from './chat.js';
-import { impact, addTracer, spawnGrenade, explode, clearGrenades } from './fx.js';
+import { impact, addTracer, spawnGrenade, explode, clearGrenades, clearImpacts } from './fx.js';
 import { onKunaiEvent, clearKunai } from './kunai.js';
 import { playFx, vfx } from './vfx.js';
 import { killFeed, feedNote, hurt, showHit, damageNumber, rosterSet, applyKD, showEnd, showDeath, setHudOn, banner, setZones } from './hud.js';
@@ -49,7 +49,7 @@ export function connect() {
 // 경기 화면 → 로비 화면 (상태 정리)
 function toLobbyScreen(message = '') {
   game.joined = false; game.matchState = 'idle'; game.room = null; game.end = null; game.death = null; game.dom = null;
-  clearRemotes(); roster.clear(); clearGrenades(); clearSounds(); vfx.clear(); clearKunai();
+  clearRemotes(); roster.clear(); clearGrenades(); clearImpacts(); clearSounds(); vfx.clear(); clearKunai();
   me.alive = true; me.team = -1;
   inp.keys.clear(); inp.fireHeld = inp.adsHeld = false;
   if (inp.chatOpen) closeChat();
@@ -93,7 +93,7 @@ function onMessage(m) {
       setMode(m.mode); loadMap(m.map);
       me.lo = makeLoadout(m.lo); me.ps.id = m.id;
       resetSession(); clock.reset(); clock.onTick(m.n, true);
-      clearRemotes(); roster.clear(); clearChat(); clearGrenades(); clearSounds(); vfx.clear(); clearKunai();
+      clearRemotes(); roster.clear(); clearChat(); clearGrenades(); clearImpacts(); clearSounds(); vfx.clear(); clearKunai();
       startMatchState(m);
       for (const p of m.players) { rosterSet(p); if (p.id !== m.id) addRemote(p); }
       rosterSet({ id: m.id, name: me.name, team: me.team });
@@ -104,6 +104,7 @@ function onMessage(m) {
       break;
     }
     case 'start':
+      clearImpacts();
       if (m.map) loadMap(m.map); // 재매치는 다른 맵일 수 있다 (loadMap 은 같은 맵이면 아무것도 안 한다)
       roster.clear(); rosterSet({ id: me.id, name: me.name, team: me.team });
       for (const p of m.players) { rosterSet(p); if (p.id !== me.id) addRemote(p); }

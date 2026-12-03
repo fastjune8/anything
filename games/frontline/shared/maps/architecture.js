@@ -25,7 +25,7 @@ export const ARCHITECTURE = {
     windows(6,15,5.5);
     for(const q of [-1,1]) { detail(q*3.04,.25,0,.08,.45,14.9,C.cream); detail(q*3.04,3.4,0,.08,.15,14.9,C.trim);
       for(let z=-6;z<=6;z+=3) { detail(q*3.04,1,z,.07,1.8,1.6,C.window); detail(q*3.09,1,z,.08,1.8,.08,C.trim); } }
-    for(const x of [-1.6,1.6]) { box(x,6.5,3,.7,1.8,.8,C.stone); detail(x,8.2,3,.9,.15,1,C.dark); }
+    for(const x of [-1.6,1.6]) { box(x,5.4,3,.7,2.9,.8,C.stone); detail(x,8.3,3,.9,.15,1,C.dark); }
   }),
   town_block: recipe(({box,roof,detail})=>{
     // Three attached houses with unequal rooflines; their street wall stays continuous.
@@ -40,26 +40,34 @@ export const ARCHITECTURE = {
       for(const q of [-1,1]) detail(q*4.54,.2,z,.08,.4,d-.1,C.trim);
     }
   }),
-  theatre: recipe(({box,roof,detail,arch,windows})=>{
-    // Setback fly tower, side wings and an open three-bay entrance arcade.
-    box(0,0,3,14,8,10,C.cream); roof(0,8,3,14,2.4,10);
-    box(0,8,5,8,3,6,C.clay); roof(0,11,5,8,1.6,6);
-    for(const q of [-1,1]) { box(q*9,0,2,4,5.3,12,C.clay); roof(q*9,5.3,2,4,1.4,12); }
-    for(const x of [-9,-3,3,9]) { box(x,0,-5,.65,5.6,.7,C.stone); detail(x,0,-5,.85,.3,.9,C.trim); }
-    box(0,5.6,-5,18.7,.45,2.6,C.cream);
-    for(const x of [-6,0,6]) arch(x,2.6,-6.2,2.65,.38,.22);
-    detail(0,6.05,-5,19,.18,2.8,C.roof);
-    for(const x of [-6,0,6]) { detail(x,1,-2.04,2,2.6,.08,C.dark); arch(x,3.6,-2.06,1,.2,.08); }
-    windows(14,10,8,3);
-    for(const x of [-5,0,5]) detail(x,6,-2.08,1.3,1.4,.1,C.window);
+  theatre: recipe(({box,roof,detail,arch})=>{
+    // One continuous portico plane: arches, piers and canopy share their bearings.
+    // The fly tower stands on a flat hall roof, so no pitched roof cuts through it.
+    box(0,0,3,14,7.8,10,C.cream); box(0,7.8,3,14.2,.3,10.2,C.roof);
+    box(0,8.1,5,8,2.9,6,C.clay); roof(0,11,5,8,1.6,6);
+    for(const q of [-1,1]) { box(q*9,0,3,4,5.65,10,C.clay); roof(q*9,5.65,3,4,1.3,10); }
+    const front=-5.8;
+    for(const x of [-9,-3,3,9]) {
+      box(x,0,front,.7,5.65,.7,C.stone); detail(x,0,front,.9,.3,.9,C.trim);
+    }
+    box(0,5.65,-4.1,22,.35,4.3,C.cream);
+    detail(0,6,-4.1,22.15,.16,4.4,C.roof);
+    for(const x of [-6,0,6]) {
+      arch(x,2.6,front,2.65,.38,.32);
+      detail(x,0,-2.025,2,2.8,.06,C.dark); arch(x,2.8,-2.025,1,.18,.06);
+    }
+    // Upper windows only: door and window outlines no longer cross each other.
+    for(const q of [-1,1]) for(const x of [-4.5,0,4.5]) {
+      detail(x,6.4,3+q*5.03,1.5,1.1,.06,C.window);
+      detail(x,6.28,3+q*5.07,1.7,.12,.14,C.trim);
+    }
   }),
   arcade: recipe(({box,roof,detail,arch})=>{
-    // A genuine 4m-wide covered passage, open at both ends and along the plaza edge.
-    box(0,0,3.8,12,5.55,.4,C.clay);
-    for(const x of [-5.7,0,5.7]) box(x,0,-1,.5,5.2,.6,C.stone);
-    box(0,5.2,1.3,12,.35,5.4,C.cream); roof(0,5.55,1.3,12,1.3,5.4);
-    for(const x of [-2.85,2.85]) arch(x,2.3,-1.32,2.55,.32,.18);
-    for(const x of [-4,4]) { detail(x,.8,3.55,2,1.6,.06,C.window); detail(x,2.5,3.53,2.2,.15,.15,C.trim); }
+    box(0,0,3.8,12,5.5,.4,C.clay);
+    for(const x of [-5.7,0,5.7]) box(x,0,-1.15,.5,5.15,.6,C.stone);
+    box(0,5.15,1.2,12,.35,5.6,C.cream); roof(0,5.5,1.2,12,1.3,5.6);
+    for(const x of [-2.85,2.85]) arch(x,2.3,-1.15,2.55,.32,.24);
+    for(const x of [-4,4]) { detail(x,.8,3.575,2,1.6,.06,C.window); detail(x,2.5,3.55,2.2,.15,.15,C.trim); }
   }),
   harbor_shed: recipe(({box,roof,detail,beam})=>{
     // Portal warehouse: two 3.8m-high exits and a clear interior cargo lane.
@@ -77,13 +85,18 @@ export const ARCHITECTURE = {
     for(const q of [-1,1]) { box(q*1.35,7.5,0,.12,1.8,.12,C.brass); detail(0,8.1,q*1.45,1.4,.4,.08,'#e6d3a2'); }
     cyl(0,10.8,0,.08,.7,C.brass,false);
   }),
-  dock_crane: recipe(({box,beam,cyl})=>{
-    for(const q of [-1,1]) box(q*3,0,0,.65,8,.65,C.brass);
-    box(0,7.5,0,7,.7,1,C.brass); box(0,8,0,1,4,1,C.metal);
-    box(3,11.5,0,14,.45,.6,C.brass);
-    beam([-4,11.5,0],[0,14,0],.13); beam([0,14,0],[10,11.5,0],.13);
-    beam([8,11.3,0],[8,5,0],.05,C.dark); cyl(8,4.8,0,.25,.3,C.metal,false);
-    box(-2,6.3,0,2.4,2.4,2,C.roof); box(-1.96,7,0,2.45,1.1,2.08,C.window,false);
+  dock_crane: recipe(({box,beam,cyl,detail})=>{
+    for(const q of [-1,1]) {
+      box(q*3,0,0,.65,8,.65,C.brass);
+      box(q*3,0,0,1.1,.22,1.1,C.metal);
+    }
+    box(0,8,0,7,.65,1.1,C.brass);
+    box(0,8.65,0,1,5.5,1,C.metal); // mast reaches the stay apex
+    box(3,11.5,0,14,.55,.65,C.brass);
+    beam([-4,11.7,0],[0,14,0],.13); beam([0,14,0],[10,11.7,0],.13);
+    beam([8,11.5,0],[8,5,0],.05,C.dark); cyl(8,4.8,0,.25,.3,C.metal,false);
+    box(-2,8.65,0,2.4,2.3,2,C.roof); // cabin bears on the header, clear of the legs
+    for(const q of [-1,1]) detail(-2,9.3,q*1.025,2.1,1.1,.06,C.window);
   }),
   turbine: recipe(({box,cyl,detail,beam})=>{
     box(0,0,0,8,.65,14,C.stone);
@@ -91,7 +104,7 @@ export const ARCHITECTURE = {
       for(const q of [-1,1]) { detail(q*3.02,2.6,z,.08,.4,2,C.brass); }
     }
     box(0,1.1,0,2,3,2,C.roof);
-    for(const q of [-1,1]) { box(q*3.5,.65,0,.45,5.8,.45,C.clay); beam([q*3.5,6.3,-4],[q*3.5,6.3,4],.2,C.brass); }
+    for(const q of [-1,1]) { box(q*3.5,.65,0,.45,5.8,.45,C.clay); beam([q*3.5,6.3,-4],[q*3.5,6.3,4],.2,C.brass); for(const z of [-4,4]) beam([q*3.5,6.3,z],[q*2.7,6.3,z],.2,C.brass); }
   }),
   reactor: recipe(({box,cyl,detail})=>{
     cyl(0,0,0,2.6,.45,C.stone); cyl(0,.45,0,2.1,5.7,C.metal);
@@ -156,4 +169,20 @@ export function architectureSolids(id) {
     else out.push({type:'box',x,y,z,w,h,d,mat:'concrete',tint:color});
   }
   return out;
+}
+
+export const CORE_CEILING = 12.5;
+export const CORE_LIGHTS = [[-29,-18],[-29,18],[0,-14],[0,14],[29,-18],[29,18]];
+export function footprintSlabs(points) {
+  const zs=[...new Set(points.map(p=>p[1]))].sort((a,b)=>a-b), slabs=[];
+  for(let k=0;k<zs.length-1;k++) {
+    const z=(zs[k]+zs[k+1])/2, xs=[];
+    for(let i=0;i<points.length;i++) {
+      const a=points[i],b=points[(i+1)%points.length];
+      if((a[1]>z)!==(b[1]>z)) xs.push(a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1]));
+    }
+    xs.sort((a,b)=>a-b);
+    for(let i=0;i<xs.length;i+=2) slabs.push({x:(xs[i]+xs[i+1])/2,z,w:xs[i+1]-xs[i],d:zs[k+1]-zs[k]});
+  }
+  return slabs;
 }

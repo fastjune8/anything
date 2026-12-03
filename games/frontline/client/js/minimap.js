@@ -2,6 +2,7 @@
 //   보이는 것: 아군 위치 · 거점 위치/소유/경합 · 적이 낸 소리의 "대략적인 방향" (정확한 적 좌표는 그리지 않는다)
 //   예외 하나: 내 쿠나이 와이어에 걸린 적은 그 순간의 위치를 몇 초 보여 준다 (서버가 설치자에게만 보낸다 — 무기 능력)
 //   소리 표시: 처음 들린 순간 짧은 펄스 → 같은 소리가 이어지면 그 아이콘을 갱신 → 멈추면 천천히 사라진다.
+import { CORE_CEILING } from '/shared/maps/architecture.js';
 import { getMap } from '/shared/maps/index.js';
 import { currentMap } from './scene.js';
 import { remotes } from './remotes.js';
@@ -23,7 +24,7 @@ function background(id) {
   const g = c.getContext('2d');
   g.fillStyle = '#1b221f'; g.fillRect(0, 0, side, side);
   const rect = (b, color) => { g.fillStyle = color; g.fillRect((b.minX + half) * BG_PX, (b.minZ + half) * BG_PX, (b.maxX - b.minX) * BG_PX, (b.maxZ - b.minZ) * BG_PX); };
-  for (const b of map.layout.colliders) if (b.minY >= 2.2) rect(b, 'rgba(226,218,180,0.18)');
+  for (const b of map.layout.colliders) if (b.minY >= 2.2 && !b.noImpact && (!map.presentation?.enclosed || b.minY < CORE_CEILING - .5)) rect(b, 'rgba(226,218,180,0.18)');
   for (const b of map.layout.colliders) if (b.minY < 2.2 && b.maxY > 0.5) rect(b, '#cfc8a4');
   const out = { c, half };
   bgCache.set(id, out);

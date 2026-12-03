@@ -32,7 +32,13 @@ try {
       const key = id + ':' + before;
       if (loaded !== key) { if (world.look !== lk) world.setLook(lk); world.setMap(map.layout || buildLayout(map)); loaded = key; }
       const s = map.presentation?.scale || 1;
-      if (view === 'overview') { camera.position.set(-47 * s, 53, -66 * s); camera.lookAt(0, 0, 0); }
+      if (view === 'overview' && map.presentation?.enclosed) { camera.position.set(5,9.5,-29*s);camera.lookAt(0,3,2); }
+      else if (view === 'overview') { camera.position.set(-47 * s, 53, -66 * s); camera.lookAt(0, 0, 0); }
+      else if (view === 'joint') {
+        const shots={courtyard:[[-15*s,4.2,19*s],[0,4.5,25*s]],aster:[[-56*s,5,-18*s],[-49*s,9,-7*s]],shiftcore:[[0,4.5,-14*s],[0,7,0]]};
+        camera.position.set(...shots[id][0]);camera.lookAt(...shots[id][1]);
+      }
+      else if (view === 'arcade') {camera.position.set(-44*s,3.2,0);camera.lookAt(-35*s,3.8,7*s);}
       else if (view === 'detail') {
         const shots={courtyard:[[0,2,13],[0,5,29]],aster:[[-18*s,2,-39*s],[-18*s,3,-24*s]],shiftcore:[[-41*s,2,-16*s],[-29*s,4,0]]};
         camera.position.set(...shots[id][0]);camera.lookAt(...shots[id][1]);
@@ -48,16 +54,24 @@ try {
   });
   for (const id of ['courtyard', 'aster', 'shiftcore']) {
     for (const before of baseline ? [true, false] : [false]) {
-      for (const view of ['overview', 'ground', 'detail']) {
+      for (const view of ['overview', 'ground', 'detail', 'joint', ...(id==='courtyard'?['arcade']:[])]) {
         const sample = await page.evaluate(({ id, before, view }) => window.review.draw(id, before, view), { id, before, view });
         samples.push(sample);
         await page.screenshot({ path: path.join(out, `${id}-${before ? 'before' : 'after'}-${view}.png`) });
         check(sample.calls < 420, `${id} ${before ? 'before' : 'after'} ${view}: ${sample.calls} draw calls`);
+        if (!before) check(sample.ambience.lights === (id==='shiftcore'?6:0), `${id}: bounded interior light count`);
         if (!before) check(sample.map.assetMeshes === {courtyard:12,aster:11,shiftcore:9}[id], `${id}: every placed GLB loaded`);
         if (!before) check(sample.ambience.particles <= 64 && sample.ambience.signs === 0, `${id}: bounded effects, no decorative signs`);
       }
     }
   }
+  // Physical roof is present in the actual renderer; interior lights replace sunlight.
+  const interior=await page.evaluate(async()=>{
+    await window.review.draw('shiftcore',false,'ground');
+    const scene=window.review.scene;
+    return {sun:scene.children.filter(o=>o.isDirectionalLight).some(o=>o.visible),sky:scene.children.some(o=>o.isSky&&o.visible),lights:window.review.world.ambienceStats.lights};
+  });
+  check(!interior.sun && !interior.sky && interior.lights===6,'Core uses interior lamps without outdoor sun');
   const memory = [];
   for (let i = 0; i < 3; i++) {
     for (const id of ['aster', 'shiftcore', 'courtyard']) await page.evaluate(id => window.review.draw(id, false), id);
@@ -81,6 +95,26 @@ try {
   });
   check(await page.evaluate(() => !window.reviewAbove), 'Upper terrace cannot be counted as ground capture');
   await page.screenshot({ path: path.join(out, 'aster-ingame.png') });
+  const impacts=await page.evaluate(async()=>{
+    const {scene,colliders}=await import('/js/scene.js');
+    const {impact,clearImpacts}=await import('/js/fx.js');
+    const {castRay}=await import('/shared/sim/hitscan.js');
+    const count=()=>scene.children.filter(o=>o.name==='Bullet mark'&&o.visible).length;
+    const b=colliders.find(c=>c.noImpact&&c.maxX-c.minX<c.maxZ-c.minZ);
+    const p={x:b.minX,y:Math.min(6,(b.minY+b.maxY)/2),z:(b.minZ+b.maxZ)/2};
+    clearImpacts();impact(p,1);const remote=count();
+    const shot=castRay({x:p.x-1,y:p.y,z:p.z},{x:1,y:0,z:0},2,colliders,[]);
+    impact(shot.end,shot.n);const predicted=count();
+    const wall=colliders.find(c=>!c.noImpact&&c.minY===0&&c.maxX-c.minX<.5&&c.maxY>1);
+    impact(new (await import('three')).Vector3(wall.minX,.6,(wall.minZ+wall.maxZ)/2),1);const solid=count();
+    clearImpacts();return {remote,predicted,solid,cleared:count()};
+  });
+  check(impacts.remote===0&&impacts.predicted===0&&impacts.solid===1&&impacts.cleared===0,'Real FX: invisible walls leave no decals; solid walls do; reset clears marks',JSON.stringify(impacts));
+  await page.goto(`http://localhost:${srv.port}/?nolock&auto=CoreReview&map=shiftcore&bots=0`);
+  await page.waitForFunction(()=>window.__g?.joined&&window.__g.me.alive,null,{timeout:30000});
+  await page.evaluate(()=>window.__g.teleport(-10,0,0,-Math.PI/2));
+  await page.waitForTimeout(600);
+  await page.screenshot({path:path.join(out,'shiftcore-ingame.png')});
   check(errors.length === 0, 'No browser, shader, or resource errors', errors.join('\n'));
   fs.writeFileSync(path.join(out, 'render-stats.json'), JSON.stringify({ samples, memory, errors }, null, 2));
 } finally { await browser.close(); srv.stop(); }
