@@ -91,7 +91,7 @@ try {
       for (let frame = 0; frame < 90; frame++) view.updateViewmodel(dt);
       const r = { id: w.id, arms: sample().length, elbow: 0, wrist: 0, cancel: 0, bend: 0, twist: 0, hinge: 0, skin: 1, thumb: 0, shell: 0, shellSamples: 0,
         magazine: 0, magazineAngle: 0, magazineSamples: 0, magazinePip: Infinity,
-        idleIndex: sample().find(b=>b.side==='Left')?.indexBase, loader: 0, loaderSamples: 0, finite: true };
+        idleIndex: sample().find(b=>b.side==='Left')?.indexBase, loader: 0, loaderSamples: 0, brace:0, braceSamples:[0,0], finite: true };
       if (w.id === 'm870') r.idleGripAngle = sample().find(b=>b.side==='Left').gripQ.angleTo(new T.Quaternion().setFromRotationMatrix(reloadHand(view.guns[wi], 'Left')));
       if (!['melee', 'kunai'].includes(w.kind)) {
         let prev = sample();
@@ -130,6 +130,10 @@ try {
               if (w.id==='revolver' && b.side==='Left' && f>.40 && f<.61 && view.guns[wi].reloadRig.leftContact.position.x>.98) {
                 const target=view.guns[wi].animRoot.getObjectByName('part_speedloader').localToWorld(new T.Vector3(0,0,.032));
                 r.loader=Math.max(r.loader,b.pinch.distanceTo(target));r.loaderSamples++;
+              }
+              if (w.id==='revolver' && b.side==='Left' && view.guns[wi].reloadRig.leftContact.position.y>.98) {
+                const target=view.guns[wi].animRoot.getObjectByName('part_cylinder').localToWorld(new T.Vector3(-.021,0,.004));
+                r.brace=Math.max(r.brace,b.grip.distanceTo(target));r.braceSamples[f<.5?0:1]++;
               }
               if (b.p.distanceTo(prev[i].p) > r.elbow) { r.elbow = b.p.distanceTo(prev[i].p); r.elbowFrame = frame; r.elbowSide = i; }
               r.wrist = Math.max(r.wrist, b.q.angleTo(prev[i].q));
@@ -177,6 +181,7 @@ try {
       assert(r.idleIndex>.80 && r.idleIndex<.96,`${r.id}: FP idle must use support fingers, not the loading pinch`);
     }
     if (r.id==='revolver') assert(r.loaderSamples>10 && r.loader<.004,`FP loader left the finger pads (${r.loaderSamples}, ${r.loader}m)`);
+    if (r.id==='revolver') assert(r.braceSamples.every(n=>n>4) && r.brace<.004,`FP cylinder palm contact (${r.braceSamples}, ${r.brace}m)`);
     if (['ar','mp5','awm','m249'].includes(r.id)) {
       assert(r.magazineSamples>8,`${r.id}: FP magazine contact must activate`);
       assert(r.magazine<.02 && r.magazineAngle<.34,`${r.id}: FP magazine hand alignment (${r.magazine}m, ${r.magazineAngle}rad)`);

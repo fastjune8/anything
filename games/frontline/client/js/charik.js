@@ -104,7 +104,6 @@ export function reachGrip(side, bones, gripName, gripWorld, pole, slide = null, 
     want = fq.multiply(rest).multiply(swing).multiply(twist);
     // 손목의 swing/twist 분해가 반 바퀴 경계를 지날 때도 한 프레임에 뒤집지 않는다.
     // 로컬 회전을 기억하므로 플레이어 yaw/카메라 이동은 지연시키지 않는다.
-    let limited = false;
     if (opt.dt > 0 && hand.userData.ikWrist) {
       const old = rest.clone().invert().multiply(hand.userData.ikWrist);
       const oldTwist = new THREE.Quaternion(0, old.y, 0, old.w).normalize();
@@ -114,14 +113,14 @@ export function reachGrip(side, bones, gripName, gripWorld, pole, slide = null, 
       const nextAngle = Math.max(-maxTwist, Math.min(maxTwist, twistAngle));
       const distance = oldSwing.angleTo(swing) + Math.abs(nextAngle - oldAngle);
       const k = Math.min(1, opt.dt * 8 / Math.max(1e-8, distance));
-      limited = k < 1;
       // Interpolate the bounded twist angle, not the shortest quaternion arc.
       // +100 -> -100 degrees must pass through neutral, never through +/-180.
       const local = rest.clone().multiply(oldSwing.slerp(swing, k))
         .multiply(new THREE.Quaternion().setFromAxisAngle(Y, oldAngle + (nextAngle - oldAngle) * k));
       want = hand.parent.getWorldQuaternion(new THREE.Quaternion()).multiply(local);
     }
-    if (ang <= maxBend && !limited && !twistLimited) break;
+    // Retargeted joint offsets are not exactly on local Y. Even an unlimited
+    // wrist must correct the actual palm residual after the hinge solve.
     const palm = hand.getWorldPosition(new THREE.Vector3()).add(o.clone().applyQuaternion(want));
     const err = gp.clone().sub(palm); if (err.lengthSq() < 1e-6) break;
     // 손목 한계에 걸린 목표를 반복 보정할 때 어깨 너머로 발산하지 않게 한다.

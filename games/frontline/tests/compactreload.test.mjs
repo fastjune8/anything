@@ -9,7 +9,8 @@ for(const id of ['m870','revolver']) {
   const index=a.bones.get('LeftIndex1'),delta=index.userData.rest.clone().invert().multiply(index.quaternion);
   assert(Math.abs(-new T.Euler().setFromQuaternion(delta,'XYZ').x-.88)<.015,`${id}: idle must use support grip, not reload pinch`);
   const duration=WEAPONS.find(w=>w.id===id).reload,n=Math.ceil(duration*60);
-  let bend=0,twist=0,contact=0,samples=0;
+  let bend=0,twist=0,contact=0,samples=0,braceError=0;
+  const braceSamples=[0,0];
   for(let loop=0;loop<(id==='m870'?3:1);loop++)for(let i=0;i<=n;i++) {
     const f=i/n;s.shell=id==='m870';s.reloadF=f;a.update(1/60,s);a.root.updateMatrixWorld(true);
     for(const side of ['Left','Right']) {
@@ -23,9 +24,15 @@ for(const id of ['m870','revolver']) {
       const target=g.animRoot.getObjectByName('part_speedloader').localToWorld(new T.Vector3(0,0,.032));
       contact=Math.max(contact,tip(a.bones,'Index').add(tip(a.bones,'Thumb')).multiplyScalar(.5).distanceTo(target));
     }
+    if(id==='revolver' && g.reloadRig.leftContact.position.y>.98) {
+      const target=g.animRoot.getObjectByName('part_cylinder').localToWorld(new T.Vector3(-.021,0,.004));
+      braceError=Math.max(braceError,point(a.bones.get('LeftHandGrip')).distanceTo(target));
+      braceSamples[f<.5?0:1]++;
+    }
   }
   assert(bend<.30 && twist<1.17,`${id}: neutral wrist limit exceeded (${bend}, ${twist})`);
   if(id==='revolver') {
+    assert(braceSamples.every(n=>n>4) && braceError<.004,`opening and closing require palm contact (${braceSamples}, ${braceError}m)`);
     assert(samples>10 && contact<.004,`loader must remain in the finger pads (${samples} samples, ${contact}m)`);
     const carrier=g.animRoot.getObjectByName('part_reload_rounds'),loaded=g.animRoot.getObjectByName('part_loaded_rounds');
     assert.equal(carrier.children.length,6);assert.equal(loaded.children.length,6);
@@ -42,6 +49,14 @@ for(const id of ['m870','revolver']) {
       assert(q.angleTo(new T.Quaternion())<.002,'all six rounds align with the chamber ring');
     }
     poseClip(g,'reload',.60,false,0);assert(!carrier.visible && loaded.visible,'all six rounds remain seated after loader release');
+    previous=0;
+    for(const f of [.60,.62,.64,.66,.67]) {
+      poseClip(g,'reload',f,false,0);g.group.updateMatrixWorld(true);
+      const p=cylinder.worldToLocal(point(carrier));
+      assert(Math.hypot(p.x,p.y)<.002 && p.z>=previous,'withdraw straight before moving the loader sideways');previous=p.z;
+    }
+    poseClip(g,'reload',.82,false,0,0);
+    assert.equal(g.reloadRig.leftContact.position.y,0,'cancellation fades cylinder contact too');
     resetClipPose(g);assert(!g.animRoot.getObjectByName('part_speedloader').visible && loaded.visible,'cancel restores loaded weapon');
   } else {
     resetClipPose(g);assert(!g.animRoot.getObjectByName('part_shell').visible,'idle hides the loose shell');

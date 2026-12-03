@@ -1,0 +1,30 @@
+{
+  "ar": {
+    "samples": 30,
+    "maxSkinDifferenceMetres": 6.295630387746575e-07
+  },
+  "mp5": {
+    "samples": 25,
+    "maxSkinDifferenceMetres": 7.452070564061395e-07
+  },
+  "m870": {
+    "samples": 30,
+    "maxSkinDifferenceMetres": 8.902118820693401e-07
+  },
+  "awm": {
+    "samples": 43,
+    "maxSkinDifferenceMetres": 7.3802128416537e-07
+  },
+  "revolver": {
+    "samples": 28,
+    "maxSkinDifferenceMetres": 7.115206948705508e-07
+  },
+  "akimbo": {
+    "samples": 27,
+    "maxSkinDifferenceMetres": 9.341792164818292e-07
+  },
+  "m249": {
+    "samples": 64,
+    "maxSkinDifferenceMetres": 7.411736318734817e-07
+  }
+}

@@ -39,6 +39,7 @@ for clip in payload['clips']:
     results[clip['id']]={'samples':len(clip['samples']),'maxSkinDifferenceMetres':error}
 rig.animation_data.action=first;scene.frame_start=1;scene.frame_end=58;scene.frame_set(26)
 scene['note']='RuntimeReload_* are 15Hz diagnostic pose bakes. Runtime uses original clips + continuous constrained IK.'
-bpy.ops.wm.save_as_mainfile(filepath=str(OUT/globals().get('REVIEW_BLEND','joint_support_rig.blend')),compress=True)
+if globals().get('REVIEW_SAVE',True):
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT/globals().get('REVIEW_BLEND','joint_support_rig.blend')),compress=True)
 (OUT/'blender_pose_validation.json').write_text(json.dumps(results,indent=2)+'\n')
 print(json.dumps(results,indent=2))

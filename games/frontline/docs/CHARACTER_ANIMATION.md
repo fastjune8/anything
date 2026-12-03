@@ -5,8 +5,8 @@
 ## 1. 파일
 | 파일 | 하는 일 |
 |---|---|
-| `content/characters/hyperfps_thirdperson_v_10.glb` | 현재 3인칭 전신. v_9의 어깨/팔꿈치/손목 보정에 손가락 보조 뼈 20개를 추가했다 (13절). 원본 메시·클립과 이전 버전은 보존 |
-| `content/characters/hyperfps_viewmodel_v_9.glb` | 현재 1인칭 팔. 같은 손가락 보조 뼈·웨이트 보정을 적용했다 |
+| `content/characters/mannequin_thirdperson_v_2.glb` | 현재 공식 마네킹 전신. HyperFPS v10의 보조 뼈 26개를 마네킹 관절·웨이트에 맞췄다 (16절) |
+| `content/characters/mannequin_viewmodel_v_2.glb` | 현재 공식 마네킹 1인칭 팔. HyperFPS v9 카메라 뼈대와 26개 보조 뼈 사용 |
 | `content/guns/ar_lancer.glb` | 기본 돌격소총 (왼손 자리 `socket_hand_l` V.5) |
 | `client/js/charassets.js` | 두 .glb 를 처음 한 번 불러온다. 클립 이름을 **파일에서 읽어** 확인하고(없으면 경고 + 그 동작만 건너뜀), 이동 클립을 하체/상체로 나누고, 반동 클립을 더하기용으로 만든다. 사람마다 `makeInstance` 로 복제(SkeletonUtils) |
 | `client/js/charanim.js` | 컨트롤러: `TPAnimator`(3인칭) · `FPAnimator`(1인칭) · `newCharState` · `attachGun` |
@@ -39,7 +39,7 @@
 ```
 - **같은 뼈를 두 층이 쓰지 않는다**: 클립을 뼈 단위로 나눠서(`#lower`/`#upper`) 하체 층은 하체 뼈만, 상체 층은 상체 뼈만 갖는다. three.js AnimationMixer 에 뼈 마스크가 없어서 트랙을 걸러 낸 클립을 쓰는 방식. 라이플 클립은 원래 상체만 키가 있다.
 - **각 층의 가중치 합 = 1** (모자라면 three.js 가 레스트 자세를 섞어 버린다). 시험에서 모든 캐릭터·모든 프레임에서 하체 1.00 / 상체 1.00 확인.
-- **시간은 직접 맞춘다** (`timeScale 0`): 걷기·달리기는 같은 **걸음 위상**으로 섞는다. 위상 속도 = 걷기/달리기 비율로 섞은 (실제 속도 ÷ 기준 속도 ÷ 클립 길이). 기준 속도 걷기 1.6 · 달리기 4.6 m/s.
+- **시간은 직접 맞춘다** (`timeScale 0`): 걷기·달리기는 같은 **걸음 위상**으로 섞는다. 위상 속도 = 걷기/달리기 비율로 섞은 (실제 속도 ÷ 기준 속도 ÷ 클립 길이). 마네킹 기준 속도 걷기 1.36 · 달리기 3.92 m/s.
 - **이동 섞기**: 속도로 대기↔이동(0.12~0.9 m/s), 걷기↔달리기(1.6~4.6 m/s), 방향은 진행 각도를 이웃한 두 방향에 나눈다(앞·오른쪽·뒤·왼쪽). 모두 0.1초 남짓 부드럽게 따라간다.
 - **공중**: 땅을 떠난 지 0.07초 넘으면 공중 (계단·턱의 짧은 공중은 무시). 올라가는 속도 > 1 m/s 면 TP_Jump → 끝나면 TP_Fall, 아니면 바로 Fall. 내리면 TP_Landing 을 처음부터 (움직이고 있으면 약하게).
 - **라이플**: 정조준 정도로 Idle/Walk ↔ Aim, 달리는 중·재장전 중에는 조준을 내린다. 재장전 중에는 Reload 가 상체를 맡는다(진행도로 시간 맞춤).
@@ -111,7 +111,7 @@ vm 그룹 (카메라 공간, 코드 움직임: 마우스 흔들림·달릴 때 �
 
 ## 10. 인게임 동작 검수 (2026-12-03)
 
-당시 게임의 TP v_8 / FP v_7 GLB와 총기 클립에 적용한 런타임 보정이다. 현재 자산은 13절의 TP v_10 / FP v_9이다. Blender 교환용 mannequin v6 자산이나 게임의 발사·재장전 시간/명중 판정은 변경하지 않는다.
+당시 게임의 TP v_8 / FP v_7 GLB와 총기 클립에 적용한 런타임 보정이다. 이 기록 이후 공식 마네킹으로 변경했다. 현재 자산은 16절의 mannequin TP/FP v2이다. Blender 교환용 mannequin v6 자산이나 게임의 발사·재장전 시간/명중 판정은 변경하지 않는다.
 
 - **준비·이동 자세**: 라이플 조준 클립을 준비 자세에도 섞고, 총구는 평상시 정면보다 약 3° 아래, 달리기는 약 14° 아래를 향한다. 상체는 이동 방향으로 무게를 싣고, 위아래 조준의 대부분은 쇄골·팔이 맡는다. 골반 흔들림 보정은 유지한다.
 - **팔꿈치·손목**: 이전 손바닥 방향 기반 pole 대신 몸 기준 바깥·아래·뒤 pole을 사용한다. 수직/너무 가까운 IK 목표도 안전하게 처리한다. 손목 보정의 반복 이동 범위를 제한하고, 프레임 시간에 따라 회전 속도를 제한한다. 꼬임 뼈는 ±π 및 q/-q 경계를 연속적으로 지나간다.
@@ -253,3 +253,21 @@ AR, SMG, 산탄총(반복/마무리), AWM, 리볼버, 아킴보, LMG의 손 경�
 - `node tools/review-reloads.mjs <출력폴더> --fp-hands --idle=0.7 --weapon=m870` 및 `--weapon=revolver`: **1인칭 / 3인칭 / 1인칭 왼손 확대** 세 화면을 실제 게임 타이밍으로 렌더링한다.
 
 수치 검사는 접촉 이탈·축 반전·스킨 붕괴를 찾기 위한 회귀 검사이며, 모든 체형/부착물/새 무기의 외관을 보장하지 않는다. 기본 체형의 두 무기는 대기, 반복 삽입, 펌프, 6발 삽입/회수 프레임을 별도로 시각 검수했다.
+
+
+## 16. 공식 마네킹 전체 모션 적용 (2026-12-03)
+
+현재 기준은 `release/mannequin-integration`의 mannequin TP/FP v2다. 모든 총기 7종의 실제 런타임 애니메이션을 이 체형으로 검수한다. HyperFPS v8/v7 기반 마네킹 v1에서 빠졌던 26개 보조 뼈·웨이트를 v10/v9 기준으로 복구했다. 3인칭 손 크기, 엄지 대립, 탄창을 운반하는 팔꿈치 방향과 총 위치를 마네킹에 맞췄다. 팔꿈치 보정은 탄창 조작 구간에서 섞고 볼트 조작·준비 자세로 돌아갈 때 해제한다.
+
+리볼버는 1.8초와 여섯 발 일괄 삽입을 유지한다. 왼손이 실린더를 받쳐 열고, 장전기를 쥐어 넣고, 축을 따라 곧게 회수한 뒤, 손바닥으로 실린더를 닫고 다시 받친다. `anim_contact_l.x`는 엄지·검지의 장전기 접촉, `y`는 실린더 손바닥 접촉이다. 취소 시 두 접촉 모두 준비 자세로 줄인다. 총 전체 기울임을 줄이고 오른쪽 검지는 조작 중 방아쇠에서 뗀다. 실린더 닫힘 소리도 변경된 동작 시점에 맞췄다. 아킴보 회전과 다른 총기의 주요 연출·게임 시간은 유지한다.
+
+재생성 순서:
+
+1. Blender MCP에서 `tools/retarget_mannequin.py` 실행 (numpy 사용).
+2. Blender MCP에서 `tools/blender/refine_mannequin_revolver.py` 실행. 이전 리볼버 원본은 `art/animations/reloads_v7/source_revolver.zip`에 한 번 보관한다.
+3. `node tools/export-reload-review.mjs /tmp/frontline-reload-poses.json` 실행.
+4. Blender MCP에서 `tools/blender/build_mannequin_review.py` 실행. `POSE_FILE`로 다른 JSON 경로를 지정할 수 있다.
+5. `art/animations/reloads_v7/mannequin_reloads.blend`의 `Mannequin_<무기>` 장면에서 실제 마네킹과 총을 함께 재생한다. `RuntimeMannequin_*` 액션은 15Hz 진단용 베이크이고 게임은 연속 IK로 재생한다. `MannequinRevolver`에는 수정 가능한 리볼버 컨트롤 곡선이 있다. 기존 HyperFPS 검수 장면을 새 캐릭터 결과로 사용하지 않는다.
+6. `node tools/review-reloads.mjs /tmp/mannequin-review --fp-hands --idle=0.7`로 실제 게임 1인칭·3인칭·왼손 확대 프레임을 출력한다. `manifest.json`이 실제 사용한 캐릭터 ID와 FPS를 기록한다.
+
+`npm test`는 마네킹 원본·26개 보조 뼈·웨이트, 전 총기 변형·손가락·탄창 접촉·리볼버 실린더 접촉과 직선 회수를 검사한다. `tests/animation.browser.test.mjs`는 실제 1인칭 마네킹으로 같은 접촉과 표면 변형, 이동·조준·교체를 검사한다. Blender 베이크와 게임 메시의 오차는 `blender_pose_validation.json`에 기록한다.

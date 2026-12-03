@@ -22,10 +22,17 @@ export function reloadHand(g, side, gunWorld = g.group.matrixWorld) {
 export function reloadPole(g, bones, side, forward, controlSide = side) {
   const c = g.reloadRig?.[controlSide === 'Left' ? 'leftPole' : 'rightPole'];
   if (!c) return elbowPole(bones, side, forward);
+  const offset = c.position.clone();
+  const fit = bones.get(`${side}UpperArm`)?.userData.magazinePoles?.[g.model];
+  if (fit && controlSide === 'Left') {
+    const f = g.reloadPhase || 0;
+    const weight = THREE.MathUtils.smoothstep(f, 0, .12) * (1 - THREE.MathUtils.smoothstep(f, .64, .77)) * (g.reloadWeight ?? 1);
+    offset.lerp(new THREE.Vector3(...fit), weight);
+  }
   const back = forward.clone().negate().normalize(), right = new THREE.Vector3(0, 1, 0).cross(back).normalize();
   return bones.get(`${side}UpperArm`).getWorldPosition(new THREE.Vector3())
-    .addScaledVector(right, Math.abs(c.position.x) * (side === 'Left' ? -1 : 1))
-    .add(new THREE.Vector3(0, c.position.y, 0)).addScaledVector(back, c.position.z);
+    .addScaledVector(right, Math.abs(offset.x) * (side === 'Left' ? -1 : 1))
+    .add(new THREE.Vector3(0, offset.y, 0)).addScaledVector(back, offset.z);
 }
 
 // Long fore-ends allow the support palm to sit a little closer to the receiver.
@@ -46,6 +53,8 @@ export function reloadFingerPose(g, bones, side, controlSide = side, weight = 1)
     const bone = bones.get(side + name);
     if (!control || !bone?.userData.rest) continue;
     q.copy(control.quaternion);
+    const offset = bone.userData.reloadFingerOffset;
+    if (offset) q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...offset)));
     if (side === 'Right') q.set(q.x, -q.y, -q.z, q.w);
     q.slerp(new THREE.Quaternion(), 1 - weight);
     bone.quaternion.copy(bone.userData.rest).multiply(q);
@@ -58,19 +67,30 @@ export function reloadFingerPose(g, bones, side, controlSide = side, weight = 1)
 // Blend both the IK effector and its target so contact/release remains continuous.
 export function reloadContact(g, bones, side, gripName, target) {
   const control = side === 'Left' ? g.reloadRig?.leftContact : null;
-  const weight = Math.max(0, Math.min(1, control?.position.x || 0));
-  const part = control && g.animRoot.getObjectByName(control.userData.target);
-  if (!part || weight < 1e-5) return { target };
+  if (!control) return { target };
   const hand = bones.get(side + 'Hand'), grip = bones.get(gripName);
   const index = bones.get(side + 'Index3'), thumb = bones.get(side + 'Thumb3');
   if (!hand || !grip || !index || !thumb) return { target };
-  hand.updateWorldMatrix(true, true); part.updateWorldMatrix(true, false);
+  hand.updateWorldMatrix(true, true);
   const pinch = index.localToWorld(new THREE.Vector3(0, .015, 0))
     .add(thumb.localToWorld(new THREE.Vector3(0, .017, 0))).multiplyScalar(.5);
-  const effectorOffset = hand.worldToLocal(grip.getWorldPosition(new THREE.Vector3()))
-    .lerp(hand.worldToLocal(pinch), weight);
-  const p = new THREE.Vector3().setFromMatrixPosition(target)
-    .lerp(part.localToWorld(new THREE.Vector3(...(control.userData.point || [0, 0, 0]))), weight);
+  const palmOffset = hand.worldToLocal(grip.getWorldPosition(new THREE.Vector3()));
+  const pinchOffset = hand.worldToLocal(pinch);
+  const effectorOffset = palmOffset.clone(), base = new THREE.Vector3().setFromMatrixPosition(target), p = base.clone();
+  // Independent channels let the same hand brace the cylinder, carry the loader,
+  // then close the cylinder. Authors crossfade contact weights without overlaps.
+  const contacts = { x: control.userData, ...control.userData.additionalTargets };
+  let remaining = 1;
+  for (const [axis, spec] of Object.entries(contacts)) {
+    const weight = Math.max(0, Math.min(remaining, control.position[axis] || 0));
+    const part = g.animRoot.getObjectByName(spec.target);
+    if (!part || weight < 1e-5) continue;
+    part.updateWorldMatrix(true, false);
+    const point = part.localToWorld(new THREE.Vector3(...(spec.point || [0, 0, 0])));
+    p.addScaledVector(point.sub(base), weight);
+    if (spec.effector !== 'palm') effectorOffset.addScaledVector(pinchOffset.clone().sub(palmOffset), weight);
+    remaining -= weight;
+  }
   return { target: target.clone().setPosition(p), effectorOffset };
 }
 

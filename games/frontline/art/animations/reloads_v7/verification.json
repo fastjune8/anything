@@ -1,0 +1,36 @@
+{
+  "branch": "release/mannequin-integration",
+  "baselineCommit": "c94d2b3",
+  "characters": {
+    "tp": "mannequin_thirdperson_v_2",
+    "fp": "mannequin_viewmodel_v_2"
+  },
+  "passed": [
+    "npm test (including mannequin, animation, reload, deformation, fingers, magazine, compactreload)",
+    "eslint . (0 errors; 4 existing warnings)",
+    "node tests/animation.browser.test.mjs",
+    "node tests/browser.test.mjs (isolated run)",
+    "Blender pose and weapon comparison against runtime samples",
+    "7 weapon FP/TP/hand-detail previews"
+  ],
+  "outstanding": {
+    "netbrowser": {
+      "failures": 1,
+      "detail": "Isolated run: one remote-player jump in the calm-network phase; software-rendered browser averaged 8-9 FPS. Other network assertions passed."
+    },
+    "studio": {
+      "failures": 3,
+      "baselineReproduced": true,
+      "detail": [
+        "Synthetic local-X arm fixture misses the right grip (baseline also fails)",
+        "Registered sample gun sight-height expectation is stale",
+        "Akimbo fallback expectation is stale: an actual model is already registered"
+      ]
+    }
+  },
+  "notes": [
+    "Concurrent full-browser checks were affected by rendering load; the general game browser check passed in an isolated run.",
+    "No network, map, input or studio behavior was changed in this integration.",
+    "Preview and Blender review use the official mannequin, not the archived HyperFPS character."
+  ]
+}

@@ -44,10 +44,19 @@
 
 Blender MCP 제작 스크립트는 `tools/blender/build_joint_supports.py`, 검수 파일은 `art/animations/reloads_v3/joint_support_rig.blend`다. 재장전 베이크와 검증 절차는 `CHARACTER_ANIMATION.md` 12절을 따른다.
 
-## 손가락 변형과 접촉 (현재 TP v_10 / FP v_9)
+## 손가락 변형과 접촉 (HyperFPS TP v_10 / FP v_9 기반)
 
 기존 손가락 관절 3개씩은 유지하고 양쪽 `Thumb/Index/Middle/Ring/Little`의 1·2번 관절에 `Support` 보조 뼈를 추가했다(총 20개). 부모와 피벗은 해당 손가락 관절이고, 레스트 로컬 변환은 항등이다. 런타임은 원래 부모의 레스트 기준 회전과 관절 회전 사이의 중간 회전을 적용한다. 뿌리 관절은 Hand/WristSupport, 중간 관절은 1번 관절/1Support의 겹치는 웨이트를 나눠 받는다. 최대 4개 영향과 합 1은 유지한다.
 
 손가락 키는 `reloadrig.js reloadFingerPose`에서 레스트 기준 quaternion delta로 적용한다. 엄지 대립과 좌우 반전은 단일 curl 값으로 대체하면 안 된다. 산탄 접촉은 `reloadContact`에서 실제 엄지·검지 끝의 중점을 계산하고, `reachGrip`의 선택적 `effectorOffset`으로 기존 손바닥 소켓과 부드럽게 전환한다. 클립 → 손가락 포즈 → 접촉 IK → 꼬임/보조 뼈 순서가 필요하다.
 
 제작 스크립트는 `build_reload_fingers.py`와 `build_finger_supports.py`, 편집·검수 파일은 `art/animations/reloads_v4/reload_fingers.blend`다. 자세한 재생성 순서는 `CHARACTER_ANIMATION.md` 13절을 따른다.
+
+
+## 공식 마네킹 통합 (현재 mannequin TP/FP v_2)
+
+작업 브랜치는 `release/mannequin-integration`이다. `Mannequin_Arcade_v4` 원본의 얼굴 없는 둥근 실루엣을 유지한다. 런타임 파일은 `mannequin_thirdperson_v_2.glb` / `mannequin_viewmodel_v_2.glb`이며, `charassets.js`의 `CHAR_FILES`가 실제 선택 기준이다. 보관용 HyperFPS 파일이나 별도 mannequin v6 파일을 현재 캐릭터로 간주하지 않는다.
+
+`tools/retarget_mannequin.py`는 HyperFPS TP v10 / FP v9를 기준으로 26개 보조 뼈를 모두 가져온다. 원본 삼각근·팔꿈치 볼륨 웨이트를 보조 관절로 옮기고, 손가락 끝이 이웃 손가락을 따라가는 웨이트를 분리한다. 엄지 세 번째 관절은 실제 원본 끝마디 안에 둔다. 3인칭의 원본 정점·삼각형 연결과 키 1.60m를 유지하고 이동 translation을 다리 길이 비율로 맞춘다. 1인칭은 기존 카메라용 뼈 위치에 마네킹 팔을 맞추며, 형상 변환 전에 손가락 웨이트를 정리하고 변환 후 표면 법선을 다시 계산한다.
+
+마네킹의 손 크기에 맞춘 엄지 보정, 탄창 운반 중 팔꿈치 방향, 총 위치 보정은 해당 GLB의 extras에 저장한다. `charik.reachGrip`는 마네킹의 자식 관절이 정확한 로컬 Y축 위에 있지 않아도 실제 손바닥 잔차를 반복 보정한다. 26개 보조 뼈의 존재만으로 통과시키지 않고 각 뼈에 양의 웨이트가 있는지, 바인드 행렬·공식 실루엣·손가락 분리까지 `tests/mannequin.test.mjs`로 검사한다.

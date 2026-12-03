@@ -19,9 +19,10 @@ try {
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
   await page.goto(`http://localhost:${server.port}/?nolock`);
   await page.waitForFunction(() => window.__g, null, { polling: 100, timeout: 60000 });
-  const ids = await page.evaluate(async ({detail,fpDetail,lead}) => {
+  const reviewInfo = await page.evaluate(async ({detail,fpDetail,lead}) => {
     const T = await import('three'), { TPAnimator, newCharState } = await import('/js/charanim.js');
     const { buildGun } = await import('/js/guns.js'), { WEAPONS } = await import('/shared/weapons.js');
+    const { CHAR_FILES } = await import('/js/charassets.js');
     const sc = await import('/js/scene.js'), state = await import('/js/state.js'), view = await import('/js/viewmodel.js');
     const scene = new T.Scene(); scene.background = new T.Color('#adb7c3');
     scene.add(new T.HemisphereLight(0xffffff, 0x555577, 2.2));
@@ -33,9 +34,10 @@ try {
     const canvas = document.createElement('canvas'); canvas.width = detail ? 1920 : 1280; canvas.height = 514;
     const handCamera = new T.PerspectiveCamera(38,4/3,.01,100);
     window.review = { T, TPAnimator, newCharState, buildGun, WEAPONS, sc, state, view, scene, camera, handCamera, canvas, detail, fpDetail, lead };
-    return WEAPONS.filter(w => !['melee', 'kunai'].includes(w.kind)).map(w => w.id);
+    return { characters: CHAR_FILES, ids: WEAPONS.filter(w => !['melee', 'kunai'].includes(w.kind)).map(w => w.id) };
   }, {detail,fpDetail,lead});
-  for (const id of ids.filter(id => !only || id === only)) {
+  await writeFile(path.join(out,'manifest.json'),JSON.stringify({ ...reviewInfo, fps:30, idle:lead },null,2)+'\n');
+  for (const id of reviewInfo.ids.filter(id => !only || id === only)) {
     const frames = await page.evaluate(id => {
       const r = window.review, { state, view } = r, wi = r.WEAPONS.findIndex(w => w.id === id), w = r.WEAPONS[wi];
       if (r.a) r.scene.remove(r.a.root);
@@ -72,7 +74,15 @@ try {
         renderer.setViewport(640, 0, 640, 480); renderer.setScissor(640, 0, 640, 480); renderer.clear(); renderer.render(r.scene, r.camera);
         if (r.detail) {
           let hand=r.a.bones.get('LeftHand');
-          if (r.fpDetail) sc.vmScene.traverseVisible(o=>{if(o.name==='LeftHand' && o.getWorldScale(new r.T.Vector3()).length()>.5) hand=o;});
+          if (r.fpDetail) {
+            const candidates=[];
+            sc.vmScene.traverseVisible(o=>{
+              if(o.name===(w.id==='akimbo'?'RightHand':'LeftHand') && o.getWorldScale(new r.T.Vector3()).length()>.5) candidates.push(o);
+            });
+            // Akimbo's left arm is a mirrored right-arm clone.
+            candidates.sort((a,b)=>a.getWorldPosition(new r.T.Vector3()).x-b.getWorldPosition(new r.T.Vector3()).x);
+            if(candidates.length)hand=candidates[0];
+          }
           const focus=hand.getWorldPosition(new r.T.Vector3());
           r.handCamera.position.copy(focus).add(r.fpDetail ? new r.T.Vector3(-.25,.10,.28) : new r.T.Vector3(w.id === 'm249' ? -.23 : .23,.16,-.32));r.handCamera.lookAt(focus);
           renderer.setViewport(1280,0,640,480);renderer.setScissor(1280,0,640,480);renderer.clear();renderer.render(r.fpDetail ? sc.vmScene : r.scene,r.handCamera);

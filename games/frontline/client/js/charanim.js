@@ -298,7 +298,7 @@ export class TPAnimator {
     const off = new THREE.Vector3(0, g.gripY ?? -0.085, g.gripZ ?? 0);
     // 총의 월드 변환 = 드는 자리 × (총 원점으로) × 동작
     const gunAt = m => {
-      const M = rest.clone().multiply(_m.makeTranslation(-off.x, -off.y, -off.z));
+      const M = rest.clone().multiply(_m.makeTranslation(-off.x, -off.y, -off.z + (tpAsset.profile.weaponHoldInset || 0)));
       if (m) M.multiply(_m2.compose(m.p, m.q, _one));
       return M;
     };

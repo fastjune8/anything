@@ -9,7 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COLOR_SLOTS } from '/shared/cosmetics.js';
 
 // mannequin_*: 아케이드 마네킹을 HyperFPS 뼈대로 옮긴 것 (tools/retarget_mannequin.py). 예전 몸으로 되돌리려면 'hyperfps_thirdperson_v_10' / 'hyperfps_viewmodel_v_9' + REF_SPEED { walk: 1.6, run: 4.6 }
-export const CHAR_FILES = { tp: 'mannequin_thirdperson_v_1', fp: 'mannequin_viewmodel_v_1' };
+export const CHAR_FILES = { tp: 'mannequin_thirdperson_v_2', fp: 'mannequin_viewmodel_v_2' };
 
 // 게임 상태 → 클립 이름 (실제 파일에 있는 이름. 모델링/character/animation_spec.md)
 export const TP_CLIPS = {
@@ -38,7 +38,7 @@ async function load(id) {
     const gltf = await loader.loadAsync(`/content/characters/${id}.glb`);
     const clips = new Map(gltf.animations.map(c => [c.name, subClip(c, b => !NO_ROOT_MOTION.has(b))]));
     gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); // 움직인 자세가 원래 경계 밖으로 나가도 사라지지 않게
-    return { id, scene: gltf.scene, clips };
+    return { id, scene: gltf.scene, clips, profile: gltf.parser.json.extras || {} };
   } catch (e) { console.warn(`캐릭터 모델을 불러오지 못했습니다: ${id}`, e); return null; }
 }
 

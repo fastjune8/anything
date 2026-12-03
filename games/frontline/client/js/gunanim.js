@@ -150,7 +150,7 @@ function softenPose(gun, dt, handWeight, spinning) {
       v.node.position.lerp(gun.handRest, 1 - handWeight);
       v.node.quaternion.slerp(gun.handRestQ, 1 - handWeight);
     }
-    if (v.node === gun.reloadRig?.leftContact) v.node.position.x *= handWeight;
+    if (v.node === gun.reloadRig?.leftContact) v.node.position.multiplyScalar(handWeight);
     if (handWeight < 1 && v.node.userData.idleRotation) {
       v.node.quaternion.slerp(new THREE.Quaternion().fromArray(v.node.userData.idleRotation), 1-handWeight);
     }
@@ -171,6 +171,8 @@ export function poseClip(gun, name, f, whole = true, dt = 0, handWeight = 1) {
   restoreLoose(gun); // 지난 장면에서 회전을 상쇄한 탄창은 믹서 값으로 되돌린 뒤 다시 계산한다
   restorePose(gun);
   a.weight = 1; a.time = Math.max(0, Math.min(1, f)) * a.getClip().duration; gun.mixer.update(0);
+  gun.reloadPhase = f;
+  gun.reloadWeight = handWeight;
   softenPose(gun, dt, handWeight, f > 0);
   if (gun.armL && gun.handTarget) gun.armL.position.subVectors(gun.handTarget.position, gun.handRest).multiplyScalar(gun.modelScale || 1); // 모델 안 좌표 → 총 그룹 좌표 (guns.js WEAPON_SCALE)
   const w = gun.whole;
