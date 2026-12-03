@@ -29,18 +29,55 @@ try {
         if (!/^(Left|Right)UpperArm$/.test(b.name)) return;
         const side = b.name.startsWith('Left') ? 'Left' : 'Right', lower = b.getObjectByName(side + 'ForeArm'), hand = b.getObjectByName(side + 'Hand');
         if (!lower || !hand || pos(b).distanceTo(pos(lower)) < 0.05) return; // 숨긴 반대쪽 팔
+        const elbow = lower.userData.rest.clone().invert().multiply(lower.quaternion);
+        const hinge = new T.Quaternion(elbow.x, 0, 0, elbow.w).normalize();
+        const offAxis = elbow.clone().multiply(hinge.invert());
         const d = hand.userData.rest.clone().invert().multiply(hand.quaternion), twist = new T.Quaternion(0, d.y, 0, d.w).normalize();
         const swing = d.clone().multiply(twist.clone().invert()), angle = 2 * Math.atan2(twist.y, twist.w);
-        list.push({ p: pos(lower), q: hand.quaternion.clone(), bend: 2 * Math.acos(Math.min(1, Math.abs(swing.w))), twist: Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) });
+        list.push({ p: pos(lower), q: hand.quaternion.clone(), hinge: 2 * Math.acos(Math.min(1, Math.abs(offAxis.w))), bend: 2 * Math.acos(Math.min(1, Math.abs(swing.w))), twist: Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) });
       });
       return list;
+    };
+    const skinCache = new WeakMap();
+    const skinVolume = () => {
+      let min = 1, detail = null;
+      vmScene.updateMatrixWorld(true);
+      vmScene.traverseVisible(mesh => {
+        if (!mesh.isSkinnedMesh) return;
+        let data = skinCache.get(mesh);
+        if (!data) {
+          const j = mesh.geometry.attributes.skinIndex, wt = mesh.geometry.attributes.skinWeight, vertices = [];
+          for (let i = 0; i < j.count; i++) {
+            let max = 0, name = '';
+            for (let k = 0; k < 4; k++) if (wt.getComponent(i,k) > max) { max = wt.getComponent(i,k); name = mesh.skeleton.bones[j.getComponent(i,k)].name; }
+            const match = /^(Left|Right)(Shoulder|UpperArm|ForeArm|Hand|ForeArmTwist|ShoulderSupport|ElbowSupport|WristSupport)$/.exec(name);
+            // The FP clone's central neck bridge is shared by both shoulders;
+            // it is intentionally collapsed with the unused arm, outside the view.
+            const sides = new Set([0,1,2,3].filter(k => wt.getComponent(i,k) > 1e-4)
+              .map(k => /^(Left|Right)/.exec(mesh.skeleton.bones[j.getComponent(i,k)].name)?.[1]).filter(Boolean));
+            if (match && sides.size === 1) vertices.push({ i, side: match[1] });
+          }
+          data = { j, wt, vertices, bones: new Map(mesh.skeleton.bones.map(b => [b.name,b])) }; skinCache.set(mesh,data);
+        }
+        const { j, wt, vertices, bones } = data, active = {};
+        for (const side of ['Left','Right']) active[side] = pos(bones.get(side+'UpperArm')).distanceTo(pos(bones.get(side+'ForeArm'))) > .05;
+        mesh.skeleton.update(); const bm = mesh.skeleton.boneMatrices, m = new T.Matrix4();
+        for (const { i, side } of vertices) {
+          if (!active[side]) continue; // The unused arm in each FP clone is intentionally collapsed/hidden.
+          m.elements.fill(0);
+          for (let k = 0; k < 4; k++) { const weight = wt.getComponent(i,k), off = j.getComponent(i,k)*16; for (let n = 0; n < 16; n++) m.elements[n] += bm[off+n]*weight; }
+          const volume = Math.abs(m.determinant()); // The akimbo clone is intentionally mirrored.
+          if (volume < min) { min = volume; detail = { mesh: mesh.name, vertex: i, side, weights: [0,1,2,3].map(k => [mesh.skeleton.bones[j.getComponent(i,k)].name,wt.getComponent(i,k)]), position: pos(mesh.skeleton.bones[j.getComponent(i,0)]).toArray() }; }
+        }
+      });
+      return { min, detail };
     };
     for (let wi = 0; wi < WEAPONS.length; wi++) {
       const w = WEAPONS[wi];
       Object.assign(wp, { cur: wi, adsT: 0, drawT: 0, sprintT: 0, vmKick: 0, reload: null, swayX: 0, swayY: 0 });
       me.yaw = me.pitch = 0; me.onGround = true; me.vel.set(0, 0, 0);
       for (let frame = 0; frame < 90; frame++) view.updateViewmodel(dt);
-      const r = { id: w.id, arms: sample().length, elbow: 0, wrist: 0, cancel: 0, bend: 0, twist: 0, finite: true };
+      const r = { id: w.id, arms: sample().length, elbow: 0, wrist: 0, cancel: 0, bend: 0, twist: 0, hinge: 0, skin: 1, finite: true };
       if (!['melee', 'kunai'].includes(w.kind)) {
         let prev = sample();
         const phases = w.id === 'm870' ? [w.reload, w.reload, w.reload, .55] : [w.reload];
@@ -50,9 +87,10 @@ try {
             wp.reload = phase === 3 ? null : { t: frame / frames * w.reload, total: w.reload, shell: w.id === 'm870', first: phase === 0 };
             view.updateViewmodel(dt);
             const now = sample();
+            if (frame % 6 === 0 || frame === frames) { const check = skinVolume(); if (check.min < r.skin) { r.skin = check.min; r.skinDetail = { ...check.detail, frame, phase }; } }
             now.forEach((b, i) => {
               r.finite &&= b.p.toArray().every(Number.isFinite);
-              r.bend = Math.max(r.bend, b.bend); r.twist = Math.max(r.twist, b.twist);
+              r.hinge = Math.max(r.hinge, b.hinge); r.bend = Math.max(r.bend, b.bend); r.twist = Math.max(r.twist, b.twist);
               if (b.p.distanceTo(prev[i].p) > r.elbow) { r.elbow = b.p.distanceTo(prev[i].p); r.elbowFrame = frame; r.elbowSide = i; }
               r.wrist = Math.max(r.wrist, b.q.angleTo(prev[i].q));
             });
@@ -88,13 +126,15 @@ try {
   for (const r of results) {
     assert(r.finite, `${r.id}: finite arm transforms`);
     if (!['knife', 'kunai'].includes(r.id)) assert.equal(r.arms, 2, `${r.id}: both arms visible`);
-    assert(r.bend < .89 && r.twist < 1.76, `${r.id}: wrist anatomical limits (${r.bend}, ${r.twist})`);
+    assert(r.skin > .60, `${r.id}: collapsed FP arm skin ${r.skin}`);
+    assert(r.hinge < .005, `${r.id}: elbow hinge plane ${r.hinge}`);
+    assert(r.bend < .57 && r.twist < 1.76, `${r.id}: wrist anatomical limits (${r.bend}, ${r.twist})`);
     assert.equal(r.guns, ['knife', 'kunai'].includes(r.id) ? 0 : r.id === 'akimbo' ? 2 : 1, `${r.id}: previous weapon hidden after switching`);
     assert(r.elbow < 0.12, `${r.id}: elbow step ${r.elbow}m`);
     assert(r.wrist < 0.28, `${r.id}: wrist flip ${r.wrist}rad`);
     assert(r.cancel < 0.12, `${r.id}: cancel snap ${r.cancel}m`);
     if (r.dual) assert(r.dual.center < 0.001 && r.dual.height < 0.001 && r.dual.gap > 0.25 && r.dual.sight === 'dual', 'dual ADS is symmetric around shared crosshair');
-    console.log(`✓ FP ${r.id}: reload/move/ADS/switch (elbow ${(r.elbow * 100).toFixed(1)}cm/frame)`);
+    console.log(`✓ FP ${r.id}: reload/move/ADS/switch (elbow ${(r.elbow * 100).toFixed(1)}cm/frame, skin ${r.skin.toFixed(3)})`);
   }
   assert.deepEqual(errors, []);
 } finally { await browser.close(); if (server) server.stop(); }

@@ -10,7 +10,7 @@ const server = await startServer();
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true,
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
-  const page = await browser.newPage({ viewport: { width: 960, height: 480 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 480 } });
   page.on('pageerror', e => { throw e; });
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
   await page.goto(`http://localhost:${server.port}/?nolock`);
@@ -22,11 +22,11 @@ try {
     const scene = new T.Scene(); scene.background = new T.Color('#adb7c3');
     scene.add(new T.HemisphereLight(0xffffff, 0x555577, 2.2));
     const sun = new T.DirectionalLight(0xffffff, 3); sun.position.set(3, 5, -3); scene.add(sun);
-    const camera = new T.PerspectiveCamera(38, 1, .01, 100);
-    camera.position.set(1.5, 1.55, -2.3); camera.lookAt(0, 1.3, -.05);
-    sc.renderer.setPixelRatio(1); sc.renderer.setSize(960, 480); sc.renderer.shadowMap.enabled = false;
-    sc.vmCam.aspect = 1; sc.vmCam.updateProjectionMatrix(); sc.vmScene.background = new T.Color('#adb7c3');
-    const canvas = document.createElement('canvas'); canvas.width = 960; canvas.height = 510;
+    const camera = new T.PerspectiveCamera(42, 4 / 3, .01, 100);
+    camera.position.set(.95, 1.4, -1.4); camera.lookAt(0, 1.18, -.10);
+    sc.renderer.setPixelRatio(1); sc.renderer.setSize(1280, 480); sc.renderer.shadowMap.enabled = false;
+    sc.vmCam.aspect = 4 / 3; sc.vmCam.updateProjectionMatrix(); sc.vmScene.background = new T.Color('#adb7c3');
+    const canvas = document.createElement('canvas'); canvas.width = 1280; canvas.height = 514;
     window.review = { T, TPAnimator, newCharState, buildGun, WEAPONS, sc, state, view, scene, camera, canvas };
     return WEAPONS.filter(w => !['melee', 'kunai'].includes(w.kind)).map(w => w.id);
   });
@@ -63,12 +63,12 @@ try {
           r.a.update(1 / 60, r.s); view.updateViewmodel(1 / 60);
         }
         const renderer = sc.renderer; renderer.setScissorTest(true);
-        renderer.setViewport(0, 0, 480, 480); renderer.setScissor(0, 0, 480, 480); renderer.clear(); renderer.render(sc.vmScene, sc.vmCam);
-        renderer.setViewport(480, 0, 480, 480); renderer.setScissor(480, 0, 480, 480); renderer.clear(); renderer.render(r.scene, r.camera);
+        renderer.setViewport(0, 0, 640, 480); renderer.setScissor(0, 0, 640, 480); renderer.clear(); renderer.render(sc.vmScene, sc.vmCam);
+        renderer.setViewport(640, 0, 640, 480); renderer.setScissor(640, 0, 640, 480); renderer.clear(); renderer.render(r.scene, r.camera);
         renderer.setScissorTest(false);
         const ctx = r.canvas.getContext('2d'); ctx.drawImage(renderer.domElement, 0, 0);
-        ctx.fillStyle = '#1b2433'; ctx.fillRect(0, 480, 960, 30); ctx.fillStyle = '#f5f7fa'; ctx.font = '16px sans-serif';
-        ctx.fillText(`${w.id.toUpperCase()} / FIRST PERSON`, 12, 501); ctx.fillText(`THIRD PERSON / ${(frame / 30).toFixed(2)}s`, 492, 501);
+        ctx.fillStyle = '#1b2433'; ctx.fillRect(0, 480, 1280, 34); ctx.fillStyle = '#f5f7fa'; ctx.font = '20px sans-serif';
+        ctx.fillText(`${w.id.toUpperCase()} / FIRST PERSON`, 14, 504); ctx.fillText(`THIRD PERSON / ${(frame / 30).toFixed(2)}s`, 654, 504);
         return r.canvas.toDataURL('image/png').split(',')[1];
       }, frame);
       await writeFile(path.join(dir, `${String(frame).padStart(4, '0')}.png`), Buffer.from(png, 'base64'));

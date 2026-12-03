@@ -8,15 +8,6 @@ import * as THREE from 'three';
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _t = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
 const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _s = new THREE.Vector3();
 
-// 뼈를 회전해 from(월드) 점이 to(월드) 쪽을 향하게 (뼈 위치를 축으로)
-function aim(bone, from, to) {
-  bone.getWorldPosition(_a);
-  const v1 = from.clone().sub(_a), v2 = to.clone().sub(_a);
-  if (v1.lengthSq() < 1e-10 || v2.lengthSq() < 1e-10) return;
-  _q.setFromUnitVectors(v1.normalize(), v2.normalize());
-  bone.getWorldQuaternion(_q2);
-  setWorldQuaternion(bone, _q.multiply(_q2));
-}
 export function setWorldQuaternion(obj, q) {
   const pq = obj.parent ? obj.parent.getWorldQuaternion(new THREE.Quaternion()) : new THREE.Quaternion();
   obj.quaternion.copy(pq.invert().multiply(q));
@@ -43,9 +34,15 @@ export function twoBoneIK(upper, lower, hand, target, pole) {
   }
   side.normalize();
   const elbow = a.clone().addScaledVector(dir, cosA * la).addScaledVector(side, Math.sqrt(1 - cosA * cosA) * la);
-  aim(upper, b, elbow);
-  lower.updateMatrixWorld(true);
-  aim(lower, hand.getWorldPosition(_c), a.clone().addScaledVector(dir, dist));
+  // Both segments share one hinge axis. A shortest-arc aim alone preserves the
+  // clip's unrelated axial roll and bends the elbow sideways (up to 88 degrees).
+  const hinge = side.clone().cross(dir).normalize();
+  const frame = direction => {
+    const y = direction.normalize(), z = hinge.clone().cross(y).normalize();
+    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(hinge, y, z));
+  };
+  setWorldQuaternion(upper, frame(elbow.clone().sub(a)));
+  setWorldQuaternion(lower, frame(a.clone().addScaledVector(dir, dist).sub(elbow)));
   return distance <= reach + 1e-4 && distance >= Math.abs(la - lb);
 }
 
@@ -88,7 +85,7 @@ export function reachGrip(side, bones, gripName, gripWorld, pole, slide = null, 
   const maxBend = opt.maxBend ?? (S === 'Left' ? 0.6 : Infinity);
   const wristTarget = target.clone();
   let okReach = false, want = null, twist = null;
-  for (let it = 0; it < 6; it++) {
+  for (let it = 0; it < 8; it++) {
     okReach = twoBoneIK(upper, lower, hand, target, bend);
     // 손 회전 = 아래팔 × 쉬는 회전 × (꺾임 · 비틀림). 꺾임은 한계까지
     const fq = lower.getWorldQuaternion(new THREE.Quaternion());
@@ -107,17 +104,29 @@ export function reachGrip(side, bones, gripName, gripWorld, pole, slide = null, 
     // 로컬 회전을 기억하므로 플레이어 yaw/카메라 이동은 지연시키지 않는다.
     let limited = false;
     if (opt.dt > 0 && hand.userData.ikWrist) {
-      const parentQ = hand.parent.getWorldQuaternion(new THREE.Quaternion());
-      const local = parentQ.clone().invert().multiply(want);
-      limited = hand.userData.ikWrist.angleTo(local) > opt.dt * 8;
-      want = parentQ.multiply(hand.userData.ikWrist.clone().rotateTowards(local, opt.dt * 8));
+      const old = rest.clone().invert().multiply(hand.userData.ikWrist);
+      const oldTwist = new THREE.Quaternion(0, old.y, 0, old.w).normalize();
+      const oldSwing = old.clone().multiply(oldTwist.clone().invert());
+      const oldRaw = 2 * Math.atan2(oldTwist.y, oldTwist.w);
+      const oldAngle = Math.max(-maxTwist, Math.min(maxTwist, Math.atan2(Math.sin(oldRaw), Math.cos(oldRaw))));
+      const nextAngle = Math.max(-maxTwist, Math.min(maxTwist, twistAngle));
+      const distance = oldSwing.angleTo(swing) + Math.abs(nextAngle - oldAngle);
+      const k = Math.min(1, opt.dt * 8 / Math.max(1e-8, distance));
+      limited = k < 1;
+      // Interpolate the bounded twist angle, not the shortest quaternion arc.
+      // +100 -> -100 degrees must pass through neutral, never through +/-180.
+      const local = rest.clone().multiply(oldSwing.slerp(swing, k))
+        .multiply(new THREE.Quaternion().setFromAxisAngle(Y, oldAngle + (nextAngle - oldAngle) * k));
+      want = hand.parent.getWorldQuaternion(new THREE.Quaternion()).multiply(local);
     }
     if (ang <= maxBend && !limited && !twistLimited) break;
     const palm = hand.getWorldPosition(new THREE.Vector3()).add(o.clone().applyQuaternion(want));
     const err = gp.clone().sub(palm); if (err.lengthSq() < 1e-6) break;
     // 손목 한계에 걸린 목표를 반복 보정할 때 어깨 너머로 발산하지 않게 한다.
     err.clampLength(0, 0.025).multiplyScalar(0.65);
-    target.add(err).sub(wristTarget).clampLength(0, 0.06).add(wristTarget);
+    // A bounded wrist can move the palm by up to twice its wrist offset.
+    // A fixed 6cm cap left the LMG cover hand detached after limiting its bend.
+    target.add(err).sub(wristTarget).clampLength(0, Math.min(0.12, 2 * o.length())).add(wristTarget);
   }
   if (!bones.get(`${S}ForeArmTwist`)) { // 꼬임 뼈가 없는 모델: 아래팔 전체가 일부를 받는다 (있으면 driveTwist 가 그 뼈에 준다)
     lower.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(Y, 0.35 * 2 * Math.atan2(twist.y, twist.w)));
@@ -189,6 +198,26 @@ export function driveTwist(bones, k = 0.55) {
     tb.userData.twistAngle = a;
     tb.quaternion.copy(tb.userData.rest || _tq2.identity()).multiply(_tq2.setFromAxisAngle(Y, a * k));
     tb.updateMatrixWorld(true);
+  }
+  driveJointSupports(bones);
+}
+
+// Mid-rotation joints carry the crease vertices instead of averaging two
+// widely separated skin matrices. Their pivots stay at the actual joint.
+export function driveJointSupports(bones) {
+  for (const side of ['Left', 'Right']) {
+    for (const [support, joint, parent] of [
+      ['ShoulderSupport', 'UpperArm', 'Shoulder'],
+      ['ElbowSupport', 'ForeArm', 'UpperArm'],
+      ['WristSupport', 'Hand', 'ForeArmTwist'],
+    ]) {
+      const helper = bones.get(side + support), child = bones.get(side + joint);
+      const from = bones.get(side + parent) || child?.parent;
+      if (!helper || !child || !from) continue;
+      const base = from.getWorldQuaternion(new THREE.Quaternion()).multiply(child.userData.rest);
+      const target = child.getWorldQuaternion(new THREE.Quaternion());
+      setWorldQuaternion(helper, base.slerp(target, .5));
+    }
   }
 }
 

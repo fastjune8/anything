@@ -1,0 +1,30 @@
+{
+  "tp": {
+    "source": "hyperfps_thirdperson_v_8",
+    "output": "hyperfps_thirdperson_v_9",
+    "sourceBinarySHA256": "bc3658aec3f04e3da47b8a6d30a9100bc16f80947dbcfac34cdd7d109a91efbf",
+    "helpers": {
+      "LeftShoulderSupport": 538,
+      "LeftElbowSupport": 295,
+      "LeftWristSupport": 297,
+      "RightShoulderSupport": 536,
+      "RightElbowSupport": 292,
+      "RightWristSupport": 293
+    },
+    "vertices": 12427
+  },
+  "fp": {
+    "source": "hyperfps_viewmodel_v_7",
+    "output": "hyperfps_viewmodel_v_8",
+    "sourceBinarySHA256": "ff1492ffc1ab42ed115e2164b516c1aead91a6abd1419423dc5e72613741a336",
+    "helpers": {
+      "LeftShoulderSupport": 537,
+      "LeftElbowSupport": 295,
+      "LeftWristSupport": 297,
+      "RightShoulderSupport": 536,
+      "RightElbowSupport": 292,
+      "RightWristSupport": 293
+    },
+    "vertices": 5610
+  }
+}

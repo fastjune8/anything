@@ -27,3 +27,19 @@
 ## 애니메이션
 - 파일 안의 클립, 또는 **같은 뼈대로 만든 애니메이션만 담은 .glb** 를 "애니메이션 불러오기" 로 붙여 본다 (뼈 이름으로 맞춘다)
 - **상체 덧씌우기**: 하체 클립(걷기·달리기) 위에 상체 클립(조준·재장전)을 겹쳐 본다. 하체 = `Root Hips` + 양다리 8개, 나머지 = 상체
+
+## 관절 변형 보조 뼈 (TP v_9 / FP v_8)
+
+양쪽에 선택적 보조 뼈 3개씩 추가했다. 이전 뼈대도 로드할 수 있지만 현재 체형의 웨이트는 이 보조 뼈를 사용한다.
+
+| 이름 (`Left` / `Right` 접두사) | 부모·피벗 | 회전 기준 |
+|---|---|---|
+| `ShoulderSupport` | `UpperArm`, 어깨 관절 위치 | Shoulder와 UpperArm 중간 |
+| `ElbowSupport` | `ForeArm`, 팔꿈치 위치 | UpperArm과 ForeArm 중간 |
+| `WristSupport` | `Hand`, 손목 위치 | ForeArmTwist와 Hand 중간 |
+
+보조 뼈의 레스트 로컬 변환은 항등이고 바인드 행렬은 부모 관절과 같다. `client/js/charik.js`의 `driveJointSupports`가 레스트 회전을 고려한 두 기준 사이의 중간 월드 회전을 적용한다. 어깨·팔꿈치·손목 양쪽으로 겹치는 웨이트를 보조 뼈로 옮기며 정점당 최대 4개 영향과 합 1을 유지한다. 팔꿈치 IK는 상박·아래팔의 로컬 X 힌지 축을 일치시킨다.
+
+재생 순서는 클립/IK → 손가락 → 아래팔 꼬임 → 관절 보조 뼈다. 보조 뼈가 포함된 메시를 외부에서 재생할 때도 같은 구동을 적용하거나 최종 회전을 베이크해야 한다. 원래 클립만 재생하면 런타임과 같은 관절 보정이 적용되지 않는다.
+
+Blender MCP 제작 스크립트는 `tools/blender/build_joint_supports.py`, 검수 파일은 `art/animations/reloads_v3/joint_support_rig.blend`다. 재장전 베이크와 검증 절차는 `CHARACTER_ANIMATION.md` 12절을 따른다.

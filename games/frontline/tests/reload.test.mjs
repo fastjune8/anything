@@ -46,11 +46,16 @@ for (const hz of [30, 60, 120]) {
         s.shell = w.id === 'm870'; s.reloadF = phase === 3 ? null : i / count; s.endF = phase === 3 ? i / count : null;
         a.update(1 / hz, s); a.root.updateMatrixWorld(true);
         for (const side of ['Left', 'Right']) {
+          const forearm = a.bones.get(side + 'ForeArm');
+          const elbow = forearm.userData.rest.clone().invert().multiply(forearm.quaternion);
+          const hinge = new THREE.Quaternion(elbow.x, 0, 0, elbow.w).normalize();
+          const offAxis = elbow.clone().multiply(hinge.invert());
+          assert(2 * Math.acos(Math.min(1, Math.abs(offAxis.w))) < .005, `${hz}Hz ${w.id} ${side}: elbow bends outside its hinge plane`);
           const hand = a.bones.get(side + 'Hand'), d = hand.userData.rest.clone().invert().multiply(hand.quaternion);
           const twist = new THREE.Quaternion(0, d.y, 0, d.w).normalize(), swing = d.clone().multiply(twist.clone().invert());
           const bend = 2 * Math.acos(Math.min(1, Math.abs(swing.w))), raw = 2 * Math.atan2(twist.y, twist.w);
           worstBend = Math.max(worstBend, bend); worstTwist = Math.max(worstTwist, Math.abs(Math.atan2(Math.sin(raw), Math.cos(raw))));
-          assert(bend < .89, `${hz}Hz ${w.id} ${side}: anatomical wrist bend ${bend}`);
+          assert(bend < .57, `${hz}Hz ${w.id} ${side}: anatomical wrist bend ${bend}`);
           assert(Math.abs(Math.atan2(Math.sin(raw), Math.cos(raw))) < 1.76, `${hz}Hz ${w.id} ${side}: anatomical twist`);
           const twin = side === 'Left' && gun.twin;
           const world = twin ? twin.group.matrixWorld.clone().multiply(new THREE.Matrix4().makeScale(-1, 1, 1)) : gun.group.matrixWorld;
