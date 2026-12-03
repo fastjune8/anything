@@ -16,10 +16,11 @@ import { setDisplay } from './dom.js';
 import { setGunFx } from './gunmat.js';
 import { viewOf, bindSight, sightFor, defaultParts } from './weaponview.js';
 import { applySkin, SKINS } from './modelrules.js';
-import { poseClip, hasClip, reloadMotion } from './gunanim.js';
+import { poseClip, hasClip, reloadMotion, resetClipPose } from './gunanim.js';
 import { createHands } from './viewmodel/hands.js';
 import { createOffhands } from './viewmodel/offhand.js';
 import { applyWeaponPose } from './viewmodel/poses.js';
+import { driveTwist, palmToBore, curlHand, handCurl } from './charik.js';
 import { FPAnimator, RIFLE_WEAPONS, newCharState } from './charanim.js';
 
 const scopeEl = $('scope');
@@ -81,7 +82,10 @@ const shellHand = new V3(); // 마지막 장전 때 왼팔 자리 (마무리 동
 let shownCur = -1;
 export function showGun() {
   shownCur = wp.cur;
+  if (hands) hands.reset();
   const useArms = armsFor(wp.cur);
+  resetClipPose(useArms ? arms.guns[wp.cur] : guns[wp.cur]);
+  const off = offhands.gun(wp.cur); if (off) resetClipPose(off);
   endT = -1; shellRl = false;
   guns.forEach((g, i) => { g.group.visible = i === wp.cur && !useArms; if (g.mag) g.mag.position.copy(g.magRest); });
   offhands.show(wp.cur);
@@ -139,7 +143,7 @@ function updateArms(dt, w) {
   arms.anim.setGun(g);
   vm.updateMatrixWorld(true);
   arms.anim.update(dt, cs, vm);
-  if (own) armsReload(g, rf);
+  if (own) { armsReload(g, rf, dt); driveTwist(arms.anim.bones); }
   // 총구 불빛: weapon.js 가 예전 총(guns)의 불빛을 켜고 돌린다 → 팔이 든 총에 그대로 옮긴다
   const src = guns[wp.cur].flash;
   g.flash.visible = src.visible; g.flash.rotation.z = src.rotation.z; g.flash.scale.copy(src.scale);
@@ -147,10 +151,9 @@ function updateArms(dt, w) {
 
 // 팔 모델 + 총의 장전 클립: 부품을 맞추고, 총 전체 동작은 팔까지 총 원점 둘레로 돌리고, 왼손을 목표로 옮긴다
 const _p = new V3(), _d = new V3(), _qg = new THREE.Quaternion(), _qd = new THREE.Quaternion(), _hm = new THREE.Matrix4(), _one = new V3(1, 1, 1);
-function armsReload(g, f) {
+function armsReload(g, f, dt) {
   if (g.mag) g.mag.visible = true;
-  poseClip(g, 'reload', f === null ? 0 : f, false);
-  if (f === null) return;
+  poseClip(g, 'reload', f === null ? 0 : f, false, dt, f === null ? 0 : 1);
   const root = arms.anim.root;
   vm.updateMatrixWorld(true);
   if (g.motion) {
@@ -163,8 +166,12 @@ function armsReload(g, f) {
     root.updateMatrixWorld(true);
   }
   if (g.handTarget) {
-    _hm.compose(g.handTarget.getWorldPosition(_p), g.group.getWorldQuaternion(_qg), _one); // 왼손 그립 = 목표 자리 + 총 방향
-    arms.anim.reachLeft(_hm, smooth(0, 0.08, f) * (1 - smooth(0.92, 1, f)), vm);
+    _p.copy(g.handTarget.position).multiplyScalar(g.modelScale || 1);
+    palmToBore(g.group.getWorldQuaternion(_qg), _p, g.barrelY ?? 0, _qd);
+    _hm.compose(_p.applyMatrix4(g.group.matrixWorld), _qd, _one);
+    arms.anim.reachLeft(_hm, 1, vm);
+    curlHand(arms.anim.bones, 'Left', handCurl(arms.leftCurl || (arms.leftCurl = {}), g.handTarget.position, dt, 0.75, 0.2));
+    curlHand(arms.anim.bones, 'Right', 0.92, 0.45);
   }
 }
 
@@ -191,7 +198,8 @@ export function updateViewmodel(dt) {
   if (arms.anim && arms.anim.root.visible) showGun();
   updateGunFx(dt, g);
   const k = smooth(0, 1, wp.adsT);
-  _hip.fromArray(g.hip); _ads.set(0, -g.sightY, g.adsZ);
+  const ads = viewOf(wp.cur).ads;
+  _hip.fromArray(g.hip); _ads.set(ads.offsetX || 0, -g.sightY + (ads.offsetY || 0), g.adsZ);
   const p = vm.position.copy(_hip).lerp(_ads, k);
   const P = _pose; P.p = p; P.rx = P.ry = P.rz = 0;
 
@@ -221,9 +229,8 @@ export function updateViewmodel(dt) {
     }
     if (rl.shell && clip) shellPose(P, rl.first ? smooth(0, 0.3, f) : 1);
     if (clip) {
-      poseClip(g, name, f); readHand(g);
+      poseClip(g, name, f, true, dt, rl.shell && rl.first ? smooth(0, 0.3, f) : 1); readHand(g);
       if (rl.shell) {
-        if (rl.first) handOff.multiplyScalar(smooth(0, 0.3, f)); // 첫 발: 왼손이 쉬는 자리에서 옮겨 간다
         shellHand.copy(handOff);
       }
     }
@@ -234,15 +241,15 @@ export function updateViewmodel(dt) {
     if (endT >= 0) { endT += dt; if (endT >= END_SEC || wp.shots !== endShots) endT = -1; }
     if (endT >= 0) {
       shellPose(P, 1 - smooth(0, 0.35, endT / END_SEC));
-      poseClip(g, 'reload_end', endT / END_SEC); readHand(g);
+      poseClip(g, 'reload_end', endT / END_SEC, true, dt); readHand(g);
       handOff.lerp(shellHand, 1 - smooth(0, 0.18, endT / END_SEC));
     }
     else {
-      if (!poseClip(g, 'reload', 0) && !poseClip(g, 'reload_shell', 0) && g.mag) g.mag.position.copy(g.magRest); // 쉴 때 자세
+      if (!poseClip(g, 'reload', 0, true, dt, 0) && !poseClip(g, 'reload_shell', 0, true, dt, 0) && g.mag) g.mag.position.copy(g.magRest); // 쉴 때 자세
       readHand(g);
     }
   }
-  offhands.reload(wp.cur, rl ? Math.min(1, rl.t / rl.total) : null); // 왼손 무기의 장전 동작
+  offhands.reload(wp.cur, rl ? Math.min(1, rl.t / rl.total) : null, dt); // 왼손 무기의 장전 동작
 
   if (wp.drawT > 0) { const d = wp.drawT / w.draw; p.y -= d * d * 0.28; P.rx -= d * d * 0.9; }
   p.x -= 0.05 * wp.sprintT; p.y -= 0.03 * wp.sprintT; P.ry += 0.55 * wp.sprintT; P.rx -= 0.22 * wp.sprintT;
@@ -255,7 +262,7 @@ export function updateViewmodel(dt) {
   if (handsFor(wp.cur) && vm.visible) {
     const off = offhands.gun(wp.cur);
     hideBoxArms(g); if (off) hideBoxArms(off);
-    vm.updateMatrixWorld(true); hands.update(g, off, handOff);
+    vm.updateMatrixWorld(true); hands.update(g, off, handOff, dt);
   } else if (hands) hands.hide();
 
   // 뷰모델 조명을 월드 태양 방향에 맞춤

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 
 // 총 객체에 모션 클립을 붙인다 (guns.js buildFromModel · 모델 에디터). root = 클립의 대상들이 들어 있는 물체
 export function attachClips(gun, root, clips, armL) {
-  gun.animRoot = root; gun.clips = clips || []; gun.armL = armL || null; gun.actions = {};
+  gun.animRoot = root; gun.clips = (clips || []).map(prepareHandPath); gun.armL = armL || null; gun.actions = {};
   gun.handTarget = null;
   root.traverse(o => { if (!gun.handTarget && /^anim_hand_l/i.test(o.name)) gun.handTarget = o; });
   gun.handRest = gun.handTarget ? gun.handTarget.position.clone() : null;
@@ -13,6 +13,31 @@ export function attachClips(gun, root, clips, armL) {
   gun.spin = restOf(root, /^anim_spin/i);  // 총 모양만 돌리기 (팔은 그대로)
   gun.cover = restOf(root, /^part_cover/i); // 급탄 덮개 (그 위의 조준경이 따라간다)
   return gun;
+}
+
+// 일부 원본 장전 클립은 왼손이 1~2키 사이에 15cm 이상 이동한다.
+// 공통 1/3인칭 경로를 한 번만 재샘플링해 급격한 가감속을 완화한다.
+// 시작·끝과 전체 장전 시간은 유지하고, 부품/탄약 판정 시간은 바꾸지 않는다.
+const handPaths = new WeakMap();
+function prepareHandPath(clip) {
+  if (handPaths.has(clip)) return handPaths.get(clip);
+  const tracks = clip.tracks.map(track => {
+    if (!/^anim_hand_l[^.]*\.position$/i.test(track.name)) return track;
+    const sample = track.createInterpolant(), times = [], values = [], duration = clip.duration;
+    for (let frame = 0; frame <= 120; frame++) {
+      const f = frame / 120, width = Math.min(0.014, f / 3, (1 - f) / 3);
+      const p = [0, 0, 0];
+      for (let tap = -3; tap <= 3; tap++) {
+        const v = sample.evaluate((f + tap * width) * duration), weight = (4 - Math.abs(tap)) / 16;
+        for (let axis = 0; axis < 3; axis++) p[axis] += v[axis] * weight;
+      }
+      times.push(f * duration); values.push(...p);
+    }
+    return new THREE.VectorKeyframeTrack(track.name, times, values);
+  });
+  const result = new THREE.AnimationClip(clip.name, clip.duration, tracks);
+  handPaths.set(clip, result);
+  return result;
 }
 
 function restOf(root, re) {
@@ -80,15 +105,42 @@ export function clipAction(gun, name) {
   return (gun.actions[name] = a);
 }
 
+// 장전 취소/완료나 산탄 재장전 반복도 마지막 표시 자세에서 짧게 이어 준다.
+// 믹서 원본 값을 먼저 복원해야 같은 샘플을 반복할 때 보정이 누적되지 않는다.
+function restorePose(gun) {
+  if (!gun.poseNodes) return;
+  for (const v of gun.poseNodes) { v.node.position.copy(v.rawP); v.node.quaternion.copy(v.rawQ); }
+}
+function softenPose(gun, dt, handWeight) {
+  if (!(dt > 0)) {
+    if (gun.handTarget && handWeight < 1) gun.handTarget.position.lerp(gun.handRest, 1 - handWeight);
+    return;
+  }
+  if (!gun.poseNodes) {
+    const names = new Set(gun.clips.flatMap(c => c.tracks.map(t => t.name.split('.')[0])));
+    gun.poseNodes = [...names].map(n => gun.animRoot.getObjectByName(n)).filter(Boolean).map(node => ({
+      node, rawP: node.position.clone(), rawQ: node.quaternion.clone(), p: node.position.clone(), q: node.quaternion.clone(),
+    }));
+  }
+  const k = 1 - Math.exp(-dt / 0.045);
+  for (const v of gun.poseNodes) {
+    v.rawP.copy(v.node.position); v.rawQ.copy(v.node.quaternion);
+    if (v.node === gun.handTarget && handWeight < 1) v.node.position.lerp(gun.handRest, 1 - handWeight);
+    v.node.position.copy(v.p.lerp(v.node.position, k)); v.node.quaternion.copy(v.q.slerp(v.rawQ, k));
+  }
+}
+
 // 클립의 f(0~1) 지점 자세로 맞추고, 왼팔이 왼손 목표(anim_hand_l)를 따라가게 한다. 반환: 클립이 있었는가
 //   anim_gun 이 있으면 그 움직임을 총 그룹에 준다 (whole = false 면 gun.motion 에만 남기고 부르는 쪽이 적용).
 //   anim_spin 이 있으면 그 회전을 총 모양(모델·부착 파츠)에만 준다
-export function poseClip(gun, name, f, whole = true) {
+export function poseClip(gun, name, f, whole = true, dt = 0, handWeight = 1) {
   const a = clipAction(gun, name);
   if (!a) return false;
   for (const other of Object.values(gun.actions)) if (other && other !== a) other.weight = 0;
   restoreLoose(gun); // 지난 장면에서 회전을 상쇄한 탄창은 믹서 값으로 되돌린 뒤 다시 계산한다
+  restorePose(gun);
   a.weight = 1; a.time = Math.max(0, Math.min(1, f)) * a.getClip().duration; gun.mixer.update(0);
+  softenPose(gun, dt, handWeight);
   if (gun.armL && gun.handTarget) gun.armL.position.subVectors(gun.handTarget.position, gun.handRest).multiplyScalar(gun.modelScale || 1); // 모델 안 좌표 → 총 그룹 좌표 (guns.js WEAPON_SCALE)
   const w = gun.whole;
   if (w) {
@@ -101,6 +153,12 @@ export function poseClip(gun, name, f, whole = true) {
   if (gun.cover && gun.opticGroup) followCover(gun);
   if (gun.spin) spinGun(gun);
   return true;
+}
+
+// 무기를 다시 꺼낼 때 숨기기 전 장전 자세를 이어 쓰지 않는다.
+export function resetClipPose(gun) {
+  if (!poseClip(gun, 'reload', 0, false, 0, 0)) poseClip(gun, 'reload_shell', 0, false, 0, 0);
+  gun.poseNodes = null;
 }
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

@@ -18,17 +18,21 @@ export const SIGHTS = {
     //   화면(시각) 반동은 실제 탄이 가는 방향(me.yaw·pitch)과 별개라 쏘는 동안 화면 중앙이 탄착점에서 벗어난다 → 정조준하면 거의 없애서 점 = 탄착점이 되게 한다
     reticle: 'dot', crosshair: 0, cameraKick: 0.85, vmKick: 0.75, flash: 0.92, light: 0.8, fireClip: 0.7,
   },
+  dual: { // 두 권총 사이의 공통 조준점. 어느 한쪽 가늠자에 카메라를 붙이지 않는다.
+    reticle: null, crosshair: 1, cameraKick: 0.5, vmKick: 0.55, flash: 0.7, light: 0.5, fireClip: 0,
+    offsetX: 0.16, offsetY: -0.09,
+  },
   scope: { // 스코프(저격소총): 별도 스코프 화면(HUD #scope)이 덮는다
     reticle: null, crosshair: 0, cameraKick: 0, vmKick: 0.45, flash: 0.5, light: 0, fireClip: 0,
   },
 };
 
 // 도트 사이트를 달 수 있는 무기인가 (무기 데이터만으로 정하는 규칙). 저격소총(스코프)·근접·쿠나이는 아니다
-export const wantsDot = w => !w.scope && w.kind !== 'melee' && w.kind !== 'kunai';
+export const wantsDot = w => !w.scope && w.kind !== 'akimbo' && w.kind !== 'melee' && w.kind !== 'kunai';
 // 총 모델을 만들 때 기본으로 다는 부품 (guns.js 의 setGunParts 가 받는 모양). 부품 수치(조준 속도·탄퍼짐)는 건드리지 않는다 — 모양과 조준 화면만 바뀐다
 export const defaultParts = w => (wantsDot(w) ? { optic: 'reddot' } : {});
 // 무기 + 만들어진 총 모델 → 조준 방식. 조준경 받침이 없는 총 모델(리볼버 등)은 달 수 없으므로 가늠자를 쓴다
-export const sightFor = (w, gun) => (w.scope ? 'scope' : wantsDot(w) && gun && gun.optic ? 'dot' : 'iron');
+export const sightFor = (w, gun) => (w.kind === 'akimbo' ? 'dual' : w.scope ? 'scope' : wantsDot(w) && gun && gun.optic ? 'dot' : 'iron');
 
 // 무기 번호(WEAPONS 의 위치) → 조준 방식. 총 모델을 만드는 쪽(viewmodel.js)이 무기마다 한 번 알려 준다. 알리기 전에는 가늠자
 const sights = [];

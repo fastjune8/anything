@@ -31,10 +31,10 @@ const KINDS = {
         if (wp.side === 1) g.flash.visible = false;
       },
       // 장전: 같은 클립을 좌우로 뒤집어 조금 늦게 재생한다 (pose 가 준 자리 위에 더한다)
-      reload(f) {
+      reload(f, dt) {
         if (!hasClip(gun, 'reload')) return;
         const lf = f === null ? 0 : Math.max(0, (f - 0.035) / 0.965);
-        poseClip(gun, 'reload', lf, false);
+        poseClip(gun, 'reload', lf, false, dt);
         const m = gun.motion;
         if (!m) return;
         keep.copy(gun.group.position); keepQ.copy(gun.group.quaternion);
@@ -71,7 +71,7 @@ export function createOffhands({ guns, vm, newFlash }) {
     show(cur) { for (const [wi, h] of hands) h.gun.group.visible = wi === cur; },
     pose(cur, P, ctx) { const h = hands.get(cur); if (h) h.pose(P, ctx); },
     gun(cur) { const h = hands.get(cur); return h && h.reload ? h.gun : null; }, // 왼손에 든 두 번째 "총" (아킴보)
-    reload(cur, f) { const h = hands.get(cur); if (h && h.reload) h.reload(f); },
+    reload(cur, f, dt) { const h = hands.get(cur); if (h && h.reload) h.reload(f, dt); },
     each(fn) { for (const [wi, h] of hands) fn(wi, h.gun); }, // 왼손 총 전부 (무기 번호, 총) — 스킨 입히기 같은 일괄 처리용
   };
 }

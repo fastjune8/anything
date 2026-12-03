@@ -29,26 +29,32 @@ export function twoBoneIK(upper, lower, hand, target, pole) {
   const a = upper.getWorldPosition(new THREE.Vector3()), b = lower.getWorldPosition(new THREE.Vector3()), c = hand.getWorldPosition(new THREE.Vector3());
   const la = a.distanceTo(b), lb = b.distanceTo(c), reach = (la + lb) * 0.985;
   const toT = target.clone().sub(a);
-  const dist = Math.max(1e-4, Math.min(toT.length(), reach));
-  const dir = toT.normalize();
+  const distance = toT.length();
+  if (la < 1e-6 || lb < 1e-6) return false;
+  const dist = Math.max(Math.abs(la - lb) + 1e-4, Math.min(distance, reach));
+  const dir = distance > 1e-6 ? toT.divideScalar(distance) : c.clone().sub(a).normalize();
+  if (dir.lengthSq() < 1e-8) dir.set(0, 0, -1);
   // 팔꿈치 자리: a→target 축에서 pole 쪽으로
   const cosA = Math.max(-1, Math.min(1, (la * la + dist * dist - lb * lb) / (2 * la * dist)));
   const side = pole.clone().sub(a); side.sub(dir.clone().multiplyScalar(side.dot(dir)));
-  if (side.lengthSq() < 1e-8) side.set(0, -1, 0);
+  if (side.lengthSq() < 1e-8) {
+    side.set(Math.abs(dir.x) < 0.8 ? 1 : 0, Math.abs(dir.x) < 0.8 ? 0 : 1, 0);
+    side.addScaledVector(dir, -side.dot(dir));
+  }
   side.normalize();
   const elbow = a.clone().addScaledVector(dir, cosA * la).addScaledVector(side, Math.sqrt(1 - cosA * cosA) * la);
   aim(upper, b, elbow);
   lower.updateMatrixWorld(true);
   aim(lower, hand.getWorldPosition(_c), a.clone().addScaledVector(dir, dist));
-  return toT.length() <= reach + 1e-4 || target.distanceTo(a) <= reach;
+  return distance <= reach + 1e-4 && distance >= Math.abs(la - lb);
 }
 
 // 손 뼈의 자식 그립(grip)이 월드 변환 gripWorld(Matrix4) 에 오도록 팔을 맞춘다
 //   손 목표 = gripWorld × (손 기준 그립 행렬)^-1 → IK 로 손 위치, 그다음 손 회전
 //   slide(월드 방향, 선택): 닿지 않으면 목표를 이 방향(총열을 따라 손잡이 쪽)으로 닿는 데까지 당긴다 (규칙 4절)
 //   손목이 꺾이지 않게 (2026-11-27):
-//   - 팔꿈치: 손이 가리키는 방향의 반대쪽(아래팔이 손과 일직선이 되는 자리)으로 둔다. pole 은 그쪽이 애매할 때의 기본값
-//   - 손목 꺾임 한계: opt.maxBend(rad). 왼손(받치는 손)은 기본 0.9 rad, 오른손은 총이 손에 붙어 있어 한계 없음
+//   - 팔꿈치: 몸 기준 바깥·아래·뒤 pole 을 유지한다. 손바닥 회전으로 굽힘 면을 뒤집지 않는다
+//   - 손목 꺾임 한계: opt.maxBend(rad). 왼손(받치는 손)은 기본 0.6 rad, 오른손은 총이 손에 붙어 있어 한계 없음
 //   - 비틀림: 손을 돌린 만큼의 일부를 아래팔(꼬임 뼈 ForeArmTwist 가 있으면 그 뼈)이 나눠 받는다 → 손목 한 점에서 꼬이지 않는다
 // 반환: { reached(원래 목표에 닿았나), slid(당긴 거리 m) } — 뼈가 없으면 null
 const Y = new THREE.Vector3(0, 1, 0);
@@ -72,22 +78,17 @@ export function reachGrip(side, bones, gripName, gripWorld, pole, slide = null, 
       if (disc >= 0) { const t = (-B - Math.sqrt(disc)) / 2; if (t > 0) { target.addScaledVector(u, t); slid = t; } }
     }
   }
-  // 팔꿈치가 갈 쪽: 아래팔이 손과 일직선이 되는 점(손목에서 손 방향 반대로 아래팔 길이)과 기본 pole 을 섞는다
-  const rest = hand.userData.rest || (hand.userData.rest = hand.quaternion.clone()); // 손의 쉬는 회전 (아래팔 기준, charassets makeInstance)
-  const handDir = Y.clone().applyQuaternion(q.clone().multiply(rest.clone().invert())); // 손이 이 회전이면 아래팔이 향할 방향
-  const ideal = target.clone().addScaledVector(handDir, -lb);
-  const axis = target.clone().sub(a).normalize();
-  const perp = v => { const x = v.clone().sub(a); return x.sub(axis.clone().multiplyScalar(x.dot(axis))); };
-  const sideV = perp(ideal), base = perp(pole);
-  if (base.lengthSq() > 1e-8) base.normalize().multiplyScalar(0.06);
-  if (sideV.y > 0) sideV.y *= 0.25; // 팔꿈치를 위로 치켜들지 않는다
-  const bend = a.clone().add(sideV.add(base));
+  // 팔꿈치의 굽힘 면은 몸 기준 pole 이 정한다. 손바닥 회전은 손목에서 해결한다.
+  // 손 방향을 pole 로 쓰면 장전 중 손바닥이 반 바퀴 도는 순간 팔꿈치가 반대편으로 튄다.
+  const rest = hand.userData.rest || (hand.userData.rest = hand.quaternion.clone());
+  const bend = pole;
   // 손바닥(그립)이 손 기준 어디에 있는지 (월드 길이) — 손목 꺾임을 줄이면 손바닥이 밀리므로 손목 목표를 옮겨 다시 푼다
   const o = grip.getWorldPosition(new THREE.Vector3()).sub(c).applyQuaternion(hand.getWorldQuaternion(new THREE.Quaternion()).invert());
   const gp = new THREE.Vector3().setFromMatrixPosition(gripWorld).add(target.clone().sub(new THREE.Vector3().setFromMatrixPosition(_m2)));
   const maxBend = opt.maxBend ?? (S === 'Left' ? 0.6 : Infinity);
+  const wristTarget = target.clone();
   let okReach = false, want = null, twist = null;
-  for (let it = 0; it < 4; it++) {
+  for (let it = 0; it < 6; it++) {
     okReach = twoBoneIK(upper, lower, hand, target, bend);
     // 손 회전 = 아래팔 × 쉬는 회전 × (꺾임 · 비틀림). 꺾임은 한계까지
     const fq = lower.getWorldQuaternion(new THREE.Quaternion());
@@ -97,16 +98,28 @@ export function reachGrip(side, bones, gripName, gripWorld, pole, slide = null, 
     const ang = 2 * Math.acos(Math.min(1, Math.abs(swing.w)));
     if (ang > maxBend) swing.slerp(new THREE.Quaternion(), 1 - maxBend / ang);
     want = fq.multiply(rest).multiply(swing).multiply(twist);
-    if (ang <= maxBend) break;
+    // 손목의 swing/twist 분해가 반 바퀴 경계를 지날 때도 한 프레임에 뒤집지 않는다.
+    // 로컬 회전을 기억하므로 플레이어 yaw/카메라 이동은 지연시키지 않는다.
+    let limited = false;
+    if (opt.dt > 0 && hand.userData.ikWrist) {
+      const parentQ = hand.parent.getWorldQuaternion(new THREE.Quaternion());
+      const local = parentQ.clone().invert().multiply(want);
+      limited = hand.userData.ikWrist.angleTo(local) > opt.dt * 8;
+      want = parentQ.multiply(hand.userData.ikWrist.clone().rotateTowards(local, opt.dt * 8));
+    }
+    if (ang <= maxBend && !limited) break;
     const palm = hand.getWorldPosition(new THREE.Vector3()).add(o.clone().applyQuaternion(want));
     const err = gp.clone().sub(palm); if (err.lengthSq() < 1e-6) break;
-    target.add(err);
+    // 손목 한계에 걸린 목표를 반복 보정할 때 어깨 너머로 발산하지 않게 한다.
+    err.clampLength(0, 0.025).multiplyScalar(0.65);
+    target.add(err).sub(wristTarget).clampLength(0, 0.06).add(wristTarget);
   }
   if (!bones.get(`${S}ForeArmTwist`)) { // 꼬임 뼈가 없는 모델: 아래팔 전체가 일부를 받는다 (있으면 driveTwist 가 그 뼈에 준다)
     lower.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(Y, 0.35 * 2 * Math.atan2(twist.y, twist.w)));
     lower.updateMatrixWorld(true);
   }
   setWorldQuaternion(hand, want);
+  if (opt.dt > 0) hand.userData.ikWrist = hand.quaternion.clone();
   return { reached: okReach && slid === 0, slid };
 }
 
@@ -164,8 +177,12 @@ export function driveTwist(bones, k = 0.55) {
     const tb = bones.get(`${S}ForeArmTwist`), h = bones.get(`${S}Hand`);
     if (!tb || !h || !h.userData.rest) continue;
     _tq.copy(h.userData.rest).invert().multiply(h.quaternion);
-    const a = 2 * Math.atan2(_tq.y, _tq.w);
-    tb.quaternion.copy(tb.userData.rest || _tq2.identity()).multiply(_tq2.setFromAxisAngle(Y, (a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a) * k));
+    const raw = 2 * Math.atan2(_tq.y, _tq.w);
+    const previous = tb.userData.twistAngle ?? 0;
+    // 같은 회전인 q/-q 와 ±π 경계에서 꼬임 뼈가 198° 뒤집히지 않도록 각도를 이어 준다.
+    const a = previous + Math.atan2(Math.sin(raw - previous), Math.cos(raw - previous));
+    tb.userData.twistAngle = a;
+    tb.quaternion.copy(tb.userData.rest || _tq2.identity()).multiply(_tq2.setFromAxisAngle(Y, a * k));
     tb.updateMatrixWorld(true);
   }
 }

@@ -21,12 +21,12 @@ function makeArm(parent, side, mirror = false) {
   root.visible = false; parent.add(root);
   return {
     root,
+    reset() { this.curl = {}; for (const b of B.values()) { delete b.userData.ikWrist; delete b.userData.twistAngle; } },
     // pos·q: 손 그립이 가야 할 자리와 방향 (1인칭 장면 좌표)
     curl: {},
     // pos·q: 손 그립이 가야 할 자리와 방향, trigger: 검지만 따로 굽힘 (null = 다른 손가락처럼, 움직임으로 쥐었다 폈다)
-    reach(pos, q, trigger = null) {
-      const now = performance.now() / 1000, dt = Math.min(0.1, now - (this.t || now)); this.t = now;
-      const c = trigger === null ? handCurl(this.curl, pos, dt, 0.75, 0.2) : 0.92;
+    reach(pos, q, dt, trigger = null, local = pos) {
+      const c = trigger === null ? handCurl(this.curl, local, dt, 0.75, 0.2) : 0.92;
       root.visible = true; root.scale.x = 1; root.position.set(0, 0, 0);
       for (let i = 0; i < list.length; i++) list[i].quaternion.copy(base[i]);
       if (mirror) { pos.x = -pos.x; q.set(q.x, -q.y, -q.z, q.w); }
@@ -36,7 +36,7 @@ function makeArm(parent, side, mirror = false) {
       B.get(`${side}Hand`).getWorldPosition(_c); B.get(`Viewmodel${side}Grip`).getWorldPosition(_d);
       const reach = (_a.distanceTo(_b) + _b.distanceTo(_c)) * 0.94 + _c.distanceTo(_d) * 0.5, far = _a.distanceTo(pos);
       if (far > reach) { root.position.copy(pos).sub(_a).multiplyScalar((far - reach) / far); root.updateMatrixWorld(true); }
-      reachGrip(side, B, `Viewmodel${side}Grip`, _m.compose(pos, q, _one), elbowPole(B, side, FWD));
+      reachGrip(side, B, `Viewmodel${side}Grip`, _m.compose(pos, q, _one), elbowPole(B, side, FWD), null, { dt });
       curlHand(B, side, c, trigger); driveTwist(B);
       if (mirror) { root.scale.x = -1; root.position.x = -root.position.x; }
       root.updateMatrixWorld(true);
@@ -53,17 +53,19 @@ export function createHands(parent) {
   const hide = () => { right.root.visible = left.root.visible = twin.root.visible = false; };
   return {
     hide,
+    reset() { for (const arm of [right, left, twin]) arm.reset(); },
     // gun: 오른손 총, off: 왼손에 든 두 번째 총 (아킴보), moved: 왼손이 쉬는 자리에서 옮겨 간 만큼 (총 그룹 좌표)
-    update(gun, off, moved) {
+    update(gun, off, moved, dt) {
       gun.group.updateWorldMatrix(true, true);
-      right.reach(grip(gun), quatOf(gun.group), 0.45);
-      if (off) { off.group.updateWorldMatrix(true, true); left.root.visible = false; twin.reach(grip(off), quatOf(off.group), 0.45); return; }
+      right.reach(grip(gun), quatOf(gun.group), dt, 0.45);
+      if (off) { off.group.updateWorldMatrix(true, true); left.root.visible = false; twin.reach(grip(off), quatOf(off.group), dt, 0.45); return; }
       twin.root.visible = false;
       // 왼손 목표: 클립의 anim_hand_l (총 모양을 돌려도 손은 같이 돌지 않게 총 그룹 좌표로), 없으면 socket_hand_l
       if (gun.handTarget) p.copy(gun.handRest).multiplyScalar(gun.modelScale || 1).add(moved);
       else p.set(0, gun.supportY ?? -0.05, gun.supportZ ?? -0.2);
       const hq = palmToBore(quatOf(gun.group), p, gun.barrelY ?? 0); // 손바닥이 총열 쪽을 본다 (위에서 잡으면 덮고, 아래서 받치면 받친다)
-      left.reach(p.applyMatrix4(gun.group.matrixWorld).clone(), hq);
+      const local = p.clone();
+      left.reach(p.applyMatrix4(gun.group.matrixWorld).clone(), hq, dt, null, local);
     },
   };
 }
