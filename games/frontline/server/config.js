@@ -57,6 +57,10 @@ export const MAX_REGISTRATIONS = count('MAX_REGISTRATIONS', 10); // IP 하나가
 // 비밀번호 로그인: 암호화되지 않은 라이브(HTTP)에서는 켜지 않는다. 라이브는 HTTPS 프록시 뒤(TRUST_PROXY=1)이면 자동으로 켜진다. AUTH=on|off 로 강제
 export const AUTH_ENABLED = process.env.AUTH === 'on' || (process.env.AUTH !== 'off' && (APP_ENV !== 'prod' || TRUST_PROXY));
 export const GOOGLE_CLIENT_ID = AUTH_ENABLED ? String(process.env.GOOGLE_CLIENT_ID || '').trim() : ''; // 비어 있으면 구글 로그인 버튼이 없다
+// 주소 이전: MOVE_TO(새 주소, 예: https://example.com)를 정하면 옛 주소(MOVE_HOST:MOVE_PORT, 기본은 이 컴퓨터의 네트워크 주소와 PORT)에서 이사 안내 페이지를 연다 (server/move/)
+export const MOVE_TO = /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(process.env.MOVE_TO || '') ? process.env.MOVE_TO : '';
+export const MOVE_HOST = process.env.MOVE_HOST || lanAddresses()[0] || '';
+export const MOVE_PORT = Number(process.env.MOVE_PORT) || PORT;
 export const GOOGLE_CERTS_URL = (APP_ENV === 'test' && process.env.GOOGLE_CERTS_URL) || 'https://www.googleapis.com/oauth2/v3/certs'; // 시험에서만 바꾼다
 export const HTTP_RATE = count('HTTP_RATE', 100);   // IP 하나의 HTTP 요청: 1초에 이만큼씩 (0 = 끔)
 export const HTTP_BURST = count('HTTP_BURST', 3000); // 한꺼번에 (처음 접속은 파일 수백 개를 받는다)

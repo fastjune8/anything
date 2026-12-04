@@ -52,6 +52,7 @@
 | `login` | `login, password` | 그 계정의 새 `token` |
 | `recover` | `login, recovery, password` | 비밀번호를 새로 정함. 그 계정의 모든 로그인이 풀림 → 새 `recovery`·`token` |
 | `password` | `password, newPassword` | 다른 기기의 로그인이 풀림 → 새 `recovery`·`token` |
+| `movePeek` · `moveTake` · `moveDone` | `token` · `token` · `old` | 옛 주소에서 넘어온 계정: 보기(`card`) → 새 열쇠(`token`) → 저장했으니 옛 열쇠 폐기 (docs/SERVER.md) |
 | `google` | `credential` (구글 ID 토큰, nonce = `hi.auth.nonce`) | 연결, 또는 이미 연결된 계정으로 로그인 |
 | `logout` · `logoutAll` | | 이 토큰 / 모든 토큰을 끝냄 |
 | `remove` | `confirm: 'delete', password?` | 계정 삭제 |

@@ -71,7 +71,7 @@ async function auth(s, m) {
     if (r.error) { send(s, { t: 'auth', op: m.op, ok: false, error: r.error }); return; }
     if (r.revoked !== undefined && r.revoked !== s.id) evict(r.revoked, 'logout');
     if (r.token) s.token = r.token;
-    send(s, { t: 'auth', op: m.op, ok: true, ...(r.token !== undefined ? { token: r.token } : {}), ...(r.recovery ? { recovery: r.recovery } : {}), ...(r.reconnect ? { reconnect: true } : {}) });
+    send(s, { t: 'auth', op: m.op, ok: true, ...(r.token !== undefined ? { token: r.token } : {}), ...(r.recovery ? { recovery: r.recovery } : {}), ...(r.card ? { card: r.card } : {}), ...(r.reconnect ? { reconnect: true } : {}) });
     if (r.remove) { const acc = s.acc; dropSession(s); forgetFriend(acc); removeAccount(acc.id); return; }
     if (!r.reconnect && sessions.get(s.id) === s) send(s, { t: 'profile', me: profile(s.acc) });
   } finally { s.authBusy = false; }

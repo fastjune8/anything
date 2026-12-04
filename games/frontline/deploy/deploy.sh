@@ -151,8 +151,8 @@ done
 if [ "$OK" = 1 ]; then
   echo "서버 안에서 응답 확인: $(remote "curl -s http://localhost:$PORT/status")"
   read -r H V E <<< "$(live_status)"
-  if [ "$H" = "?" ]; then echo "※ 서버 안에서는 정상이지만 밖($HOST:$PORT)에서는 응답이 없습니다. 오라클 콘솔의 Security List 에 $PORT 포트 허용이 필요할 수 있습니다."
-  else echo "밖에서도 접속 확인: http://$HOST:$PORT  (접속자 ${H}명 · v$V · $E)"; fi
+  if [ "$H" = "?" ]; then echo "※ 서버 안에서는 정상이지만 밖(${STATUS_URL:-$HOST:$PORT})에서는 응답이 없습니다. 오라클 콘솔의 Security List(80·443 또는 $PORT)와 도메인 설정을 확인하세요."
+  else echo "밖에서도 접속 확인: ${STATUS_URL:-http://$HOST:$PORT}  (접속자 ${H}명 · v$V · $E)"; fi
   echo "완료."
 else
   echo "!! 새 버전이 응답하지 않습니다. 최근 로그:"

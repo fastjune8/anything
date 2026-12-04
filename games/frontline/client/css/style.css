@@ -635,3 +635,18 @@ button.ghost { background: rgba(255,255,255,.08); color: var(--ui); }
 #stat { position: fixed; right: 12px; bottom: 6px; font-size: 11px; color: rgba(233,236,239,.75); text-shadow: 0 0 3px #000; display: none; pointer-events: none; z-index: 5; }
 @media (max-width: 560px) { .keybinds { grid-template-columns: 1fr; } .srow span { width: 130px; } }
 #feed .kf .as { font-size: 11px; opacity: .85; }
+/* 계정 옮기기 확인 창 (menu/move.js) */
+#move { z-index: 32; color: #f3f5fb; --accent: #ff7a59; --ui: #f3f5fb; --dim: #b4bdd3; }
+#move .mbox.small { width: min(420px, 94vw); }
+#move .movecard { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 12px; background: #3d4868; }
+#move .movecard b { font-size: 17px; } #move .movecard span, #move .dim { font-size: 13px; color: var(--dim); }
+#move .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+#move .btn { padding: 8px 16px; font-size: 13px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.07); color: var(--ui); font-weight: 500; cursor: pointer; }
+#move .btn.pri { background: var(--accent); border-color: var(--accent); color: #1b1f2b; font-weight: 700; }
+#menu .mebtn #meLogin[hidden] { display: none; }
+/* 로비 위쪽: 로그인 버튼이 더해져도 이름·레벨이 눌려 잘리지 않게 */
+#menu .mtxt { min-width: 0; } #menu .who, #menu .sum { white-space: nowrap; overflow: hidden; } #menu .sum { flex-wrap: nowrap; }
+#menu .mebtn .btn { white-space: nowrap; }
+@media (max-width: 1400px) and (min-width: 1001px) { #menu header { gap: 14px; } #menu header h1 { font-size: 23px; letter-spacing: .14em; } #menu .mebtn { gap: 4px; } #menu .mebtn .btn { padding: 6px 9px; font-size: 12px; } }
+@media (max-width: 1180px) and (min-width: 1001px) { #menu header h1 { font-size: 19px; } #menu .nav button { padding: 0 9px; font-size: 13px; } #menu .sum, #meCopy { display: none; } #menu .coins { padding: 6px 9px; font-size: 12px; } }
+@media (max-width: 1000px) { #menu .me { min-width: 220px; } #menu .mebtn { flex-wrap: wrap; } }

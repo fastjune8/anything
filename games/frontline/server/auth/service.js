@@ -5,6 +5,7 @@ import * as repo from '../store/repo.js';
 import { hashSecret, verifySecret, newRecoveryCode, normalizeRecovery, Busy } from './password.js';
 import { verifyGoogle } from './google.js';
 import { createQuota } from '../iplimit.js';
+import { ensureWallet } from '../lobby/economy.js';
 import { IP_LIMIT_LOCAL, AUTH_ENABLED, MAX_AUTH_TRIES, MAX_REGISTRATIONS } from '../config.js';
 
 const LOGIN_RE = /^[a-z0-9_]{4,20}$/;
@@ -112,6 +113,23 @@ const OPS = {
     repo.endAllTokens(c.account.id);
     return { token: null, reconnect: true };
   },
+  // 옛 주소에서 넘어온 계정 (server/move/): 어느 계정인지 보기 → 새 열쇠 받기 → 새 열쇠를 저장했다고 알리면 옛 열쇠 폐기
+  async movePeek(c, m) {
+    const a = movable(m.token);
+    if (a.error) return a;
+    ensureWallet(a.account);
+    const { id, name, tag, level, coins } = a.account;
+    return { card: { name, tag, level, coins, same: id === c.account.id } };
+  },
+  async moveTake(c, m) {
+    const a = movable(m.token);
+    return a.error ? a : { token: repo.issueToken(a.account.id), reconnect: true };
+  },
+  async moveDone(c, m) { // c.token = moveTake 로 받은 새 열쇠
+    const fresh = repo.accountForToken(c.token);
+    if (fresh && m.old !== c.token && repo.accountForToken(m.old)?.id === fresh.id) repo.endToken(m.old);
+    return {};
+  },
   // 계정 삭제: 아이디가 있으면 비밀번호를 다시 확인한다. 되돌릴 수 없다
   async remove(c, m) {
     const row = repo.loginOf(c.account.id);
@@ -123,12 +141,19 @@ const OPS = {
     return { token: null, reconnect: true, remove: true };
   },
 };
-const LIMITED = new Set(['register', 'login', 'recover', 'password', 'google', 'remove']);
+function movable(token) {
+  const account = repo.accountForToken(token);
+  if (!account) return { error: '옮길 계정을 찾을 수 없습니다. 이미 옮겼을 수 있습니다.' };
+  if (repo.banOf(account.id)) return { error: '이용이 정지된 계정입니다' };
+  return { account };
+}
+const LIMITED = new Set(['register', 'login', 'recover', 'password', 'google', 'remove', 'movePeek', 'moveTake']);
+const SECURE_ONLY = new Set([...LIMITED, 'moveDone']); // 비밀번호·계정 열쇠가 오간다
 
 export async function runAuth(c, m) {
   if (!Object.hasOwn(OPS, m.op)) return { error: '알 수 없는 요청입니다' };
   // 계정 삭제·로그아웃은 로그인 기능이 꺼져 있어도 된다. 비밀번호가 오가는 것은 켜져 있을 때만 (라이브는 HTTPS 뒤에서)
-  if (!AUTH_ENABLED && LIMITED.has(m.op) && !(m.op === 'remove' && !repo.loginOf(c.account.id))) return { error: '지금은 로그인 기능을 쓸 수 없습니다' };
+  if (!AUTH_ENABLED && SECURE_ONLY.has(m.op) && !(m.op === 'remove' && !repo.loginOf(c.account.id))) return { error: '지금은 로그인 기능을 쓸 수 없습니다' };
   if (LIMITED.has(m.op) && !tries.take(c.ip)) return { error: '시도가 너무 많습니다. 잠시 후 다시 해 주세요' };
   try { return await OPS[m.op](c, m); }
   catch (e) {

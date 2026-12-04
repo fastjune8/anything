@@ -5,8 +5,9 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { promisify } from 'node:util';
 import { protect } from './headers.js';
+import { sendMovePage } from './move/page.js';
 import { createRate } from './iplimit.js';
-import { APP_ENV, HTTP_RATE, HTTP_BURST, IP_LIMIT_LOCAL, CLIENT_DIR, CONTENT_DIR, QUARKS_CORE_DIR, QUARKS_DIR, STUDIO_DIR, SHARED_DIR, STARTED_AT, THREE_DIR, VERSION } from './config.js';
+import { APP_ENV, PORT, MOVE_TO, HTTP_RATE, HTTP_BURST, IP_LIMIT_LOCAL, CLIENT_DIR, CONTENT_DIR, QUARKS_CORE_DIR, QUARKS_DIR, STUDIO_DIR, SHARED_DIR, STARTED_AT, THREE_DIR, VERSION } from './config.js';
 import { hubStats } from './lobby/hub.js';
 import { customRooms } from './lobby/matchmaking.js';
 import { DEV_TOOLS, handleDevApi } from './devtools.js';
@@ -61,6 +62,8 @@ async function handle(req, res) {
   if (url.includes('\0')) { res.writeHead(400).end(); return; }
 
   if (DEV_TOOLS && (url === '/studio' || url.startsWith('/editor'))) { res.writeHead(302, { Location: '/studio/' }).end(); return; } // 예전 에디터 주소도 스튜디오로
+  // 개발 서버: 주소 이전 시험. http://127.0.0.1:포트 로 놀다가 /move-preview 를 열면 http://localhost:포트 (브라우저에게는 다른 주소)로 옮겨 간다
+  if (DEV_TOOLS && url === '/move-preview') { sendMovePage(req, res, MOVE_TO || `http://localhost:${PORT}`); return; }
   if (handleDevApi(req, res, url)) return; // 개발 서버: 에디터 저장 API
   if (req.method !== 'GET' && req.method !== 'HEAD') { // 저장 API 는 라이브에 '없는 것'(404), 그 밖은 읽기만 된다(405)
     if (url.startsWith('/api/')) res.writeHead(404).end('Not found'); else res.writeHead(405, { Allow: 'GET, HEAD' }).end();

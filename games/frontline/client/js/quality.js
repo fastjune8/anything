@@ -35,8 +35,10 @@ if (quality.software) {
   const b = document.createElement('div');
   b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99998;padding:8px 12px;background:#b3261e;color:#fff;font:13px/1.4 sans-serif;text-align:center;cursor:pointer';
   b.textContent = '⚠ 이 브라우저는 그래픽 가속(GPU)을 쓰지 못해 게임이 매우 느립니다. Chrome 설정 → 시스템 → "가능한 경우 그래픽 가속 사용"을 켜고 다시 시작하세요. (클릭하면 닫힘)';
-  b.onclick = () => b.remove();
-  document.body.appendChild(b);
+  // 경고가 로비 위쪽 메뉴를 가리지 않게 그 높이만큼 로비를 내린다
+  const menu = document.getElementById('menu'), room = () => { menu.style.paddingTop = b.isConnected ? `${b.offsetHeight}px` : ''; };
+  b.onclick = () => { b.remove(); room(); };
+  document.body.appendChild(b); room(); addEventListener('resize', room);
 }
 
 // Intel 내장 그래픽(노트북): 고해상도 화면(Windows 배율 150~200% → 픽셀 비율 2)에서 화면의 4배 픽셀을 그리면 20~30fps 대로 떨어진다 → 처음부터 1.25 로 시작하고, 부족하면 아래 자동 조절이 더 낮춘다

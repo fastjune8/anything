@@ -25,6 +25,7 @@ import { flinch } from './recoil.js';
 import { lobbyUpdate, lobbyNote, showLobby } from './lobby.js';
 import { $, V3, NOLOCK, setMode, START_AT, esc } from './util.js';
 import { onAuth, accountChanged } from './menu/account.js';
+import { moveOnHi, onMove } from './menu/move.js';
 import { isMuted } from './menu/players.js';
 import { setDisplay } from './dom.js';
 
@@ -89,14 +90,14 @@ function onMessage(m) {
       serverBuild = m.build;
       localStorage.setItem('fd_token', m.token);
       lobby.me = m.me; lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; fromServer(m.loadout, m.skins); net.send({ t: 'shop' });
-      lobby.auth = m.auth; lobbyUpdate('me'); lobbyNote(''); accountChanged();
+      lobby.auth = m.auth; lobbyUpdate('me'); lobbyNote(''); accountChanged(); moveOnHi();
       break;
     case 'profile': lobby.me = m.me; if (m.me.pass) lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; lobbyUpdate('me'); accountChanged(); break;
     case 'friends': lobby.friends = m.list; lobby.inc = m.inc; lobbyUpdate('friends'); break;
     case 'party': lobby.party = m.party; lobbyUpdate('party'); break;
     case 'pinv': lobby.invites = [...lobby.invites.filter(i => i.party !== m.party), m]; lobbyUpdate('party'); break;
     case 'note': lobbyNote(m.text); if (game.joined) feedNote(`<span class="w">${esc(m.text)}</span>`); break;
-    case 'auth': onAuth(m); break;
+    case 'auth': if (String(m.op).startsWith('move')) onMove(m); else onAuth(m); break;
     case 'banned': bannedText = `이용이 정지된 계정입니다 (${new Date(m.until).toLocaleString('ko-KR')} 까지) · 사유: ${m.reason}`; lobbyNote(bannedText); break;
     case 'queue': lobbyNote('매치를 찾는 중…'); break;
     case 'rooms': lobby.rooms = m.list; lobbyUpdate('rooms'); break;

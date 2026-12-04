@@ -69,6 +69,7 @@ $('setClose').onclick = closeSettings;
 modal.addEventListener('click', e => { if (e.target === modal) closeSettings(); });
 $('meSettings').onclick = () => openSettings();
 $('pauseSettings').onclick = () => openSettings();
+$('meLogin').onclick = () => openSettings('account');
 
 // 창이 열려 있는 동안의 키는 게임·로비에 넘기지 않는다 (capture 단계에서 먼저 받는다)
 addEventListener('keydown', e => {

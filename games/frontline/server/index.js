@@ -1,6 +1,7 @@
 // 서버 진입점: HTTP + WebSocket 을 묶어서 시작한다
 import { MODES } from '../shared/modes.js';
-import { PORT, BIND_HOST, lanAddresses } from './config.js';
+import { PORT, BIND_HOST, MOVE_TO, MOVE_HOST, MOVE_PORT, lanAddresses } from './config.js';
+import { createMoveServer } from './move/page.js';
 import { closeAccounts } from './lobby/accounts.js';
 import { createHttpServer } from './http.js';
 import { attachWebSocket } from './net.js';
@@ -29,3 +30,10 @@ server.listen(PORT, BIND_HOST, () => {
   for (const ip of lanAddresses()) console.log(`  같은 네트워크:    http://${ip}:${PORT}`);
   console.log(`\n  모드: ${Object.values(MODES).map(m => `${m.name}(최대 ${m.max}명)`).join(', ')}  (Ctrl+C 로 종료)\n`);
 });
+
+// 옛 주소의 이사 안내 (config.js). 열지 못해도 게임은 계속한다
+if (MOVE_TO && MOVE_HOST) {
+  createMoveServer(MOVE_TO)
+    .on('error', e => console.error(`[주소 이전] ${MOVE_HOST}:${MOVE_PORT} 를 열 수 없습니다: ${e.message}`))
+    .listen(MOVE_PORT, MOVE_HOST, () => console.log(`  주소 이전 안내:   http://${MOVE_HOST}:${MOVE_PORT} → ${MOVE_TO}`));
+}

@@ -2,10 +2,11 @@
 //   규칙과 확인은 전부 서버(server/auth/)가 한다. 여기는 입력을 보내고 결과를 보여 줄 뿐이다.
 import { lobby, net } from '../state.js';
 import { el, button } from './dom.js';
+import { $ } from '../util.js';
 
 // 다른 계정으로 바뀔 때: 이 브라우저에 남은 이전 계정의 선택(무장·외형·스킨·이름)이 새 계정을 덮어쓰지 않게 지운다
 const PER_ACCOUNT = ['fd_loadout2', 'fd_outfit', 'fd_gunskin', 'fd_name'];
-function switchAccount(token) {
+export function switchAccount(token) {
   for (const k of PER_ACCOUNT) localStorage.removeItem(k);
   if (token) localStorage.setItem('fd_token', token); else localStorage.removeItem('fd_token');
 }
@@ -31,7 +32,12 @@ export function onAuth(m) {
   if (m.reconnect) { location.reload(); return; }
   view = 'main'; say(DONE[m.op] || '처리했습니다', true);
 }
-export const accountChanged = () => { if (box && !waiting && !box.contains(document.activeElement)) render(); };
+// 로비 위쪽의 '로그인 · 가입' 버튼: 로그인 기능이 켜져 있고 아직 손님 계정일 때만
+function loginButton() {
+  const me = lobby.me;
+  $('meLogin').hidden = !(lobby.auth?.enabled && me?.link && !me.link.login && !me.link.google);
+}
+export const accountChanged = () => { loginButton(); if (box && !waiting && !box.contains(document.activeElement)) render(); };
 export const holdingRecovery = () => !!recovery;
 
 function field(label, name, type, autocomplete, maxlength = 72) {
