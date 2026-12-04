@@ -16,6 +16,7 @@ import { createCharStage } from './lobbychar.js';
 import { $, esc, MODE_CFG, setMode } from './util.js';
 import { setDisplay } from './dom.js';
 import { openPlayer } from './menu/players.js';
+import { track } from './analytics.js';
 
 // 로비 모드 카드의 맵 표시: 맵 풀이 둘 이상이면 "맵 랜덤 N종", 하나면 그 맵 이름
 const mapLabel = m => { const pool = poolOf(m, MAP_IDS); return pool.length > 1 ? `맵 랜덤 ${pool.length}종` : getMap(pool[0]).name; };
@@ -258,6 +259,7 @@ function renderLoadSum() {
 }
 function setPage(pg) {
   lobbyNote('');
+  if (pg === 'shop' || pg === 'pass') track(`${pg}_opened`);
   for (const b of $('nav').children) { b.classList.toggle('on', b.dataset.pg === pg); b.setAttribute('aria-current', b.dataset.pg === pg ? 'page' : 'false'); }
   for (const [id, key] of [['pgPlay', 'play'], ['pgLocker', 'locker'], ['pgShop', 'shop'], ['pgPass', 'pass']]) $(id).hidden = key !== pg;
   if (pg === 'shop') openShop(); else if (pg === 'pass') openPass(); else if (pg === 'locker') renderLoadout(); else if (pg === 'play') { renderPartyStage(); renderLoadSum(); }

@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { protect } from './headers.js';
 import { sendMovePage } from './move/page.js';
 import { createRate } from './iplimit.js';
-import { APP_ENV, PORT, MOVE_TO, HTTP_RATE, HTTP_BURST, IP_LIMIT_LOCAL, CLIENT_DIR, CONTENT_DIR, QUARKS_CORE_DIR, QUARKS_DIR, STUDIO_DIR, SHARED_DIR, STARTED_AT, THREE_DIR, VERSION } from './config.js';
+import { APP_ENV, PORT, MOVE_TO, HTTP_RATE, HTTP_BURST, IP_LIMIT_LOCAL, POSTHOG_HOST, POSTHOG_KEY, CLIENT_DIR, CONTENT_DIR, QUARKS_CORE_DIR, QUARKS_DIR, STUDIO_DIR, SHARED_DIR, STARTED_AT, THREE_DIR, VERSION } from './config.js';
 import { hubStats } from './lobby/hub.js';
 import { customRooms } from './lobby/matchmaking.js';
 import { DEV_TOOLS, handleDevApi } from './devtools.js';
@@ -77,6 +77,8 @@ async function handle(req, res) {
   if (url === '/status') { json(res, { env: APP_ENV, version: VERSION, editor: DEV_TOOLS, uptime: Math.round((Date.now() - STARTED_AT) / 1000), ...hubStats(), ...(inside ? { perf: perfLast } : {}) }); return; }
   // 서버 성능 (최근 2분, 1초 단위) — 계측용
   if (url === '/perf') { if (inside) json(res, { last: perfLast, history: perfHistory }); else res.writeHead(404).end('Not found'); return; }
+  // 이용 통계 설정 (client/js/analytics.js). 꺼져 있으면 빈 값
+  if (url === '/analytics.json') { json(res, POSTHOG_KEY ? { key: POSTHOG_KEY, host: POSTHOG_HOST } : {}); return; }
   // 공개 친선전 방 목록 (로비)
   if (url === '/rooms') { json(res, { rooms: customRooms() }); return; }
 

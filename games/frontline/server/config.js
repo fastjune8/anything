@@ -61,6 +61,9 @@ export const GOOGLE_CLIENT_ID = AUTH_ENABLED ? String(process.env.GOOGLE_CLIENT_
 export const MOVE_TO = /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(process.env.MOVE_TO || '') ? process.env.MOVE_TO : '';
 export const MOVE_HOST = process.env.MOVE_HOST || lanAddresses()[0] || '';
 export const MOVE_PORT = Number(process.env.MOVE_PORT) || PORT;
+// 이용 통계 (client/js/analytics.js). POSTHOG_KEY 는 PostHog 의 '프로젝트' 키(phc_…, 브라우저에 공개되는 값)만 받는다. 비어 있으면 아무것도 보내지 않는다
+export const POSTHOG_KEY = /^phc_[A-Za-z0-9]+$/.test(String(process.env.POSTHOG_KEY || '').trim()) ? process.env.POSTHOG_KEY.trim() : '';
+export const POSTHOG_HOST = process.env.POSTHOG_HOST === 'https://eu.i.posthog.com' ? 'https://eu.i.posthog.com' : 'https://us.i.posthog.com';
 export const GOOGLE_CERTS_URL = (APP_ENV === 'test' && process.env.GOOGLE_CERTS_URL) || 'https://www.googleapis.com/oauth2/v3/certs'; // 시험에서만 바꾼다
 export const HTTP_RATE = count('HTTP_RATE', 100);   // IP 하나의 HTTP 요청: 1초에 이만큼씩 (0 = 끔)
 export const HTTP_BURST = count('HTTP_BURST', 3000); // 한꺼번에 (처음 접속은 파일 수백 개를 받는다)

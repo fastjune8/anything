@@ -31,6 +31,7 @@ import './lobby.js';
 import './menu/settingsmenu.js';
 import { renderPlayerList } from './menu/players.js';
 import { settings } from './settings.js';
+import { trackVisit } from './analytics.js';
 
 let last = performance.now(), remoteCount = -1;
 function frame(now) {
@@ -71,6 +72,7 @@ function frame(now) {
   if (lookDiag && game.joined) lookDiag.frame(rawMs, me.yaw, renderer.info.programs.length, active, performance.now() - jsT0);
 }
 requestAnimationFrame(frame);
+if (!EMBED) trackVisit(); // 스튜디오 시험 플레이는 세지 않는다
 
 // F3: 네트워크 진단 (RTT·수신 간격·버퍼·튐·보정·FPS). 4번/초 갱신
 const diagEl = $('netdiag');

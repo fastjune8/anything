@@ -28,6 +28,7 @@ import { onAuth, accountChanged } from './menu/account.js';
 import { moveOnHi, onMove } from './menu/move.js';
 import { isMuted } from './menu/players.js';
 import { setDisplay } from './dom.js';
+import { track } from './analytics.js';
 
 const _v = new V3(), _w = new V3();
 let retry = 0;
@@ -35,7 +36,7 @@ bindSend(m => net.send(m));
 
 // ?ws=포트 : 같은 컴퓨터의 다른 포트로 접속 (네트워크 장애 재현 프록시 시험용. 다른 호스트는 안 된다 → 토큰이 엉뚱한 곳으로 가지 않는다)
 const WS_PORT = /^\d{2,5}$/.test(new URLSearchParams(location.search).get('ws') || '') ? new URLSearchParams(location.search).get('ws') : null;
-let pingTimer = 0;
+let pingTimer = 0, entered = false;
 export function connect() {
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${WS_PORT ? `${location.hostname}:${WS_PORT}` : location.host}`);
   net.ws = ws;
@@ -70,7 +71,10 @@ function toLobbyScreen(message = '') {
   setHudOn(false);
   showLobby(message);
 }
-export function leaveMatch() { net.send({ t: 'leave' }); }
+export function leaveMatch() {
+  if (game.joined && game.matchState === 'playing') track('match_left', { mode: game.mode });
+  net.send({ t: 'leave' });
+}
 
 // 서버가 접속을 거절할 때의 닫기 코드 (server/net.js CLOSE)
 const REFUSED = {
@@ -91,6 +95,7 @@ function onMessage(m) {
       localStorage.setItem('fd_token', m.token);
       lobby.me = m.me; lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; fromServer(m.loadout, m.skins); net.send({ t: 'shop' });
       lobby.auth = m.auth; lobbyUpdate('me'); lobbyNote(''); accountChanged(); moveOnHi();
+      if (!entered) { entered = true; track('lobby_entered', { load_seconds: Math.round(performance.now() / 1000) }); } // 다시 접속은 세지 않는다
       break;
     case 'profile': lobby.me = m.me; if (m.me.pass) lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; lobbyUpdate('me'); accountChanged(); break;
     case 'friends': lobby.friends = m.list; lobby.inc = m.inc; lobbyUpdate('friends'); break;
@@ -129,6 +134,7 @@ function onMessage(m) {
       setDisplay($('menu'), false); setHudOn(true);
       if (!NOLOCK) setDisplay($('pause'), true, 'flex');
       if (m.state !== 'playing') { me.alive = false; }
+      track('match_joined', { mode: m.mode, map: m.map, custom: !!m.room });
       break;
     }
     case 'start':
@@ -138,6 +144,7 @@ function onMessage(m) {
       for (const p of m.players) { rosterSet(p); if (p.id !== me.id) addRemote(p); }
       startMatchState(m);
       feedNote('<span class="w">새 경기 시작</span>');
+      track('match_joined', { mode: game.mode, map: m.map, custom: !!game.room, rematch: true });
       break;
     case 'snap': clock.onTick(m.n, true); diag.snap(); game.tick = m.n; onSnapshot(m.n, m.p); break;
     case 'pong': diag.pong(performance.now() - m.c); break;
@@ -147,7 +154,10 @@ function onMessage(m) {
       break;
     }
     case 'ev': clock.onTick(m.n, false); for (const e of m.l) onEvent(e); break;
-    case 'end': game.matchState = 'victory'; showEnd(m); if (m.me && m.me.profile) lobby.me = m.me.profile; break;
+    case 'end':
+      game.matchState = 'victory'; showEnd(m); if (m.me && m.me.profile) lobby.me = m.me.profile;
+      track('match_completed', { mode: game.mode, result: m.me?.result, match_seconds: m.dur });
+      break;
   }
 }
 function startMatchState(m) {

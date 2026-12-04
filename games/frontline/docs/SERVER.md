@@ -78,3 +78,22 @@ Caddy 가 80·443 을 받아 게임 서버(127.0.0.1:3000)로 넘긴다. 새 서
 - WebRTC(비신뢰 전송): `docs/NETWORK.md` '다음 단계'.
 - 대량 트래픽 공격(DDoS) 방어: 게임 코드로 막기 어렵다 (프록시·CDN 의 일).
 - 부정행위(에임봇·월핵) 탐지: 서버가 이동·사격을 판정하지만 조준 보조는 가려내지 못한다. 지금은 신고 + 정지.
+
+## 이용 통계 (PostHog) · 감시 (UptimeRobot)
+기본은 **꺼져 있다**. 서버의 `/etc/frontier.env` 에 아래를 넣고 재시작하면 켜진다.
+```
+POSTHOG_KEY=phc_...                    # PostHog 프로젝트 키 (브라우저에 공개되는 값. 개인 API 키 phx_… 는 넣지 않는다)
+POSTHOG_HOST=https://us.i.posthog.com  # EU 프로젝트면 https://eu.i.posthog.com
+```
+| 사건 | 언제 | 함께 보내는 값 |
+|---|---|---|
+| `$pageview` | 페이지를 열었다 | 유입 사이트 |
+| `lobby_entered` | 서버에 접속해 로비에 들어왔다 | `load_seconds` |
+| `match_joined` | 경기에 들어갔다 · 재매치 | `mode` `map` `custom` `rematch` |
+| `match_completed` | 경기가 끝까지 갔다 | `mode` `result` `match_seconds` |
+| `match_left` | 경기 중에 나가기를 눌렀다 (탭을 닫은 것은 빠진다) | `mode` |
+| `shop_opened` · `pass_opened` | 상점 · 배틀패스를 열었다 | |
+
+- 닉네임·채팅·계정 토큰·방 이름은 보내지 않는다. 사람은 브라우저에 만든 무작위 번호(`fd_aid`)로 구분하고, 추적 거부(DNT·GPC)를 켠 브라우저는 보내지 않는다.
+- 접속 IP 는 PostHog 에 전달된다. 저장하지 않으려면 PostHog 프로젝트 설정에서 IP 버리기를 켠다. 켜기 전에 **개인정보 안내**에 통계 수집을 적는다.
+- 서버가 살아 있는지는 UptimeRobot 에 `https://도메인/status` 를 HTTP(s) 모니터로 등록한다 (코드 설정 없음).
