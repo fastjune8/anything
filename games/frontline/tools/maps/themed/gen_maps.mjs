@@ -18,6 +18,7 @@ function create(id,name,spawn,A,half) {
       const xx=x+o.x*co-o.z*si,zz=z+o.x*si+o.z*co;
       const c={...o,x:xx*S,y:(o.y||0)+y,z:zz*S,replacedBy:id};
       for(const k of ['w','d','len']) if(c[k]!==undefined) c[k]*=S;
+      if(c.beam)c.beam={...c.beam,dx:c.beam.dx*S,dz:c.beam.dz*S,scaleXZ:S};
       if(rot) c.rot=rot;
       objects.push(c);
     }

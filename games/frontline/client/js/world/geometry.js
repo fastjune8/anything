@@ -1,6 +1,14 @@
 // 맵 물체 모양 도우미: 경사로(쐐기)와 상자 지오메트리 (면마다 따로 — 각진 그림자).
 import * as THREE from 'three';
 
+// Fallback when a themed GLB is unavailable: draw the rail, not its bounds.
+export function beamGeo(b) {
+  const v=new THREE.Vector3(b.dx/b.scaleXZ,b.dy,b.dz/b.scaleXZ),len=v.length();
+  return new THREE.CylinderGeometry(b.r,b.r,len,8)
+    .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()))
+    .scale(b.scaleXZ,1,b.scaleXZ);
+}
+
 // 경사로(쐐기): 박스 크기 안에서 ramp.up 쪽이 높은 모양. 면마다 따로 (각진 그림자)
 export function rampGeo(w, h, d, ramp, tile) {
   const along = ramp.axis === 'x' ? w : d, across = ramp.axis === 'x' ? d : w;

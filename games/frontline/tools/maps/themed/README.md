@@ -22,6 +22,14 @@ Circular machinery uses conservative collision strips up to 0.22m wide. Small su
 
 The WebGL review captures facade and connection views for each map, checks draw-call budgets and repeated map switching, and verifies capture HUD/server integration. Real GPU frame pacing and human multiplayer balance still require playtesting.
 
+## December 4 moving-window and handrail repair
+
+Warehouse windows render as individual, two-sided sheets instead of transparent boxes with front/back skins. Each pane is exported as a separate primitive and kept as a separate sortable mesh in the world renderer. `District_window_glazing` uses one draw pass, no depth writes and modest roughness. Window collision and the existing clear stone reveals remain unchanged. `mapdetail.test.mjs` checks one plane per pane and eight independent primitives per warehouse.
+
+The upper and lower stair rails in Courtyard/Aster and the sloping top rails in Shiftcore now generate finite cylinder ray colliders. `rayBeam` evaluates the circular authored section after undoing horizontal map compaction, including end caps and mirrored/rotated placements; it never treats the broad bounding box as a solid wall. `rayOnly` keeps these shot bounds out of movement/support/vault queries. Existing posts and traversal keep their previous collision; bullets, projectiles and line-of-sight rays now hit the visible rails while gaps stay open. If a GLB fails to load, the fallback draws the same round rail.
+
+`rails.test.mjs` exercises all 20 placed rails with 200 visual-versus-hitscan probes and 200 clear-space probes, checks targets behind the rails, axial end caps and rotation/mirroring, and compares movement state frame-for-frame against the previous colliders. It runs in `npm run check` and `npm run test:maps`. The turbine grille's movement-only, bullet-transparent behavior remains covered separately.
+
 ## December 4 turbine grille collision
 
 The four open turbine grilles support players at the visible bar tops (y=7.845m). A thin circular, invisible collision surface covers each opening and overlaps the existing rim. It is excluded from GLB generation, so the bars, interior glow and recessed plate remain visible.

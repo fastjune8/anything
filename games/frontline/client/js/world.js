@@ -7,7 +7,7 @@ import { rng, canvasTex } from './world/proctex.js';
 import { drawMat } from './world/matstyle.js';
 import { presetOf, derivedMaps } from './world/materials.js';
 import { INDOOR, INDOOR_BOXES, MAX_INDOOR, patchIndoor } from './world/indoor.js';
-import { boxGeo, rampGeo } from './world/geometry.js';
+import { boxGeo, rampGeo, beamGeo } from './world/geometry.js';
 
 export { MAT_PRESETS } from './world/materials.js';
 
@@ -217,8 +217,9 @@ export function buildWorld(scene, renderer, look, opts = {}) {
     if (tunedAssets.has(m)) return;
     tunedAssets.add(m);
     const key = (m.name || '').replace(/^NS_/, ''), P = presetOf(key);
-    if (key === 'Glass' || key === 'District_glazing') { m.envMapIntensity = P.env; m.depthWrite = false; m.roughness = Math.max(m.roughness, 0.08); }
+    if (key === 'Glass' || key === 'District_glazing' || key === 'District_window_glazing') { m.envMapIntensity = P.env; m.depthWrite = false; m.roughness = Math.max(m.roughness, 0.08); }
     else m.envMapIntensity = P.env;
+    if(key==='District_window_glazing')m.forceSinglePass=true; // One two-sided sheet per window.
     patchIndoor(m);
   }
 
@@ -279,13 +280,16 @@ export function buildWorld(scene, renderer, look, opts = {}) {
       if (!g) groups.set(key, g = { mat, cast, recv, geoms: [] });
       g.geoms.push(geo);
     };
-    for (const [geo, mat, x, z, cast, recv] of assetGeos) emit(geo, mat, x, z, cast, recv, false);
+    // Preserve each pane as a sortable mesh; batching it with other windows
+    // makes its blending order depend on a distant warehouse's centre.
+    for (const [geo, mat, x, z, cast, recv] of assetGeos) emit(geo, mat, x, z, cast, recv, [].concat(mat).some(m=>m.name==='District_window_glazing'));
     const r = rng(99);
     for (const b of layout.boxes) {
       if (b.invisible || (b.swap && placed.has(b.swap))) continue;
       const d = MAT_DEF[b.mat] || MAT_DEF.concrete;
       let geo;
-      if (b.shape === 'cyl') geo = new THREE.CylinderGeometry(b.w / 2, b.w / 2, b.h, 18);
+      if (b.beam) geo = beamGeo(b.beam);
+      else if (b.shape === 'cyl') geo = new THREE.CylinderGeometry(b.w / 2, b.w / 2, b.h, 18);
       else if (b.shape === 'ramp') geo = rampGeo(b.w, b.h, b.d, b.ramp, d.tile);
       else geo = boxGeo(b.w, b.h, b.d, b.fit ? 0 : d.tile);
       geo.translate(b.x, b.y + b.h / 2, b.z);

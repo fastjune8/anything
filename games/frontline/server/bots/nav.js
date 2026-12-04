@@ -27,6 +27,7 @@ export function createNav(map) {
 
   // 서 있는 몸통 높이를 막는 물체만 장애물로 본다 (문 위 가로대·지붕·창문 위쪽은 통과 가능)
   for (const c of COLLIDERS) {
+    if (c.rayOnly) continue;
     if (!(c.minY < 1.6 && c.maxY > 0.5)) continue;
     const x0 = cellOf(c.minX - R), x1 = cellOf(c.maxX + R);
     const z0 = cellOf(c.minZ - R), z1 = cellOf(c.maxZ + R);
