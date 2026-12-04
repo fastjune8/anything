@@ -27,7 +27,8 @@ npm run dev          # http://localhost:3002
 
 - [스튜디오](docs/STUDIO.md) — 설치, 화면, 맵·총 모델·게임 데이터 편집, git 으로 주고받기 (팀원용)
 - [총 모델 만들기](docs/GUN_MODELING.md) — Blender 규칙
-- [서버 운영·보호](docs/SERVER.md) — 접속 제한, 압축, 계정 백업, HTTPS
+- [서버 운영·보호](docs/SERVER.md) — 접속 제한, 전송량, 계정 DB·백업, 로그인, 운영 도구, HTTPS
+- [라이브 서비스 준비 상황](docs/LIVE_SERVICE.md) — 끝난 것과 남은 것
 - [개발 가이드](docs/DEV.md) — 실행, 협업 방식(브랜치·PR·자동 테스트), 테스트, 라이브 배포
 - [구조](docs/ARCHITECTURE.md) — 폴더·모듈 설명, 어디를 고치면 되는지
 - [통신 규약](docs/PROTOCOL.md) — 서버와 브라우저가 주고받는 메시지
@@ -44,3 +45,5 @@ npm run dev          # http://localhost:3002
 | 듀얼 쿠나이 | 좌클릭 왼손 · 우클릭 오른손 (던지기/회수) · R 둘 다 회수 · X 기동/설치 모드 · F 핀 노드 · 스킬 키 = 모드 능력 ([설명](docs/weapons/DUAL_KUNAI.md)) |
 | 전술 지도 / 점수판 / 3인칭 | M / Tab / V |
 | 채팅 | Enter (경기 중 = 방 전체, 로비 = 로비·파티) |
+
+키·감도·화질·조준선·음량은 **설정** 창(로비 위쪽, 일시정지 화면)에서 바꾼다. 계정(아이디 만들기·로그인)도 같은 창에 있다.

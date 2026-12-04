@@ -10,14 +10,14 @@
 **새 로비 메시지**를 추가하면 `ratelimit.js` 의 `LOBBY` 에도 넣는다 (안 넣으면 '그 밖' 한도).
 
 ## 접속 거절
-서버가 거절할 때의 닫기 코드: 4001 IP 당 접속 초과 · 4002 서버 가득 참 · 4003 새 계정 초과 (브라우저는 안내 후 5초마다 재시도) · 4004 `hello` 시간 초과. 재시작할 때는 1012. 한도와 설정은 [SERVER.md](SERVER.md).
+서버가 거절할 때의 닫기 코드: 4001 IP 당 접속 초과 · 4002 서버 가득 참 · 4003 새 계정 초과 (브라우저는 안내 후 5초마다 재시도) · 4004 `hello` 시간 초과 · 4005 이용 정지 (바로 앞에 `banned` `{ reason, until }`, 다시 접속하지 않는다). 재시작할 때는 1012. 한도와 설정은 [SERVER.md](SERVER.md).
 
 ## 접속 · 로비
 
 | 보내는 쪽 | 메시지 | 내용 |
 |---|---|---|
-| 브라우저 | `hello` `{ token?, name? }` | 손님 계정 로그인. 토큰이 없거나 모르는 토큰이면 새 계정 |
-| 서버 | `hi` `{ token, me, loadout, outfit, skins, modes, maps }` | 토큰은 브라우저가 `localStorage.fd_token` 에 저장. `me` = 프로필(아래) |
+| 브라우저 | `hello` `{ token?, name?, d? }` | 토큰의 계정으로 들어온다. 토큰이 없거나 모르는(끝난) 토큰이면 새 손님 계정. `d: 1` = 내 상태를 바뀐 것만 받겠다 |
+| 서버 | `hi` `{ build, token, me, loadout, outfit, skins, modes, maps, auth: { enabled, google, nonce } }` | 토큰은 브라우저가 `localStorage.fd_token` 에 저장. `me` = 프로필(아래) |
 | 브라우저 | `name` `{ name }` | 이름 변경 → 서버 `profile` |
 | 브라우저 | `lo` `{ loadout?, outfit?, skins? }` | 출전 무기 2개와 자리별 스킬 `[{ id, skill }, { id, skill }]`, 외형. 서버가 정리해서 `lo` 로 돌려준다 (계정에 저장). `skins` = 무기별 총기 스킨 `{ 무기id: 스킨 }`, 갖지 않은 것은 빠진다 |
 | 브라우저 | `shop` | 오늘의 상점 목록을 달라 |
@@ -28,7 +28,7 @@
 | 서버 | `claimed` `{ level, track }` | 보상을 지급함 |
 | 브라우저 | `stats` | 서버 `profile` |
 | 브라우저 | `ping` `{ c }` | 서버가 바로 `pong` `{ c, n }` 로 돌려준다 (c = 보낸 시각 그대로, n = 서버 tick). 로그인 전에도 된다. 클라이언트가 1초마다 보내 RTT 를 잰다 (F3) |
-| 서버 | `profile` `{ me }` | `me = { id, name, tag, level, xp, next, stats, coins, owned, pass }` — owned: 가진 총기 스킨, pass: `{ season, xp, premium, claimed: { free, premium }, boost, endsIn(ms) }`, stats: 플레이 시간·승/패/무·킬·데스·어시스트·점령·무기별 기록 |
+| 서버 | `profile` `{ me }` | `me = { id, name, tag, level, xp, next, stats, coins, owned, pass, link: { login, google } }` — owned: 가진 총기 스킨, pass: `{ season, xp, premium, claimed: { free, premium }, boost, endsIn(ms) }`, stats: 플레이 시간·승/패/무·킬·데스·어시스트·점령·무기별 기록 |
 | 브라우저 | `chat` `{ ch: 'lobby'\|'party'\|'room', text }` | 로비·파티 채팅 (경기 중에는 `room` = 방 전체) |
 | 서버 | `chat` `{ ch, from(계정 id), name, text, id?(방 안 번호) }` | |
 | 브라우저 | `fr+` `{ tag: '이름#1234' }` · `fra` `{ id, ok }` · `fr-` `{ id }` | 친구 요청 · 수락/거절 · 삭제 |
@@ -41,6 +41,20 @@
 | 서버 | `rooms` `{ list }` · `denied` `{ reason: not_found\|full\|limit\|password }` | |
 | 서버 | `note` `{ text }` · `kicked` | 알림 · 같은 계정으로 다른 곳에서 접속해 끊김 |
 | 서버 | `lobby` `{ me }` | 경기에서 나와 로비로 |
+| 브라우저 | `report` `{ id: 계정 번호, reason: cheat\|abuse\|name\|other }` | 신고 (10분에 5번). 상대의 최근 채팅이 함께 저장된다 |
+
+### 로그인 (`auth`)
+브라우저 `auth` `{ op, … }` → 서버 `auth` `{ op, ok, error?, token?, recovery?, reconnect? }`. `reconnect` 면 브라우저는 `token` 을 저장하고(null 이면 지우고) 새로고침한다. 규칙: `server/auth/service.js`.
+
+| op | 보내는 값 | 결과 |
+|---|---|---|
+| `register` | `login, password` | 지금 계정에 아이디를 붙인다 → `recovery`(복구 코드, 한 번만) |
+| `login` | `login, password` | 그 계정의 새 `token` |
+| `recover` | `login, recovery, password` | 비밀번호를 새로 정함. 그 계정의 모든 로그인이 풀림 → 새 `recovery`·`token` |
+| `password` | `password, newPassword` | 다른 기기의 로그인이 풀림 → 새 `recovery`·`token` |
+| `google` | `credential` (구글 ID 토큰, nonce = `hi.auth.nonce`) | 연결, 또는 이미 연결된 계정으로 로그인 |
+| `logout` · `logoutAll` | | 이 토큰 / 모든 토큰을 끝냄 |
+| `remove` | `confirm: 'delete', password?` | 계정 삭제 |
 
 ## 경기
 
@@ -49,7 +63,7 @@
 | 서버 | `welcome` | `{ id, mode, map, team, n(서버 tick), state, left(ms), ot, goal, sc[2], respawn(초), room?, players, lo, dom? }` |
 | 서버 | `start` | 재매치: 새 경기 (`welcome` 의 경기 부분과 같다) |
 | 브라우저 | `cmd` `{ s: 첫 번호, c: [입력, …] }` | 서버는 받은 입력을 **큐**에 쌓고 한 tick 에 1개(밀리면 2개)씩 처리한다 — 입력이 몰려 와도 다른 사람 화면에서 순간이동하지 않는다. 1/60초 입력. 입력 = `[앞뒤, 좌우, 버튼, yaw, pitch, 무기 자리(0/1), vt]` · 버튼 비트: 점프 1 · 앉기/슬라이딩 2 · 달리기 4 · 사격 8 · 정조준 16 · 재장전 32 · 스킬Q 64 · 스킬E 128 · `vt` = 그 순간 화면에 보이던 서버 tick (랙 보정) |
-| 서버 | `me` `{ q: 처리한 마지막 입력 번호, k, n, hp, alive, ps }` | 내 시뮬레이션 상태 전체 (바뀌었을 때, 30Hz). 브라우저는 `ps` 로 맞추고 `q` 이후 입력을 다시 계산한다 |
+| 서버 | `me` `{ q: 처리한 마지막 입력 번호, k, n, hp, alive, ps \| d }` | 내 시뮬레이션 상태 (바뀌었을 때, 30Hz). 방에 들어와 처음은 전체 `ps`, 그 뒤는 바뀐 것만 `d` (`shared/delta.js`; `hello` 에 `d` 가 없었으면 늘 `ps`). 브라우저는 상태를 맞추고 `q` 이후 입력을 다시 계산한다 |
 | 서버 | `snap` `{ n, p: [[id, x, y, z, yaw, pitch, f, 무기번호, hp, 앉음, vx, vy, vz], …] }` | 다른 사람 (30Hz, 나 제외). f = 상태 비트 (`shared/sim/config.js` 의 `PF`: 정조준·달리기·공중·슬라이딩·앉기·넘어짐·투명·부활보호·무적·재장전·그래플·돌진·등장·피해감소) |
 | 서버 | `ev` `{ n, l: [사건, …] }` | 그 tick 의 사건 묶음 (아래) |
 | 브라우저 | `leave` · `rematch` `{ v }` | 로비로 · 결과 화면에서 재매치 선택 |

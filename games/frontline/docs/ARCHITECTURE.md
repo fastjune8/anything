@@ -22,14 +22,20 @@ games/frontline/
 │   │   ├── noise.js        소리 탐지 거리
 │   │   └── rng.js          결정적 난수 (탄퍼짐)
 │   ├── weapons.js · skills.js · modes.js · looks.js · cosmetics.js   데이터(content/) 읽기 + 검사
+│   ├── delta.js            바뀐 값만 보내기 (내 상태)
 │   ├── collision.js · vault.js · hitbox.js   광선-박스, 넘어가기 경로, 사람 판정 모양
 │   ├── content/            schema.js(데이터 모양·검사, 스튜디오 입력 칸) · registry.js · format.js
 │   └── maps/               맵 목록·조립 (build.js, parts.js)
 ├── server/
-│   ├── index.js · config.js · http.js · net.js(연결 = 세션, hello 뒤 hub 로)
+│   ├── index.js · config.js · http.js · headers.js(보호 헤더·CSP) · net.js(연결 = 세션, hello 뒤 hub 로)
 │   ├── lobby/
-│   │   ├── hub.js          세션·친구·파티·채팅·빠른 매칭·커스텀 방 (메시지를 방으로 넘김)
-│   │   └── accounts.js     손님 계정·레벨·경험치·전적·코인·산 스킨·배틀패스 (data/accounts.json)
+│   │   ├── hub.js          접속·종료, 메시지 나누기   sessions.js  접속한 사람과 보내기
+│   │   ├── social.js       친구·파티·채팅·신고       matchmaking.js  빠른 매칭·커스텀 방
+│   │   ├── accounts.js     손님 계정·프로필           economy.js  코인·상점·배틀패스   progress.js  레벨·전적
+│   │   └── store.js        상점·배틀패스 메시지
+│   ├── auth/               service.js(아이디·복구·로그아웃·삭제 규칙) · password.js(scrypt) · google.js(ID 토큰 확인)
+│   ├── store/              db.js(SQLite 표·이전·백업) · repo.js(저장소 함수: 계정 캐시·토큰·로그인·정지)
+│   ├── admin.js            운영 도구 (서버에서 실행)   text.js  접속자 글자 정리
 │   ├── game/
 │   │   ├── room.js         방: 60Hz 루프·cmd 처리·사격 판정·피해/처치/어시스트/낙사·부활·스냅샷·결과/재매치
 │   │   ├── lagcomp.js      자세 기록·되감기
@@ -47,6 +53,7 @@ games/frontline/
 │   ├── predict.js          예측·보정(넷코드)만. 사건은 onSimEvents 로 내보낸다    clock.js  서버 시각 추정
 │   ├── playerfx.js         내 사건 연출: 소리·궤적·탄흔·총구 불빛·총 모델 반동   recoil.js  시선·화면 반동 수치
 │   ├── net.js              통신 (로비 + 경기)        input.js  키·마우스 → inp
+│   ├── settings.js         설정값(순수)             menu/  설정 창·계정 화면·플레이어(음소거·신고)
 │   ├── lobby.js            로비 화면                 loadout.js  출전 무기·스킬·외형 저장
 │   ├── lobbyview.js        로비 가운데의 무기 3D 미리보기 (등록된 .glb 모델 + 총기 스킨)   lobbyart.js  3D 를 못 쓸 때의 그림·스킨 색 (프리셋은 modelrules.js SKINS)
 │   ├── hud.js              전투 HUD 진입점 → hud/ (common·vitals·skills·combat·match·feed·screens: 이름·체력/탄약·스킬 바·맞힘/조준선/도트·점수/거점·킬피드·사망/점수판/결과)
@@ -127,10 +134,15 @@ games/frontline/
 | 소리 탐지 거리 | `shared/sim/noise.js` |
 | 랙 보정 한도·보간 지연 | `shared/sim/config.js` 의 `MAX_REWIND_TICKS`·`INTERP_TICKS` |
 | 봇 실력·행동 | `server/bots/brain.js` (`STYLE`, `skill`) |
-| 경험치·레벨 곡선 | `server/lobby/accounts.js` |
+| 경험치·레벨 곡선 | `server/lobby/progress.js` |
 | 상점 상품·가격·시작 코인·무기 도색 색 목록 | `content/shop.json` (진열·도색 만들기·코인 지급 규칙은 `shared/shop.js`) |
 | 배틀패스 시즌 기간·단계·보상·프리미엄 값 | `content/pass.json` (규칙은 `shared/pass.js`) |
-| 파티 인원·커스텀 방 옵션 | `server/lobby/hub.js` |
+| 파티 인원·친구·신고 | `server/lobby/social.js` |
+| 매칭·커스텀 방 옵션 | `server/lobby/matchmaking.js` |
+| 상점·배틀패스 지급 | `server/lobby/economy.js` |
+| 로그인 규칙 | `server/auth/` |
+| 저장(표·SQL) | `server/store/` — 다른 코드는 SQL 을 모른다 |
+| 설정 항목 | `client/js/settings.js`(값) · `client/js/menu/settingsmenu.js`(화면) |
 | HUD·킬피드·결과 화면 | `client/js/hud.js`, 모양은 `client/css/style.css` 아래 "새 화면" |
 | 로비 화면 | `client/js/lobby.js`, `client/index.html` |
 | 명중 판정 크기 | `shared/hitbox.js` 의 `HITBOX` (눈높이는 `BODY.EYE`) |

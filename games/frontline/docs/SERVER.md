@@ -10,6 +10,11 @@
 | 연결당 메시지 빈도 | `server/ratelimit.js` `LIMITS` | 코드 |
 | 메시지 크기 | 32KB | `server/net.js` |
 | 보내기가 밀린 연결 | 128KB 넘으면 위치 생략, 4MB 넘으면 끊음 | 코드 |
+| IP 당 HTTP 요청 | 1초 100 (한꺼번에 3000) | `HTTP_RATE` · `HTTP_BURST` |
+| IP 당 로그인·가입 시도 | 10분에 30 | `MAX_AUTH_TRIES` |
+| IP 당 아이디 만들기 | 1시간에 10 | `MAX_REGISTRATIONS` |
+| 비밀번호 틀림 | 5분에 5번(아이디+IP), 30번(아이디) | `server/auth/service.js` |
+| 콘텐츠 보안 정책(CSP) 등 보호 헤더 | 게임 화면 | `server/headers.js` |
 | 다른 웹사이트에서의 WebSocket 접속 | 거절 (Origin 확인) | `ALLOWED_ORIGINS` (쉼표로 구분) |
 | 커스텀 방 비밀번호 | 1분에 5번 틀리면 잠시 막음 | `server/lobby/hub.js` |
 | `/perf` · `/status` 의 성능 수치 | 라이브에서는 서버 안에서만 | |
@@ -20,23 +25,41 @@
 ## 서버에서 설정 바꾸기
 라이브 서버의 `/etc/frontier.env` 에 `이름=값` 을 한 줄씩 쓰고 `sudo systemctl restart frontline-duel`. 파일이 없으면 기본값. 배포해도 지워지지 않는다.
 
-## 압축 (`WS_COMPRESS=1`, 기본 꺼짐)
-로컬 측정 (4코어 맥의 VM, 사람 100명 + 점령전, 30초, `tools/netsim/prodload.mjs`):
+## 전송량
+내 캐릭터 상태(`me`)는 바뀐 값만 보낸다. 로컬 측정 (점령전 봇전, 사람 1명이 받는 양):
 
-| | 실제 전송 | 서버 CPU (코어 1개 = 100%) | 메모리 |
-|---|---|---|---|
-| 끔 | 48.0Mbps | 약 37% | 122MB |
-| 켬 | 11.0Mbps | 약 48% | 131~139MB |
+| | 압축 끔 | 압축 켬(`WS_COMPRESS=1`) |
+|---|---|---|
+| 상태 전체를 매번 | 56KB/s | 14KB/s |
+| 바뀐 것만 (지금) | 21KB/s | 8.6KB/s |
 
-현재 Oracle Micro 의 한도(50Mbps)로는 압축 없이 100명이 빠듯하다. **Oracle 서버의 CPU 로는 재지 않았다** (CPU 가 1/8 OCPU 라 여유가 훨씬 적다). 켠 뒤 서버 안에서 `curl -s localhost:3000/perf` 로 `cpu`·`late` 를 확인한다.
+대신 서버가 차이를 계산한다: 개발용 맥에서 한 사람·한 번에 약 12µs (전체를 보낼 때 1µs). 100명 × 30Hz 면 맥 코어의 약 4%. **Oracle 서버의 CPU(1/8 OCPU)로는 재지 않았다** → 켠 뒤 `curl -s localhost:3000/perf` 의 `cpu`·`late` 를 본다.
+압축은 CPU·메모리를 더 쓴다 (예전 측정: 사람 100명에 CPU 37% → 48%, 개발용 맥 VM).
 
-## 계정 저장
-- `data/accounts.json`: 전적과 함께 코인·산 스킨(상점)·배틀패스 진행도 여기에 있다. 임시 파일에 쓴 뒤 교체한다. 종료(SIGTERM)할 때 남은 변경을 저장한다.
-- `data/backups/accounts-날짜.json`: 하루 한 번, 최근 7일. **같은 서버 디스크**에 있으므로 서버 자체를 잃는 상황에는 대비가 안 된다 → 가끔 다른 컴퓨터로 복사한다.
-- 파일이 손상되면 서버가 켜지지 않는다(덮어쓰기 방지). 되살리기: 백업을 `data/accounts.json` 으로 복사하고 재시작.
+## 계정 저장 (SQLite)
+- `data/frontier.db` (Node 내장 SQLite, 22.13 이상). 계정·전적·코인·스킨·배틀패스·친구, 로그인(해시), 신고, 정지. 바뀐 계정만 1.5초 모아 저장, 종료(SIGTERM) 때 남은 것을 저장한다.
+- 비밀번호·복구 코드는 scrypt 해시, 로그인 토큰은 SHA-256 해시만 저장한다.
+- **처음 켤 때** 예전 `data/accounts.json` 이 있으면 한 번 가져온다. 원본은 그대로 둔다.
+- ⚠ **되돌리기(`--rollback`) 주의**: 예전 코드는 `accounts.json` 을 읽는다. 되돌리면 DB 로 옮긴 뒤의 진행(새 계정·코인·전적)은 보이지 않는다.
+- `data/backups/frontier-날짜.db`: 하루 한 번, 최근 7일. **같은 서버 디스크**이므로 `./deploy/deploy.sh prod --backup` 으로 내 컴퓨터(`data/remote-backups/`, git 에 올리지 않음)에 가끔 받아 둔다.
+- DB 가 손상되면 서버가 켜지지 않는다(빈 DB 로 덮어쓰지 않는다). 되살리기: 서비스를 끄고 백업을 `data/frontier.db` 로 복사, `frontier.db-wal`·`-shm` 을 지우고 켠다.
+
+## 로그인
+- 라이브(`APP_ENV=prod`)는 **HTTPS 프록시 뒤(`TRUST_PROXY=1`)일 때만** 로그인 기능이 켜진다. 암호화 없이 비밀번호가 오가지 않게 하기 위해서다. `AUTH=on|off` 로 강제할 수 있다.
+- 구글 로그인: [Google Cloud 콘솔](https://console.cloud.google.com/apis/credentials)에서 'OAuth 클라이언트 ID(웹)'를 만들고, 승인된 JavaScript 원본에 게임의 https 주소를 넣은 뒤 `/etc/frontier.env` 에 `GOOGLE_CLIENT_ID=…`. 비워 두면 버튼이 없다. **실제 구글 계정으로는 아직 확인하지 않았다** (가짜 키 서버로만 시험).
+
+## 운영 도구 (서버에 접속해서)
+```bash
+cd ~/frontline-duel
+node server/admin.js stats
+node server/admin.js find 이름#1234
+node server/admin.js reports 30
+node server/admin.js ban <계정 번호> <일수> <이유>     # 접속 중이면 30초 안에 끊긴다
+node server/admin.js unban <계정 번호>
+```
 
 ## HTTPS (아직 적용 안 함 · 도메인이 필요)
-지금은 HTTP 라서 계정 토큰·채팅·방 비밀번호가 암호화되지 않는다.
+지금은 HTTP 라서 계정 토큰·채팅·방 비밀번호가 암호화되지 않는다. 그래서 라이브의 로그인 기능은 꺼져 있다.
 1. 도메인을 만들고 서버 IP 를 가리키게 한다.
 2. 서버에 Caddy 를 설치하고 `deploy/Caddyfile.example` 을 `/etc/caddy/Caddyfile` 로 옮겨 도메인을 바꾼다.
 3. 오라클 콘솔(Security List)과 서버 방화벽에서 80·443 을 연다.
@@ -46,7 +69,8 @@
 주소가 바뀌면 브라우저에 저장된 토큰이 따라가지 않아 **기존 손님 계정이 새 계정으로 보인다**. 유저에게 알릴 방법이나 계정 옮기기를 먼저 정한다.
 
 ## 하지 않은 것
-- DB: 100명 규모에서는 JSON 파일로 충분하다고 보고 두었다. 계정이 수만 개가 되거나 서버를 여러 대로 나누면 `server/lobby/accounts.js` 를 바꾼다.
+- 서버를 여러 대로 나눌 때의 DB: 지금은 서버 한 대의 SQLite. 나눌 때는 `server/store/` 를 바꾼다 (다른 코드는 SQL 을 모른다).
 - 여러 코어·여러 서버로 나누기: 로컬 측정에서는 CPU 여유가 있었다. 방을 워커로 나누는 구조 변경이 필요하다.
 - WebRTC(비신뢰 전송): `docs/NETWORK.md` '다음 단계'.
-- HTTP 요청 빈도 제한, 대량 트래픽 공격(DDoS) 방어: 게임 코드로 막기 어렵다 (프록시·CDN 의 일).
+- 대량 트래픽 공격(DDoS) 방어: 게임 코드로 막기 어렵다 (프록시·CDN 의 일).
+- 부정행위(에임봇·월핵) 탐지: 서버가 이동·사격을 판정하지만 조준 보조는 가려내지 못한다. 지금은 신고 + 정지.

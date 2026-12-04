@@ -3,6 +3,7 @@
 //   그래서 프레임 시간을 재다가 느리면 해상도(픽셀 비율)를 단계적으로 낮추고, 그래도 느리면 그림자를 끈다.
 //   빠른 기기는 평균 프레임이 기준(SLOW_MS)을 넘지 않아 아무 일도 일어나지 않는다. 한 번 낮춘 화질은 새로고침 전까지 올리지 않는다 (오르내림 반복 방지).
 import { renderer, scene, vmScene } from './scene.js';
+import { onSettings } from './settings.js';
 
 const BASE = Math.min(devicePixelRatio, 2);
 const MIN_RATIO = 0.5;
@@ -22,10 +23,12 @@ try {
 } catch { /* 알 수 없으면 일반 기기로 본다 */ }
 
 function setRatio(r) { quality.ratio = r; renderer.setPixelRatio(r); }
-function shadowsOff() {
-  quality.shadows = false; renderer.shadowMap.enabled = false;
-  for (const root of [scene, vmScene]) root.traverse(o => { for (const m of [].concat(o.material || [])) m.needsUpdate = true; }); // 그림자 없는 셰이더로 다시 컴파일 (한 번)
+function setShadows(on) {
+  if (quality.shadows === on) return;
+  quality.shadows = on; renderer.shadowMap.enabled = on;
+  for (const root of [scene, vmScene]) root.traverse(o => { for (const m of [].concat(o.material || [])) m.needsUpdate = true; }); // 셰이더를 다시 컴파일 (바꿀 때 한 번)
 }
+const shadowsOff = () => setShadows(false);
 if (quality.software) {
   setRatio(MIN_RATIO); shadowsOff(); quality.steps = 2;
   // GPU 가속이 꺼진 브라우저에서는 어떤 화질이어도 플레이가 어렵다 → 원인을 바로 알려 준다
@@ -41,9 +44,20 @@ const INTEL_START = 1.25;
 if (!quality.software && /intel/i.test(quality.gpu) && quality.ratio > INTEL_START) { setRatio(INTEL_START); quality.steps = 1; }
 
 let acc = 0, n = 0, since = 0, lastAvg = 0, lastRatio = quality.ratio, locked = false;
+// 설정의 화질: auto = 느리면 단계적으로 낮춘다, 나머지는 고정
+const auto = { ratio: quality.ratio, shadows: quality.shadows, steps: quality.steps }; // '자동'으로 되돌릴 때의 시작점
+const PRESETS = { high: [BASE, true], medium: [Math.min(BASE, 1), true], low: [0.75, false] };
+let preset = 'auto';
+onSettings(s => {
+  if (s.quality === preset) return;
+  preset = s.quality;
+  const [ratio, shadows] = PRESETS[preset] || [auto.ratio, auto.shadows];
+  setRatio(ratio); setShadows(shadows); quality.steps = preset === 'auto' ? auto.steps : 0;
+  acc = n = since = lastAvg = 0; lastRatio = ratio; locked = false;
+});
 // 매 프레임 main.js 에서: ms = 이번 프레임이 걸린 시간, playing = 경기 화면인가
 export function adaptQuality(ms, playing) {
-  if (!playing) { since = 0; acc = n = 0; return; }
+  if (!playing || preset !== 'auto') { since = 0; acc = n = 0; return; }
   since += ms;
   if (since < WARMUP_MS || ms > SKIP_MS) return;
   acc += ms; n++;

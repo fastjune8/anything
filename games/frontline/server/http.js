@@ -4,8 +4,11 @@ import http from 'node:http';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { promisify } from 'node:util';
-import { APP_ENV, CLIENT_DIR, CONTENT_DIR, QUARKS_CORE_DIR, QUARKS_DIR, STUDIO_DIR, SHARED_DIR, STARTED_AT, THREE_DIR, VERSION } from './config.js';
-import { hubStats, rooms } from './lobby/hub.js';
+import { protect } from './headers.js';
+import { createRate } from './iplimit.js';
+import { APP_ENV, HTTP_RATE, HTTP_BURST, IP_LIMIT_LOCAL, CLIENT_DIR, CONTENT_DIR, QUARKS_CORE_DIR, QUARKS_DIR, STUDIO_DIR, SHARED_DIR, STARTED_AT, THREE_DIR, VERSION } from './config.js';
+import { hubStats } from './lobby/hub.js';
+import { customRooms } from './lobby/matchmaking.js';
 import { DEV_TOOLS, handleDevApi } from './devtools.js';
 import { clientIp, isLocalIp } from './clientip.js';
 import { last as perfLast, history as perfHistory } from './perf.js';
@@ -47,10 +50,11 @@ async function load(file) {
 
 const json = (res, body) => { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
 
+const requests = createRate({ rate: HTTP_RATE, burst: HTTP_BURST, countLocal: IP_LIMIT_LOCAL });
+
 async function handle(req, res) {
-  res.setHeader('X-Content-Type-Options', 'nosniff');   // 파일 종류를 브라우저가 멋대로 추측하지 않게
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');       // 다른 사이트가 이 게임을 틀 안에 넣지 못하게
-  res.setHeader('Referrer-Policy', 'no-referrer');
+  protect(res, false);
+  if (!requests.take(clientIp(req))) { res.writeHead(429, { 'Retry-After': '2' }).end('Too many requests'); return; }
   let url;
   try { url = decodeURIComponent(new URL(req.url, 'http://x').pathname); }
   catch { res.writeHead(400).end(); return; }
@@ -71,7 +75,7 @@ async function handle(req, res) {
   // 서버 성능 (최근 2분, 1초 단위) — 계측용
   if (url === '/perf') { if (inside) json(res, { last: perfLast, history: perfHistory }); else res.writeHead(404).end('Not found'); return; }
   // 공개 친선전 방 목록 (로비)
-  if (url === '/rooms') { json(res, { rooms: [...rooms].filter(r => r.custom).map(r => r.summary()) }); return; }
+  if (url === '/rooms') { json(res, { rooms: customRooms() }); return; }
 
   const mount = MOUNTS.find(m => url.startsWith(m.prefix));
   let rel = url === '/' ? '/index.html' : url.slice(mount.prefix.length - 1);
@@ -80,6 +84,7 @@ async function handle(req, res) {
   if (file !== mount.dir && !file.startsWith(mount.dir + path.sep)) { res.writeHead(403).end(); return; } // 폴더 밖 접근 차단
   let f;
   try { f = await load(file); } catch { res.writeHead(404).end('Not found'); return; }
+  if (mount.dir === CLIENT_DIR && path.extname(file) === '.html') protect(res, true); // 게임 화면에만 콘텐츠 보안 정책 (개발용 스튜디오 제외)
   const headers = { 'Cache-Control': mount.cache, ETag: f.tag, Vary: 'Accept-Encoding' };
   if (req.headers['if-none-match'] === f.tag) { res.writeHead(304, headers).end(); return; } // 브라우저에 있는 것이 그대로
   const packed = f.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');

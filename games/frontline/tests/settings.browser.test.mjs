@@ -1,0 +1,100 @@
+// 설정 창 · 계정 화면 (실제 Chrome): 값 바꾸기와 유지 · 키 바꾸기 · 가입 → 복구 코드 → 로그아웃 → 로그인 → 계정 삭제 · 경기 중 설정/신고
+import fs from 'node:fs';
+import { chromium } from 'playwright-core';
+import { startServer, connect, check, failed, sleep } from './helpers.mjs';
+
+const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+if (!fs.existsSync(CHROME)) { console.log(`Chrome 을 찾을 수 없어 브라우저 테스트를 건너뜁니다 (${CHROME}). CHROME_PATH 로 지정하세요.`); process.exit(0); }
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const errors = [], shots = process.env.SHOT_DIR;
+const closeBanner = page => page.evaluate(() => { for (const d of document.body.children) if (d.textContent.startsWith('⚠')) d.click(); });
+const ready = async page => { await page.waitForFunction(() => window.__g && window.__g.lobby.me && window.__g.lobby.auth, null, { timeout: 60000 }); await closeBanner(page); };
+const shot = (page, name) => (shots ? page.screenshot({ path: `${shots}/${name}.png` }) : null);
+const srv = await startServer({ BOT_FILL: '0' });
+let other = null;
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(`http://localhost:${srv.port}/?nolock`); await ready(page);
+
+  console.log('[설정]');
+  await page.click('#meSettings');
+  check(await page.isVisible('#settings') && await page.locator('.keybinds .kb').count() >= 18, '로비의 설정 버튼: 감도와 키 목록');
+  await page.locator('#set_sens').fill('1.8');
+  await page.click('.kb[data-action="forward"]'); await page.keyboard.press('KeyI');
+  await page.click('.kb[data-action="reload"]'); await page.keyboard.press('KeyQ'); // 스킬 1 이 쓰던 키 → 서로 바뀐다
+  const keys = await page.evaluate(() => JSON.parse(localStorage.getItem('fd_settings')).keys);
+  check(keys.forward === 'KeyI' && keys.reload === 'KeyQ' && keys.skill1 === 'KeyR', '키 바꾸기 · 겹치면 맞바꾼다');
+  await shot(page, 'settings-control');
+  await page.click('#setTabs [data-tab="video"]');
+  await page.selectOption('#set_quality', 'low');
+  await page.locator('#set_crosshairColor').fill('#00ff88'); await page.check('#set_showStats');
+  await shot(page, 'settings-video');
+  await page.keyboard.press('Escape');
+  check(!(await page.isVisible('#settings')), 'Esc 로 닫는다');
+  await page.reload(); await ready(page);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('fd_settings')));
+  check(saved.sens === 1.8 && saved.quality === 'low' && saved.showStats, '새로고침해도 남는다');
+
+  console.log('[경기 중]');
+  await page.click('#join');
+  await page.waitForFunction(() => window.__g.game.joined && window.__g.me.alive, null, { timeout: 60000 });
+  other = await connect(srv.port, '상대편').ready(); other.send({ t: 'qm', mode: 'dom' }); await other.waitFor('welcome');
+  await sleep(1500);
+  await page.keyboard.down('KeyI'); await sleep(250);
+  const moving = await page.evaluate(() => [...window.__g.inp.keys]);
+  await page.keyboard.up('KeyI');
+  await page.keyboard.down('KeyW'); await sleep(100);
+  const old = await page.evaluate(() => window.__g.inp.keys.has('KeyW')); await page.keyboard.up('KeyW');
+  check(moving.includes('KeyW') && !old, '바꾼 키로 앞으로 간다 (예전 키는 안 된다)');
+  check((await page.textContent('#stat')).includes('FPS'), '성능 표시');
+  await page.evaluate(() => { document.getElementById('pause').style.display = 'flex'; });
+  const [one, two] = await Promise.all(['#pauseSettings', '#leave'].map(id => page.locator(id).boundingBox()));
+  check(Math.abs(one.width - two.width) < 1 && Math.abs(one.height - two.height) < 1 && Math.abs(one.y - two.y) < 1, '일시정지의 설정·나가기 버튼은 같은 크기로 나란히', JSON.stringify([one, two]));
+  await shot(page, 'pause');
+  await page.evaluate(() => { document.getElementById('pause').style.display = 'flex'; });
+  await page.waitForSelector('#pPlayers .pchip', { timeout: 5000 });
+  await page.click('#pPlayers .pchip'); await shot(page, 'player-menu');
+  await page.click('#playerBody .btn:first-child');
+  check((await page.textContent('#pPlayers .pchip')).startsWith('🔇'), '일시정지 명단에서 음소거');
+  await page.click('#playerBody .row .btn:first-child');
+  check(await page.waitForFunction(() => document.getElementById('feed').textContent.includes('신고했습니다'), null, { timeout: 5000 }).then(() => true, () => false), '신고');
+  await page.click('#pauseSettings');
+  check(await page.isVisible('#settings') && await page.evaluate(() => window.__g.inp.menuOpen), '일시정지에서도 설정');
+  await page.click('#setClose');
+  await page.click('#leave');
+  await page.waitForFunction(() => !window.__g.game.joined, null, { timeout: 10000 });
+
+  console.log('[계정]');
+  const myId = await page.evaluate(() => window.__g.lobby.me.id);
+  await page.click('#meSettings'); await page.click('#setTabs [data-tab="account"]');
+  await shot(page, 'account-guest');
+  const fill = async values => { for (const [name, v] of Object.entries(values)) await page.fill(`#setBody input[name="${name}"]`, v); };
+  await fill({ login: 'browser_user', password: 'long-pass-123', password2: 'long-pass-124' }); await page.click('#setBody button[type="submit"]');
+  check((await page.textContent('#setBody')).includes('확인이 다릅니다'), '비밀번호 확인이 다르면 보내지 않는다');
+  await fill({ login: 'browser_user', password: 'long-pass-123', password2: 'long-pass-123' }); await page.click('#setBody button[type="submit"]');
+  await page.waitForSelector('#recoveryCode', { timeout: 15000 });
+  await page.keyboard.press('Escape');
+  check(await page.isVisible('#recoveryCode'), '복구 코드는 확인하기 전에 닫히지 않는다');
+  await shot(page, 'account-recovery');
+  await page.click('#setBody .recovery .btn.pri');
+  await page.waitForFunction(() => document.querySelector('#setBody').textContent.includes('아이디 browser_user'), null, { timeout: 5000 });
+  check(true, '아이디 만들기: 같은 계정에 붙는다');
+  await shot(page, 'account-member');
+  await Promise.all([page.waitForNavigation({ timeout: 30000 }), page.click('#setBody .links .btn:first-child')]); await ready(page);
+  check(await page.evaluate(() => window.__g.lobby.me.id) !== myId, '로그아웃하면 새 손님');
+  await page.click('#meSettings'); await page.click('#setTabs [data-tab="account"]');
+  await page.click('#setBody .links .link:has-text("로그인")');
+  await fill({ login: 'browser_user', password: 'long-pass-123' });
+  await Promise.all([page.waitForNavigation({ timeout: 30000 }), page.click('#setBody button[type="submit"]')]); await ready(page);
+  check(await page.evaluate(() => window.__g.lobby.me.id) === myId, '로그인하면 원래 계정');
+  await page.click('#meSettings'); await page.click('#setTabs [data-tab="account"]');
+  await page.click('#setBody .links .link:has-text("계정 삭제")');
+  await fill({ password: 'long-pass-123', word: '삭제' });
+  await Promise.all([page.waitForNavigation({ timeout: 30000 }), page.click('#setBody button[type="submit"]')]); await ready(page);
+  check(await page.evaluate(() => window.__g.lobby.me.id) !== myId, '계정 삭제');
+  check(errors.length === 0, '브라우저 오류 없음', errors.slice(0, 5).join(' | '));
+} finally { other?.close(); await browser.close(); srv.stop(); }
+process.exit(failed() ? 1 : 0);

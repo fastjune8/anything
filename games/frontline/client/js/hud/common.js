@@ -4,7 +4,7 @@ import { MODE_CFG } from '../util.js';
 
 export const nameOf = id => (id === me.id ? me.name : (roster.get(id) || {}).name || '?');
 export const sideOf = id => (id === me.id ? 'me' : MODE_CFG.teams && isAlly((roster.get(id) || {}).team) ? 'a' : 'e');
-export const rosterSet = p => roster.set(p.id, { id: p.id, name: p.name, bot: !!p.bot, team: p.team ?? -1, k: p.k | 0, d: p.d | 0, a: p.a | 0, lvl: p.lvl | 0, lo: p.lo || null });
+export const rosterSet = p => roster.set(p.id, { id: p.id, acc: p.acc || 0, name: p.name, bot: !!p.bot, team: p.team ?? -1, k: p.k | 0, d: p.d | 0, a: p.a | 0, lvl: p.lvl | 0, lo: p.lo || null });
 export function applyKD(kd) { for (const [id, k, d, a] of kd || []) { const p = roster.get(id); if (p) { p.k = k; p.d = d; p.a = a; } } }
 
 export const teamCss = t => (t < 0 ? 'n' : t === me.team ? 'a' : 'e');

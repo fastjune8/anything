@@ -35,7 +35,7 @@ export const wp = {
 
 export const inp = {
   keys: new Set(), fireHeld: false, adsHeld: false, mdx: 0, mdy: 0, chatOpen: false, tactical: false, board: false,
-  sens: Number(localStorage.getItem('fd_sens')) || 1, wantSlot: 0, skillPress: [false, false], reloadPress: false, modePress: false, nodePress: false,
+  menuOpen: false, wantSlot: 0, skillPress: [false, false], reloadPress: false, modePress: false, nodePress: false,
 };
 
 // matchState: idle | playing | victory | results

@@ -40,3 +40,21 @@ export function createQuota({ max, windowMs = 3600000, countLocal = false, now =
     },
   };
 }
+
+// IP 하나의 요청 빈도 (토큰 버킷): 1초에 rate 번씩 차고 burst 까지 모인다 (0 = 끔). 같은 공유기의 여러 사람이 한 번에 게임을 받아도 되게 넉넉하게
+export function createRate({ rate, burst, countLocal = false, now = Date.now }) {
+  const seen = new Map(); // ip → { n, at }
+  let sweptAt = now();
+  return {
+    take(address) {
+      const ip = cleanIp(address), t = now();
+      if (!rate || (!countLocal && isLocalIp(ip))) return true;
+      if (t - sweptAt > 60000) { sweptAt = t; for (const [k, v] of seen) if (v.n + ((t - v.at) / 1000) * rate >= burst) seen.delete(k); }
+      let b = seen.get(ip);
+      if (!b) seen.set(ip, b = { n: burst, at: t });
+      b.n = Math.min(burst, b.n + ((t - b.at) / 1000) * rate); b.at = t;
+      if (b.n < 1) return false;
+      b.n -= 1; return true;
+    },
+  };
+}

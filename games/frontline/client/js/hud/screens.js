@@ -17,12 +17,13 @@ function updateDeath() {
   const w = WEAPONS[d.w];
   const by = d.k >= 0 && d.k !== me.id ? `<b class="${sideOf(d.k)}">${esc(nameOf(d.k))}</b> 에게 처치됨` : d.how === 'fall' ? '떨어져서 사망' : '사망';
   const cause = [d.how === 'head' ? '헤드샷' : null, d.how === 'fall' ? '낙사' : null, d.how === 'blast' ? '폭발' : null, d.how === 'bleed' ? '출혈' : null, d.how === 'melee' ? '근접 공격' : null].filter(Boolean).join(' · ');
+  const help = (d.as || []).filter(id => id !== me.id).map(id => esc(nameOf(id)));
   const key = `${by}|${Math.ceil(left * 10)}|${game.teamScores}|${JSON.stringify(game.dom && game.dom.pts)}`;
   if (deadEl.dataset.k === key) return;
   deadEl.dataset.k = key;
   const pts = MODE_CFG.rules === 'domination' && game.dom ? `<div class="dpts">${game.zones.map((z, i) => `<span class="zp ${teamCss(game.dom.pts[i][0])}"><b>${esc(z.id)}</b></span>`).join('')}</div>` : '';
   const sc = MODE_CFG.teams ? `<div class="dsc"><span class="a">${game.teamScores[me.team] ?? 0}</span> : <span class="e">${game.teamScores[1 - me.team] ?? 0}</span></div>` : '';
-  deadEl.innerHTML = `<h2>전사</h2><p class="by">${by}</p><p class="cause">${w && d.k >= 0 ? esc(w.name) : ''}${cause ? ` · <em>${cause}</em>` : ''}</p>${sc}${pts}<p class="rs">부활까지 <b class="mono">${left.toFixed(1)}</b>초</p>`;
+  deadEl.innerHTML = `<h2>전사</h2><p class="by">${by}</p><p class="cause">${w && d.k >= 0 ? esc(w.name) : ''}${cause ? ` · <em>${cause}</em>` : ''}${help.length ? ` · 도움: ${help.join(', ')}` : ''}</p>${sc}${pts}<p class="rs">부활까지 <b class="mono">${left.toFixed(1)}</b>초</p>`;
 }
 
 // ───── 점수판 (Tab) ─────

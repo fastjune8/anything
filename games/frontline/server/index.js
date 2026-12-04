@@ -1,7 +1,7 @@
 // 서버 진입점: HTTP + WebSocket 을 묶어서 시작한다
 import { MODES } from '../shared/modes.js';
 import { PORT, BIND_HOST, lanAddresses } from './config.js';
-import { flushAccounts } from './lobby/accounts.js';
+import { closeAccounts } from './lobby/accounts.js';
 import { createHttpServer } from './http.js';
 import { attachWebSocket } from './net.js';
 import './chaos.js';
@@ -14,7 +14,7 @@ let closing = false;
 function shutdown(code) {
   if (closing) return;
   closing = true;
-  try { flushAccounts(); } catch (e) { console.error('[저장 실패]', e); code = 1; }
+  try { closeAccounts(); } catch (e) { console.error('[저장 실패]', e); code = 1; }
   for (const ws of wss.clients) ws.close(1012);
   setTimeout(() => process.exit(code), 300);
 }

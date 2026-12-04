@@ -4,6 +4,7 @@
 #   ./deploy/deploy.sh prod                     라이브에 배포 (확인 절차 있음)
 #   ./deploy/deploy.sh prod --rollback          직전 버전으로 되돌리기
 #   ./deploy/deploy.sh prod --status            서버 상태만 보기 (아무것도 바꾸지 않음)
+#   ./deploy/deploy.sh prod --backup            라이브 계정 DB 사본을 이 컴퓨터(data/remote-backups/)로 가져오기
 # 옵션: --skip-tests  테스트 생략 / --yes  확인 질문 생략 / --even-if-users  접속자가 있어도 진행
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -13,10 +14,10 @@ cd "$(dirname "$0")/.."
 source deploy/targets.env
 
 TARGET="${1:-}"; shift || true
-ROLLBACK=0; STATUS_ONLY=0; SKIP_TESTS=0; YES=0; EVEN_IF_USERS=0
+ROLLBACK=0; BACKUP_ONLY=0; STATUS_ONLY=0; SKIP_TESTS=0; YES=0; EVEN_IF_USERS=0
 for a in "$@"; do
   case "$a" in
-    --rollback) ROLLBACK=1 ;; --status) STATUS_ONLY=1 ;; --skip-tests) SKIP_TESTS=1 ;;
+    --rollback) ROLLBACK=1 ;; --backup) BACKUP_ONLY=1 ;; --status) STATUS_ONLY=1 ;; --skip-tests) SKIP_TESTS=1 ;;
     --yes) YES=1 ;; --even-if-users) EVEN_IF_USERS=1 ;;
     *) echo "알 수 없는 옵션: $a"; exit 1 ;;
   esac
@@ -24,7 +25,7 @@ done
 
 case "$TARGET" in
   prod) HOST=$PROD_HOST; PORT=$PROD_PORT; DIR=$PROD_DIR; SERVICE=$PROD_SERVICE; STATUS_URL=${PROD_STATUS_URL:-} ;;
-  *) echo "사용법: $0 prod [--rollback|--status] [--skip-tests] [--yes] [--even-if-users]"; exit 1 ;;
+  *) echo "사용법: $0 prod [--rollback|--status|--backup] [--skip-tests] [--yes] [--even-if-users]"; exit 1 ;;
 esac
 
 SSH_BASE=(-i "$SSH_KEY" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o LogLevel=ERROR)
@@ -42,6 +43,16 @@ if [ "$STATUS_ONLY" = 1 ]; then
   echo "서비스 상태: $(remote "systemctl is-active $SERVICE 2>&1 || true")"
   read -r H V E <<< "$(live_status)"
   if [ "$H" = "?" ]; then echo "게임 상태: 확인 불가 (꺼져 있거나 이전 버전이거나 포트가 막힘)"; else echo "게임 상태: 접속자 ${H}명 · v$V · $E"; fi
+  exit 0
+fi
+
+# ---------- 계정 DB 백업 가져오기 (비밀번호 해시가 들어 있다: data/ 는 git 에 올리지 않는다) ----------
+if [ "$BACKUP_ONLY" = 1 ]; then
+  STAMP=$(date +%Y%m%d-%H%M%S); mkdir -p data/remote-backups; chmod 700 data/remote-backups
+  remote "cd ~/$DIR && node --no-warnings server/admin.js backup /tmp/frontier-$STAMP.db"
+  scp "${SSH_BASE[@]}" "$SSH_USER@$HOST:/tmp/frontier-$STAMP.db" "data/remote-backups/$TARGET-$STAMP.db"
+  remote "rm -f /tmp/frontier-$STAMP.db"
+  chmod 600 "data/remote-backups/$TARGET-$STAMP.db"; echo "저장: data/remote-backups/$TARGET-$STAMP.db"
   exit 0
 fi
 
@@ -92,6 +103,15 @@ Environment=APP_ENV=$TARGET
 # 서버에만 두는 설정 (없어도 된다): 접속 제한·프록시. docs/SERVER.md
 EnvironmentFile=-/etc/frontier.env
 NoNewPrivileges=true
+# 이 서비스가 게임 폴더 밖을 건드리지 못하게
+PrivateTmp=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+UMask=0077
 LimitNOFILE=8192
 ExecStart=/usr/bin/env node server/index.js
 Restart=always
@@ -100,6 +120,7 @@ RestartSec=2
 [Install]
 WantedBy=multi-user.target"
 
+remote "node --no-warnings -e \"require('node:sqlite')\"" || { echo "!! 서버의 Node 가 SQLite(node:sqlite, 22.13 이상)를 지원하지 않아 배포하지 않습니다."; exit 1; }
 echo "== 이전 버전 백업 (~/$DIR.prev)"
 remote "mkdir -p ~/$DIR && rm -rf ~/$DIR.prev && cp -a ~/$DIR ~/$DIR.prev"
 

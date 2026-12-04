@@ -10,7 +10,7 @@ const browser = await chromium.launch({ executablePath: chrome, headless: true, 
 let server;
 try {
   server = await startServer();
-  const page = await browser.newPage({ viewport: { width: 960, height: 600 } }), errors = [];
+  const page = await browser.newPage({ viewport: { width: 960, height: 600 }, bypassCSP: true }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   // 실시간 네트워크/렌더 루프 대신 게임의 updateViewmodel 을 고정 간격으로 직접 구동한다.
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });

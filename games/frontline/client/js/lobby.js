@@ -15,6 +15,7 @@ import { FREE_SKINS, SHOP_SKINS, DEFAULT_SKIN, skinName, ownsSkin, fitsWeapon } 
 import { createCharStage } from './lobbychar.js';
 import { $, esc, MODE_CFG, setMode } from './util.js';
 import { setDisplay } from './dom.js';
+import { openPlayer } from './menu/players.js';
 
 // 로비 모드 카드의 맵 표시: 맵 풀이 둘 이상이면 "맵 랜덤 N종", 하나면 그 맵 이름
 const mapLabel = m => { const pool = poolOf(m, MAP_IDS); return pool.length > 1 ? `맵 랜덤 ${pool.length}종` : getMap(pool[0]).name; };
@@ -283,7 +284,7 @@ function renderFriends() {
 function renderChat() {
   for (const b of $('chatTabs').children) b.classList.toggle('on', b.dataset.ch === chatTab);
   const log = $('lobbyLog'); log.replaceChildren();
-  for (const m of lobby.chat[chatTab] || []) { const d = el('div'); const b = el('b'); b.textContent = m.name; d.append(b, document.createTextNode(` ${m.text}`)); log.append(d); }
+  for (const m of lobby.chat[chatTab] || []) { const d = el('div'); const b = el('b', 'who-link'); b.textContent = m.name; b.title = '음소거 · 신고'; b.onclick = () => openPlayer(m.from, String(m.name)); d.append(b, document.createTextNode(` ${m.text}`)); log.append(d); }
   log.scrollTop = log.scrollHeight;
 }
 function renderAll() { renderPass(); renderShop(); renderMe(); renderModes(); renderLoadout(); renderOutfit(); renderParty(); renderFriends(); renderChat(); renderRooms(); }

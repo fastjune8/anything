@@ -13,10 +13,10 @@ canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 
 /* 조준선 */
 #cross { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transition: opacity .08s; }
-#cross i { position: absolute; background: #fff; box-shadow: 0 0 2px #000; }
-#cross .h { width: 9px; height: 2px; top: -1px; }
-#cross .v { width: 2px; height: 9px; left: -1px; }
-#cross .c { width: 2px; height: 2px; left: -1px; top: -1px; opacity: .8; }
+#cross i { position: absolute; background: var(--ch-color, #fff); box-shadow: 0 0 2px #000; }
+#cross .h { width: calc(9px * var(--ch-size, 1)); height: calc(2px * var(--ch-size, 1)); top: calc(-1px * var(--ch-size, 1)); }
+#cross .v { width: calc(2px * var(--ch-size, 1)); height: calc(9px * var(--ch-size, 1)); left: calc(-1px * var(--ch-size, 1)); }
+#cross .c { width: calc(2px * var(--ch-size, 1)); height: calc(2px * var(--ch-size, 1)); left: calc(-1px * var(--ch-size, 1)); top: calc(-1px * var(--ch-size, 1)); opacity: .8; }
 #hitm { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; opacity: 0; }
 #hitm::before, #hitm::after { content: ""; position: absolute; left: 12px; top: -2px; width: 2px; height: 30px;
   background: linear-gradient(#fff 0 9px, transparent 9px 21px, #fff 21px); }
@@ -587,3 +587,51 @@ button.ghost { background: rgba(255,255,255,.08); color: var(--ui); }
 #menu .pt { border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; background: #3d4868; } #menu .pt.can { box-shadow: inset 0 0 0 2px var(--accent); }
 #menu .pt.empty { background: transparent; border: 1px dashed rgba(255,255,255,.08); } #menu .pt.got { opacity: .6; } #menu .pt i { height: 28px; border-radius: 8px; flex: none; } #menu .pt b { font-size: 12px; line-height: 16px; flex: 1; }
 #menu .pt button { height: 28px; border-radius: 8px; background: #2c3550; color: var(--dim); font-size: 12px; font-weight: 700; text-align: center; } #menu .pt button.on { background: var(--gold); color: #1d2233; } #menu .pt button:disabled { cursor: default; } #menu .buy.prem.have { background: var(--mint); box-shadow: 0 4px 0 #249c87; color: #1d2233; } #menu #passHint { color: var(--gold); }
+
+/* 설정 창 · 플레이어 창 (menu/) */
+#settings { z-index: 30; } #player { z-index: 31; }
+#settings, #player { color: #f3f5fb; --accent: #ff7a59; --ui: #f3f5fb; --dim: #b4bdd3; }
+#settings .mbox { width: min(620px, 94vw); height: min(640px, 88vh); display: flex; flex-direction: column; overflow: hidden; }
+#player .mbox.small { width: min(420px, 94vw); }
+.stabs { display: flex; gap: 4px; padding: 4px; background: rgba(255,255,255,.05); border-radius: 10px; margin-bottom: 10px; }
+.stabs button { flex: 1; padding: 8px; background: none; color: var(--dim); font-size: 13px; font-weight: 500; border-radius: 7px; }
+.stabs button.on { background: rgba(255,255,255,.12); color: var(--ui); font-weight: 700; }
+#setBody { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+#settings h4, #player h4 { margin: 18px 0 8px; font-size: 14px; }
+#settings .dim { color: var(--dim); font-size: 12px; line-height: 1.5; margin: 4px 0 8px; }
+.srow { display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.srow span { width: 220px; flex: none; }
+.srow input[type=range] { flex: 1; accent-color: var(--accent); }
+.srow input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+.srow input[type=color] { width: 48px; height: 28px; padding: 0; border: 0; background: none; }
+.srow output { width: 52px; text-align: right; }
+.srow select, .sf input { background: rgba(255,255,255,.07); color: var(--ui); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+.srow.chk { cursor: pointer; }
+.keybinds { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; }
+.keybinds div { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+#settings .kb { min-width: 96px; padding: 6px 10px; font-size: 12px; background: #3d4868; color: var(--ui); }
+#settings .kb.on { background: var(--accent); color: #1d2233; }
+#settings .btn, #player .btn { padding: 8px 14px; font-size: 13px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.07); color: var(--ui); font-weight: 500; }
+#settings .btn.pri { background: var(--accent); border-color: var(--accent); color: #1d2233; font-weight: 700; }
+#settings .link { display: inline-block; margin: 14px 14px 0 0; padding: 0; background: none; color: var(--dim); font-size: 12px; font-weight: 500; text-decoration: underline; }
+.sform { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.sform h4 { margin-bottom: 0 !important; }
+.sf { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--dim); width: min(320px, 100%); }
+.sf input { user-select: text; }
+#setBody .who { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; } #setBody .who span { margin: 0; }
+.amsg { font-size: 13px; color: var(--accent); } .amsg.ok { color: #7ee2b0; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; } .links .link { margin: 0 6px !important; }
+.recovery code { display: block; margin: 12px 0; padding: 14px; text-align: center; font-size: 20px; letter-spacing: .08em; background: rgba(0,0,0,.35); border-radius: 10px; user-select: all; }
+.recovery .row, #playerBody .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.gbtn { min-height: 44px; font-size: 12px; color: var(--dim); }
+.plist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; cursor: default; } .plist:empty { display: none; }
+.plist .pchip { padding: 6px 12px; font-size: 12px; font-weight: 500; background: rgba(255,255,255,.08); color: var(--ui); }
+.pbtns { display: flex; gap: 10px; margin-top: 18px; }
+/* 두 버튼은 같은 크기 (#leave 의 위쪽 여백·너비 100% 보다 우선해야 한다) */
+#pause .pbtns button { flex: 1 1 0; width: auto; height: 44px; margin: 0; padding: 0 12px; border-radius: 6px; border: 1px solid transparent; font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; }
+#pause #pauseSettings { border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.08); color: var(--ui); }
+#pause #leave { border-color: rgba(255,75,58,.5); }
+#lobbyLog .who-link { cursor: pointer; } #lobbyLog .who-link:hover { text-decoration: underline; }
+#stat { position: fixed; right: 12px; bottom: 6px; font-size: 11px; color: rgba(233,236,239,.75); text-shadow: 0 0 3px #000; display: none; pointer-events: none; z-index: 5; }
+@media (max-width: 560px) { .keybinds { grid-template-columns: 1fr; } .srow span { width: 130px; } }
+#feed .kf .as { font-size: 11px; opacity: .85; }

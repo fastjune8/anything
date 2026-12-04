@@ -1,0 +1,63 @@
+// 코인 · 상점 · 배틀패스: 계정의 지갑을 바꾸는 규칙. 값과 보상은 서버의 목록에서만 읽는다 (브라우저가 보낸 가격은 없다)
+import { PASS_ENDS } from '../config.js';
+import { SEASON, PREMIUM_PRICE, BOOST_RATE, TIERS, MAX_LEVEL, XP_PER_LEVEL, newPass, passLevel, rewardState } from '../../shared/pass.js';
+import { START_COINS, SHOP_SKINS, shopDay, dailyOffer } from '../../shared/shop.js';
+import { touch } from '../store/repo.js';
+
+// 지갑이 없는 계정(새 계정, 상점이 생기기 전의 계정)에는 시작 코인을 준다
+export function ensureWallet(a) {
+  if (Number.isInteger(a.coins) && Array.isArray(a.owned)) return;
+  a.coins = START_COINS; a.owned = []; a.skins = {}; touch(a);
+}
+
+// ───── 상점 ─────
+// 오늘 진열된 스킨과 무기 전용 스킨(도색·모델 스킨, 항상 판다)만 살 수 있다. 반환: null = 샀음, 아니면 못 산 이유
+export function buySkin(a, id, now = Date.now()) {
+  const item = typeof id === 'string' ? SHOP_SKINS.get(id) : null;
+  const offer = dailyOffer(shopDay(now));
+  if (!item || (!item.weapon && offer.featured !== id && !offer.list.includes(id))) return 'not_offered';
+  if (a.owned.includes(id)) return 'owned';
+  if (a.coins < item.price) return 'coins';
+  a.coins -= item.price; a.owned.push(id); touch(a);
+  return null;
+}
+
+// ───── 배틀패스 (shared/pass.js) ─────
+const seasonEnds = PASS_ENDS || SEASON.ends;
+// 이 계정의 이번 시즌 진행. 없거나 지난 시즌 것이면 새로 시작한다
+export function passOf(a) {
+  if (!a.pass || a.pass.season !== SEASON.id) { a.pass = newPass(); touch(a); }
+  return a.pass;
+}
+// 반환: null = 해금함, 아니면 못 한 이유
+export function buyPremium(a, now = Date.now()) {
+  const p = passOf(a);
+  if (now >= seasonEnds) return 'ended';
+  if (p.premium) return 'owned';
+  if (a.coins < PREMIUM_PRICE) return 'coins';
+  a.coins -= PREMIUM_PRICE; p.premium = true; touch(a);
+  return null;
+}
+export function claimReward(a, level, track, now = Date.now()) {
+  const p = passOf(a);
+  if (now >= seasonEnds) return 'ended';
+  if (!Number.isInteger(level)) return 'none';
+  const state = rewardState(p, level, track);
+  if (state !== 'ready') return state;
+  const r = TIERS[level - 1][track];
+  if (r.type === 'coins') a.coins += r.amount;
+  else if (r.type === 'boost') p.boost += r.matches;
+  else if (!a.owned.includes(r.id)) a.owned.push(r.id);
+  p.claimed[track].push(level); touch(a);
+  return null;
+}
+// 경기 한 판의 패스 경험치. 부스트가 남아 있으면 더 주고 한 경기를 쓴다
+export function addPassXp(a, xp, sec, now) {
+  const p = passOf(a), before = passLevel(p.xp);
+  if (now >= seasonEnds || !(sec >= 60) || before >= MAX_LEVEL) return { passXp: 0, passUps: 0, boosted: false };
+  const boosted = p.boost > 0, gain = boosted ? Math.round(xp * (1 + BOOST_RATE)) : xp;
+  if (boosted) p.boost--;
+  p.xp = Math.min(p.xp + gain, (MAX_LEVEL - 1) * XP_PER_LEVEL);
+  return { passXp: gain, passUps: passLevel(p.xp) - before, boosted };
+}
+export const passWire = a => { const p = passOf(a); return { ...p, claimed: { free: [...p.claimed.free], premium: [...p.claimed.premium] }, endsIn: Math.max(0, seasonEnds - Date.now()) }; };

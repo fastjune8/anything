@@ -12,17 +12,20 @@ import { impact, addTracer, spawnGrenade, explode, clearGrenades, clearImpacts }
 import { onKunaiEvent, clearKunai } from './kunai.js';
 import { playFx, vfx } from './vfx.js';
 import { clearMuzzleFx } from './muzzlefx.js';
-import { killFeed, feedNote, hurt, showHit, damageNumber, rosterSet, applyKD, showEnd, showDeath, setHudOn, banner, setZones } from './hud.js';
+import { nameOf, killFeed, feedNote, hurt, showHit, damageNumber, rosterSet, applyKD, showEnd, showDeath, setHudOn, banner, setZones } from './hud.js';
 import { remotes, addRemote, removeRemote, clearRemotes, remoteFired, remoteMuzzle, remoteReload, onSnapshot, remoteSpawn, remoteDied, remoteHook } from './remotes.js';
 import { onSound, clearSounds } from './minimap.js';
 import { loadMap, world } from './scene.js';
 import { sfx, audioAt, swingSound, reloadSoundAll } from './sfx.js';
 import { clock } from './clock.js';
+import { apply as applyDelta } from '/shared/delta.js';
 import { diag } from './netdiag.js';
 import { takeCmds, reconcile, resetSession, placeMe, bindSend, teleport } from './predict.js';
 import { flinch } from './recoil.js';
 import { lobbyUpdate, lobbyNote, showLobby } from './lobby.js';
 import { $, V3, NOLOCK, setMode, START_AT, esc } from './util.js';
+import { onAuth, accountChanged } from './menu/account.js';
+import { isMuted } from './menu/players.js';
 import { setDisplay } from './dom.js';
 
 const _v = new V3(), _w = new V3();
@@ -38,7 +41,7 @@ export function connect() {
   ws.onopen = () => {
     retry = 0; net.open = true;
     clearInterval(pingTimer); pingTimer = setInterval(() => net.send({ t: 'ping', c: performance.now() }), 1000); // RTT 측정 (F3)
-    ws.send(JSON.stringify({ t: 'hello', token: localStorage.getItem('fd_token') || undefined, name: localStorage.getItem('fd_name') || undefined }));
+    ws.send(JSON.stringify({ t: 'hello', d: 1, token: localStorage.getItem('fd_token') || undefined, name: localStorage.getItem('fd_name') || undefined }));
   };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } diag.msg(m.t, e.data.length); onMessage(m); };
   ws.onclose = ev => {
@@ -46,6 +49,7 @@ export function connect() {
     net.open = false;
     if (game.joined) toLobbyScreen('서버와의 연결이 끊어졌습니다. 다시 연결하는 중…');
     else lobbyNote('서버에 연결하는 중…');
+    if (ev.code === 4005) { lobbyNote(bannedText || REFUSED[4005]); return; } // 정지: 다시 접속하지 않는다
     const refused = REFUSED[ev.code]; // 서버가 거절: 이유를 보여 주고 천천히 다시 시도
     if (refused) lobbyNote(refused);
     setTimeout(connect, refused ? 5000 : Math.min(5000, 800 * ++retry));
@@ -72,22 +76,28 @@ const REFUSED = {
   4001: '같은 인터넷 주소에서 접속이 너무 많습니다. 잠시 후 다시 시도합니다…',
   4002: '서버가 가득 찼습니다. 잠시 후 다시 시도합니다…',
   4003: '같은 인터넷 주소에서 새 계정이 너무 많이 만들어졌습니다. 나중에 다시 접속해 주세요.',
+  4005: '이용이 정지된 계정입니다.',
 };
+let bannedText = '', serverBuild = null, myState = null;
 const DENIED = { not_found: '그 코드의 방이 없습니다.', full: '방이 가득 찼습니다.', limit: '지금은 방을 더 만들 수 없습니다.', password: '비밀번호가 틀렸습니다.' };
 
 function onMessage(m) {
   switch (m.t) {
     // ───── 로비 ─────
     case 'hi':
+      if (serverBuild && m.build !== serverBuild) { location.reload(); return; } // 그 사이 배포됨: 새 화면 코드를 받는다
+      serverBuild = m.build;
       localStorage.setItem('fd_token', m.token);
       lobby.me = m.me; lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; fromServer(m.loadout, m.skins); net.send({ t: 'shop' });
-      lobbyUpdate('me'); lobbyNote('');
+      lobby.auth = m.auth; lobbyUpdate('me'); lobbyNote(''); accountChanged();
       break;
-    case 'profile': lobby.me = m.me; if (m.me.pass) lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; lobbyUpdate('me'); break;
+    case 'profile': lobby.me = m.me; if (m.me.pass) lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; lobbyUpdate('me'); accountChanged(); break;
     case 'friends': lobby.friends = m.list; lobby.inc = m.inc; lobbyUpdate('friends'); break;
     case 'party': lobby.party = m.party; lobbyUpdate('party'); break;
     case 'pinv': lobby.invites = [...lobby.invites.filter(i => i.party !== m.party), m]; lobbyUpdate('party'); break;
-    case 'note': lobbyNote(m.text); break;
+    case 'note': lobbyNote(m.text); if (game.joined) feedNote(`<span class="w">${esc(m.text)}</span>`); break;
+    case 'auth': onAuth(m); break;
+    case 'banned': bannedText = `이용이 정지된 계정입니다 (${new Date(m.until).toLocaleString('ko-KR')} 까지) · 사유: ${m.reason}`; lobbyNote(bannedText); break;
     case 'queue': lobbyNote('매치를 찾는 중…'); break;
     case 'rooms': lobby.rooms = m.list; lobbyUpdate('rooms'); break;
     case 'denied': lobbyNote(DENIED[m.reason] || '들어갈 수 없습니다.'); break;
@@ -96,14 +106,16 @@ function onMessage(m) {
     case 'claimed': lobbyNote(`${rewardName(TIERS[m.level - 1][m.track])} 보상을 받았습니다`); break;
     case 'bought': lobbyUpdate('shop'); lobbyNote(`${skinName(m.id)} 스킨을 샀습니다`); break;
     case 'lobby': lobby.me = m.me; toLobbyScreen(''); lobbyUpdate('me'); break;
-    case 'kicked': lobbyNote('다른 곳에서 같은 계정으로 접속해 연결을 끊었습니다.'); net.ws = null; break;
+    case 'kicked': lobbyNote(m.reason === 'logout' ? '이 계정의 로그인이 해제되었습니다. 새로고침한 뒤 다시 로그인하세요.' : '다른 곳에서 같은 계정으로 접속해 연결을 끊었습니다.'); net.ws = null; break;
     case 'chat':
+      if (isMuted(m.from)) break;
       if (m.ch === 'room') addChatLine(String(m.name), String(m.text), m.from === (lobby.me && lobby.me.id));
       else { const list = lobby.chat[m.ch] || (lobby.chat[m.ch] = []); list.push(m); if (list.length > 60) list.shift(); lobbyUpdate('chat'); }
       break;
 
     // ───── 경기 ─────
     case 'welcome': {
+      myState = null;
       game.joined = true; me.id = m.id; me.team = m.team ?? -1; game.room = m.room; game.mode = m.mode;
       setMode(m.mode); loadMap(m.map);
       me.lo = makeLoadout(m.lo); me.ps.id = m.id;
@@ -111,7 +123,7 @@ function onMessage(m) {
       clearRemotes(); roster.clear(); clearChat(); clearGrenades(); clearImpacts(); clearSounds(); vfx.clear(); clearMuzzleFx(); clearKunai();
       startMatchState(m);
       for (const p of m.players) { rosterSet(p); if (p.id !== m.id) addRemote(p); }
-      rosterSet({ id: m.id, name: me.name, team: me.team });
+      rosterSet({ id: m.id, acc: lobby.me?.id, name: me.name, team: me.team });
       setText('roomtag', game.room ? `커스텀 방 · ${game.room.name} · 코드 ${game.room.code}${game.room.locked ? ' 🔒' : ''}` : '');
       setDisplay($('menu'), false); setHudOn(true);
       if (!NOLOCK) setDisplay($('pause'), true, 'flex');
@@ -128,7 +140,11 @@ function onMessage(m) {
       break;
     case 'snap': clock.onTick(m.n, true); diag.snap(); game.tick = m.n; onSnapshot(m.n, m.p); break;
     case 'pong': diag.pong(performance.now() - m.c); break;
-    case 'me': if (game.joined) { reconcile(m); if (!m.alive) me.hp = 0; } break;
+    case 'me': { // 처음은 전체(ps), 그 뒤는 바뀐 것만(d)
+      if (m.ps) myState = m.ps; else if (myState) applyDelta(myState, m.d); else break;
+      if (game.joined) { reconcile({ ...m, ps: structuredClone(myState) }); if (!m.alive) me.hp = 0; }
+      break;
+    }
     case 'ev': clock.onTick(m.n, false); for (const e of m.l) onEvent(e); break;
     case 'end': game.matchState = 'victory'; showEnd(m); if (m.me && m.me.profile) lobby.me = m.me.profile; break;
   }
@@ -191,7 +207,8 @@ function onEvent(e) {
     case 'blk': damageNumber('보호', false); break;
     case 'kill': {
       applyKD(e.kd); if (e.sc) game.teamScores = e.sc;
-      killFeed(e.k, e.v, e.w, e.how);
+      killFeed(e.k, e.v, e.w, e.how, e.as);
+      if (e.as?.includes(me.id)) banner(`어시스트 · ${nameOf(e.v)}`, 'a');
       if (e.k === me.id && e.v !== me.id) sfx.kill();
       if (e.v === me.id) { me.alive = false; me.hp = 0; game.respawnAt = performance.now() + (e.rs || game.respawn) * 1000; showDeath(e); }
       else remoteDied(e.v);

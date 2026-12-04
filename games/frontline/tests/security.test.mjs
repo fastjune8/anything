@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { spawnSync } from 'node:child_process';
+import { DatabaseSync } from 'node:sqlite';
 import { WebSocket } from 'ws';
 import { clientIp, originAllowed } from '../server/clientip.js';
 import { createQuota } from '../server/iplimit.js';
@@ -108,22 +109,43 @@ try {
 
 console.log('[계정 저장]');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'frontier-'));
-const file = path.join(dir, 'accounts.json'), env = { PERSIST: 'on', DATA_DIR: dir };
+const dbFile = path.join(dir, 'frontier.db'), env = { PERSIST: 'on', DATA_DIR: dir };
 const stopped = s => new Promise(res => { s.child.on('exit', res); s.stop(); });
+const query = sql => { const db = new DatabaseSync(dbFile); try { return db.prepare(sql).all(); } finally { db.close(); } };
+const cannotStart = () => spawnSync(process.execPath, ['server/index.js'], { cwd: ROOT, env: { ...process.env, ...env, PORT: '3999', APP_ENV: 'test' }, timeout: 8000, encoding: 'utf8' });
 try {
   srv = await startServer(env);
   const a = await connect(srv.port, '저장').ready(), token = a.find('hi').token;
+  a.send({ t: 'name', name: '바로끔' }); await sleep(150);
   const code = await stopped(srv); // 1.5초 저장 대기 중에 종료
-  check(code === 0 && JSON.parse(fs.readFileSync(file, 'utf8')).length === 1, '종료할 때 남은 변경을 저장한다');
+  check(code === 0 && query('SELECT name FROM accounts')[0].name === '바로끔', '종료할 때 남은 변경을 저장한다');
+  check(!JSON.stringify(query('SELECT * FROM sessions')).includes(token) && !JSON.stringify(query('SELECT * FROM accounts')).includes(token), '로그인 토큰 원문은 DB 에 없다');
   srv = await startServer(env);
   const b = await connect(srv.port, '', token).ready();
-  check(b.acc.name === '저장', '다시 켜도 계정이 남아 있다');
+  check(b.acc.name === '바로끔', '다시 켜도 계정이 남아 있다');
   b.send({ t: 'name', name: '새이름' }); await sleep(2300);
-  check(JSON.parse(fs.readFileSync(file, 'utf8'))[0].name === '새이름', '변경은 곧 저장된다');
-  check(fs.readdirSync(path.join(dir, 'backups')).length === 1, '백업이 남는다');
+  check(query('SELECT name FROM accounts')[0].name === '새이름', '변경은 곧 저장된다');
+  check(fs.readdirSync(path.join(dir, 'backups')).some(f => /^frontier-.*\.db$/.test(f)), '백업이 남는다');
   await stopped(srv);
-  fs.writeFileSync(file, '[{"id":1,');
-  const r = spawnSync(process.execPath, ['server/index.js'], { cwd: ROOT, env: { ...process.env, ...env, PORT: '3999', APP_ENV: 'test' }, timeout: 8000, encoding: 'utf8' });
-  check(r.status !== 0 && r.status !== null && r.stderr.includes('손상') && fs.readFileSync(file, 'utf8') === '[{"id":1,', '손상된 파일은 덮어쓰지 않고 서버를 켜지 않는다');
+  for (const f of ['frontier.db-wal', 'frontier.db-shm']) fs.rmSync(path.join(dir, f), { force: true });
+  fs.writeFileSync(dbFile, 'not a database at all, just text');
+  let r = cannotStart();
+  check(r.status !== 0 && r.status !== null && r.stderr.includes('손상') && fs.readFileSync(dbFile, 'utf8').startsWith('not a database'), '손상된 DB 는 덮어쓰지 않고 서버를 켜지 않는다');
+
+  console.log('[예전 계정 파일 가져오기]');
+  fs.rmSync(dbFile);
+  const old = JSON.stringify([{ id: 7, token: 'legacy-token', name: '고참', tag: '1111', created: 1, xp: 5, level: 3, coins: 777, owned: [], stats: { playSec: 0, matches: 0, wins: 0, losses: 0, draws: 0, kills: 0, deaths: 0, assists: 0, caps: 0, weapons: {} }, friends: [], requests: [], loadout: null, outfit: null }]);
+  fs.writeFileSync(path.join(dir, 'accounts.json'), old);
+  srv = await startServer(env);
+  const c = await connect(srv.port, '', 'legacy-token').ready();
+  check(c.acc.id === 7 && c.acc.name === '고참' && c.acc.coins === 777 && c.acc.level === 3, '예전 토큰으로 그대로 들어온다');
+  const d = await connect(srv.port, '신입').ready();
+  check(d.acc.id > 7, '새 계정 번호는 겹치지 않는다');
+  await stopped(srv);
+  check(fs.readFileSync(path.join(dir, 'accounts.json'), 'utf8') === old, '예전 파일은 그대로 둔다 (되돌리기용)');
+  fs.rmSync(dbFile);
+  fs.writeFileSync(path.join(dir, 'accounts.json'), '[{"id":1,');
+  r = cannotStart();
+  check(r.status !== 0 && r.status !== null && r.stderr.includes('손상'), '손상된 예전 파일이면 빈 DB 로 시작하지 않는다');
 } finally { srv.stop(); fs.rmSync(dir, { recursive: true, force: true }); }
 process.exit(failed() ? 1 : 0);

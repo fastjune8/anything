@@ -24,6 +24,7 @@ import { record, poseAt, clampVt, crouchOf } from './lagcomp.js';
 import { launch, tickProjectiles } from './projectiles.js';
 import { KUNAI, KS, kunaiSlot, segSegDist, wireOn, segEnds, areaValid, areaShape, inArea, THREAD } from '../../shared/sim/kunai.js';
 import { allowChat } from '../chat.js';
+import { snapshot, diff } from '../../shared/delta.js';
 import { perf } from '../perf.js';
 import { FORCE_MAP, goalFor, matchMsFor, botFillFor, respawnFor, RESULTS_MS, VICTORY_MS, APP_ENV, lanAddresses, PORT, INPUT_QUEUE } from '../config.js';
 
@@ -98,7 +99,7 @@ export class Room {
     const c = this.custom;
     return { code: c.code, name: c.name, mode: this.mode, map: this.mapId, humans: this.humans().length, max: c.max, state: this.state, minutes: c.minutes, bots: c.bots, locked: !!c.pass };
   }
-  info(P) { return { id: P.id, name: P.name, bot: !!P.bot, team: P.team, k: P.kills, d: P.deaths, a: P.assists, alive: P.alive, hp: Math.ceil(P.hp), lo: loadoutWire(P.lo), ck: packOutfit(P.outfit), gs: P.skins || {}, lvl: P.level || 0 }; }
+  info(P) { return { id: P.id, name: P.name, bot: !!P.bot, ...(P.bot ? {} : { acc: P.accId }), team: P.team, k: P.kills, d: P.deaths, a: P.assists, alive: P.alive, hp: Math.ceil(P.hp), lo: loadoutWire(P.lo), ck: packOutfit(P.outfit), gs: P.skins || {}, lvl: P.level || 0 }; }
   freeId() { for (let i = 0; i < 32; i++) if (!this.players.has(i)) return i; return -1; }
 
   // ───── 보내기 ─────
@@ -702,8 +703,15 @@ export class Room {
     for (const P of this.players.values()) {
       if (P.bot) continue;
       this.send(P, { t: 'snap', n: this.tickN, p: rows.filter(r => r[0] !== P.id) });
-      if (P.meDirty) { P.meDirty = false; this.send(P, { t: 'me', q: P.doneSeq, k: P.tpn, n: this.tickN, hp: Math.ceil(P.hp), alive: P.alive, ps: P.ps }); }
+      if (P.meDirty) { P.meDirty = false; this.send(P, { t: 'me', q: P.doneSeq, k: P.tpn, n: this.tickN, hp: Math.ceil(P.hp), alive: P.alive, ...this.stateOf(P) }); }
     }
+  }
+  // 내 상태: 바뀐 것만 (shared/delta.js). 그 방식을 모르는 예전 화면(hello 에 d 가 없음)에는 전체
+  stateOf(P) {
+    if (!P.sess?.delta) return { ps: P.ps };
+    const next = snapshot(P.ps), prev = P.sentPs;
+    P.sentPs = next;
+    return prev ? { d: diff(prev, next) || {} } : { ps: next };
   }
   flush() {
     for (const P of this.players.values()) {

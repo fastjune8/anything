@@ -70,7 +70,8 @@ npm run test:all     # 위 전부
 - Chrome 경로가 다르면 `CHROME_PATH=/경로 npm run test:browser`.
 - **라이브에 올리기 전에는 `npm run test:all`.**
 - 브라우저 테스트가 쓰는 `window.__g` 는 디버그용 훅이다(`client/js/main.js`).
-- 계정·전적은 서버의 `data/accounts.json` 에 저장된다 (git 에 올리지 않는다). 테스트 서버는 저장하지 않는다(`PERSIST=off`).
+- 계정·전적은 서버의 `data/frontier.db`(SQLite) 에 저장된다 (git 에 올리지 않는다). 테스트 서버는 메모리에만 둔다(`PERSIST=off`).
+- Node 22.13 이상이 필요하다 (내장 SQLite).
 
 ## 라이브 반영
 
@@ -92,6 +93,6 @@ npm run rollback:prod               # 직전 버전으로 되돌리기
 서버 주소(IP/포트)는 배포로 바뀌지 않는다. 같은 서비스(`frontline-duel`)의 코드만 교체하고 재시작한다.
 
 ## 알아둘 점
-- 게임 상태(방, 점수)는 서버 메모리에만 있다. 재시작하면 모든 방이 사라진다. 저장되는 데이터가 없다.
+- 게임 상태(방, 점수)는 서버 메모리에만 있다. 재시작하면 모든 방이 사라진다. 계정은 DB 에 남는다. 열려 있던 화면은 다시 접속할 때 스스로 새로고침해 새 코드를 받는다.
 - `/status` 는 누구나 볼 수 있다 (환경, 버전, 방 수, 접속자 수만 나온다).
 - 테스트용 환경변수: `MATCH_SECONDS`, `RESTART_SECONDS`, `GOAL`, `BOT_FILL`, `PORT`, `APP_ENV` (`server/config.js`). 접속 보호·압축·프록시 설정과 계정 백업은 [SERVER.md](SERVER.md).

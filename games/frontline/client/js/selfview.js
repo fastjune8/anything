@@ -16,6 +16,7 @@ import { outfit, onOutfitChange, onLoadoutChange, gunSkin } from './loadout.js';
 import { viewOf } from './weaponview.js';
 import { me, wp, inp, game, eff, PITCH_MAX } from './state.js';
 import { params, BASE_FOV, lerp, clamp, smooth } from './util.js';
+import { settings, translate } from './settings.js';
 
 // ───── 3인칭 시점 (기획 11.2: 1인칭·3인칭 지원) ─────
 // V 키: 어깨 너머 3인칭 카메라. 1인칭과 같은 게임 상태로 같은 캐릭터·무기를 그린다 (조준·사격 판정은 늘 눈 기준)
@@ -33,7 +34,7 @@ if (localTP.anim) {
   const paint = () => localTP.guns.forEach((g, i) => paintGun(g, gunSkin.choice[WEAPONS[i].id]));
   onLoadoutChange(paint); paint();
 }
-addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && localTP.anim && game.joined && !inp.chatOpen) localTP.view = !localTP.view; });
+addEventListener('keydown', e => { if (translate(settings.keys, e.code) === 'KeyV' && !e.repeat && localTP.anim && game.joined && !inp.chatOpen && !inp.menuOpen) localTP.view = !localTP.view; });
 
 let shellEnd = null;
 // 3인칭에서 보이는 내 몸의 애니메이션 (1인칭일 때도 상태는 계속 갱신해 둔다)

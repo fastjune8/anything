@@ -1,7 +1,7 @@
 // WebSocket: 연결 하나 = 세션 하나 (로비와 경기를 같은 연결로). 첫 메시지는 hello, 그 뒤는 server/lobby/hub.js 가 나눈다.
 // 메시지 종류는 docs/PROTOCOL.md, 접속 보호는 docs/SERVER.md
 import { WebSocketServer } from 'ws';
-import { hello, onMessage, dropSession } from './lobby/hub.js';
+import { hello, onMessage, dropSession, BANNED_CLOSE } from './lobby/hub.js';
 import { hasAccount } from './lobby/accounts.js';
 import { perf } from './perf.js';
 import { createLimiter } from './ratelimit.js';
@@ -10,7 +10,7 @@ import { clientIp, originAllowed } from './clientip.js';
 import { APP_ENV, ALLOWED_ORIGINS, MAX_CONNECTIONS, MAX_CONN_PER_IP, MAX_NEW_ACCOUNTS, IP_LIMIT_LOCAL, HELLO_TIMEOUT_MS, WS_COMPRESS } from './config.js';
 
 // 닫기 코드 (client/js/net.js 가 안내를 띄운다)
-export const CLOSE = { IP_FULL: 4001, SERVER_FULL: 4002, NEW_ACCOUNTS: 4003, NO_HELLO: 4004 };
+export const CLOSE = { IP_FULL: 4001, SERVER_FULL: 4002, NEW_ACCOUNTS: 4003, NO_HELLO: 4004, BANNED: BANNED_CLOSE };
 // 압축 설정: 가장 빠른 단계, 연결마다 작은 사전(4KB)을 이어 써서 반복되는 상태 메시지를 줄인다
 const DEFLATE = { threshold: 256, serverMaxWindowBits: 12, zlibDeflateOptions: { level: 1, memLevel: 5 } };
 const MAX_BACKLOG = 4 * 1024 * 1024; // 보낼 것이 이만큼 밀린 연결은 못 받고 있는 것 → 끊는다 (서버 메모리 보호)
@@ -49,7 +49,7 @@ export function attachWebSocket(httpServer) {
       if (m.t === 'hello') {
         if (s || ws.readyState !== 1) return;
         if (!hasAccount(m.token) && !newAccounts.take(ip)) { warn(`${ip}: 새 계정을 너무 많이 만들어 거절합니다`); refuse(ws, CLOSE.NEW_ACCOUNTS); return; }
-        s = hello(ws, m); clearTimeout(helloTimer); return;
+        s = hello(ws, m, ip); clearTimeout(helloTimer); return; // 정지된 계정이면 null (연결은 hello 가 닫는다)
       }
       if (s) onMessage(s, m);
     };

@@ -5,13 +5,14 @@
 import { canvas, camera } from './scene.js';
 import { closeChat, openChat } from './chat.js';
 import { sfx } from './sfx.js';
-import { me, inp, game, PITCH_MAX } from './state.js';
-import { $, DEG, BASE_FOV, NOLOCK, clamp, params } from './util.js';
+import { me, wp, inp, game, PITCH_MAX } from './state.js';
+import { $, DEG, BASE_FOV, NOLOCK, clamp, lerp, params } from './util.js';
 import { setDisplay } from './dom.js';
 import { lookDiag } from './lookdiag.js';
 import { createMouseFilter } from './mousefilter.js';
+import { settings, onSettings, translate } from './settings.js';
 
-export const isActive = () => game.joined && game.matchState === 'playing' && !inp.chatOpen && (NOLOCK || document.pointerLockElement === canvas);
+export const isActive = () => game.joined && game.matchState === 'playing' && !inp.chatOpen && !inp.menuOpen && (NOLOCK || document.pointerLockElement === canvas);
 // Windows 의 Chrome·Edge 는 포인터 락일 때 커서를 화면 중앙으로 되돌리는 방식(warp)으로 이동량을 계산하는데, 고폴링 마우스에서 가끔 큰 값(movementX 스파이크)을 한 번씩 만든다
 //   → 시점이 한 프레임에 수십 도 튄다. unadjustedMovement(원시 입력)는 이 계산을 쓰지 않고 OS 마우스 가속("포인터 정확도 향상")도 없다.
 //   Mac 은 이 문제가 없고 가속을 끄면 마우스 느낌이 바뀌므로 Windows 에서만 쓴다. 주소에 ?unadj=0/1 로 강제할 수 있다. 지원하지 않는 브라우저면 예전 방식으로 대체한다
@@ -37,44 +38,48 @@ document.addEventListener('pointerlockchange', () => {
   if (game.joined) setDisplay($('pause'), !on && game.matchState === 'playing', 'flex');
   if (!on) { inp.keys.clear(); inp.fireHeld = inp.adsHeld = false; if (inp.chatOpen) closeChat(); }
 });
-$('pause').addEventListener('click', e => { if (!e.target.closest('.opt, button')) lock(); });
+$('pause').addEventListener('click', e => { if (!e.target.closest('.plist, button')) lock(); });
 canvas.addEventListener('click', () => { if (game.joined && !isActive()) lock(); });
 
+// 아래의 키 이름은 '기본 배치의 코드'다. 설정에서 바꾼 키는 translate 가 이 이름으로 바꿔 준다
 const GAME_KEYS = ['Space', 'Tab', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyC', 'KeyR', 'KeyQ', 'KeyE', 'KeyT', 'KeyM', 'KeyX', 'KeyF', 'ControlLeft'];
 addEventListener('keydown', e => {
   if ((e.code === 'Enter' || e.code === 'NumpadEnter') && isActive()) { e.preventDefault(); openChat(); return; }
-  if (!game.joined) return;
-  if (e.code === 'Tab') { e.preventDefault(); inp.board = true; }
+  if (!game.joined || inp.menuOpen) return;
+  const code = translate(settings.keys, e.code);
+  if (code === 'Tab') { e.preventDefault(); inp.board = true; }
   if (!isActive()) return;
-  if (GAME_KEYS.includes(e.code)) e.preventDefault();
-  if (e.repeat) return;
-  inp.keys.add(e.code);
-  if (e.code === 'KeyR') inp.reloadPress = true;
-  else if (e.code === 'Digit1') inp.wantSlot = 0;
-  else if (e.code === 'Digit2') inp.wantSlot = 1;
-  else if (e.code === 'KeyQ') inp.skillPress[0] = true;
-  else if (e.code === 'KeyE') inp.skillPress[1] = true;
-  else if (e.code === 'KeyX') inp.modePress = true; // 쿠나이 모드 전환
-  else if (e.code === 'KeyF') inp.nodePress = true; // 쿠나이 핀 노드
-  else if (e.code === 'KeyM') inp.tactical = !inp.tactical; // 전술 지도 (게임은 멈추지 않는다)
+  if (GAME_KEYS.includes(code) || e.code === 'Tab') e.preventDefault();
+  if (e.repeat || !code) return;
+  if (code === 'KeyT' && settings.adsToggle) { inp.adsHeld = !inp.adsHeld; return; }
+  inp.keys.add(code);
+  if (code === 'KeyR') inp.reloadPress = true;
+  else if (code === 'Digit1') inp.wantSlot = 0;
+  else if (code === 'Digit2') inp.wantSlot = 1;
+  else if (code === 'KeyQ') inp.skillPress[0] = true;
+  else if (code === 'KeyE') inp.skillPress[1] = true;
+  else if (code === 'KeyX') inp.modePress = true; // 쿠나이 모드 전환
+  else if (code === 'KeyF') inp.nodePress = true; // 쿠나이 핀 노드
+  else if (code === 'KeyM') inp.tactical = !inp.tactical; // 전술 지도 (게임은 멈추지 않는다)
 });
-addEventListener('keyup', e => { inp.keys.delete(e.code); if (e.code === 'Tab') inp.board = false; });
+addEventListener('keyup', e => { const code = translate(settings.keys, e.code); if (code) inp.keys.delete(code); if (code === 'Tab') inp.board = false; });
 addEventListener('blur', () => { inp.keys.clear(); inp.fireHeld = inp.adsHeld = false; inp.board = false; });
 addEventListener('mousedown', e => {
   if (!isActive()) return;
   if (e.button === 0) inp.fireHeld = true;
-  else if (e.button === 2) inp.adsHeld = true;
+  else if (e.button === 2) inp.adsHeld = !settings.adsToggle || !inp.adsHeld;
 });
-addEventListener('mouseup', e => { if (e.button === 0) inp.fireHeld = false; else if (e.button === 2) inp.adsHeld = false; });
+addEventListener('mouseup', e => { if (e.button === 0) inp.fireHeld = false; else if (e.button === 2 && !settings.adsToggle) inp.adsHeld = false; });
 addEventListener('contextmenu', e => { if (game.joined) e.preventDefault(); });
 addEventListener('mousemove', e => {
   if (document.pointerLockElement !== canvas || !me.alive || inp.chatOpen) return;
   const [dx, dy, dropped] = mouseFilter.apply(e.movementX, e.movementY, e.timeStamp, performance.now() - frameAt); // 고립된 스파이크·락 직후 이벤트는 버린다 (mousefilter.js)
-  const k = 0.0022 * inp.sens * Math.tan(camera.fov * DEG / 2) / Math.tan(BASE_FOV * DEG / 2);
+  // 시야가 좁아지면(정조준·스코프) 그만큼 느리게. 평소 시야각에서는 감도 값 그대로, 정조준 중에는 정조준 감도 배율
+  const k = 0.0022 * settings.sens * lerp(1, settings.adsSens, wp.adsT) * Math.tan(camera.fov * DEG / 2) / Math.tan(BASE_FOV * DEG / 2);
   if (lookDiag) lookDiag.mouse(e, dx, dy, k, dropped);
   if (dropped) return;
   me.yaw -= dx * k;
-  me.pitch = clamp(me.pitch - dy * k, -PITCH_MAX, PITCH_MAX);
+  me.pitch = clamp(me.pitch - dy * k * (settings.invertY ? -1 : 1), -PITCH_MAX, PITCH_MAX);
   inp.mdx += dx; inp.mdy += dy;
 });
 let wheelAt = 0;
@@ -84,9 +89,4 @@ addEventListener('wheel', e => {
   inp.wantSlot = 1 - inp.wantSlot;
 }, { passive: true });
 
-// 설정
-const sens = $('sens'), vol = $('vol');
-sens.value = String(inp.sens); $('sensV').textContent = inp.sens.toFixed(2);
-sens.oninput = () => { inp.sens = Number(sens.value); $('sensV').textContent = inp.sens.toFixed(2); localStorage.setItem('fd_sens', sens.value); };
-const v0 = Number(localStorage.getItem('fd_vol') ?? 0.6); vol.value = String(v0); $('volV').textContent = v0.toFixed(2); sfx.setVolume(v0);
-vol.oninput = () => { sfx.setVolume(Number(vol.value)); $('volV').textContent = Number(vol.value).toFixed(2); localStorage.setItem('fd_vol', vol.value); };
+onSettings(s => sfx.setVolume(s.volume));

@@ -15,7 +15,7 @@ const cl = [];
 for (let i = 0; i < humans; i++) {
   const ws = new WebSocket(`ws://127.0.0.1:${srv.port}`), c = { ws, at: [], seq: 0, t0: 0, n: 0, i };
   ws.on('message', raw => { const m = JSON.parse(raw); if (m.t === 'snap') c.at.push(performance.now()); if (m.t === 'hi') ws.send(JSON.stringify({ t: 'qm', mode })); if (m.t === 'welcome') { c.ok = true; c.t0 = performance.now(); } });
-  ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', name: 'h' + i })));
+  ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', d: 1, name: 'h' + i })));
   cl.push(c);
 }
 const timer = setInterval(() => { for (const c of cl) if (c.ok && c.ws.readyState === 1) { const target = Math.floor((performance.now() - c.t0) / (1000 / 60)), list = []; while (c.n < target) { // 1초쯤마다 방향을 바꾸고, 둘러보고, 가끔 쏜다 (가만히 있으면 상태가 안 변해 압축이 실제보다 잘 된다)

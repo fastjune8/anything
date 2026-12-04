@@ -28,6 +28,9 @@ import { lookDiag } from './lookdiag.js';
 import { adaptQuality } from './quality.js';
 import { localTP, updateCamera, updateBody, thirdPersonCamera, isThirdPerson, updateMenuCamera } from './selfview.js';
 import './lobby.js';
+import './menu/settingsmenu.js';
+import { renderPlayerList } from './menu/players.js';
+import { settings } from './settings.js';
 
 let last = performance.now(), remoteCount = -1;
 function frame(now) {
@@ -81,6 +84,17 @@ setInterval(() => {
     `보간 버퍼 ${f(s.buffer.ms)}ms (${f(s.buffer.ticks, 1)}tick) · 예측으로 그린 ${f(s.remote.underPct, 1)}%`, `원격 튐 ${s.remote.jumps}회 (최대 한 프레임 ${f(s.remote.maxStep, 2)}m)`,
     `내 위치 보정 ${s.correction.n}회 · 최대 ${f(s.correction.max, 2)}m`, `FPS ${f(s.fps.avg)} (최저 ${f(s.fps.min)})`, `수신 ${f(s.rate.kbps, 1)}KB/s · ${Object.entries(s.rate.counts).map(([k, v]) => `${k} ${v}`).join(' ')}`, ...renderLine].join('\n');
 }, 250);
+
+// 설정에서 켜는 작은 성능 표시, 일시정지 화면의 사람 명단
+const statEl = $('stat');
+setInterval(() => {
+  if (game.joined && $('pause').style.display === 'flex') renderPlayerList();
+  const on = settings.showStats && game.joined;
+  setDisplay(statEl, on);
+  if (!on) return;
+  const s = diag.summary(), n = v => (Number.isFinite(v) ? Math.round(v) : '-');
+  statEl.textContent = `FPS ${n(s.fps.avg)} · 지연 ${n(s.rtt.avg)}ms`;
+}, 500);
 
 // 로비로 나가기 (스튜디오 시험 플레이 중이면 스튜디오로)
 $('leave').addEventListener('click', () => { if (EMBED) { parent.postMessage({ t: 'studio-stop' }, location.origin); return; } leaveMatch(); });

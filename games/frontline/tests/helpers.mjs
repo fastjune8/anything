@@ -25,6 +25,12 @@ export const failed = () => failures;
 
 // 임시 서버를 빈 포트에서 띄운다 (라이브/개발 서버와 절대 겹치지 않도록 무작위 포트)
 export async function startServer(extraEnv = {}) {
+  for (let attempt = 1; ; attempt++) {
+    try { return await launch(extraEnv); }
+    catch (e) { if (attempt >= 4 || !e.message.includes('EADDRINUSE')) throw e; } // 고른 포트를 방금 끝낸 서버 등이 아직 쓰고 있었다 → 다른 포트로
+  }
+}
+async function launch(extraEnv) {
   const port = 3200 + Math.floor(Math.random() * 700);
   const child = spawn(process.execPath, ['server/index.js'], {
     cwd: ROOT, env: { ...process.env, PORT: String(port), APP_ENV: 'test', PERSIST: 'off', FORCE_MAP: 'courtyard', ...extraEnv }, stdio: ['ignore', 'pipe', 'pipe'],
@@ -45,7 +51,7 @@ export const W = id => WEAPONS.findIndex(w => w.id === id);
 
 // 새 프로토콜 클라이언트: 연결하면 hello (손님 계정). 메시지를 모아 두고 조건을 기다릴 수 있다.
 //   c.events(e) = 받은 'ev' 묶음 안의 사건들 중 e 종류
-export function connect(port, name, token = undefined) {
+export function connect(port, name, token = undefined, hello = {}) {
   const ws = new WebSocket(`ws://localhost:${port}`);
   const c = { ws, me: -1, msgs: [], seq: 0, acc: null };
   ws.on('message', raw => {
@@ -72,7 +78,7 @@ export function connect(port, name, token = undefined) {
   c.cmds = (list) => { c.send({ t: 'cmd', s: c.seq, c: list }); c.seq += list.length; };
   // 브라우저처럼 실제 시간에 맞춰 1/30초마다 2개씩 (서버는 흐른 시간만큼만 입력을 받는다)
   c.play = async (list) => { for (let i = 0; i < list.length; i += 2) { c.cmds(list.slice(i, i + 2)); await sleep(33); } };
-  c.open = new Promise((res, rej) => { ws.on('open', () => { c.send({ t: 'hello', name, token }); res(); }); ws.on('error', rej); });
+  c.open = new Promise((res, rej) => { ws.on('open', () => { c.send({ t: 'hello', name, token, ...hello }); res(); }); ws.on('error', rej); });
   c.ready = async () => { await c.open; await c.waitFor('hi'); return c; };
   c.close = () => ws.close();
   return c;
