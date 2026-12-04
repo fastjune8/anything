@@ -41,6 +41,7 @@ export const OBJECT_SCHEMAS = {
     w: num('너비 (x)', { min: 0.05, max: 300, step: 0.1 }), h: num('높이', { min: 0.05, max: 40, step: 0.1 }), d: num('깊이 (z)', { min: 0.05, max: 300, step: 0.1 }),
     mat: oneOf('재질', MATERIALS), tint: color('색', opt()), fit: bool('텍스처를 면 하나에 맞춤', opt()),
     shape: oneOf('모양', ['cyl'], opt({ hint: 'cyl = 원기둥' })), noCollide: bool('충돌 없음', opt()), invisible: bool('안 보임 (충돌만)', opt()), noImpact: bool('피격 흔적 없음', opt()),
+    noRaycast: bool('광선 통과 (이동 충돌 유지)', opt()),
   } },
   wall: { label: '벽', fields: {
     axis: AXIS, at: num('고정 좌표 (axis 가 x 면 z 값)', { step: 0.1 }), from: num('시작', { step: 0.1 }), to: num('끝', { step: 0.1 }),

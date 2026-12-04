@@ -241,6 +241,7 @@ export function finishLayout(boxes, trees) {
     minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2,
     ...(b.ramp ? { ramp: b.ramp } : {}), // 경사로: 기울어진 윗면 (shared/collision.js)
     ...(b.noImpact ? { noImpact: true } : {}), // 경계 충돌은 유지하고 피격 흔적만 생략
+    ...(b.noRaycast ? { noRaycast: true } : {}), // 철창: 이동은 막고 총탄 등 광선은 통과
   }));
   return { boxes, trees, colliders };
 }

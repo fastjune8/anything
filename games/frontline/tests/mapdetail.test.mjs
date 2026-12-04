@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import * as THREE from 'three';
 import { modelParts, geometry } from '../tools/maps/themed/build_assets.mjs';
 import { ARCHITECTURE, MAP_SCALE as S } from '../shared/maps/architecture.js';
+import { coplanarFaces, overlapVolume } from '../tools/maps/themed/face_audit.mjs';
 const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
 for(const [id,x,z,end] of [['harbor_shed',0,-9,9],['arcade',-2.85,-3,3.3],['arcade',2.85,-3,3.3],['theatre',0,-7,-2.3]]) {
   const meshes=modelParts(id).map(p=>new THREE.Mesh(geometry(p,id),material));
@@ -17,9 +18,32 @@ for(const [id,x,z,end] of [['harbor_shed',0,-9,9],['arcade',-2.85,-3,3.3],['arca
   meshes.forEach(m=>m.geometry.dispose());
 }
 console.log('✓ Actual GLB geometry keeps warehouse portals, arcade bays and theatre portico clear');
+// The deck underside must be a clean slab: the old free-ended diagonal braces
+// intercepted these rays well below it, despite having no supporting column.
+const deck=modelParts('harbor_gallery').map(p=>new THREE.Mesh(geometry(p,'harbor_gallery'),material));
+deck.forEach(m=>m.updateMatrixWorld());
+for(const q of [-1,1])for(const x of [-8*.28,8*.28]) {
+  const ray=new THREE.Raycaster(new THREE.Vector3((x+q*.3)*S,1.5,q*5.6*S),new THREE.Vector3(0,1,0),0,2);
+  const hits=ray.intersectObjects(deck);
+  assert(hits.length&&Math.abs(hits[0].point.y-2.65)<1e-5,'No hanging brace beneath harbor deck');
+}
+deck.forEach(m=>m.geometry.dispose());
+console.log('✓ Harbor deck underside: all four former brace locations meet the slab directly');
 // Probe the transparent apertures from both sides. Old doubled cross-frames
 // obstructed these optical rays despite having a transparent pane between them.
 const shed=modelParts('harbor_shed'),glass=shed.filter(p=>p.role==='warehouse-glass');
+const frameRoles=['jamb','sill','lintel'];
+assert.deepEqual(coplanarFaces(shed).filter(f=>f.roles.some(r=>frameRoles.includes(r))),[],'Warehouse reveals do not share exposed faces with the wall or each other');
+for(const pane of glass) {
+  const frame=shed.filter(p=>p.facade===`window:${pane.x},${pane.y},${pane.z}`);
+  assert.equal(frame.filter(p=>p.role==='jamb').length,2);
+  assert.equal(frame.filter(p=>p.role==='sill').length,1);
+  assert.equal(frame.filter(p=>p.role==='lintel').length,1);
+  assert.equal(frame.length,4,'Single clear reveal, no cross-bars');
+  for(let i=0;i<frame.length;i++)for(let j=i+1;j<frame.length;j++)assert(!overlapVolume(frame[i],frame[j]),'Reveal members meet without crossing');
+}
+const jamb=shed.find(p=>p.role==='jamb');
+assert(coplanarFaces([...shed,{...jamb}]).some(f=>f.roles.includes('jamb')),'Duplicate reveal positive control');
 const opaque=shed.filter(p=>p.surface!=='glazing').map(p=>new THREE.Mesh(geometry(p,'harbor_shed'),material));
 opaque.forEach(m=>m.updateMatrixWorld());
 let windowRays=0;

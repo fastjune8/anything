@@ -92,7 +92,9 @@ function gallery(w,d,y,theme,s) {
       box(0,y-.3,q*d/2,w,.16,.08,dark,'metal',false);
       box(q*w/2,y-.3,0,.08,.16,d,dark,'metal',false);
     }
-    if(!town)for(const x of [-w*.28,w*.28])beam([x,y-.35,q*(d/2-.4)],[x+q*.6,y-1.1,q*(d/2-.4)],.06);
+    // Harbor decks have four full-height posts; omit the hanging braces that
+    // ended in mid-air beneath the slab instead of connecting to those posts.
+    if(theme==='core')for(const x of [-w*.28,w*.28])beam([x,y-.35,q*(d/2-.4)],[x+q*.6,y-1.1,q*(d/2-.4)],.06);
   }
   // Inlaid paving / anti-slip strips remain flush with the walkable top.
   for(let z=-d/2+.6;z<d/2;z+=town?1.2:.7)box(0,y+.002,z,w-.12,.006,town?.018:.035,town?'#a59880':'#93a398',town?'stone':'metal',false);

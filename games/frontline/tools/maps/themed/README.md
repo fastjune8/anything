@@ -22,6 +22,22 @@ Circular machinery uses conservative collision strips up to 0.22m wide. Small su
 
 The WebGL review captures facade and connection views for each map, checks draw-call budgets and repeated map switching, and verifies capture HUD/server integration. Real GPU frame pacing and human multiplayer balance still require playtesting.
 
+## December 4 turbine grille collision
+
+The four open turbine grilles support players at the visible bar tops (y=7.845m). A thin circular, invisible collision surface covers each opening and overlaps the existing rim. It is excluded from GLB generation, so the bars, interior glow and recessed plate remain visible.
+
+`noRaycast` marks movement-only collision in the shared map schema/build pipeline. Movement and vault support use it normally; `rayWorld` skips it, keeping shots and other ray-based actions on their existing paths. The grille also uses `noImpact` to suppress accidental marks on the invisible support. Ordinary invisible boundaries still stop shots. Bullets through the opening hit the original plate at y=6.55m and retain decals there.
+
+`grate.test.mjs` covers all four grilles with 256 fast falls, 128 walk/crouch/slide/jump crossings, 768 vertical/oblique shot comparisons against the original collision, and a target behind a movement-only surface. It also checks rotated/mirrored content flags and the visible bar/support alignment. It runs in both `npm run check` and `npm run test:maps`.
+
+## December 4 harbor fixtures and window reveals
+
+Both harbor decks omit the four hanging diagonal braces whose lower ends did not meet a support. Existing columns carry the deck. Warehouse ridge-vent housings and their overhanging caps now belong to the shared solid recipe, producing eight matching colliders across the four warehouses. Players stop against them, can land on the caps, and shots hit the housing instead of passing through to targets behind it.
+
+The 32 warehouse windows retain one transparent pane and one continuous reveal without cross-bars. Their stone liners extend 0.025 authored metres inward from the wall opening so the jamb, lintel and sill faces no longer coincide with the wall's aperture faces. The frame members still meet edge-to-edge.
+
+`maprepairs.test.mjs` covers 36 vent face/top rays, targets behind cover, 16 walking/crouching approaches with non-solid controls, and landings on every cap. `mapdetail.test.mjs` checks the clean deck underside at the four former brace locations, warehouse reveal overlap/duplicate controls and the existing 144 clear window sightlines. Regenerate through `npm run maps:build` and validate with `npm run check`.
+
 ## December 4 surface overlap and ramp-vault repair
 
 Courtyard perimeter edge strips are partitioned into disjoint rectangles with exactly the same occupied union, so adjacent caps no longer share exposed top faces. Masonry caps own their top surfaces, stair nosings wrap the tread edge, and redundant gallery/landing trim is removed. Bench supports, planter rims and facade cornice ends also clear their neighbouring faces. The shared stair-nosing fix also regenerates the harbor stairs; walkable collision and player dimensions are unchanged.
