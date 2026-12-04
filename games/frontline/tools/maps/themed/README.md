@@ -22,6 +22,14 @@ Circular machinery uses conservative collision strips up to 0.22m wide. Small su
 
 The WebGL review captures facade and connection views for each map, checks draw-call budgets and repeated map switching, and verifies capture HUD/server integration. Real GPU frame pacing and human multiplayer balance still require playtesting.
 
+## December 4 harbor fixtures and window reveals
+
+Both harbor decks omit the four hanging diagonal braces whose lower ends did not meet a support. Existing columns carry the deck. Warehouse ridge-vent housings and their overhanging caps now belong to the shared solid recipe, producing eight matching colliders across the four warehouses. Players stop against them, can land on the caps, and shots hit the housing instead of passing through to targets behind it.
+
+The 32 warehouse windows retain one transparent pane and one continuous reveal without cross-bars. Their stone liners extend 0.025 authored metres inward from the wall opening so the jamb, lintel and sill faces no longer coincide with the wall's aperture faces. The frame members still meet edge-to-edge.
+
+`maprepairs.test.mjs` covers 36 vent face/top rays, targets behind cover, 16 walking/crouching approaches with non-solid controls, and landings on every cap. `mapdetail.test.mjs` checks the clean deck underside at the four former brace locations, warehouse reveal overlap/duplicate controls and the existing 144 clear window sightlines. Regenerate through `npm run maps:build` and validate with `npm run check`.
+
 ## December 4 surface overlap and ramp-vault repair
 
 Courtyard perimeter edge strips are partitioned into disjoint rectangles with exactly the same occupied union, so adjacent caps no longer share exposed top faces. Masonry caps own their top surfaces, stair nosings wrap the tread edge, and redundant gallery/landing trim is removed. Bench supports, planter rims and facade cornice ends also clear their neighbouring faces. The shared stair-nosing fix also regenerates the harbor stairs; walkable collision and player dimensions are unchanged.

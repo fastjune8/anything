@@ -1,5 +1,5 @@
 // Surface dressing only. Collision stays in shared/maps/architecture.js.
-// Thin trim follows solid faces; freestanding fittings are above traversable space.
+// Thin trim follows solid faces; reachable housings live in the shared recipe.
 import { windowParts } from './facade_parts.mjs';
 export function detailParts(id, base) {
   const parts=[];
@@ -120,7 +120,7 @@ export function detailParts(id, base) {
       for(const x of [-4,-2,0,2,4])beam([x,5.24,q*8.06],[x,8.2-Math.abs(x)*3/7,q*8.06],.06);
       for(const p of base.filter(p=>p.role==='warehouse-glass'&&Math.sign(p.z)===q)) {
         // One continuous reveal through the wall; one pane and no cross-bars.
-        parts.push(...windowParts({...p,face:(q>0?'p':'n')+'z',revealDepth:.68,crossbars:false}));
+        parts.push(...windowParts({...p,face:(q>0?'p':'n')+'z',revealDepth:.68,revealInset:.025,crossbars:false}));
       }
       for(let z=-7.5;z<=7.5;z+=.5)box(q*7.02,.38,z,.07,4.7,.065,'#adbaad','metal',0);
       for(const z of [-7,-3.5,0,3.5,7]) {
@@ -129,9 +129,7 @@ export function detailParts(id, base) {
       }
       beam([q*7.15,.2,7.5],[q*7.15,5.2,7.5],.07,'#62766f');
     }
-    // Ridge ventilation hood, attached along the roof crest, louvred on both sides.
-    box(0,7.9,0,1.25,.87,5.8,'#506b63','metal');
-    box(0,8.77,0,1.55,.12,6.1,'#8b9a8e','roof');
+    // Louvre detailing sits on the solid ridge hood from the shared recipe.
     for(const q of [-1,1])for(let z=-2.6;z<2.7;z+=.35)box(q*.64,8.23,z,.04,.42,.14,'#263e3c','roof',0);
   }
   if(id==='lighthouse') {

@@ -1,6 +1,6 @@
 import { makeFurnishings, storageCrate } from './furnishings.js';
 // Authoring source for both GLB meshes and collision. Metres before horizontal compaction.
-// Main solids have matching collision; small recessed details and roof fixtures are visual only.
+// Main solids and rooftop housings have matching collision; small trim is visual only.
 // A further 12% horizontal reduction from the previous .88-sized layouts.
 // Character size, cover heights and floor levels remain in physical metres.
 export const MAP_SCALE = .7744;
@@ -98,6 +98,10 @@ export const ARCHITECTURE = {
     }
     for(const q of [-1,1]) box(0,3.8,q*7.7,4.6,1.4,.6,C.roof);
     roof(0,5.2,0,14,3,16,C.roof);
+    // Reachable ridge vent: the housing and overhanging cap block players and
+    // shots. Keep the same authored surfaces used by the former visual detail.
+    Object.assign(box(0,7.9,0,1.25,.87,5.8,'#506b63'),{surface:'metal',bevel:0,role:'warehouse-vent'});
+    Object.assign(box(0,8.77,0,1.55,.12,6.1,'#8b9a8e'),{surface:'roof',bevel:0,role:'warehouse-vent'});
     for(const q of [-1,1]) for(const z of [-7,-3.5,0,3.5,7]) { detail(q*7.04,0,z,.08,5.15,.18,C.clay); }
     for(const q of [-1,1]) { detail(0,3.5,q*8.04,4.4,.22,.1,C.brass); beam([-6,5.25,q*8.04],[0,7.9,q*8.04],.14,C.trim); beam([0,7.9,q*8.04],[6,5.25,q*8.04],.14,C.trim); }
     for(const q of [-1,1])parts.push(...storageCrate().map(p=>p.a?{...p,a:[p.a[0]+q*4.3,p.a[1],p.a[2]-q*2],b:[p.b[0]+q*4.3,p.b[1],p.b[2]-q*2]}:{...p,x:p.x+q*4.3,z:p.z-q*2}));
