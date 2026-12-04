@@ -8,7 +8,7 @@ import { ARCHITECTURE, MAP_SCALE } from '../../../shared/maps/architecture.js';
 import { detailParts } from './detail_parts.mjs';
 import { SURFACES, surfaceFor } from './surfaces.mjs';
 const root=new URL('../../../content/assets/',import.meta.url);
-export const modelParts=id=>[...ARCHITECTURE[id].map(p=>p.renderHeight===undefined?p:{...p,h:p.renderHeight}),...detailParts(id,ARCHITECTURE[id])];
+export const modelParts=id=>[...ARCHITECTURE[id].filter(p=>!p.invisible).map(p=>p.renderHeight===undefined?p:{...p,h:p.renderHeight}),...detailParts(id,ARCHITECTURE[id])];
 function bevelBox(w,h,d,r) {
   // 6 planes + 12 bevels + 8 corner triangles: 44 triangles, rather than subdivision.
   const dims=[w/2,h/2,d/2],points=[];

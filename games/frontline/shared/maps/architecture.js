@@ -129,6 +129,9 @@ export const ARCHITECTURE = {
   turbine: recipe(({box,cyl,tube,detail,beam})=>{
     box(0,0,0,8,.65,14,C.stone);
     for(const z of [-4,4]) { cyl(0,.65,z,3,5.2,C.metal); cyl(0,5.85,z,2.8,.7,C.brass); tube(0,6.55,z,2.1,1.75,1,C.roof); tube(0,7.55,z,2.35,1.75,.25,C.dark);
+      // Support feet at the grille bars (7.82 + .025), without filling the
+      // visible opening or intercepting shots headed for the plate below.
+      Object.assign(cyl(0,7.775,z,1.8,.07),{invisible:true,noImpact:true,noRaycast:true});
       for(const q of [-1,1]) { detail(q*3.02,2.6,z,.08,.4,2,C.brass); }
     }
     box(0,1.1,0,2,3,2,C.roof);
@@ -217,6 +220,7 @@ export function architectureSolids(id) {
   const out=[];
   for(const p of ARCHITECTURE[id]) {
     if(!p.solid) continue;
+    const start=out.length;
     const {x,y,z,w,h,d,color}=p;
     if(p.kind==='beam') {
       // Axis-aligned cylindrical pipes use conservative circular slices, not full box beams.
@@ -250,6 +254,9 @@ export function architectureSolids(id) {
       }
     } else if(p.kind==='ramp') out.push({type:'ramp',x,y,z,len:w,w:d,h,dir:p.dir,mat:'concrete',tint:color});
     else out.push({type:'box',x,y,z,w,h,d,mat:'concrete',tint:color});
+    for(let i=start;i<out.length;i++)for(const key of ['invisible','noImpact','noRaycast']) {
+      if(p[key]!==undefined)out[i][key]=p[key];
+    }
   }
   return out;
 }

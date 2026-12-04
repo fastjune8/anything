@@ -78,6 +78,7 @@ export function rayWorld(o, d, colliders, maxT = 400) {
   let best = maxT, n = -1, noImpact = false;
   for (let i = 0; i < colliders.length; i++) {
     const c = colliders[i];
+    if (c.noRaycast) continue; // Movement-only grilles keep their open firing lines.
     const h = c.ramp ? rayRamp(o, d, c, best) : rayBox(o, d, c, best);
     if (h && h.t < best) { best = h.t; n = h.n; noImpact = !!c.noImpact; }
   }

@@ -22,6 +22,14 @@ Circular machinery uses conservative collision strips up to 0.22m wide. Small su
 
 The WebGL review captures facade and connection views for each map, checks draw-call budgets and repeated map switching, and verifies capture HUD/server integration. Real GPU frame pacing and human multiplayer balance still require playtesting.
 
+## December 4 turbine grille collision
+
+The four open turbine grilles support players at the visible bar tops (y=7.845m). A thin circular, invisible collision surface covers each opening and overlaps the existing rim. It is excluded from GLB generation, so the bars, interior glow and recessed plate remain visible.
+
+`noRaycast` marks movement-only collision in the shared map schema/build pipeline. Movement and vault support use it normally; `rayWorld` skips it, keeping shots and other ray-based actions on their existing paths. The grille also uses `noImpact` to suppress accidental marks on the invisible support. Ordinary invisible boundaries still stop shots. Bullets through the opening hit the original plate at y=6.55m and retain decals there.
+
+`grate.test.mjs` covers all four grilles with 256 fast falls, 128 walk/crouch/slide/jump crossings, 768 vertical/oblique shot comparisons against the original collision, and a target behind a movement-only surface. It also checks rotated/mirrored content flags and the visible bar/support alignment. It runs in both `npm run check` and `npm run test:maps`.
+
 ## December 4 harbor fixtures and window reveals
 
 Both harbor decks omit the four hanging diagonal braces whose lower ends did not meet a support. Existing columns carry the deck. Warehouse ridge-vent housings and their overhanging caps now belong to the shared solid recipe, producing eight matching colliders across the four warehouses. Players stop against them, can land on the caps, and shots hit the housing instead of passing through to targets behind it.
