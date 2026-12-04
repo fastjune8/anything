@@ -15,7 +15,7 @@ try {
  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const page=await browser.newPage({viewport:{width:1440,height:540}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- if(legacy)await page.route('**/content/guns/sr_highnoon_v_1.glb',route=>route.fulfill({path:fileURLToPath(new URL('../content/gunskins/sr_desperado_v_1.glb',import.meta.url)),contentType:'model/gltf-binary'}));
+ if(legacy)await page.route('**/content/guns/sr_highnoon_v_2.glb',route=>route.fulfill({path:fileURLToPath(new URL('../content/gunskins/sr_desperado_v_1.glb',import.meta.url)),contentType:'model/gltf-binary'}));
  await page.addInitScript(()=>{window.requestAnimationFrame=()=>0;localStorage.setItem('fd_token','highnoon-review');localStorage.setItem('fd_gunskin',JSON.stringify({awm:'desperado'}));});
  await page.goto(`http://localhost:${server.port}/?nolock`);await page.waitForFunction(()=>window.__g?.lobby.me,null,{polling:100,timeout:60000});
  await page.evaluate(async()=>{
@@ -39,7 +39,7 @@ try {
  for(const c of cases.filter(c=>!legacy||['idle','reload-33','reload-80'].includes(c.name))) {
   const r=await page.evaluate(c=>{
    const h=window.hn,{sc,state,view,w,a,g,s}=h;const speed=c.speed||0;
-   if(!c.legacy&&(view.guns[h.wi].model!=='sr_highnoon_v_1'||g.model!=='sr_highnoon_v_1'))throw new Error('Both review views must use High Noon');
+   if(!c.legacy&&(view.guns[h.wi].model!=='sr_highnoon_v_2'||g.model!=='sr_highnoon_v_2'))throw new Error('Both review views must use High Noon');
    state.me.vel.set(0,0,-speed);Object.assign(state.wp,{adsT:c.ads||0,sprintT:c.sprint||0,drawT:c.draw||0,vmKick:0,reload:c.f==null?null:{t:c.f*w.reload,total:w.reload,shell:false},cooldown:c.cycle==null?0:60/w.rpm-c.cycle*1.15});
    Object.assign(s,{ads:c.ads||0,sprint:!!c.sprint,fwd:speed,reloadF:c.f??null});
    if(c.cycle!=null){g.cycleBlocked=false;view.guns[h.wi].cycleBlocked=false;}
@@ -89,7 +89,7 @@ try {
  await live.click('#nav [data-pg="play"]');await live.click('#modes .mode:has-text("개인전")');await live.click('#join');
  await live.waitForFunction(()=>window.__g?.joined&&window.__g.me.alive,null,{timeout:60000});
  await live.evaluate(()=>window.__g.teleport(-35.62,0,-17.04,Math.PI));
- await live.waitForFunction(()=>window.__g.vmGuns[window.__g.cur]?.model==='sr_highnoon_v_1',null,{timeout:15000});
+ await live.waitForFunction(()=>window.__g.vmGuns[window.__g.cur]?.model==='sr_highnoon_v_2',null,{timeout:15000});
  await live.evaluate(async()=>{
   const {wp}=await import('/js/state.js'),{muzzleAnchor}=await import('/js/viewmodel.js'),T=await import('three');window.highnoonEvents=[];let shots=wp.shots;
   setInterval(()=>{if(wp.shots===shots)return;shots=wp.shots;const gun=window.__g.vmGuns[window.__g.cur],anchor=muzzleAnchor();if(gun.rigidParts)window.highnoonEvents.push({n:shots,error:anchor.getWorldPosition(new T.Vector3()).distanceTo(gun.group.localToWorld(new T.Vector3(0,gun.barrelY,gun.muzzleZ)))});},16);

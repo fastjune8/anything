@@ -7,7 +7,7 @@ import { parseGlb, readAccessor } from '../tools/validate_garment.mjs';
 const { setGunParts } = await import('../client/js/guns.js');
 const { dressSkin } = await import('../client/js/gunskinmodels.js');
 
-const file = root+'content/guns/sr_highnoon_v_1.glb', glb = parseGlb(readFileSync(file)), d = glb.json;
+const file = root+'content/guns/sr_highnoon_v_2.glb', glb = parseGlb(readFileSync(file)), d = glb.json;
 assert.equal(d.meshes.length,7); assert.equal(d.materials.length,2); assert(!d.skins?.length);
 let tris = 0, badNormals = 0;
 for (const mesh of d.meshes) for (const p of mesh.primitives) {
@@ -25,7 +25,7 @@ assert.equal(tris,21009); assert.equal(badNormals,0,'Corner normals must face th
 const g = buildGun('awm',false,{},true), other = buildGun('awm',false,{},false);
 const publicGroup=g.group, baseRoot=g.animRoot;
 dressSkin(g.group,'desperado');dressSkin(other.group,'desperado');
-assert.equal(g.model,'sr_highnoon_v_1'); assert.equal(WEAPONS.find(w=>w.id==='awm').reload,2.8);
+assert.equal(g.model,'sr_highnoon_v_2'); assert.equal(WEAPONS.find(w=>w.id==='awm').reload,2.8);
 assert.equal(g.group.getObjectsByProperty('name','part_bolt').length,1,'No old bolt may remain underneath the skin');
 assert(!checkModel(g.animRoot,{bytes:readFileSync(file).length,clips:g.clips}).some(x=>x.level==='fail'));
 const body = g.animRoot.getObjectByName('body'), flame = g.animRoot.getObjectByName('fx_embers');
@@ -99,7 +99,7 @@ for(const f of [.25,.5,.82]) {s.reloadF=f;for(let i=0;i<25;i++)a.update(1/60,s);
 const highRoot=g.animRoot;
 for(let i=0;i<4;i++){
  dressSkin(g.group,null);assert.equal(g.animRoot,baseRoot);assert.equal(g.model,'sr_longbow_v_2');assert.equal(g.group,publicGroup);poseClip(g,'reload',.3,false,0);assert(g.mag.position.distanceTo(g.magRest)>.05);
- dressSkin(g.group,'desperado');assert.equal(g.animRoot,highRoot);assert.equal(g.model,'sr_highnoon_v_1');assert.equal(g.group,publicGroup);poseClip(g,'reload',.3,false,0);assert(g.mag.position.distanceTo(g.magRest)>.05);
+ dressSkin(g.group,'desperado');assert.equal(g.animRoot,highRoot);assert.equal(g.model,'sr_highnoon_v_2');assert.equal(g.group,publicGroup);poseClip(g,'reload',.3,false,0);assert(g.mag.position.distanceTo(g.magRest)>.05);
  g.decorTime=.7;flame.onBeforeRender(null,null,new T.PerspectiveCamera());assert.equal(flame.material.emissiveIntensity,flame.userData.decorEmission*(1+.12*Math.sin(.7*8.7)),'Repeated skin swaps cannot accumulate flame brightness');
 }
 console.log(`✓ High Noon: ${tris} triangles, 7 meshes/2 materials, valid normals, rigid parts, isolated PBR/FX, shot cycle and reload cancellation`);

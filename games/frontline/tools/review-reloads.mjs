@@ -73,7 +73,7 @@ try {
           }
           r.a.update(1 / 60, r.s); view.updateViewmodel(1 / 60);
         }
-        if(r.skin==='desperado' && (view.guns[state.wp.cur].model!=='sr_highnoon_v_1' || r.a.gun.model!=='sr_highnoon_v_1')) throw new Error('Both reload views must use the authored High Noon rig');
+        if(r.skin==='desperado' && (view.guns[state.wp.cur].model!=='sr_highnoon_v_2' || r.a.gun.model!=='sr_highnoon_v_2')) throw new Error('Both reload views must use the authored High Noon rig');
         const renderer = sc.renderer; renderer.setScissorTest(true);
         renderer.setViewport(0, 0, 640, 480); renderer.setScissor(0, 0, 640, 480); renderer.clear(); renderer.render(sc.vmScene, sc.vmCam);
         renderer.setViewport(640, 0, 640, 480); renderer.setScissor(640, 0, 640, 480); renderer.clear(); renderer.render(r.scene, r.camera);

@@ -213,7 +213,7 @@ for i in range(121):
             a = values[key][0]; b = sample(old,olddata,oldanim,oldnames[node],'rotation',.3)
             cycle_values[key][i] = xyzw(Quaternion((a[3],*a[:3])).slerp(Quaternion((b[3],*b[:3])),hold))
 add_animation('cycle',1.15,cycle_values)
-dest = ROOT/'content/guns/sr_highnoon_v_1.glb'; write_glb(dest,doc,data)
+dest = OUT/'highnoon_unpainted.glb'; write_glb(dest,doc,data)
 
 # The exported runtime controls are reimported into an editable source scene.
 # Each glTF clip becomes an NLA action, with object pivots and atlas links intact.

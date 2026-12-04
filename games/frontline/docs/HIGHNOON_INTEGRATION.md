@@ -25,7 +25,8 @@
 
 ## 파일과 편집
 
-- 게임 자산: `content/guns/sr_highnoon_v_1.glb`
+- 게임 자산: `content/guns/sr_highnoon_v_2.glb` (재질을 다시 구운 판, 아래 "재질 굽기")
+- 통합 결과(원본 색상표 텍스처): `art/animations/highnoon_v1/highnoon_unpainted.glb`
 - 편집 가능한 Blender 소스: `art/animations/highnoon_v1/highnoon_animation.blend`
 - 제작/내보내기: `tools/blender/integrate_highnoon.py` (Blender MCP 실행)
 - 기존 편집 보존 내보내기: `tools/blender/export_highnoon.py` (Blender MCP 실행)
@@ -50,3 +51,12 @@
 1280×720·그림자 없음·단일 무기·SwiftShader에서 동기식 1픽셀 readback을 포함해 12회 측정했다. 원본 하이눈은 2회 드로콜/중앙값 103.2ms, 수정본은 7회/99.3ms였다. 표본이 작고 소프트웨어 GPU/readback 비용이 포함되므로 성능 향상이나 실제 경기 FPS로 해석하지 않는다. 기하량·텍스처 해상도는 동일하며 분리 부품/모프/클립 비용이 추가된다.
 
 최종 게임 렌더에서 탄창 운반 시 손바닥 오차는 FP 0.78–1.41mm, TP 1.31–1.65mm였다. 실제 3회 발사 총구 앵커 오차 0, 16개 거리/방향 검사 통과, 3m 이상 모든 시점에서 표시 대상 7개 부품을 확인했다. 자산 검사 실패는 0이며 고정 소켓/가늠자, PBR 아틀라스, 원본 예산, 숨겨진 폐탄창의 끝 자세에 대한 안내 7개는 의도된 제약으로 기록한다.
+
+## 재질 굽기 (2026-12-04)
+
+원본의 4x4 색상표 텍스처는 평평해 콘셉트 아트의 느낌이 나지 않아, 부위별 절차 재질(그을린 쇠 · 변색 황동 · 가죽 결 · 모서리 마모 · 긁힘 · 틈의 그을음)을 새 UV 에 굽는다. 불꽃·룬·렌즈는 원본의 색과 발광 그대로다.
+
+- 순서: `integrate_highnoon.py` 또는 `export_highnoon.py` → `Blender -b --factory-startup --python-exit-code 1 --python tools/blender/paint_highnoon.py` → `content/guns/sr_highnoon_v_2.glb`
+- 재질 값: `tools/blender/desperado_paint.py` 의 `LOOKS`
+- UV·탄젠트·텍스처만 바뀐다. 정점 위치·노멀·모프·소켓·클립·extras, 7메시/2재질/21,009삼각형은 같다. UV 경계에서 정점 수가 늘고 파일은 약 2.23MB → 5.0MB 가 되어 하이눈 용량 한도를 6MB 로 올렸다.
+- 위의 "원본 UV·텍스처 해시 보존"과 감사 도구(`audit-highnoon.mjs`)는 `highnoon_unpainted.glb` 기준이다.

@@ -225,7 +225,7 @@ function checkCommon(root, scan, bytes, ok, warn, fail) {
   const { meshes, materials } = scan;
   let highnoon = false;
   root.traverse(o => { if (o.userData.weaponProfile === 'highnoon_pbr_v1') highnoon = true; });
-  const maxTris = highnoon ? 22000 : TRI.max, maxBytes = highnoon ? 2.5 * 1024 * 1024 : 800 * 1024;
+  const maxTris = highnoon ? 22000 : TRI.max, maxBytes = highnoon ? 6 * 1024 * 1024 : 800 * 1024;
   if (modelType(scan) === 'melee') {
     let scaled = false;
     root.traverse(o => { if (o !== root && (Math.abs(o.scale.x - 1) > 1e-3 || Math.abs(o.scale.y - 1) > 1e-3 || Math.abs(o.scale.z - 1) > 1e-3) && !keyOf(o.name, 'socket_')) scaled = true; });
@@ -250,7 +250,7 @@ function checkCommon(root, scan, bytes, ok, warn, fail) {
     else if (ao.count === meshes.length) ok(`정점 색 AO 있음 (평균 밝기 ${Math.round(ao.mean * 100)}%)`);
   }
   if (materials.some(m => m.map) && !highnoon) warn('텍스처 이미지를 쓰고 있습니다 — 기본 총기 프로필은 단색 재질을 사용합니다');
-  if (highnoon) ok('하이눈 PBR 프로필: 공유 아틀라스·고정 부품, 22,000 삼각형 / 2.5MB 한도');
+  if (highnoon) ok('하이눈 PBR 프로필: 공유 아틀라스·고정 부품, 22,000 삼각형 / 6MB 한도');
   if (bytes > maxBytes) fail(`파일 ${(bytes / 1024).toFixed(0)}KB — 최대 ${(maxBytes / 1024).toFixed(0)}KB`);
   else if (bytes > 300 * 1024) warn(`파일 ${(bytes / 1024).toFixed(0)}KB — 권장 300KB 이하`);
   else if (bytes) ok(`파일 ${(bytes / 1024).toFixed(0)}KB`);

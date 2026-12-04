@@ -282,7 +282,7 @@ Blender 편집/내보내기:
 
 - 원래 총의 부착 지점·손 위치·장전 클립은 그대로 쓰고 겉모양만 바꾼다 (`client/js/gunskinmodels.js`). 따라서 스킨 모델은 **원래 총과 같은 좌표·크기**로 맞춰야 한다.
 - 스킨 `.glb` 의 물체: `skin_body`(그 밖의 `skin_*` 포함) = 총 원점 기준, `skin_mag` = 원점이 `part_mag` 와 같은 탄창. 원래 총의 노리쇠(`part_bolt`)는 남아 `colors` 의 색을 입는다. `colors` 는 상점의 색 견본과, 모델을 못 불러왔을 때의 색으로도 쓴다.
-- 데스페라도 다시 만들기: 원본 `art/gunskins/high_noon/HighNoon_Web.glb` → `Blender -b --factory-startup --python tools/blender/build_desperado.py` → `content/gunskins/sr_desperado_v_1.glb`.
+- 데스페라도는 이제 전용 리그·클립을 쓰는 `content/guns/sr_highnoon_v_2.glb` 다. 만드는 순서와 재질 굽기는 [HIGHNOON_INTEGRATION.md](HIGHNOON_INTEGRATION.md). 아래의 정적 외형 교체 방식(`build_desperado.py`)은 클립이 없는 스킨에만 쓴다.
 
 ## 영웅·전설 스킨의 무늬 (2026-12-04)
 

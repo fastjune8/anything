@@ -9,7 +9,7 @@ if not scene: raise RuntimeError('Open art/animations/highnoon_v1/highnoon_anima
 bpy.context.window.scene = scene
 required = ['HighNoon','body','part_mag','discarded_part_mag','part_bolt','part_scope','anim_grip','anim_hand_l','anim_hand_r','socket_ads','socket_muzzle','socket_hand_l','socket_hand_r']
 assert all(scene.objects.get(n) for n in required), 'Keep canonical runtime object names'
-dest = Path(os.environ.get('HIGHNOON_EXPORT',str(ROOT/'content/guns/sr_highnoon_v_1.glb')))
+dest = Path(os.environ.get('HIGHNOON_EXPORT',str(ROOT/'art/animations/highnoon_v1/highnoon_unpainted.glb')))
 candidate = dest.with_name(dest.stem+'.candidate.glb')
 bpy.ops.export_scene.gltf(filepath=str(candidate),export_format='GLB',use_active_scene=True,export_animations=True,export_animation_mode='NLA_TRACKS',export_frame_range=False,export_extras=True,export_tangents=True)
 b = candidate.read_bytes();d = json.loads(b[20:20+struct.unpack_from('<I',b,12)[0]])

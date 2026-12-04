@@ -21,7 +21,7 @@ function audit(buffer) {
  const images=d.images.map(image=>{const v=d.bufferViews[image.bufferView],b=g.bin.subarray(v.byteOffset,v.byteOffset+v.byteLength);return{bytes:b.length,sha256:hash(b)};});
  return{tris,meshes:d.meshes.length,materials:d.materials.length,bytes:buffer.length,badNormalCorners:badNormals,uvCornerHash:hash(uvs.sort().join('\n')),images};
 }
-const before=await readFile(source),after=await readFile(new URL('../content/guns/sr_highnoon_v_1.glb',import.meta.url));
+const before=await readFile(source),after=await readFile(new URL('../art/animations/highnoon_v1/highnoon_unpainted.glb',import.meta.url));
 const report={source:audit(before),integrated:audit(after)};
 assert.equal(report.source.uvCornerHash,report.integrated.uvCornerHash,'Every original atlas corner is retained');
 assert.deepEqual(report.source.images.map(i=>i.sha256).sort(),report.integrated.images.map(i=>i.sha256).sort(),'Embedded texture bytes retained');
