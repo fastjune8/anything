@@ -66,6 +66,7 @@ npm test             # 엔진 + 옷 + 서버 통합(계정·친구·파티·매�
 npm run test:browser # 실제 Chrome 으로 게임(로비·매칭·예측 이동·슬라이딩·사격·스킬·HUD)과 스튜디오 확인 (약 4분)
 npm run test:all     # 위 전부
 ```
+- **새 테스트는 `tests/이름.test.mjs` 파일만 넣으면 된다** (`tests/run.mjs` 가 찾는다). Chrome 이 필요하면 이름을 `이름.browser.test.mjs` 로. 몇 개만 돌리기: `node tests/run.mjs engine server`.
 - 서버/브라우저 테스트는 매번 **무작위 포트에 임시 서버**를 따로 띄우므로 dev 서버나 라이브와 겹치지 않는다.
 - Chrome 경로가 다르면 `CHROME_PATH=/경로 npm run test:browser`.
 - **라이브에 올리기 전에는 `npm run test:all`.**

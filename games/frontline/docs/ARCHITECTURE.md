@@ -37,7 +37,7 @@ games/frontline/
 │   ├── store/              db.js(SQLite 표·이전·백업) · repo.js(저장소 함수: 계정 캐시·토큰·로그인·정지)
 │   ├── admin.js            운영 도구 (서버에서 실행)   text.js  접속자 글자 정리
 │   ├── game/
-│   │   ├── room.js         방: 60Hz 루프·cmd 처리·사격 판정·피해/처치/어시스트/낙사·부활·스냅샷·결과/재매치
+│   │   ├── room.js         방의 수명·입장/퇴장·메시지 → room/ (match 경기 진행·tick, input 입력, combat 사격·피해, kunai 쿠나이, spawn, bots, snapshots 전송). Room 에 합쳐지므로 this = 방
 │   │   ├── lagcomp.js      자세 기록·되감기
 │   │   ├── projectiles.js  유탄
 │   │   └── modes/          domination.js · deathmatch.js
@@ -54,7 +54,7 @@ games/frontline/
 │   ├── playerfx.js         내 사건 연출: 소리·궤적·탄흔·총구 불빛·총 모델 반동   recoil.js  시선·화면 반동 수치
 │   ├── net.js              통신 (로비 + 경기)        input.js  키·마우스 → inp
 │   ├── settings.js         설정값(순수)             menu/  설정 창·계정 화면·플레이어(음소거·신고)
-│   ├── lobby.js            로비 화면                 loadout.js  출전 무기·스킬·외형 저장
+│   ├── lobby.js            로비 화면 전환 → lobby/ (ui 공용, me 내 정보·전적, play 매칭·방, locker 보관함, party 파티 무대, social 친구·채팅)   loadout.js  출전 무기·스킬·외형 저장
 │   ├── lobbyview.js        로비 가운데의 무기 3D 미리보기 (등록된 .glb 모델 + 총기 스킨)   lobbyart.js  3D 를 못 쓸 때의 그림·스킨 색 (프리셋은 modelrules.js SKINS)
 │   ├── hud.js              전투 HUD 진입점 → hud/ (common·vitals·skills·combat·match·feed·screens: 이름·체력/탄약·스킬 바·맞힘/조준선/도트·점수/거점·킬피드·사망/점수판/결과)
 │   ├── minimap.js          미니맵·전술 지도·소리 방향  objective.js  거점 3D 표시·화면 표식
@@ -66,7 +66,7 @@ games/frontline/
 ├── studio/                 FRONTIER Studio (개발 서버의 /studio/)
 ├── tools/maps/gen_v2_maps.mjs   레벨 디자인 v2.0 세 맵 생성기 (골목극장 = 대표 맵 · 아스테르 항만 · 교차 동력실)
 ├── tools/maps/gen_outpost.mjs   예전 대표 맵 "전초기지" 생성기 (보관)
-├── tests/                  engine(단위) · server(통합) · browser · studio · cosmetics · garment
+├── tests/                  *.test.mjs (run.mjs 가 스스로 찾아 돌린다)
 └── archive/                예전 버전 (pre-overhaul-2026-11-19 = 엔진 개편 직전 코드, git 에는 안 올라감)
 ```
 
@@ -144,7 +144,7 @@ games/frontline/
 | 저장(표·SQL) | `server/store/` — 다른 코드는 SQL 을 모른다 |
 | 설정 항목 | `client/js/settings.js`(값) · `client/js/menu/settingsmenu.js`(화면) |
 | HUD·킬피드·결과 화면 | `client/js/hud.js`, 모양은 `client/css/style.css` 아래 "새 화면" |
-| 로비 화면 | `client/js/lobby.js`, `client/index.html` |
+| 로비 화면 | `client/js/lobby.js` · `lobby/`, `client/index.html` |
 | 명중 판정 크기 | `shared/hitbox.js` 의 `HITBOX` (눈높이는 `BODY.EYE`) |
 | 넘어가기 판정 | `shared/vault.js` 맨 위 `VAULT` |
 | 캐릭터 모델·애니메이션 | `client/js/charassets.js`, `charanim.js` (docs/CHARACTER_ANIMATION.md) |
