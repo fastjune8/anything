@@ -43,6 +43,7 @@ export function overlapTop(cs, x, y, z, h) {
   let top = -Infinity;
   for (let i = 0; i < cs.length; i++) {
     const c = cs[i];
+    if (c.rayOnly) continue;
     if (!(x + RADIUS > c.minX && x - RADIUS < c.maxX && z + RADIUS > c.minZ && z - RADIUS < c.maxZ && y + h > c.minY)) continue;
     const t = c.ramp ? rampTop(c, x, z, RADIUS) : c.maxY;
     if (y < t - 0.001 && t > top) top = t;
@@ -54,6 +55,7 @@ export function supportBelow(cs, x, y, z) {
   let s = 0;
   for (let i = 0; i < cs.length; i++) {
     const c = cs[i];
+    if (c.rayOnly) continue;
     if (!(x + RADIUS > c.minX && x - RADIUS < c.maxX && z + RADIUS > c.minZ && z - RADIUS < c.maxZ)) continue;
     const t = c.ramp ? rampTop(c, x, z, RADIUS) : c.maxY;
     if (t <= y + 0.001 && t > s) s = t;

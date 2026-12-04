@@ -93,7 +93,8 @@ export const ARCHITECTURE = {
       box(q*4.5,2.45,end*7.7,4.4,2.75,.6,C.cream);
       for(const [a,b] of [[2.3,2.85],[4.15,4.65],[5.95,6.7]])box(q*(a+b)/2,1,end*7.7,b-a,1.45,.6,C.cream);
       for(const x of [3.5,5.3]) {
-        const glass=box(q*x,1,end*7.7,1.3,1.45,.08,C.window);glass.surface='glazing';glass.role='warehouse-glass';
+        const glass=box(q*x,1,end*7.7,1.3,1.45,.08,C.window);
+        Object.assign(glass,{surface:'window_glazing',role:'warehouse-glass',renderPlane:'z'});
       }
     }
     for(const q of [-1,1]) box(0,3.8,q*7.7,4.6,1.4,.6,C.roof);
@@ -222,7 +223,13 @@ export function architectureSolids(id) {
     if(!p.solid) continue;
     const start=out.length;
     const {x,y,z,w,h,d,color}=p;
-    if(p.kind==='beam') {
+    if(p.kind==='beam'&&p.rayOnly) {
+      const [dx,dy,dz]=p.b.map((v,i)=>v-p.a[i]),len=Math.hypot(dx,dy,dz);
+      const [rx,ry,rz]=[dx,dy,dz].map(v=>p.r*Math.sqrt(Math.max(0,1-(v/len)**2)));
+      out.push({type:'box',x:(p.a[0]+p.b[0])/2,y:Math.min(p.a[1],p.b[1])-ry,z:(p.a[2]+p.b[2])/2,
+        w:Math.abs(dx)+2*rx,h:Math.abs(dy)+2*ry,d:Math.abs(dz)+2*rz,mat:'metal',tint:color,
+        shape:'beam',beam:{dx,dy,dz,r:p.r,scaleXZ:1},rayOnly:true});
+    } else if(p.kind==='beam') {
       // Axis-aligned cylindrical pipes use conservative circular slices, not full box beams.
       const axis=p.a.findIndex((v,i)=>Math.abs(v-p.b[i])>.001);
       const other=[0,1,2].filter(i=>i!==axis),n=Math.ceil(2*p.r/.12),step=2*p.r/n;

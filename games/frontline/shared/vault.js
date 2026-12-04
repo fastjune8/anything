@@ -18,6 +18,7 @@ function scan(cs, x, z, r, y0, y1, includeRamps = true) {
   let top = -Infinity, bottom = Infinity;
   for (let i = 0; i < cs.length; i++) {
     const c = cs[i];
+    if (c.rayOnly) continue;
     if (c.ramp && !includeRamps) continue;
     const t = c.ramp ? rampTop(c, x, z, r) : c.maxY;
     if (x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ && y1 > c.minY && y0 < t) {
@@ -31,6 +32,7 @@ function scan(cs, x, z, r, y0, y1, includeRamps = true) {
 function support(cs, x, z, r, yMax) {
   let s = 0;
   for (const c of cs) {
+    if (c.rayOnly) continue;
     if (!(x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ)) continue;
     const t = c.ramp ? rampTop(c, x, z, r) : c.maxY;
     if (t <= yMax + 0.001 && t > s) s = t;

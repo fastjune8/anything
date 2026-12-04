@@ -74,12 +74,42 @@ export function rayRamp(o, d, c, maxT) {
   return { t: tmin, n };
 }
 
+// A finite round rail in its authored space. Horizontal map compaction makes
+// the world section elliptical; transform the ray, keeping its world-distance t.
+// The enclosing AABB is only metadata, never a solid wall across the rail gaps.
+export function rayBeam(o, d, c, maxT) {
+  const b=c.beam,s=b.scaleXZ,dx=b.dx/s,dy=b.dy,dz=b.dz/s,len=Math.hypot(dx,dy,dz);
+  if(len<1e-9)return null;
+  const ux=dx/len,uy=dy/len,uz=dz/len,half=len/2;
+  const px=(o.x-(c.minX+c.maxX)/2)/s,py=o.y-(c.minY+c.maxY)/2,pz=(o.z-(c.minZ+c.maxZ)/2)/s;
+  const vx=d.x/s,vy=d.y,vz=d.z/s,pu=px*ux+py*uy+pz*uz,vu=vx*ux+vy*uy+vz*uz;
+  const rx=px-pu*ux,ry=py-pu*uy,rz=pz-pu*uz,wx=vx-vu*ux,wy=vy-vu*uy,wz=vz-vu*uz;
+  const C=rx*rx+ry*ry+rz*rz-b.r*b.r;
+  if(C<0&&Math.abs(pu)<half)return null; // Match rayBox's inside-origin convention.
+  let best=maxT,normal=null;
+  const take=(t,nx,ny,nz)=>{
+    if(t<0||t>=best)return;
+    best=t;nx/=s;nz/=s;
+    normal=Math.abs(nx)>Math.abs(ny)&&Math.abs(nx)>Math.abs(nz)?(nx>0?0:1):Math.abs(ny)>Math.abs(nz)?(ny>0?2:3):(nz>0?4:5);
+  };
+  const A=wx*wx+wy*wy+wz*wz,B=rx*wx+ry*wy+rz*wz,disc=B*B-A*C;
+  if(A>1e-12&&disc>=0) {
+    const t=(-B-Math.sqrt(disc))/A;
+    if(Math.abs(pu+t*vu)<=half+1e-9)take(t,rx+t*wx,ry+t*wy,rz+t*wz);
+  }
+  if(Math.abs(vu)>1e-12)for(const q of [-1,1]) {
+    const t=(q*half-pu)/vu,x=rx+t*wx,y=ry+t*wy,z=rz+t*wz;
+    if(x*x+y*y+z*z<=b.r*b.r+1e-10)take(t,q*ux,q*uy,q*uz);
+  }
+  return normal===null?null:{t:best,n:normal};
+}
+
 export function rayWorld(o, d, colliders, maxT = 400) {
   let best = maxT, n = -1, noImpact = false;
   for (let i = 0; i < colliders.length; i++) {
     const c = colliders[i];
     if (c.noRaycast) continue; // Movement-only grilles keep their open firing lines.
-    const h = c.ramp ? rayRamp(o, d, c, best) : rayBox(o, d, c, best);
+    const h = c.beam ? rayBeam(o, d, c, best) : c.ramp ? rayRamp(o, d, c, best) : rayBox(o, d, c, best);
     if (h && h.t < best) { best = h.t; n = h.n; noImpact = !!c.noImpact; }
   }
   if (d.y < -1e-6) { // 지면

@@ -6,10 +6,11 @@ export function partsBuilder() {
   const box=(x,y,z,w,h,d,color=stone,surface='stone',solid=true)=>{
     const p={kind:'box',x,y,z,w,h,d,color,surface,solid};parts.push(p);return p;
   };
-  const beam=(a,b,r=.055,color=steel,surface='metal',solid=false)=>parts.push({kind:'beam',a,b,r,color,surface,solid});
+  const beam=(a,b,r=.055,color=steel,surface='metal',solid=false)=>{const p={kind:'beam',a,b,r,color,surface,solid};parts.push(p);return p;};
+  const rail=(...args)=>Object.assign(beam(...args),{solid:true,rayOnly:true,role:'handrail'});
   const tube=(x,y,z,r,inner,h,color=stone,surface='stone',solid=true)=>parts.push({kind:'tube',x,y,z,w:2*r,d:2*r,h,inner,color,surface,solid});
   const cyl=(x,y,z,r,h,color=steel,surface='metal',solid=true)=>parts.push({kind:'cyl',x,y,z,w:2*r,d:2*r,h,top:r,color,surface,solid});
-  return {parts,box,beam,tube,cyl};
+  return {parts,box,beam,rail,tube,cyl};
 }
 export function storageCrate(w=2.8,h=1.4,d=3) {
   const {parts,box,beam}=partsBuilder(),edge=.12;
@@ -56,7 +57,7 @@ function bulkhead(w,d,h) {
   return parts;
 }
 function stair(w,len,h,theme) {
-  const {parts,box,beam}=partsBuilder(),town=theme==='town';
+  const {parts,box,rail}=partsBuilder(),town=theme==='town';
   parts.push({kind:'steps',x:0,y:0,z:0,w,h,d:len,color:town?stone:steel,surface:town?'stone':'metal',solid:true});
   const n=Math.ceil(h/.3),run=len/n,rise=h/n;
   for(let i=0;i<n;i++) {
@@ -67,8 +68,8 @@ function stair(w,len,h,theme) {
   }
   for(const q of [-1,1]) {
     // Thin outer stringers: no transverse rail across the entry or landing.
-    beam([q*(w/2-.13),.4,-len/2],[q*(w/2-.13),h+.4,len/2],town?.09:.06,town?stone:steel,town?'stone':'metal');
-    beam([q*(w/2-.13),1.02,-len/2],[q*(w/2-.13),h+1.02,len/2],.055,town?dark:brass);
+    rail([q*(w/2-.13),.4,-len/2],[q*(w/2-.13),h+.4,len/2],town?.09:.06,town?stone:steel,town?'stone':'metal');
+    rail([q*(w/2-.13),1.02,-len/2],[q*(w/2-.13),h+1.02,len/2],.055,town?dark:brass);
     for(let i=0;i<=4;i++) {
       const z=-len/2+i*len/4,y=i*h/4;
       box(q*(w/2-.13),y,z,.12,1.05,.12,town?dark:steel,'metal');
@@ -144,11 +145,11 @@ export function makeFurnishings(s) {
     out.town_colonnade=parts;
   }
   {
-    const {parts,box,beam}=partsBuilder();
+    const {parts,box,rail}=partsBuilder();
     parts.push({kind:'ramp',role:'walk-ramp',x:0,y:0,z:0,w:20,h:4,d:6,dir:'e',color:steel,surface:'metal',solid:true});
     for(let x=-9.75;x<10;x+=.5)box(x,(x+10)*.2+.006,0,.065,.012,5.7,'#98a69c','metal',false);
     for(const q of [-1,1]) {
-      beam([-10,1,q*2.8],[10,5,q*2.8],.055,brass);
+      rail([-10,1,q*2.8],[10,5,q*2.8],.055,brass);
       for(let x=-9.7;x<10;x+=3.9)box(x,(x+10)*.2,q*2.8,.12,1.05,.12,steel,'metal');
       for(let x=-8;x<10;x+=4)box(x,.15,q*3.025,.14,(x+10)*.2-.15,.05,dark,'metal',false);
     }

@@ -35,6 +35,10 @@ const shed=modelParts('harbor_shed'),glass=shed.filter(p=>p.role==='warehouse-gl
 const frameRoles=['jamb','sill','lintel'];
 assert.deepEqual(coplanarFaces(shed).filter(f=>f.roles.some(r=>frameRoles.includes(r))),[],'Warehouse reveals do not share exposed faces with the wall or each other');
 for(const pane of glass) {
+  const g=geometry(pane,'harbor_shed');
+  assert.equal(g.attributes.position.count,6,'A warehouse window is one two-triangle sheet');
+  for(let i=0;i<6;i++)assert(Math.abs(g.attributes.position.getZ(i)-pane.z*S)<1e-6,'No back skin or glass edge overlays');
+  g.dispose();
   const frame=shed.filter(p=>p.facade===`window:${pane.x},${pane.y},${pane.z}`);
   assert.equal(frame.filter(p=>p.role==='jamb').length,2);
   assert.equal(frame.filter(p=>p.role==='sill').length,1);
@@ -44,7 +48,7 @@ for(const pane of glass) {
 }
 const jamb=shed.find(p=>p.role==='jamb');
 assert(coplanarFaces([...shed,{...jamb}]).some(f=>f.roles.includes('jamb')),'Duplicate reveal positive control');
-const opaque=shed.filter(p=>p.surface!=='glazing').map(p=>new THREE.Mesh(geometry(p,'harbor_shed'),material));
+const opaque=shed.filter(p=>!['glazing','window_glazing'].includes(p.surface)).map(p=>new THREE.Mesh(geometry(p,'harbor_shed'),material));
 opaque.forEach(m=>m.updateMatrixWorld());
 let windowRays=0;
 for(const p of glass)for(const q of [-1,1])for(const dx of [-.45,0,.45])for(const dy of [.2,.77,1.25]) {
@@ -70,6 +74,11 @@ for(const [file,sha] of Object.entries(wood.outputs))assert.equal(crypto.createH
 for(const id of Object.keys(ARCHITECTURE)) {
   const b=fs.readFileSync(new URL(`../content/assets/theme_${id}.glb`,import.meta.url));
   const n=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+n)),bin=b.subarray(28+n);
+  if(id==='harbor_shed') {
+    const windows=j.meshes.flatMap(m=>m.primitives).filter(p=>j.materials[p.material].name==='District_window_glazing');
+    assert.equal(windows.length,8,'Each pane has its own sortable primitive');
+    assert(windows.every(p=>j.accessors[p.attributes.POSITION].count===6));
+  }
   assert(j.images.length>=3 && j.images.every(i=>i.bufferView!==undefined&&!i.uri));
   assert(j.materials.some(m=>m.normalTexture && m.pbrMetallicRoughness.metallicRoughnessTexture));
   for(const p of j.meshes.flatMap(m=>m.primitives)) {

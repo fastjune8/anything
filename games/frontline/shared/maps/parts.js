@@ -242,6 +242,8 @@ export function finishLayout(boxes, trees) {
     ...(b.ramp ? { ramp: b.ramp } : {}), // 경사로: 기울어진 윗면 (shared/collision.js)
     ...(b.noImpact ? { noImpact: true } : {}), // 경계 충돌은 유지하고 피격 흔적만 생략
     ...(b.noRaycast ? { noRaycast: true } : {}), // 철창: 이동은 막고 총탄 등 광선은 통과
+    ...(b.rayOnly ? { rayOnly: true } : {}), // 얇은 난간: 기존 이동 동작을 유지하는 피격면
+    ...(b.beam ? {beam:{...b.beam}} : {}),
   }));
   return { boxes, trees, colliders };
 }

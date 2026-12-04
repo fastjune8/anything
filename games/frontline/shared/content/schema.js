@@ -40,8 +40,10 @@ export const OBJECT_SCHEMAS = {
     x: X, z: Z, y: num('바닥 높이', opt({ min: 0, step: 0.1 })),
     w: num('너비 (x)', { min: 0.05, max: 300, step: 0.1 }), h: num('높이', { min: 0.05, max: 40, step: 0.1 }), d: num('깊이 (z)', { min: 0.05, max: 300, step: 0.1 }),
     mat: oneOf('재질', MATERIALS), tint: color('색', opt()), fit: bool('텍스처를 면 하나에 맞춤', opt()),
-    shape: oneOf('모양', ['cyl'], opt({ hint: 'cyl = 원기둥' })), noCollide: bool('충돌 없음', opt()), invisible: bool('안 보임 (충돌만)', opt()), noImpact: bool('피격 흔적 없음', opt()),
+    shape: oneOf('모양', ['cyl','beam'], opt({ hint: 'cyl = 원기둥, beam = 경사진 원형 가로대' })), noCollide: bool('충돌 없음', opt()), invisible: bool('안 보임 (충돌만)', opt()), noImpact: bool('피격 흔적 없음', opt()),
     noRaycast: bool('광선 통과 (이동 충돌 유지)', opt()),
+    rayOnly: bool('피격 판정만 (이동 통과)', opt()),
+    beam: obj('원형 가로대', {dx:num('양 끝 x 차이'),dy:num('양 끝 y 차이'),dz:num('양 끝 z 차이'),r:num('반지름',{min:.001}),scaleXZ:num('수평 배율',{min:.001})},opt()),
   } },
   wall: { label: '벽', fields: {
     axis: AXIS, at: num('고정 좌표 (axis 가 x 면 z 값)', { step: 0.1 }), from: num('시작', { step: 0.1 }), to: num('끝', { step: 0.1 }),
@@ -408,6 +410,8 @@ function checkObject(o, path, errors) {
   const spec = o && typeof o === 'object' ? objectSpec(o.type) : null;
   if (!spec) { errors.push(`${path}: 모르는 물체 종류 "${o && o.type}" (${Object.keys(OBJECT_SCHEMAS).join(', ')})`); return; }
   check(o, spec, path, errors);
+  if(o.shape==='beam'&&!o.beam)errors.push(`${path}.beam: 가로대 모양에는 방향·반지름이 필요함`);
+  if(o.beam&&Math.hypot(o.beam.dx,o.beam.dy,o.beam.dz)<.001)errors.push(`${path}.beam: 가로대 길이는 0보다 커야 함`);
 }
 
 // 맵 전체: 모양 + 서로 맞물리는 규칙 (스폰이 맵 안에 있는가 등)

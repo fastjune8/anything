@@ -36,7 +36,8 @@ function stoneArch(p) {
 }
 export function geometry(p,id='') {
   let g;
-  if(p.kind==='box') {
+  if(p.renderPlane==='z')g=new THREE.PlaneGeometry(p.w,p.h);
+  else if(p.kind==='box') {
     const r=p.bevel??(Math.min(p.w,p.h,p.d)>.25?.035:0);
     g=r?bevelBox(p.w,p.h,p.d,Math.min(r,p.w/5,p.h/5,p.d/5)):new THREE.BoxGeometry(p.w,p.h,p.d);
   }
@@ -117,15 +118,20 @@ function encode(id) {
   let triangles=0;
   for(const key of Object.keys(SURFACES)) {
     const selected=parts.filter(p=>surfaceFor(p,id)===key);if(!selected.length)continue;
-    const gs=selected.map(p=>geometry(p,id)),g=mergeGeometries(gs);g.computeBoundingBox();
-    const POSITION=put(g.attributes.position,'VEC3',g.boundingBox.min.toArray(),g.boundingBox.max.toArray());
-    const NORMAL=put(g.attributes.normal,'VEC3'),COLOR_0=put(g.attributes.color,'VEC3'),TEXCOORD_0=put(g.attributes.uv,'VEC2');
-    primitives.push({attributes:{POSITION,NORMAL,COLOR_0,TEXCOORD_0},material:materials.length});
+    // Transparent panes need independent depth sorting. A single two-triangle
+    // sheet avoids blending both skins and edges of the former thin glass boxes.
+    for(const batch of key==='window_glazing'?selected.map(p=>[p]):[selected]) {
+      const gs=batch.map(p=>geometry(p,id)),g=mergeGeometries(gs);g.computeBoundingBox();
+      const POSITION=put(g.attributes.position,'VEC3',g.boundingBox.min.toArray(),g.boundingBox.max.toArray());
+      const NORMAL=put(g.attributes.normal,'VEC3'),COLOR_0=put(g.attributes.color,'VEC3'),TEXCOORD_0=put(g.attributes.uv,'VEC2');
+      primitives.push({attributes:{POSITION,NORMAL,COLOR_0,TEXCOORD_0},material:materials.length});
+      triangles+=g.attributes.position.count/3;g.dispose();gs.forEach(x=>x.dispose());
+    }
     const s=SURFACES[key],pbr={baseColorFactor:[1,1,1,1],metallicFactor:s.metal,roughnessFactor:s.rough};
     const material={name:'District_'+key,pbrMetallicRoughness:pbr};
-    if(key==='glazing'){pbr.baseColorFactor=[.65,.9,.9,.18];material.alphaMode='BLEND';material.doubleSided=true;}
+    if(key==='glazing'||key==='window_glazing'){pbr.baseColorFactor=[.65,.9,.9,.18];material.alphaMode='BLEND';material.doubleSided=true;}
     if(s.source){pbr.baseColorTexture={index:tex(s.source,'color')};pbr.metallicRoughnessTexture={index:tex(s.source,'orm')};material.normalTexture={index:tex(s.source,'normal'),scale:s.normal};}
-    materials.push(material);triangles+=g.attributes.position.count/3;g.dispose();gs.forEach(x=>x.dispose());
+    materials.push(material);
   }
   const j={asset:{version:'2.0',generator:'FRONTIER detailed architecture / ambientCG CC0 PBR'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:id}],meshes:[{primitives}],materials,images,textures,samplers:[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}],buffers:[{byteLength:offset}],bufferViews,accessors};
   let json=Buffer.from(JSON.stringify(j));json=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,32)]);

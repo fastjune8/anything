@@ -76,7 +76,7 @@ const OWN_TINT = new Set(['box', 'container', 'barrel']);
 function boxExtra(o) {
   const e = {};
   if (o.tint !== undefined) e.tint = tintNum(o.tint);
-  for (const k of ['fit', 'shape', 'noCollide', 'invisible', 'noImpact', 'noRaycast']) if (o[k] !== undefined) e[k] = o[k];
+  for (const k of ['fit', 'shape', 'noCollide', 'invisible', 'noImpact', 'noRaycast', 'rayOnly', 'beam']) if (o[k] !== undefined) e[k] = o[k];
   return e;
 }
 
@@ -118,12 +118,16 @@ export function expandObject(o) {
       [b.x, b.z] = turn(b.x, b.z, cx, cz, rot);
       if (sideways(rot)) [b.w, b.d] = [b.d, b.w];
       if (b.ramp) b.ramp = turnRamp(b.ramp, rot);
+      if (b.beam) {const [dx,dz]=turn(b.beam.dx,b.beam.dz,0,0,rot);b.beam={...b.beam,dx,dz};}
     }
     for (const tr of trees) [tr.x, tr.z] = turn(tr.x, tr.z, cx, cz, rot);
     for (const a of assets) { [a.x, a.z] = turn(a.x, a.z, cx, cz, rot); a.rot = rot; }
   }
   if (o.sym) {
-    boxes.push(...boxes.map(b => ({ ...b, x: -b.x, z: -b.z, ...(b.ramp ? { ramp: { ...b.ramp, up: -b.ramp.up } } : {}) }))); // 반대편: 경사도 반대로
+    boxes.push(...boxes.map(b => ({ ...b, x: -b.x, z: -b.z,
+      ...(b.ramp ? { ramp: { ...b.ramp, up: -b.ramp.up } } : {}),
+      ...(b.beam ? {beam:{...b.beam,dx:-b.beam.dx,dz:-b.beam.dz}} : {}),
+    }))); // 반대편: 경사도 반대로
     trees.push(...trees.map(tr => ({ ...tr, x: -tr.x, z: -tr.z })));
     assets.push(...assets.map(a => ({ ...a, x: -a.x, z: -a.z, rot: (a.rot + 180) % 360 })));
   }

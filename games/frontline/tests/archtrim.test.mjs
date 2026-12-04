@@ -42,7 +42,8 @@ for (const id of MAPS) {
 // 겹치는 면(z-fighting) 검사: 서로 다른 재질의 면이 같은 방향·같은 평면(오차 2mm)에서 넓이가 겹치고 다른 박스에 묻히지 않았다면 화면에서 계단 모양으로 깜빡인다.
 // (P2-3: 지붕 밑면과 처마 띠가 같은 평면이라 창고 천장에 회색 계단이 비쳤다)
 function coplanar(layout) {
-  const E = 2e-3, B = layout.boxes.filter(b => !b.invisible && b.shape !== 'cyl' && b.shape !== 'ramp' && !b.ramp)
+  // Round rails have broad collision bounds, not the six rendered box faces.
+  const E = 2e-3, B = layout.boxes.filter(b => !b.invisible && b.shape !== 'cyl' && b.shape !== 'beam' && b.shape !== 'ramp' && !b.ramp)
     .map(b => ({ ...b, lo: [b.x - b.w / 2, b.y, b.z - b.d / 2], hi: [b.x + b.w / 2, b.y + b.h, b.z + b.d / 2] }));
   const inside = (p, a, c) => B.some(o => o !== a && o !== c && [0, 1, 2].every(k => p[k] > o.lo[k] + 1e-4 && p[k] < o.hi[k] - 1e-4));
   const hits = [];
