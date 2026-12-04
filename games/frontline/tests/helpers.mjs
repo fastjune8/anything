@@ -1,5 +1,6 @@
 // 테스트 공용 도구: 임시 서버 실행, WebSocket 클라이언트, 간단한 assert
 import { spawn } from 'node:child_process';
+import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocket } from 'ws';
@@ -30,8 +31,16 @@ export async function startServer(extraEnv = {}) {
     catch (e) { if (attempt >= 4 || !e.message.includes('EADDRINUSE')) throw e; } // 고른 포트를 방금 끝낸 서버 등이 아직 쓰고 있었다 → 다른 포트로
   }
 }
+// 이 컴퓨터의 다른 프로그램이 127.0.0.1 만 쓰고 있는 포트에도 서버는 열린다 → 시험 접속이 그 프로그램으로 가서 멈춘다. 누가 받는 포트는 고르지 않는다
+const answers = (port, host) => new Promise(res => { const s = net.connect({ port, host }); s.setTimeout(500, () => { s.destroy(); res(true); }); s.on('connect', () => { s.destroy(); res(true); }); s.on('error', () => res(false)); });
+async function freePort() {
+  for (;;) {
+    const port = 3200 + Math.floor(Math.random() * 700);
+    if (!(await answers(port, '127.0.0.1')) && !(await answers(port, '::1'))) return port;
+  }
+}
 async function launch(extraEnv) {
-  const port = 3200 + Math.floor(Math.random() * 700);
+  const port = await freePort();
   const child = spawn(process.execPath, ['server/index.js'], {
     cwd: ROOT, env: { ...process.env, PORT: String(port), APP_ENV: 'test', PERSIST: 'off', FORCE_MAP: 'courtyard', ...extraEnv }, stdio: ['ignore', 'pipe', 'pipe'],
   });
