@@ -28,6 +28,7 @@ const q = {
   googleOf: db.prepare('SELECT sub FROM google WHERE account = ?'),
   addGoogle: db.prepare('INSERT INTO google (sub, account, created) VALUES (?, ?, ?)'),
   ban: db.prepare('SELECT until, reason FROM bans WHERE account = ? AND until > ?'),
+  oldReports: db.prepare('DELETE FROM reports WHERE created < ?'),
   report: db.prepare('INSERT INTO reports (reporter, target, reason, context, created) VALUES (?, ?, ?, ?, ?)'),
   addOrder: db.prepare("INSERT OR IGNORE INTO orders (account, product, amount, provider, ref, granted, status, created) VALUES (?, ?, ?, ?, ?, ?, 'paid', ?)"),
   paidOrders: db.prepare("SELECT product, granted FROM orders WHERE account = ? AND status = 'paid' ORDER BY id"),
@@ -72,12 +73,17 @@ export function touch(...accounts) {
   for (const a of accounts) if (a && cache.get(a.id) === a) dirty.add(a.id); // 저장소의 계정이 아니면(시험용 객체) 무시
   if (dirty.size && !timer) timer = setTimeout(() => { timer = null; try { flush(); } catch (e) { console.error('[계정 저장 실패] 잠시 후 다시 시도합니다', e); touch(); } }, SAVE_DELAY_MS);
 }
+// 신고 기록은 1년만 둔다 (client/privacy.html)
+const REPORT_KEEP_MS = 365 * 24 * 3600 * 1000;
+export const purgeReports = (now = Date.now()) => q.oldReports.run(now - REPORT_KEEP_MS).changes;
+purgeReports();
+
 export function flush() {
   if (dirty.size) transaction(db, () => {
     for (const id of dirty) { const a = cache.get(id); if (a) q.save.run(a.name, a.name.toLowerCase(), a.tag, JSON.stringify(a), id); }
   });
   dirty.clear();
-  try { backupDaily(db); } catch (e) { console.error('[계정 백업 실패]', e); } // 백업에 실패해도 저장은 계속한다
+  try { purgeReports(); backupDaily(db); } catch (e) { console.error('[계정 백업 실패]', e); } // 백업에 실패해도 저장은 계속한다
 }
 export function close() { clearTimeout(timer); timer = null; flush(); db.close(); }
 

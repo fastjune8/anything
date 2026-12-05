@@ -90,6 +90,7 @@ export function renderStore(box, rerender) {
   const note = document.createElement('p');
   note.className = 'snote';
   note.textContent = test() ? '시험 방식 (개발 서버): 돈이 들지 않고 실제 광고도 나오지 않습니다.' : '결제와 광고는 아직 열리지 않았습니다. 관심 있는 것을 눌러 주시면 먼저 준비합니다. 가격과 구성은 바뀔 수 있습니다.';
+  note.append(Object.assign(document.createElement('a'), { href: '/privacy.html', target: '_blank', rel: 'noopener', textContent: '개인정보 안내' }));
   const paid = document.createElement('div'); paid.className = 'pcards';
   for (const p of PRODUCTS.values()) {
     const skin = p.kind === 'skin' && !p.soon ? SHOP_SKINS.get(p.skins[0]) : null;

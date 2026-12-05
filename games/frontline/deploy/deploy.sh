@@ -53,6 +53,7 @@ if [ "$BACKUP_ONLY" = 1 ]; then
   scp "${SSH_BASE[@]}" "$SSH_USER@$HOST:/tmp/frontier-$STAMP.db" "data/remote-backups/$TARGET-$STAMP.db"
   remote "rm -f /tmp/frontier-$STAMP.db"
   chmod 600 "data/remote-backups/$TARGET-$STAMP.db"; echo "저장: data/remote-backups/$TARGET-$STAMP.db"
+  find data/remote-backups -type f -mtime +30 -print -delete # 내려받은 사본은 30일만 둔다 (client/privacy.html)
   exit 0
 fi
 
