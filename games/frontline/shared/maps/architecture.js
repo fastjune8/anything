@@ -94,7 +94,7 @@ export const ARCHITECTURE = {
       box(q*4.5,2.45,end*7.7,4.4,2.75,.6,C.cream);
       for(const [a,b] of [[2.3,2.85],[4.15,4.65],[5.95,6.7]])box(q*(a+b)/2,1,end*7.7,b-a,1.45,.6,C.cream);
       for(const x of [3.5,5.3]) {
-        const glass=box(q*x,1,end*7.7,1.3,1.45,.08,C.window);
+        const glass=box(q*x,1,end*7.7,1.3,1.45,.08,'#ffffff');
         Object.assign(glass,{surface:'window_glazing',role:'warehouse-glass',renderPlane:'z',glass:true,noImpact:true});
       }
     }
@@ -111,7 +111,10 @@ export const ARCHITECTURE = {
   lighthouse: recipe(({cyl,box})=>{
     cyl(0,0,0,2.3,.5,C.stone); cyl(0,.5,0,1.85,7,C.cream);
     cyl(0,3.1,0,1.88,.4,C.clay,false); cyl(0,6.7,0,2.2,.35,C.roof);
-    cyl(0,7.5,0,1.45,1.8,C.window).surface='glazing'; cyl(0,9.3,0,1.9,1.5,C.roof,true,0);
+    // The lantern has vertical glazing only. Its old transparent end caps
+    // coincided with the opaque floor/roof and flickered when seen from inside.
+    Object.assign(cyl(0,7.5,0,1.45,1.8,C.window),{surface:'glazing',openEnded:true});
+    cyl(0,9.3,0,1.9,1.5,C.roof,true,0);
     for(const q of [-1,1])box(q*1.35,7.5,0,.12,1.8,.12,C.brass);
     cyl(0,10.8,0,.08,.7,C.brass,false);
   }),

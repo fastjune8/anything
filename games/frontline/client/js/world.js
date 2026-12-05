@@ -9,6 +9,7 @@ import { presetOf, derivedMaps } from './world/materials.js';
 import { INDOOR, INDOOR_BOXES, MAX_INDOOR, patchIndoor } from './world/indoor.js';
 import { boxGeo, rampGeo, beamGeo } from './world/geometry.js';
 import { createWindows } from './world/windows.js';
+import { WINDOW_GLASS } from '../../shared/maps/windows.js';
 
 export { MAT_PRESETS } from './world/materials.js';
 
@@ -221,7 +222,7 @@ export function buildWorld(scene, renderer, look, opts = {}) {
     const key = (m.name || '').replace(/^NS_/, ''), P = presetOf(key);
     if (key === 'Glass' || key === 'District_glazing' || key === 'District_window_glazing') { m.envMapIntensity = P.env; m.depthWrite = false; m.roughness = Math.max(m.roughness, 0.08); }
     else m.envMapIntensity = P.env;
-    if(key==='District_window_glazing')m.forceSinglePass=true; // One two-sided sheet per window.
+    if(key==='District_window_glazing') {m.forceSinglePass=true;m.envMapIntensity=WINDOW_GLASS.envMapIntensity;} // One two-sided sheet per window.
     patchIndoor(m);
   }
 
@@ -283,11 +284,12 @@ export function buildWorld(scene, renderer, look, opts = {}) {
       if (!g) groups.set(key, g = { mat, cast, recv, geoms: [] });
       g.geoms.push(geo);
     };
-    // Preserve each pane as a sortable mesh; batching it with other windows
-    // makes its blending order depend on a distant warehouse's centre.
+    // Each pane/lantern shell needs its own depth-sort centre. Merging distant
+    // lighthouses can reorder the shell against the lamp inside as the eye moves.
     for (const [geo, mat, x, z, cast, recv] of assetGeos) {
-      const pane=[].concat(mat).some(m=>m.name==='District_window_glazing');
-      const mesh=emit(geo,mat,x,z,cast,recv,pane);if(pane)windows.addPane(mesh);
+      const mats=[].concat(mat),pane=mats.some(m=>m.name==='District_window_glazing');
+      const shell=mats.some(m=>m.name==='District_glazing');
+      const mesh=emit(geo,mat,x,z,cast,recv,pane||shell);if(pane)windows.addPane(mesh);
     }
     const r = rng(99);
     for (const b of layout.boxes) {

@@ -22,6 +22,12 @@ Circular machinery uses conservative collision strips up to 0.22m wide. Small su
 
 The WebGL review captures facade and connection views for each map, checks draw-call budgets and repeated map switching, and verifies capture HUD/server integration. Real GPU frame pacing and human multiplayer balance still require playtesting.
 
+## December 5 harbor glass visibility and lantern overlap
+
+Warehouse glass uses a shared blue-grey tint, 42% opacity, low roughness and stronger environment reflection. The exported GLB and missing-model fallback use the same `WINDOW_GLASS` values; each pane remains one independently sorted sheet and still disappears when shot. No extra glass overlay is introduced.
+
+Lighthouse lantern glazing now has open ends: the opaque tower top and roof already supply its floor and ceiling. Removing the coincident transparent caps eliminates the triangular depth flicker seen from inside. Lantern shells also retain independent sorting instead of batching separate lighthouses around one shared centre. `mapdetail.test.mjs` checks the absence of transparent caps while preserving the vertical enclosure; collision and lamp animation are unchanged.
+
 ## December 5 fixtures and breakable warehouse windows
 
 All four Shiftcore galleries/balconies omit the detached diagonal braces beneath their decks; the full-height supporting columns remain. Courtyard's four benches and their colliders rotate 180 degrees. Gantry and turbine side pipes use constant-bore quarter-circle elbows tangent to adjacent straight runs. Gantry elbow collision follows sixteen overlapping round segments, preventing tiny firing gaps between chord caps. `mapfixtures.test.mjs` covers the reversed placements, tangent connections and 260 placed elbow hit probes.

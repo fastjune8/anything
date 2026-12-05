@@ -58,6 +58,17 @@ for(const p of glass)for(const q of [-1,1])for(const dx of [-.45,0,.45])for(cons
 assert.equal(glass.length,8,'Eight separate single panes per warehouse');
 opaque.forEach(m=>m.geometry.dispose());
 console.log(`✓ Warehouse windows: ${windowRays} optical rays clear of cross-bars on both faces`);
+// Lantern glass is a vertical shell. Transparent caps previously occupied the
+// exact same planes as its opaque floor and roof, causing moving-camera flicker.
+const lantern=modelParts('lighthouse'),shell=lantern.find(p=>p.surface==='glazing');
+const shellGeo=geometry(shell,'lighthouse'),shellMesh=new THREE.Mesh(shellGeo,material);shellMesh.updateMatrixWorld();
+for(let i=0;i<shellGeo.attributes.normal.count;i++)assert(Math.abs(shellGeo.attributes.normal.getY(i))<1e-6,'No horizontal glass caps against the lantern floor/roof');
+for(const dir of [-1,1])for(const x of [-.8,0,.8]) {
+  const ray=new THREE.Raycaster(new THREE.Vector3(x*S,8.4,.3*S),new THREE.Vector3(0,dir,0),0,1.2);
+  assert.equal(ray.intersectObject(shellMesh).length,0,'Vertical interior view has no competing transparent surface');
+}
+assert(new THREE.Raycaster(new THREE.Vector3(0,8.4,0),new THREE.Vector3(0,0,1),0,2).intersectObject(shellMesh).length>0,'The vertical lantern enclosure remains');
+shellGeo.dispose();console.log('✓ Lighthouse glass has no floor/roof overlap and retains its vertical enclosure');
 // These repeatable source files are the inputs embedded in the shipping GLBs.
 const dir=new URL('../tools/maps/themed/surfaces/',import.meta.url);
 const sources=JSON.parse(fs.readFileSync(new URL('sources.json',dir)));
