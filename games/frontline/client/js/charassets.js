@@ -18,6 +18,7 @@ export const TP_CLIPS = {
   run: { f: 'TP_Run', b: 'TP_Run_Back', l: 'TP_Run_Left', r: 'TP_Run_Right' },
   jump: 'TP_Jump', fall: 'TP_Fall', land: 'TP_Landing',
   slide: { enter: 'TP_Slide_Enter', loop: 'TP_Slide_Loop', exit: 'TP_Slide_Exit' },
+  crouch: { enter: 'TP_Crouch_Enter', idle: 'TP_Crouch_Idle', f: 'TP_Crouch_WalkF', b: 'TP_Crouch_WalkB', l: 'TP_Crouch_WalkL', r: 'TP_Crouch_WalkR' },
   rifle: { idle: 'TP_Rifle_Idle', aim: 'TP_Rifle_Aim', fire: 'TP_Rifle_Fire', reload: 'TP_Rifle_Reload', walk: 'TP_Rifle_Walk' },
 };
 export const FP_CLIPS = { rifle: { idle: 'FP_Rifle_Idle', aim: 'FP_Rifle_Aim', fire: 'FP_Rifle_Fire', reload: 'FP_Rifle_Reload', walk: 'FP_Rifle_Walk' } };
@@ -60,6 +61,7 @@ function prepareTP(asset) {
   const split = clip => clip && { lower: subClip(clip, b => LOWER.has(b), clip.name + '#lower'), upper: subClip(clip, b => !LOWER.has(b), clip.name + '#upper') };
   const loco = { idle: split(c.idle), jump: split(c.jump), fall: split(c.fall), land: split(c.land), walk: {}, run: {} };
   loco.slide = Object.fromEntries(Object.entries(c.slide).map(([name,clip])=>[name,split(clip)]));
+  loco.crouch = Object.fromEntries(Object.entries(c.crouch).map(([name,clip])=>[name,split(clip)]));
   for (const g of ['walk', 'run']) for (const d of ['f', 'b', 'l', 'r']) loco[g][d] = split(c[g][d]);
   const rifle = {};
   for (const [k, clip] of Object.entries(c.rifle)) rifle[k] = clip && subClip(clip, b => !LOWER.has(b));
@@ -75,14 +77,15 @@ function prepareFP(asset) {
 
 const [tpRaw, fpRaw] = await Promise.all([load(CHAR_FILES.tp), load(CHAR_FILES.fp)]);
 // Separately authored Blender actions preserve the character GLB and all gun clips.
-if (tpRaw) {
+if (tpRaw) for(const kind of ['slide','crouch']) {
   try {
-    const response=await fetch('/content/animations/mannequin_slide_v1.json');
+    const response=await fetch(`/content/animations/mannequin_${kind}_v1.json`);
     if(!response.ok)throw new Error(`HTTP ${response.status}`);
     const data=await response.json();
-    if(data.character!==CHAR_FILES.tp)throw new Error('Slide rig does not match the character');
+    if(data.character!==CHAR_FILES.tp)throw new Error(`${kind} rig does not match the character`);
+    if(kind==='crouch')tpRaw.crouchFootY=data.footContactY;
     for(const json of data.clips){const clip=THREE.AnimationClip.parse(json);tpRaw.clips.set(clip.name,clip);}
-  } catch(e) { console.warn('슬라이딩 클립을 불러오지 못했습니다',e); }
+  } catch(e) { console.warn(`${kind} 클립을 불러오지 못했습니다`,e); }
 }
 export const tpAsset = prepareTP(tpRaw);
 export const fpAsset = prepareFP(fpRaw);

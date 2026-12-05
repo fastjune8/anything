@@ -24,7 +24,7 @@ function segmentAxis(child) {
 }
 
 // upper·lower·hand 3 뼈로 손(hand 원점)을 target(월드)에. pole = 팔꿈치가 향할 쪽(월드 점). 반환: 닿았는가
-export function twoBoneIK(upper, lower, hand, target, pole) {
+export function twoBoneIK(upper, lower, hand, target, pole, { preserveRoll = false } = {}) {
   upper.updateMatrixWorld(true);
   const a = upper.getWorldPosition(new THREE.Vector3()), b = lower.getWorldPosition(new THREE.Vector3()), c = hand.getWorldPosition(new THREE.Vector3());
   const la = a.distanceTo(b), lb = b.distanceTo(c), reach = (la + lb) * 0.985;
@@ -43,6 +43,17 @@ export function twoBoneIK(upper, lower, hand, target, pole) {
   }
   side.normalize();
   const elbow = a.clone().addScaledVector(dir, cosA * la).addScaledVector(side, Math.sqrt(1 - cosA * cosA) * la);
+  if (preserveRoll) {
+    // Small corrections to already-authored legs must retain their axial roll.
+    // Reframing them like an arm can turn the thigh inside the hip skin even
+    // though the knee/ankle positions and segment lengths are correct.
+    const turn = new THREE.Quaternion().setFromUnitVectors(b.clone().sub(a).normalize(), elbow.clone().sub(a).normalize());
+    setWorldQuaternion(upper, turn.multiply(upper.getWorldQuaternion(new THREE.Quaternion())));
+    const joint = lower.getWorldPosition(new THREE.Vector3()), end = hand.getWorldPosition(new THREE.Vector3());
+    turn.setFromUnitVectors(end.sub(joint).normalize(), a.clone().addScaledVector(dir, dist).sub(joint).normalize());
+    setWorldQuaternion(lower, turn.multiply(lower.getWorldQuaternion(new THREE.Quaternion())));
+    return distance <= reach + 1e-4 && distance >= Math.abs(la - lb);
+  }
   // Both segments share one hinge axis. A shortest-arc aim alone preserves the
   // clip's unrelated axial roll and bends the elbow sideways (up to 88 degrees).
   const hinge = side.clone().cross(dir).normalize();

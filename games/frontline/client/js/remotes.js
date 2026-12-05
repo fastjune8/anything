@@ -193,7 +193,7 @@ function animateBody(e, dt) {
   const sy = Math.sin(e.yaw), cy = Math.cos(e.yaw);
   cs.fwd = -e.vel.x * sy - e.vel.z * cy; cs.side = e.vel.x * cy - e.vel.z * sy;
   cs.air = !!(e.flags & PF.air) && !(e.flags & PF.grapple); cs.vy = e.vel.y; cs.sprint = !!(e.flags & PF.sprint);
-  cs.slide=!!(e.flags & PF.slide);cs.stunned=!!(e.flags & PF.stun);
+  cs.slide=!!(e.flags & PF.slide);cs.crouch=!!(e.flags & PF.crouch);cs.stunned=!!(e.flags & PF.stun);
   e.adsT = lerp(e.adsT, e.flags & PF.ads ? 1 : 0, 1 - Math.exp(-dt * 12));
   cs.ads = e.adsT; cs.pitch = e.pitch; cs.alive = e.alive; cs.rifle = RIFLE_INDEX.has(e.weapon);
   const now = performance.now(), rf = e.reload ? (now - e.reload.start) / 1000 / e.reload.total : 0;
@@ -209,7 +209,7 @@ function animateBody(e, dt) {
   e.stunK = lerp(e.stunK, e.flags & PF.stun ? 1 : 0, 1 - Math.exp(-dt * 16));
   const root = s.root;
   const slidePose=rig.anim?rig.anim.slideWeight:e.slideK;
-  root.scale.set(1, lerp(1, 0.74, Math.min(1, e.crouch) * (1 - slidePose)), 1);
+  root.scale.set(1, rig.anim?1:lerp(1, 0.74, Math.min(1, e.crouch) * (1 - slidePose)), 1);
   let rx = (rig.anim?0:-0.75*e.slideK) + 1.1 * e.stunK, dy = (rig.anim?0:-0.25*e.slideK) - 0.2 * e.stunK;
   if (!e.alive) {
     e.deadT = Math.min(1, e.deadT + dt * 2.6);
