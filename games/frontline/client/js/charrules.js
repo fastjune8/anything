@@ -39,7 +39,7 @@ const ARCADE = {
   grip: {},
   lower: new Set(['pelvis', ...lr(['thigh', 'shin', 'foot', 'toe'])]),
   // 클립에 맞는 무기와 표시 배율 (Mannequin_Arcade_v4/Arcade_v4_참고자료.txt)
-  clipGun: { Control_Check: 'ar_lancer_v_7', Pistol_Check: 'pt_talon_v_7', Melee_Check: 'knife_fang_v_3', SMG_Check: 'smg_hornet_v_5', Revolver_Check: 'pt_viper_v_9' },
+  clipGun: { Control_Check: 'ar_lancer_v_7', Pistol_Check: 'pt_talon_v_8', Melee_Check: 'knife_fang_v_3', SMG_Check: 'smg_hornet_v_5', Revolver_Check: 'pt_viper_v_9' },
   gunScale: { ar_lancer: 0.68, smg_hornet: 0.72, pt_talon: 1.05, pt_viper: 1.15 },
 };
 RIGS.arcade_tp = { ...ARCADE, label: '아케이드 전신 (보기 전용)', tris: { good: 20000, max: 40000 }, clipPrefix: 'FPS_' };
