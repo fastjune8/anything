@@ -1,6 +1,6 @@
 // 코인 · 상점 · 배틀패스: 계정의 지갑을 바꾸는 규칙. 값과 보상은 서버의 목록에서만 읽는다 (브라우저가 보낸 가격은 없다)
 import { PASS_ENDS } from '../config.js';
-import { SEASON, PREMIUM_PRICE, BOOST_RATE, TIERS, MAX_LEVEL, XP_PER_LEVEL, newPass, passLevel, rewardState } from '../../shared/pass.js';
+import { SEASON, PREMIUM_PRICE, BOOST_RATE, TIERS, MAX_LEVEL, TOTAL_XP, newPass, migratePass, passLevel, rewardState } from '../../shared/pass.js';
 import { START_COINS, SHOP_SKINS, shopDay, dailyOffer } from '../../shared/shop.js';
 import { touch } from '../store/repo.js';
 
@@ -27,6 +27,7 @@ const seasonEnds = PASS_ENDS || SEASON.ends;
 // 이 계정의 이번 시즌 진행. 없거나 지난 시즌 것이면 새로 시작한다
 export function passOf(a) {
   if (!a.pass || a.pass.season !== SEASON.id) { a.pass = newPass(); touch(a); }
+  else if (migratePass(a.pass)) touch(a);
   return a.pass;
 }
 // 반환: null = 해금함, 아니면 못 한 이유
@@ -57,7 +58,7 @@ export function addPassXp(a, xp, sec, now) {
   if (now >= seasonEnds || !(sec >= 60) || before >= MAX_LEVEL) return { passXp: 0, passUps: 0, boosted: false };
   const boosted = p.boost > 0, gain = boosted ? Math.round(xp * (1 + BOOST_RATE)) : xp;
   if (boosted) p.boost--;
-  p.xp = Math.min(p.xp + gain, (MAX_LEVEL - 1) * XP_PER_LEVEL);
+  p.xp = Math.min(p.xp + gain, TOTAL_XP);
   return { passXp: gain, passUps: passLevel(p.xp) - before, boosted };
 }
 export const passWire = a => { const p = passOf(a); return { ...p, claimed: { free: [...p.claimed.free], premium: [...p.claimed.premium] }, endsIn: Math.max(0, seasonEnds - Date.now()) }; };

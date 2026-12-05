@@ -28,7 +28,7 @@
 | 서버 | `claimed` `{ level, track }` | 보상을 지급함 |
 | 브라우저 | `stats` | 서버 `profile` |
 | 브라우저 | `ping` `{ c }` | 서버가 바로 `pong` `{ c, n }` 로 돌려준다 (c = 보낸 시각 그대로, n = 서버 tick). 로그인 전에도 된다. 클라이언트가 1초마다 보내 RTT 를 잰다 (F3) |
-| 서버 | `profile` `{ me }` | `me = { id, name, tag, level, xp, next, stats, coins, owned, pass, link: { login, google } }` — owned: 가진 총기 스킨, pass: `{ season, xp, premium, claimed: { free, premium }, boost, endsIn(ms) }`, stats: 플레이 시간·승/패/무·킬·데스·어시스트·점령·무기별 기록 |
+| 서버 | `profile` `{ me }` | `me = { id, name, tag, level, xp, next, stats, coins, owned, pass, link: { login, google } }` — owned: 가진 총기 스킨, pass: `{ season, curve, xp, premium, claimed: { free, premium }, boost, endsIn(ms) }`, stats: 플레이 시간·승/패/무·킬·데스·어시스트·점령·무기별 기록 |
 | 브라우저 | `chat` `{ ch: 'lobby'\|'party'\|'room', text }` | 로비·파티 채팅 (경기 중에는 `room` = 방 전체) |
 | 서버 | `chat` `{ ch, from(계정 id), name, text, id?(방 안 번호) }` | |
 | 브라우저 | `fr+` `{ tag: '이름#1234' }` · `fra` `{ id, ok }` · `fr-` `{ id }` | 친구 요청 · 수락/거절 · 삭제 |

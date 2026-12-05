@@ -2,8 +2,8 @@
   "season": "s1",
   "name": "시즌 1",
   "ends": "2027-01-14T00:00:00Z",
-  "xpPerLevel": 1000,
-  "premiumPrice": 1000,
+  "xpPerLevel": 2000,
+  "premiumPrice": 5000,
   "boostRate": 0.5,
   "tiers": [
     { "free": { "type": "coins", "amount": 100 }, "premium": { "type": "coins", "amount": 150 } },
@@ -17,6 +17,24 @@
     { "free": { "type": "skin", "id": "s1_dawn" }, "premium": { "type": "coins", "amount": 300 } },
     { "free": { "type": "boost", "matches": 3 },  "premium": { "type": "coins", "amount": 300 } },
     { "free": { "type": "coins", "amount": 300 }, "premium": { "type": "boost", "matches": 5 } },
-    { "free": { "type": "coins", "amount": 500 }, "premium": { "type": "skin", "id": "s1_crown" } }
+    { "free": { "type": "coins", "amount": 500 }, "premium": { "type": "skin", "id": "s1_crown" } },
+    { "free": { "type": "coins", "amount": 200 }, "premium": { "type": "coins", "amount": 200 } },
+    { "free": null, "premium": { "type": "boost", "matches": 2 } },
+    { "free": { "type": "boost", "matches": 1 }, "premium": { "type": "coins", "amount": 250 } },
+    { "free": { "type": "coins", "amount": 250 }, "premium": { "type": "coins", "amount": 250 } },
+    { "free": null, "premium": { "type": "boost", "matches": 2 } },
+    { "free": { "type": "coins", "amount": 300 }, "premium": { "type": "skin", "id": "s1_ember" } },
+    { "free": { "type": "boost", "matches": 1 }, "premium": { "type": "coins", "amount": 300 } },
+    { "free": { "type": "skin", "id": "s1_frost" }, "premium": { "type": "coins", "amount": 300 } },
+    { "free": { "type": "coins", "amount": 300 }, "premium": { "type": "boost", "matches": 2 } },
+    { "free": null, "premium": { "type": "coins", "amount": 350 } },
+    { "free": { "type": "boost", "matches": 1 }, "premium": { "type": "coins", "amount": 350 } },
+    { "free": { "type": "coins", "amount": 350 }, "premium": { "type": "skin", "id": "s1_blossom" } },
+    { "free": null, "premium": { "type": "boost", "matches": 2 } },
+    { "free": { "type": "coins", "amount": 400 }, "premium": { "type": "coins", "amount": 400 } },
+    { "free": { "type": "boost", "matches": 1 }, "premium": { "type": "coins", "amount": 400 } },
+    { "free": null, "premium": { "type": "boost", "matches": 2 } },
+    { "free": { "type": "coins", "amount": 400 }, "premium": { "type": "coins", "amount": 500 } },
+    { "free": { "type": "coins", "amount": 800 }, "premium": { "type": "skin", "id": "s1_aurora" } }
   ]
 }

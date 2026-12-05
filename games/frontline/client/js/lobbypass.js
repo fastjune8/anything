@@ -51,7 +51,18 @@ export function renderPass() {
   grid.scrollLeft = left;
 }
 
-export function openPass() { disarm(); renderPass(); }
+// 화면을 열면 지금 단계가 가운데 오게
+function showCurrent() {
+  const grid = $('passGrid'), cur = grid.querySelector('.pl.cur');
+  if (cur) grid.scrollLeft += cur.getBoundingClientRect().left - grid.getBoundingClientRect().left - grid.clientWidth / 2 + cur.clientWidth / 2;
+}
+export function openPass() { disarm(); renderPass(); showCurrent(); }
+// 단계가 옆으로 길다: 보통 마우스 휠(위아래)로도 넘긴다
+$('passGrid').addEventListener('wheel', e => {
+  const grid = $('passGrid');
+  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || grid.scrollHeight > grid.clientHeight + 1) return;
+  grid.scrollLeft += e.deltaY; e.preventDefault();
+}, { passive: false });
 
 $('passPrem').onclick = () => {
   if (armed) { disarm(); net.send({ t: 'passbuy' }); } else { armed = true; armTimer = setTimeout(() => { armed = false; renderPass(); }, 3000); }
