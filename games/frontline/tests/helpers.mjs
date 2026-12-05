@@ -36,6 +36,7 @@ const answers = (port, host) => new Promise(res => { const s = net.connect({ por
 async function freePort() {
   for (;;) {
     const port = 3200 + Math.floor(Math.random() * 700);
+    if (port === 3659) continue; // Chrome rejects this port with ERR_UNSAFE_PORT even when it is free.
     if (!(await answers(port, '127.0.0.1')) && !(await answers(port, '::1'))) return port;
   }
 }

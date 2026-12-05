@@ -44,7 +44,7 @@ export function updateBody(dt) {
   const sy = Math.sin(me.yaw), cy = Math.cos(me.yaw);
   cs.fwd = -me.vel.x * sy - me.vel.z * cy; cs.side = me.vel.x * cy - me.vel.z * sy;
   cs.air = !me.onGround; cs.vy = me.vel.y; cs.ads = wp.adsT; cs.sprint = wp.sprinting;
-  cs.slide=me.slide>0;cs.stunned=me.stunT>0;
+  cs.slide=me.slide>0;cs.crouch=me.crouch;cs.stunned=me.stunT>0;
   cs.rifle = holdsGun(WEAPONS[wp.cur]);
   cs.reloadF = wp.reload ? Math.min(1, wp.reload.t / wp.reload.total) : null; cs.shell = !!(wp.reload && wp.reload.shell);
   // 한 발씩 장전이 끝나면 마무리 동작 (쏘거나 무기를 바꾸면 그만)
@@ -54,7 +54,7 @@ export function updateBody(dt) {
   cs.shots = wp.shots; cs.pitch = me.pitch; cs.alive = me.alive;
   const root = L.anim.root;
   root.position.copy(rpos); root.rotation.set(0, me.yaw, 0);
-  root.scale.set(1, 1-.26*(me.crouch?1:0)*(1-L.anim.slideWeight), 1);
+  root.scale.setScalar(1); // Crouch bends the skeleton; head/body proportions stay unchanged.
   L.anim.setGun(L.guns[wp.cur]);
   L.anim.update(dt, cs);
 }

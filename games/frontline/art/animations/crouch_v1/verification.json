@@ -1,0 +1,245 @@
+{
+  "date": "2026-12-05",
+  "branch": "release/mannequin-integration",
+  "baseCommit": "e19e756e0ca3f24d2cd080dc5f5381c46c45cbe5",
+  "integration": "The remote release branch was absent. Its previously pushed work was already in origin/main; the local release branch was fast-forwarded to the latest main before editing.",
+  "cause": "Both local third-person and remote character paths reduced root.scale.y to 0.74 when crouching. No dedicated crouch animation existed.",
+  "fix": [
+    "Keep official mannequin root scale at 1; drive crouch through me.crouch / PF.crouch.",
+    "Blender-authored Enter, Idle and four directional crouch walk actions; reverse Enter to stand.",
+    "Correct feet that dip below the authored contact plane by rotating legs while retaining their axial roll and ankle orientation.",
+    "Blend slide directly into crouch when crouch input remains held."
+  ],
+  "character": "mannequin_thirdperson_v_2",
+  "characterSHA256": "05f130a3768dd39cb024e8c5a01638c534bc4baece7439baa4192a95bbe549f9",
+  "clips": [
+    "TP_Crouch_Enter",
+    "TP_Crouch_Idle",
+    "TP_Crouch_WalkF",
+    "TP_Crouch_WalkB",
+    "TP_Crouch_WalkL",
+    "TP_Crouch_WalkR"
+  ],
+  "checks": {
+    "check-all": {
+      "passedFiles": 41,
+      "seconds": 161,
+      "log": "check-all.log"
+    },
+    "browser-all": {
+      "passedFiles": 13,
+      "seconds": 631,
+      "log": "browser-all.log"
+    }
+  },
+  "lint": {
+    "errors": 0,
+    "existingWarnings": 4
+  },
+  "browserRunnerExistingExclusion": [
+    "courtyard.browser"
+  ],
+  "blender": {
+    "savedScene": "Mannequin_Crouch",
+    "editableActions": 6,
+    "workingInstancePID": 34329,
+    "workingInstanceExited": true,
+    "boneAndSkinComparison": {
+      "maxBoneError": 8.484645028314735e-07,
+      "maxSkinError": 1.1680208451351295e-06
+    }
+  },
+  "unit": {
+    "blender": {
+      "maxBoneError": 8.484645028314735e-07,
+      "maxSkinError": 1.1680208451351295e-06
+    },
+    "weapons": {
+      "ar": {
+        "minSurfaceY": 0.008877382529958004,
+        "maxPelvisStep": 0.042578225463128776,
+        "maxLengthError": 1.2313999403074094e-05,
+        "maxLegCorrection": 0.08662136364163679
+      },
+      "mp5": {
+        "minSurfaceY": 0.008877382529958004,
+        "maxPelvisStep": 0.042578225463128776,
+        "maxLengthError": 1.2313999403074094e-05,
+        "maxLegCorrection": 0.08662136364163679
+      },
+      "m870": {
+        "minSurfaceY": 0.008877382529958004,
+        "maxPelvisStep": 0.042578225463128776,
+        "maxLengthError": 1.2313999403074094e-05,
+        "maxLegCorrection": 0.08662136364163679
+      },
+      "awm": {
+        "minSurfaceY": 0.008877382529958004,
+        "maxPelvisStep": 0.042578225463128776,
+        "maxLengthError": 1.2313999403074094e-05,
+        "maxLegCorrection": 0.08662136364163679
+      },
+      "knife": {
+        "minSurfaceY": 0.008877382529958004,
+        "maxPelvisStep": 0.042578225463128776,
+        "maxLengthError": 1.5726917536595941e-06,
+        "maxLegCorrection": 0.08662136364163679
+      },
+      "revolver": {
+        "minSurfaceY": 0.008877382529958004,
+        "maxPelvisStep": 0.042578225463128776,
+        "maxLengthError": 1.2313999403074094e-05,
+        "maxLegCorrection": 0.08662136364163679
+      },
+      "akimbo": {
+        "minSurfaceY": 0.008877382529958004,
+        "maxPelvisStep": 0.042578225463128776,
+        "maxLengthError": 1.2313999403074094e-05,
+        "maxLegCorrection": 0.08662136364163679
+      },
+      "m249": {
+        "minSurfaceY": 0.008877382529958004,
+        "maxPelvisStep": 0.042578225463128776,
+        "maxLengthError": 1.2313999403074094e-05,
+        "maxLegCorrection": 0.08662136364163679
+      },
+      "kunai": {
+        "minSurfaceY": 0.008877382529958004,
+        "maxPelvisStep": 0.042578225463128776,
+        "maxLengthError": 1.5726917536595941e-06,
+        "maxLegCorrection": 0.08662136364163679
+      }
+    },
+    "transitions": {
+      "toggle/30": {
+        "maxPelvisStep": 0.08488722343453989,
+        "maxHeldHip": 0
+      },
+      "toggle/60": {
+        "maxPelvisStep": 0.04257821950749355,
+        "maxHeldHip": 0
+      },
+      "toggle/120": {
+        "maxPelvisStep": 0.021452205977309895,
+        "maxHeldHip": 0
+      },
+      "jump/30": {
+        "maxPelvisStep": 0.1591142535091936,
+        "maxHeldHip": 0
+      },
+      "jump/60": {
+        "maxPelvisStep": 0.09992677001516495,
+        "maxHeldHip": 0
+      },
+      "jump/120": {
+        "maxPelvisStep": 0.057919049132057115,
+        "maxHeldHip": 0
+      },
+      "death/30": {
+        "maxPelvisStep": 0.08515641205819882,
+        "maxHeldHip": 0
+      },
+      "death/60": {
+        "maxPelvisStep": 0.042578225463128776,
+        "maxHeldHip": 0
+      },
+      "death/120": {
+        "maxPelvisStep": 0.021289112731565016,
+        "maxHeldHip": 0
+      },
+      "slideToCrouch/30": {
+        "maxPelvisStep": 0.16159490021675557,
+        "maxHeldHip": 0.4299999888402861
+      },
+      "slideToCrouch/60": {
+        "maxPelvisStep": 0.09372975371488394,
+        "maxHeldHip": 0.4299999888402861
+      },
+      "slideToCrouch/120": {
+        "maxPelvisStep": 0.04862936163939341,
+        "maxHeldHip": 0.4299999888402861
+      },
+      "crouchToSlide/30": {
+        "maxPelvisStep": 0.08515641205819882,
+        "maxHeldHip": 0
+      },
+      "crouchToSlide/60": {
+        "maxPelvisStep": 0.042578225463128776,
+        "maxHeldHip": 0
+      },
+      "crouchToSlide/120": {
+        "maxPelvisStep": 0.02446489429935849,
+        "maxHeldHip": 0
+      }
+    }
+  },
+  "liveBrowser": {
+    "localInputRepeats": 3,
+    "local": {
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "head": [
+        0.9999998605425044,
+        1.0000000797362394,
+        0.9999998806965866
+      ],
+      "hips": 0.4299999888402861
+    },
+    "settledRemoteFrames": 126,
+    "errors": []
+  },
+  "visualReview": {
+    "frames": 108,
+    "views": [
+      "local third person rear",
+      "remote side",
+      "remote front"
+    ],
+    "phases": [
+      "stand",
+      "lowering",
+      "crouch",
+      "walk",
+      "rising",
+      "recovered"
+    ],
+    "errors": [],
+    "output": "/Users/ggrim/Documents/Codex/2026-12-03/fps-1-git-https-github-com/outputs/crouch-review"
+  },
+  "cost": {
+    "additionalCharacterTriangles": 0,
+    "additionalCharacterMeshes": 0,
+    "additionalCharacterMaterials": 0,
+    "animationJSONBytes": 1514871,
+    "animationGzipBytes": 89153,
+    "fpsBenchmark": null
+  },
+  "unchanged": [
+    "Official mannequin TP/FP v2 GLBs, proportions and weights",
+    "Server movement/collision and first-person camera",
+    "Weapon animation timings and events"
+  ],
+  "limits": [
+    "Contact correction uses the character root plane; it is not terrain-aware slope/stair foot alignment.",
+    "Headless Chrome uses SwiftShader. The remote network animation phase uses an independent ticker; no GPU performance claim is made.",
+    "The rendered review uses an isolated floor with actual game local/remote update paths; visual checks are separate from numeric regression assertions."
+  ],
+  "fileSHA256": {
+    "client/js/charanim.js": "f5df4b69f59dbaecf391c4dbdfb9353515884377f618c75009f9c16ae7faca39",
+    "client/js/charassets.js": "316033511610078a439d31e48c3d561317276aaeecafa8a69356265a9f026393",
+    "client/js/charik.js": "37f3acd11cafa2b7d92cf57edad80e8e99f29b9bdef4118821ced00f7183ed13",
+    "client/js/selfview.js": "cbae21cc03ef12d1e20ef37e98eb37e0122cfd8d73d2516d538af61c901e37a8",
+    "client/js/remotes.js": "32ac17fca9afe79ee201643d5bfead69dcf1065fbbf127ebcf3e6c901dd325e3",
+    "content/animations/mannequin_crouch_v1.json": "7fcb93b23ddb640d75a04dde82384177561573bfd17c52c33e75b2864cfa5c10",
+    "art/animations/crouch_v1/mannequin_crouch.blend": "9e8ba5bc7aad48632b9796e5e1471199322e58d0aae116adb908bec6df322d98",
+    "tools/blender/build_mannequin_crouch.py": "13b70e261a99a08b4c1dcdfdd2b1df3939a0f1e0c8719c1df093d55f274d3b46",
+    "tools/blender/export_mannequin_crouch.py": "e72afbcea1b3b3944120d3e487f90d707a09528c4560e8504e8eec9a630ceaba",
+    "tools/export-crouch-basis.mjs": "bb9fe10bdb4deeb6ee533bee4b97396b5bd7580eaa0e4c09b84c86b5cff9d7e5",
+    "tools/review-crouch.mjs": "6532001ad3270e0c9e181e1979b36e8cc0ab2a35d4e8482b1853b3153a1b0100",
+    "tests/crouch.test.mjs": "928903d8afba755fbf916e8a41461b13136e481869b7866eb5da4bcb7ab98469",
+    "tests/crouch.browser.test.mjs": "5c580d469926728d0a3ad46cd8fb8acfde8f840a5d41a3105e21a1f1439614cd"
+  }
+}
