@@ -8,6 +8,7 @@ import { createGunView } from '../lobbyview.js';
 import { FREE_SKINS, SHOP_SKINS, skinName, ownsSkin, fitsWeapon } from '/shared/shop.js';
 import { $, esc } from '../util.js';
 import { el, skinOf, setPage, locker } from './ui.js';
+import { renderOutfitStage } from './outfitstage.js';
 
 // 이 무기에 고를 수 있는 스킨: 기본 프리셋 + 산 것 (도색은 그 무기 것만)
 const mySkins = weaponId => [...FREE_SKINS, ...[...SHOP_SKINS.keys()].filter(id => (ownsSkin(lobby.me && lobby.me.owned, id) || (lobby.trialEnds?.[id] || 0) > Date.now()) && fitsWeapon(id, weaponId))];
@@ -53,6 +54,7 @@ export function renderLoadout() {
   for (const slot of [0, 1]) { const n = (WEAPONS.find(x => x.id === loadout.wire[slot].id) || {}).name || ''; $(`kt${slot}`).textContent = n; $(`kt${slot}`).title = n; }
   $('ltLoadout').hidden = locker.kit !== 'loadout'; $('ltOutfit').hidden = locker.kit !== 'outfit';
   $('pgLocker').classList.toggle('outfit', locker.kit === 'outfit');
+  renderOutfitStage();
   if (locker.kit !== 'loadout') return;
   renderStage(); renderWeaponList(); renderSkills();
 }

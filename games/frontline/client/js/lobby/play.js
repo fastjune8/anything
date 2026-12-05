@@ -1,9 +1,10 @@
-// 로비 화면 — 모드 선택 · 빠른 매칭 · 커스텀 방
+// 로비 플레이 화면 — 모드 선택 · 게임 시작 · 커스텀 방
 import { MODES } from '/shared/modes.js';
 import { MAP_IDS, getMap } from '/shared/maps/index.js';
 import { lobby, net, game } from '../state.js';
 import { $, esc, MODE_CFG, setMode } from '../util.js';
-import { mapLabel, el, modeLabel } from './ui.js';
+import { mapLabel, el, modeLabel, setPage } from './ui.js';
+import { openDrawer } from './social.js';
 
 const modeMeta = m => { const t = /(\d+)\s*대\s*(\d+)/.exec(m.name); return `${t ? `${t[1]} 대 ${t[2]} · ` : ''}${m.minutes}분 · ${mapLabel(m)}`; };
 export function renderModes() {
@@ -11,13 +12,18 @@ export function renderModes() {
   for (const m of Object.values(MODES)) {
     const on = m.id === MODE_CFG.id; // 고른 모드만 규칙 한 줄이 더 보인다
     const b = el('button', `mode${on ? ' on' : ''}`, `<b>${esc(modeLabel(m))}</b><small>${esc(modeMeta(m))}</small>${on ? `<span class="md">${esc(m.desc)}</span>` : ''}`);
-    b.type = 'button'; b.onclick = () => { setMode(m.id); renderModes(); };
+    b.type = 'button'; b.onclick = () => { setMode(m.id); showModes(false); renderModes(); };
     box.append(b);
   }
+  const cur = MODES[MODE_CFG.id];
+  $('modeName').textContent = modeLabel(cur); $('modeSub').textContent = modeMeta(cur);
   const p = lobby.party, leader = !p || p.leader === (lobby.me && lobby.me.id);
   $('join').disabled = !net.open || !leader;
-  $('join').textContent = !leader ? '파티장이 매칭을 시작합니다' : p && p.members.length > 1 ? `파티 ${p.members.length}명으로 빠른 매칭` : '빠른 매칭';
+  $('joinText').textContent = leader ? '게임 시작' : '대기 중';
+  $('joinSub').textContent = !leader ? '파티장이 매칭을 시작합니다' : p && p.members.length > 1 ? `파티 ${p.members.length}명으로 빠른 매칭` : '빠른 매칭 · 빈자리는 봇이 채웁니다';
 }
+function showModes(on) { $('modePop').hidden = !on; $('modeBtn').setAttribute('aria-expanded', String(on)); }
+function showCustom(on) { $('customBox').hidden = !on; if (on) { showModes(false); openDrawer(false); net.send({ t: 'rooms' }); } }
 export function renderRooms() {
   const box = $('roomList'); box.replaceChildren();
   $('roomEmpty').hidden = lobby.rooms.length > 0;
@@ -27,15 +33,14 @@ export function renderRooms() {
     box.append(row);
   }
 }
-function setPlayTab(t) {
-  for (const b of $('tabs').children) b.classList.toggle('on', b.dataset.tab === t);
-  $('paneQuick').hidden = t !== 'quick'; $('paneCustom').hidden = t !== 'custom';
-  if (t === 'custom') net.send({ t: 'rooms' });
-}
-
 // ───── 버튼 ─────
 $('join').onclick = () => { if (!game.joined) net.send({ t: 'qm', mode: MODE_CFG.id }); };
-for (const b of $('tabs').children) b.onclick = () => setPlayTab(b.dataset.tab);
+$('modeBtn').onclick = () => showModes($('modePop').hidden);
+$('customOpen').onclick = () => showCustom(true);
+$('customClose').onclick = () => showCustom(false);
+$('passCard').onclick = () => setPage('pass');
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('menu').hidden) { showModes(false); showCustom(false); openDrawer(false); } });
+$('menu').addEventListener('pointerdown', e => { if (!$('modePop').hidden && !e.target.closest('.startbox')) showModes(false); });
 $('codeJoin').onclick = () => net.send({ t: 'rjoin', code: $('codeIn').value.trim().toUpperCase(), pass: $('passIn').value });
 $('roomRefresh').onclick = () => net.send({ t: 'rooms' });
 {

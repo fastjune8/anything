@@ -1,6 +1,6 @@
 // 로비 화면 (기획 12장·13장·3.3·11.3): 내 정보(레벨·경험치·전적) · 모드 선택과 빠른 매칭 · 커스텀 방 ·
 // 출전 무기 2자루와 자리별 스킬 · 외형 · 파티 · 친구 · 로비/파티 채팅
-//   화면별 코드는 lobby/ (ui · me · play · locker · party · social), 이 파일은 화면 전환과 서버 소식 나눠 주기
+//   화면별 코드는 lobby/ (ui · me · play · locker · outfitstage · party · social), 이 파일은 화면 전환과 서버 소식 나눠 주기
 import { onLoadoutChange } from './loadout.js';
 import { renderShop, openShop } from './lobbyshop.js';
 import { renderPass, openPass } from './lobbypass.js';

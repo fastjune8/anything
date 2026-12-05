@@ -33,6 +33,10 @@ export function renderStats() {
     <div><b>${s.assists}</b><span>어시스트</span></div><div><b>${s.caps}</b><span>거점 점령</span></div></div>
     <h4>무기별 기록</h4><table><thead><tr><th>무기</th><th>사용</th><th>킬</th><th>데스</th><th>명중률</th><th>헤드샷</th><th>피해</th></tr></thead><tbody>${rows || '<tr><td colspan="7">아직 기록이 없습니다</td></tr>'}</tbody></table>`;
 }
+const showMenu = on => { $('meMenu').hidden = !on; $('meBtn').setAttribute('aria-expanded', String(on)); };
+$('meBtn').onclick = () => showMenu($('meMenu').hidden);
+$('menu').addEventListener('pointerdown', e => { if (!e.target.closest('.me')) showMenu(false); });
+$('meMenu').addEventListener('click', () => showMenu(false));
 $('meEdit').onclick = () => {
   const n = prompt('새 이름 (최대 14자)', lobby.me ? lobby.me.name : '');
   if (n && n.trim()) { localStorage.setItem('fd_name', n.trim()); net.send({ t: 'name', name: n.trim() }); }

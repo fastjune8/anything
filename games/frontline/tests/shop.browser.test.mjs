@@ -75,7 +75,7 @@ try {
   buyer.send({ t: 'qm', mode: 'ffa' });
   await buyer.waitFor('welcome');
   const other = await open(srv);
-  await other.click('#modes .mode:has-text("개인전")');
+  await other.click('#modeBtn'); await other.click('#modes .mode:has-text("개인전")');
   await other.click('#join');
   await other.waitForFunction(() => window.__g.joined && window.__g.remotes.size === 1, null, { timeout: 30000 });
   const painted = await other.evaluate(() => [...window.__g.remotes.values()][0].rig.guns.map(g => g.skin || null).filter(Boolean));

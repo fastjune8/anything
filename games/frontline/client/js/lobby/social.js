@@ -6,6 +6,10 @@ import { openPlayer } from '../menu/players.js';
 import { el } from './ui.js';
 
 let chatTab = 'lobby';
+export function openDrawer(on) {
+  $('drawer').hidden = !on; $('friendTab').setAttribute('aria-expanded', String(on));
+  if (on) { $('customBox').hidden = true; renderChat(); }
+}
 const statusClass = s => (s === 'offline' ? 'off' : s === 'lobby' ? 'on' : 'busy');
 const statusText = s => (s === 'offline' ? '오프라인' : s === 'lobby' ? '로비' : s === 'queue' ? '매칭 중' : s && s.startsWith('match:') ? `경기 중 (${(MODES[s.slice(6)] || {}).name || ''})` : '');
 export function renderFriends() {
@@ -24,13 +28,20 @@ export function renderFriends() {
     row.append(del); box.append(row);
   }
   if (!list.length && !lobby.inc.length) box.append(el('p', 'dim small', '친구 코드(이름#숫자)로 친구를 추가하세요'));
+  $('frOn').textContent = String(list.filter(f => f.status !== 'offline').length);
+  $('frNew').hidden = !lobby.inc.length;
 }
 export function renderChat() {
   for (const b of $('chatTabs').children) b.classList.toggle('on', b.dataset.ch === chatTab);
   const log = $('lobbyLog'); log.replaceChildren();
   for (const m of lobby.chat[chatTab] || []) { const d = el('div'); const b = el('b', 'who-link'); b.textContent = m.name; b.title = '음소거 · 신고'; b.onclick = () => openPlayer(m.from, String(m.name)); d.append(b, document.createTextNode(` ${m.text}`)); log.append(d); }
   log.scrollTop = log.scrollHeight;
+  const last = (lobby.chat[chatTab] || []).at(-1);
+  $('chatLast').textContent = last ? `${last.name}: ${last.text}` : '눌러서 열기';
 }
+$('friendTab').onclick = () => openDrawer($('drawer').hidden);
+$('chatOpen').onclick = () => { openDrawer(true); $('lobbyChatIn').focus(); };
+$('drawerClose').onclick = () => openDrawer(false);
 $('frAdd').onsubmit = e => { e.preventDefault(); const v = $('frTag').value.trim(); if (v) net.send({ t: 'fr+', tag: v }); $('frTag').value = ''; };
 for (const b of $('chatTabs').children) b.onclick = () => { chatTab = b.dataset.ch; renderChat(); };
 $('lobbyChat').onsubmit = e => { e.preventDefault(); const v = $('lobbyChatIn').value.trim(); if (v) net.send({ t: 'chat', ch: chatTab, text: v }); $('lobbyChatIn').value = ''; };

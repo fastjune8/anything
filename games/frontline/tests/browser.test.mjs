@@ -35,7 +35,7 @@ try {
 
   console.log('[빠른 매칭 → 경기]');
   await page.click('#nav [data-pg="play"]');
-  await page.click('#modes .mode:has-text("점령전")');
+  await page.click('#modeBtn'); await page.click('#modes .mode:has-text("점령전")');
   await page.click('#join');
   await page.waitForFunction(() => window.__g.joined && window.__g.me.alive && window.__g.remotes.size >= 5, null, { timeout: 60000 });
   check(await page.isVisible('#hud') && !(await page.isVisible('#menu')), '경기 화면 (HUD)');

@@ -45,6 +45,10 @@ export function renderPass() {
   $('passBar').style.width = `${xp / need * 100}%`;
   $('passXp').textContent = level >= MAX_LEVEL ? '마지막 단계 달성' : `${num(xp)} / ${num(need)} XP · 경기를 하면 쌓입니다`;
   const ready = ended ? 0 : readyCount(pass);
+  $('pcSeason').textContent = ended ? `${SEASON.name} · 종료됨` : `${SEASON.name} · D-${days}`;
+  $('pcReady').textContent = ready ? `받을 보상 ${ready}` : '';
+  $('pcLv').textContent = String(level); $('pcMax').textContent = `/ ${MAX_LEVEL}`;
+  $('pcBar').style.width = `${xp / need * 100}%`;
   $('passHint').textContent = [pass.boost > 0 ? `경험치 부스트 ${pass.boost}경기 남음` : '', ready ? `받을 보상 ${ready}개` : ''].filter(Boolean).join(' · ');
 
   const all = $('passAll');
