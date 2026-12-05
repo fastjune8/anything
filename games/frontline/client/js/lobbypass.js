@@ -40,6 +40,10 @@ export function renderPass() {
   const ready = ended ? 0 : readyCount(pass);
   $('passHint').textContent = [pass.boost > 0 ? `경험치 부스트 ${pass.boost}경기 남음` : '', ready ? `받을 보상 ${ready}개` : ''].filter(Boolean).join(' · ');
 
+  const all = $('passAll');
+  all.disabled = !ready;
+  all.textContent = ready ? `전체 수령 (${ready})` : '전체 수령';
+
   const prem = $('passPrem');
   prem.className = `buy prem${pass.premium ? ' have' : ''}${armed ? ' armed' : ''}`;
   prem.disabled = pass.premium || ended || me.coins < PREMIUM_PRICE;
@@ -63,6 +67,8 @@ $('passGrid').addEventListener('wheel', e => {
   if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || grid.scrollHeight > grid.clientHeight + 1) return;
   grid.scrollLeft += e.deltaY; e.preventDefault();
 }, { passive: false });
+
+$('passAll').onclick = () => { $('passAll').disabled = true; net.send({ t: 'claimall' }); };
 
 $('passPrem').onclick = () => {
   if (armed) { disarm(); net.send({ t: 'passbuy' }); } else { armed = true; armTimer = setTimeout(() => { armed = false; renderPass(); }, 3000); }

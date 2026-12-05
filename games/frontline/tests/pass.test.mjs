@@ -8,7 +8,7 @@ import { SHOP_SKINS, dailyOffer } from '../shared/shop.js';
 
 process.env.PERSIST = 'off';
 process.env.PASS_ENDS = '2999-01-01T00:00:00Z';
-const { buyPremium, claimReward, recordMatch, passOf } = await import('../server/lobby/accounts.js');
+const { buyPremium, claimReward, claimAllRewards, recordMatch, passOf } = await import('../server/lobby/accounts.js');
 const account = (o = {}) => ({ xp: 0, level: 1, coins: 6000, owned: [], stats: { playSec: 0, matches: 0, wins: 0, losses: 0, draws: 0, kills: 0, deaths: 0, assists: 0, caps: 0, weapons: {} }, ...o });
 const match = { sec: 600, kills: 10, assists: 2, caps: 1, deaths: 3, result: 'win', weapons: {} };
 
@@ -33,6 +33,14 @@ check(boosted.boosted && boosted.passXp === Math.round(boosted.xp * 1.5) && pass
 check(buyPremium(a) === null && buyPremium(a) === 'owned' && claimReward(a, 2, 'premium') === null && a.owned.includes('s1_steel'), '프리미엄 해금 → 지난 단계 보상도 받는다 (시즌 스킨)');
 check(buyPremium(account({ coins: PREMIUM_PRICE - 1 })) === 'coins', '코인이 모자라면 해금 불가');
 passOf(a).xp = 1e6; check(recordMatch(a, match).passXp === 0, '마지막 단계 뒤에는 더 쌓지 않는다');
+const all = account({ pass: { ...newPass(), xp: levelStart(4) } });
+claimReward(all, 1, 'free');
+const free = claimAllRewards(all).got;
+check(free.length > 0 && free.every(r => r.track === 'free' && r.level > 1 && r.level <= 4) && claimAllRewards(all).fail === 'none', '전체 수령: 이른 단계의 안 받은 것만, 해금 전에는 무료만');
+all.pass.premium = true;
+const paid = claimAllRewards(all).got, coins = TIERS.slice(0, 4).flatMap(t => [t.free, t.premium]).reduce((n, r) => n + (r?.type === 'coins' ? r.amount : 0), 0);
+check(paid.every(r => r.track === 'premium') && all.coins === 6000 + coins && rewardState(all.pass, 4, 'premium') !== 'ready', '해금하면 지난 프리미엄 보상까지, 두 번 주지 않는다');
+check(claimAllRewards(account(), Date.parse('3000-01-01')).fail === 'ended', '시즌이 끝나면 전체 수령 불가');
 const old = account({ pass: { ...newPass(), season: 's0', xp: 9000, premium: true }, owned: ['s1_steel'] });
 check(passOf(old).season === SEASON.id && passOf(old).xp === 0 && !passOf(old).premium && old.owned.length === 1, '시즌이 바뀌면 진행은 처음부터, 가진 것은 남는다');
 
@@ -56,6 +64,9 @@ try {
   check(last().owned.includes(TIERS[MAX_LEVEL - 1].premium.id), '마지막 단계 시즌 스킨을 받는다');
   c.send({ t: 'lo', skins: { ar: TIERS[MAX_LEVEL - 1].premium.id } });
   check((await c.waitFor('lo', x => x.skins)).skins.ar === TIERS[MAX_LEVEL - 1].premium.id, '받은 시즌 스킨을 입을 수 있다');
+  c.send({ t: 'claimall' });
+  const got = await c.waitFor('claimedall');
+  check(got.list.length > 20 && last().pass.claimed.free.length > 1 && last().owned.includes('s1_steel'), '서버: 전체 수령');
   S.stop(); await sleep(300);
   S = await startServer({ PERSIST: 'on', DATA_DIR: dir, PASS_ENDS: '2000-01-01T00:00:00Z' });
   const d = await connect(S.port, 'x', 'pass-token').ready();

@@ -44,6 +44,12 @@ try {
   await page.waitForFunction(() => window.__g.lobby.me.owned.includes('s1_steel'), null, { timeout: 5000 });
   await sleep(500);
   if (shots) await page.screenshot({ path: `${shots}/pass.png` });
+  if (shots) { await page.setViewportSize({ width: 960, height: 540 }); await sleep(500); await page.screenshot({ path: `${shots}/pass-small-ready.png` }); await page.setViewportSize({ width: 1280, height: 720 }); }
+  await page.click('#passAll');
+  await page.waitForFunction(() => window.__g.lobby.me.pass.claimed.premium.includes(7), null, { timeout: 5000 });
+  await sleep(300);
+  const after = (await me()).pass.claimed;
+  check(after.free.length > 1 && after.premium.length > 1 && await page.isDisabled('#passAll') && await page.textContent('#passAll') === '전체 수령', '전체 수령: 지금 단계까지 모두 받고 버튼이 꺼진다');
   await page.click('#nav [data-pg="locker"]');
   check(await page.isVisible('#skinRow .sw[data-skin="s1_steel"]'), '받은 시즌 스킨이 보관함에 나온다');
   await sleep(2000);

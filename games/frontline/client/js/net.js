@@ -1,6 +1,6 @@
 // 서버 통신: 연결 하나로 로비와 경기를 모두 (docs/PROTOCOL.md). 페이지를 열면 바로 접속해 손님 계정으로 로그인한다.
 import { skinName } from '/shared/shop.js';
-import { TIERS, rewardName } from '/shared/pass.js';
+import { TIERS, rewardName, rewardSummary } from '/shared/pass.js';
 import { WEAPONS } from '/shared/weapons.js';
 import { reloadSoundSpec } from './gunanim.js';
 import { HEALTH } from '/shared/sim/config.js';
@@ -110,6 +110,7 @@ function onMessage(m) {
     case 'lo': if (m.skins) setServerGunSkins(m.skins); break;
     case 'shop': lobby.shop = { ...m, until: Date.now() + m.endsIn }; lobbyUpdate('shop'); break;
     case 'claimed': lobbyNote(`${rewardName(TIERS[m.level - 1][m.track])} 보상을 받았습니다`); break;
+    case 'claimedall': lobbyNote(`보상 ${m.list.length}개를 받았습니다 · ${rewardSummary(m.list)}`); break;
     case 'bought': lobbyUpdate('shop'); lobbyNote(`${skinName(m.id)} 스킨을 샀습니다`); break;
     case 'lobby': lobby.me = m.me; toLobbyScreen(''); lobbyUpdate('me'); break;
     case 'kicked': lobbyNote(m.reason === 'logout' ? '이 계정의 로그인이 해제되었습니다. 새로고침한 뒤 다시 로그인하세요.' : '다른 곳에서 같은 계정으로 접속해 연결을 끊었습니다.'); net.ws = null; break;

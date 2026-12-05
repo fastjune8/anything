@@ -60,11 +60,25 @@ export function rewardState(pass, level, track) {
   if (track === 'premium' && !pass.premium) return 'premium';
   return 'ready';
 }
-export const readyCount = pass => TIERS.reduce((n, _, i) => n + TRACKS.filter(t => rewardState(pass, i + 1, t) === 'ready').length, 0);
+// 지금 받을 수 있는 보상 전부 [{ level, track }] (낮은 단계부터)
+export const readyList = pass => TIERS.flatMap((_, i) => TRACKS.filter(t => rewardState(pass, i + 1, t) === 'ready').map(track => ({ level: i + 1, track })));
+export const readyCount = pass => readyList(pass).length;
 
 export function rewardName(r) {
   if (!r) return '';
   if (r.type === 'coins') return `코인 ${r.amount}`;
   if (r.type === 'boost') return `경험치 부스트 ${r.matches}경기`;
   return `${SHOP_SKINS.get(r.id).name} 스킨`;
+}
+// 여러 보상을 한 줄로: 코인·부스트는 더하고 스킨은 이름을 늘어놓는다
+export function rewardSummary(list) {
+  let coins = 0, matches = 0;
+  const skins = [];
+  for (const { level, track } of list) {
+    const r = TIERS[level - 1][track];
+    if (r.type === 'coins') coins += r.amount;
+    else if (r.type === 'boost') matches += r.matches;
+    else skins.push(rewardName(r));
+  }
+  return [coins ? `코인 ${coins}` : '', matches ? `경험치 부스트 ${matches}경기` : '', ...skins].filter(Boolean).join(' · ');
 }

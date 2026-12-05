@@ -1,6 +1,6 @@
 // 코인 · 상점 · 배틀패스: 계정의 지갑을 바꾸는 규칙. 값과 보상은 서버의 목록에서만 읽는다 (브라우저가 보낸 가격은 없다)
 import { PASS_ENDS } from '../config.js';
-import { SEASON, PREMIUM_PRICE, BOOST_RATE, TIERS, MAX_LEVEL, TOTAL_XP, newPass, migratePass, passLevel, rewardState } from '../../shared/pass.js';
+import { SEASON, PREMIUM_PRICE, BOOST_RATE, TIERS, MAX_LEVEL, TOTAL_XP, newPass, migratePass, passLevel, rewardState, readyList } from '../../shared/pass.js';
 import { START_COINS, SHOP_SKINS, shopDay, dailyOffer } from '../../shared/shop.js';
 import { touch } from '../store/repo.js';
 
@@ -51,6 +51,12 @@ export function claimReward(a, level, track, now = Date.now()) {
   else if (!a.owned.includes(r.id)) a.owned.push(r.id);
   p.claimed[track].push(level); touch(a);
   return null;
+}
+// 받을 수 있는 보상을 한 번에. 반환: { got: [{ level, track }] } 또는 { fail: 못 받은 이유 }
+export function claimAllRewards(a, now = Date.now()) {
+  if (now >= seasonEnds) return { fail: 'ended' };
+  const got = readyList(passOf(a)).filter(r => claimReward(a, r.level, r.track, now) === null);
+  return got.length ? { got } : { fail: 'none' };
 }
 // 경기 한 판의 패스 경험치. 부스트가 남아 있으면 더 주고 한 경기를 쓴다
 export function addPassXp(a, xp, sec, now) {

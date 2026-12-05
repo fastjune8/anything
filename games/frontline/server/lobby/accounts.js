@@ -7,7 +7,7 @@ import { newStats, xpToNext } from './progress.js';
 import { cleanText } from '../text.js';
 
 export { getAccount, accountByTag as byTag, touch, close as closeAccounts } from '../store/repo.js';
-export { buySkin, buyPremium, claimReward, passOf } from './economy.js';
+export { buySkin, buyPremium, claimReward, claimAllRewards, passOf } from './economy.js';
 export { addXp, matchXp, recordMatch, xpToNext } from './progress.js';
 
 export const NAME_MAX = 14;

@@ -24,7 +24,7 @@
 | 브라우저 | `buy` `{ id }` | 오늘 진열된 스킨을 산다. 값·코인은 서버가 판단 (`shared/shop.js`) |
 | 서버 | `shop` | `{ day, featured, list, endsIn(ms) }` |
 | 서버 | `bought` | `{ id }` (바로 앞에 `profile` 로 남은 코인·가진 스킨) |
-| 브라우저 | `passbuy` · `claim` `{ level, track: 'free'\|'premium' }` | 배틀패스 프리미엄 해금(코인) · 보상 수령. 서버가 `profile` 로 답한다 (`shared/pass.js`) |
+| 브라우저 | `passbuy` · `claim` `{ level, track: 'free'\|'premium' }` · `claimall` | 배틀패스 프리미엄 해금(코인) · 보상 수령 · 받을 수 있는 보상 전체 수령(`claimedall` `{ list }`). 서버가 `profile` 로 답한다 (`shared/pass.js`) |
 | 서버 | `claimed` `{ level, track }` | 보상을 지급함 |
 | 브라우저 | `stats` | 서버 `profile` |
 | 브라우저 | `ping` `{ c }` | 서버가 바로 `pong` `{ c, n }` 로 돌려준다 (c = 보낸 시각 그대로, n = 서버 tick). 로그인 전에도 된다. 클라이언트가 1초마다 보내 RTT 를 잰다 (F3) |

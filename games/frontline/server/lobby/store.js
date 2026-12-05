@@ -1,6 +1,6 @@
 // 상점 · 배틀패스 메시지 (규칙은 economy.js)
 import { shopDay, shopEndsIn, dailyOffer } from '../../shared/shop.js';
-import { profile, buySkin, buyPremium, claimReward } from './accounts.js';
+import { profile, buySkin, buyPremium, claimReward, claimAllRewards } from './accounts.js';
 import { send, note } from './sessions.js';
 
 const BUY_FAIL = { not_offered: '오늘의 상점에 없는 상품입니다', owned: '이미 가진 스킨입니다', coins: '코인이 부족합니다' };
@@ -29,5 +29,11 @@ export const STORE = {
     if (fail) note(s, PASS_FAIL[fail]);
     sendProfile(s);
     if (!fail) send(s, { t: 'claimed', level: m.level, track: m.track });
+  },
+  claimall(s) {
+    const { got, fail } = claimAllRewards(s.acc);
+    if (fail) note(s, PASS_FAIL[fail]);
+    sendProfile(s);
+    if (got) send(s, { t: 'claimedall', list: got });
   },
 };

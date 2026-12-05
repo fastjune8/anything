@@ -580,7 +580,8 @@ button.ghost { background: rgba(255,255,255,.08); color: var(--ui); }
 #menu .pbanner { display: flex; align-items: center; gap: 32px; padding: 20px 24px; flex: none; } #menu .pbanner small { font-size: 12px; color: var(--dim); letter-spacing: 1px; } #menu .pbanner h2 { margin: 2px 0 0; font-size: 30px; }
 #menu .plv { display: flex; align-items: baseline; gap: 8px; } #menu .plv span { font-size: 12px; color: var(--dim); } #menu .plv b { font-size: 40px; color: var(--mint); }
 #menu .pxp { flex: 1; display: flex; flex-direction: column; gap: 6px; } #menu .pxp span { font-size: 12px; color: var(--dim); } #menu .pbar { height: 10px; border-radius: 5px; background: #1d2233; } #menu .pbar i { display: block; height: 100%; border-radius: 5px; background: var(--mint); }
-#menu .buy.prem { height: 44px; padding: 0 20px; font-size: 14px; }
+#menu .buy.prem, #menu .buy.all { height: 44px; padding: 0 20px; font-size: 14px; } #menu .pbtns { display: flex; gap: 10px; flex: none; }
+@media (max-width: 1000px) { #menu .pbanner { gap: 16px; padding: 16px; } #menu .pbtns { gap: 8px; } #menu .pbtns .buy { font-size: 13px; padding: 0 12px; } }
 #menu .pgrid { flex: 1; min-height: 0; display: grid; grid-template-columns: 64px; grid-auto-flow: column; grid-auto-columns: minmax(76px, 1fr); grid-template-rows: 28px minmax(110px, 1fr) minmax(110px, 1fr); gap: 8px; padding: 20px; overflow: auto; }
 #menu .pl { display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--dim); font-family: ui-monospace, Menlo, monospace; } #menu .pl.cur { background: var(--mint); color: #1d2233; }
 #menu .rl { display: flex; align-items: center; font-size: 12px; font-weight: 700; color: var(--dim); } #menu .rl.pr { color: var(--gold); }
