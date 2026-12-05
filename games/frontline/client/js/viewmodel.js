@@ -26,6 +26,7 @@ import { driveTwist, reachGrip } from './charik.js';
 import { reloadHand, reloadPole, reloadFingers, placeGun, RELOAD_LIMITS } from './reloadrig.js';
 import { FPAnimator, RIFLE_WEAPONS, newCharState } from './charanim.js';
 import { holdPose } from './weaponstance.js';
+import {knifePose} from './knifeanim.js';
 
 const scopeEl = $('scope');
 
@@ -84,9 +85,10 @@ let endT = -1, shellRl = false, endShots = 0;
 const shellHand = new V3(); // 마지막 장전 때 왼팔 자리 (마무리 동작으로 부드럽게 잇는다)
 
 // 현재 무기만 보이게
-let shownCur = -1;
+let shownCur = -1,knifeAttackShots=0,knifeAttackAllowed=false;
 export function showGun() {
   shownCur = wp.cur;
+  knifeAttackShots=wp.shots;knifeAttackAllowed=false;
   if (hands) hands.reset();
   const useArms = armsFor(wp.cur);
   resetClipPose(useArms ? arms.guns[wp.cur] : guns[wp.cur]);
@@ -206,6 +208,13 @@ export function updateViewmodel(dt) {
   const p = vm.position.copy(_hip).lerp(_ads, k);
   const P = _pose; P.p = p; P.rx = P.ry = P.rz = 0;
   const held = holdPose(g, k, wp.sprintT, 'fp'); g.holdPose = held;
+  if(wp.shots!==knifeAttackShots){knifeAttackAllowed=wp.shots>knifeAttackShots;knifeAttackShots=wp.shots;}
+  if(wp.drawT>0||wp.swing<=0||!me.alive||me.stunT>0)knifeAttackAllowed=false;
+  const blade=knifePose(g,knifeAttackAllowed?(1-wp.swing)/3.2:Infinity,wp.sprintT,'fp');
+  if(blade){
+    g.group.position.set(0,0,0);g.group.quaternion.identity();g.group.scale.setScalar(1);
+    p.add(blade.p);const e=new THREE.Euler().setFromQuaternion(blade.q);P.rx=e.x;P.ry=e.y;P.rz=e.z;
+  }
   if (held) {
     p.add(held.position);
     const e = new THREE.Euler().setFromQuaternion(held.quaternion);
@@ -223,7 +232,7 @@ export function updateViewmodel(dt) {
   const kk = wp.vmKick * (1 - viewOf(wp.cur).ads.vmKick * k) * Math.min(2.2, 0.6 + w.recoilV * 0.45);
   p.z += kk * 0.035; P.rx += kk * 0.045; p.y += kk * 0.004;
 
-  applyWeaponPose(w, P, k, hasClip(g, 'cycle')); // Authored bolt cycle already drives the mechanism and hand.
+  applyWeaponPose(w, P, k, hasClip(g, 'cycle'),!!blade); // Authored mechanisms/knife paths are applied once.
   offhands.pose(wp.cur, P, { kk, g });      // 왼손 무기 (viewmodel/offhand.js)
 
   // 재장전: 모델의 모션 클립("reload", 한 발씩 장전은 "reload_shell" → 끝나면 "reload_end").
@@ -262,7 +271,7 @@ export function updateViewmodel(dt) {
   offhands.reload(wp.cur, rl ? Math.min(1, rl.t / rl.total) : null, dt); // 왼손 무기의 장전 동작
 
   if (wp.drawT > 0) { const d = wp.drawT / w.draw; p.y -= d * d * 0.28; P.rx -= d * d * 0.9; }
-  if (!held) { p.x -= 0.05 * wp.sprintT; p.y -= 0.03 * wp.sprintT; P.ry += 0.55 * wp.sprintT; P.rx -= 0.22 * wp.sprintT; }
+  if (!held&&!blade) { p.x -= 0.05 * wp.sprintT; p.y -= 0.03 * wp.sprintT; P.ry += 0.55 * wp.sprintT; P.rx -= 0.22 * wp.sprintT; }
   if (!me.onGround) p.y += clamp(me.vel.y * 0.004, -0.03, 0.03);
 
   vm.rotation.set(P.rx, P.ry, P.rz);

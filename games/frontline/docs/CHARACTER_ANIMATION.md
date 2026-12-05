@@ -400,3 +400,34 @@ AR, SMG, 산탄총(반복/마무리), AWM, 리볼버, 아킴보, LMG의 손 경�
 `node tools/review-weapon-stances.mjs <출력폴더> --video`는 게임의 실제 `updateViewmodel`과 `TPAnimator`를 구동해 FP/TP 정면/측면을 같은 카메라로 출력한다. 9개 정지 자세와 15fps 전환 영상을 저장한다. `--baseline=<이전 JS 폴더>`로 같은 조건의 이전 코드를 비교할 수 있다. 이 도구는 네트워크 초기 응답이 무기를 바꾸는 경우를 막기 위해 각 표본에서 현재 무기 인덱스를 고정하고, 렌더 전에 해당 FP 모델이 보이는지 확인한다.
 
 자세 수치, Blender와 런타임의 표본 스킨 차이, 실행 결과는 `art/animations/weapon_stances_v1/verification.json`에 보관한다. 모양과 움직임은 실제 렌더를 별도로 검수한다. 경사면 전용 상체/발바닥 IK나 무기 무게를 계산하는 물리 시뮬레이션을 추가한 것은 아니다.
+
+## 22. 팡 나이프 역수 그립과 전용 동작 (2026-12-05)
+
+팡을 현재 마네킹에 연결하면서 빠져 있던 TP 손가락·근접 공격 경로를 추가했다. 이후 사용자 사진과 외부 게임 애니메이션을 참고해 **칼날이 새끼손가락 쪽으로 나오는 역수 그립**으로 수정했다. 오른손은 허리 앞에 낮게 두고 빈 왼손은 더 낮게 접는다. 공격은 예비 동작 → 대각선 베기 → 후속 동작 → 대기 복귀로 구성하며 몸통 회전과 연결된다.
+
+- `knifeanim.js`는 Fang에만 Blender 컨트롤을 적용한다. FP/TP의 손 비율에 맞춰 그립 위치와 15개 손가락 회전을 각각 작성했다. 네 손가락의 중간·끝마디가 손잡이를 감싸고 엄지 패드가 폼멜을 덮는다.
+- `knife_fang_v_3.glb`는 기존 v2를 Blender MCP로 편집했다. 원래 날·가드·주황색 패널·청록색 장식을 보존하고, 손잡이 폭 85%, 깊이 94%, 길이 85%로 조정했다. 엄지 아래의 돌출된 폼멜 인서트도 낮췄다. v2는 비교용으로 유지한다. 마네킹 v2의 체형·스킨·보조 뼈 26개·웨이트는 변경하지 않았다.
+- 손목 제한과 IK 이후의 실제 오른손 그립에 나이프를 고정한다. 손목을 제한하면서 칼을 원래 위치에 남겨 손이 떨어지게 하지 않는다. 팔 길이와 루트 스케일을 유지한다.
+- TP는 기존 `shots` 증가로 공격을 시작한다. 로컬 `updateBody`와 다른 플레이어의 `mel → remoteFired → updateRemotes`가 같은 컨트롤러를 쓴다. 꺼내기 전환은 몸 기준 좌표에서 현재 손으로부터 혼합한다. 교체 전 공격은 재생하지 않는다.
+- FP는 기존 `wp.swing`의 0.3125초 시계를 쓴다. 일반 근접 포즈·질주 보정과 중복 적용하지 않는다. 꺼내기·교체·기절·사망 시 이전 공격을 취소한다. 아래로 향하는 칼날이 공격·질주 중 화면 안에 남도록 별도 경로를 작성했다.
+- 피해량 55, 사거리 2.6m, 분당 100회(0.6초 간격), 꺼내기 0.2초, 기존 명중 판정 시점과 서버 규칙을 보존한다. 나머지 무기의 기존 동작은 유지한다.
+
+### 시각 참고
+
+그립 형태는 사용자가 제공한 사진을 기준으로 했다. [xidePunk Studio의 UE5 First Person Knife Animations](https://www.youtube.com/watch?v=MZVFv8O5vzk)의 역수 실루엣과 회수 동작, [Player Motion의 Knife draw reverse grip](https://playermotion.games/animations/wartime-combat/knife-draw-reverse-grip)의 낮은 준비 자세를 참고했다. [Riot Games의 VALORANT 애니메이션 제작 사례](https://blogs.autodesk.com/media-and-entertainment/2026/10/20/riot-games-animates-valorant-with-autodesk-maya/)에서 설명하는 읽기 쉬운 준비 자세와 게임 타이밍 보존도 참고했다. 외부 모델·모션 자산을 가져오지 않고 현재 마네킹용 키를 작성했다. 게임 연출이며 실제 단검술의 정확성을 검증한 것은 아니다.
+
+### 원본 편집과 검수
+
+편집 원본은 `art/animations/fang_v1/fang.blend`다.
+
+- `FangControls`: `fang_tp` / `fang_fp`, 96fps에서 프레임 1 준비 → 6 예비 동작 → 13 베기 → 21 후속 동작 → 31 복귀; 61 준비 → 91 질주. `fang_grip` / `fang_fpGrip`은 각각 TP/FP 그립의 무기 로컬 미터 좌표다. `fang_Right*` / `fang_fp_Right*`는 손가락 레스트 회전 델타다. `fang_left` / `fang_torso`는 빈 손과 몸통이다.
+- `FangModel`: 실제 v3 칼의 편집 가능한 메시와 소켓.
+- `Mannequin_knife`: 현재 TP 마네킹과 칼의 30Hz 진단 베이크. 준비·반복 공격·걷기·질주·앉기·복귀를 포함한다. 게임은 이를 재생하지 않고 매 프레임 IK를 계산한다.
+
+컨트롤 수정 후 Blender MCP로 `tools/blender/export_fang.py`를 실행하고 blend를 저장한다. 모델 수정 후에는 `export_fang_model.py`를 실행해 모델·자산 해시를 함께 갱신한다. 게임은 `content/animations/fang_v1.json`을 읽는다. `build_fang.py` / `refine_fang_model.py`는 초기 생성용이며 기존 편집 원본에는 다시 실행하지 않는다.
+
+진단 베이크는 자동 갱신되지 않는다. `node tools/export-fang-review.mjs <JSON>` 다음 Blender MCP에서 `build_mannequin_review.py`를 `POSE_FILE=<JSON>`, `REVIEW_OUT=<fang_v1 절대경로>`, `ACTION_PREFIX='RuntimeFang_'`, `REVIEW_BLEND='fang.blend'`, `INCLUDE_SCENES=['FangControls','FangModel']`로 실행한다. FP는 실제 게임 렌더로 확인한다.
+
+`node tools/review-knife.mjs <출력폴더> --video`는 FP·TP 정면·TP 측면, 손 확대, 상태별 정지 화면과 30fps 영상을 만든다. 확대 화면은 실제 그립을 기준으로 카메라를 돌려 손가락 쪽과 손바닥 쪽을 확인한다.
+
+`knife.test.mjs`와 `knife.browser.test.mjs`는 30/60/120Hz에서 그립 고정·역수 방향·비대칭 낮은 준비 자세·피부 변형·복귀·교체와 실제 서버 근접 공격을 검사한다. 접촉 검사는 손잡이 본체뿐 아니라 패널·나사·폼멜 표면도 포함한다. 손가락 한 점의 최소 거리 외에 중간·끝마디 접촉, 감싸는 각도, 엄지 패드와 폼멜 접촉을 검사한다. 엄지 패드의 폼멜 접촉은 1mm 이내로 확인한다. 기존 3mm 손가락 접촉/관통 한계와 손 표면 변형 한계는 완화하지 않았다. 수치 검증과 자연스러운 외관은 구분하며 정지 화면·재생 영상도 확인한다. 실행 결과·자산 해시는 `art/animations/fang_v1/verification.json`에 남긴다.

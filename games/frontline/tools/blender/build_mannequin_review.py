@@ -106,7 +106,7 @@ for clip in payload['clips']:
             skin_error=max(skin_error,(evaluated.matrix_world@evaluated.data.vertices[row['i']].co-C@Vector(row['p'])).length)
         for gun in clip['guns']:
             for name,row in sample['guns'][gun['key']].items():
-                if not row['visible'] or name not in ['part_mag','part_crane','part_speedloader','receiver','body','frame','anim_hand_l','anim_hand_r']:continue
+                if not row['visible'] or name not in ['part_mag','part_crane','part_speedloader','receiver','body','frame','anim_hand_l','anim_hand_r','handle','blade','guard']:continue
                 ob=scene.objects.get(clip['id']+'_'+gun['key']+'_'+name)
                 if ob is None:continue
                 target=C@matrix(row['matrix'])

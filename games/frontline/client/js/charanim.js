@@ -13,6 +13,7 @@ import { holdPose, holdWorld, holdSource, holdRecoil } from './weaponstance.js';
 import { reachGrip, socketWorld, elbowPole, setWorldQuaternion, twoBoneIK, curlHand, handCurl, driveTwist } from './charik.js';
 import { poseClip, poseCycle, hasClip, resetClipPose } from './gunanim.js';
 import { reloadHand, reloadPole, reloadFingers, reloadContact, supportSlide, placeGun, reloadLimits, RELOAD_LIMITS } from './reloadrig.js';
+import {isFang,knifePose,knifeHand,knifeFingers,knifePole,knifeWorld,knifeLeft,knifeTorso,seatKnife} from './knifeanim.js';
 
 export const RIFLE_WEAPONS = new Set(['ar']); // 1인칭에서 팔 모델 클립이 총을 드는 무기 (지금은 기본 돌격소총만)
 export const holdsGun = w => w.kind !== 'melee' && w.kind !== 'kunai'; // 3인칭: 총을 두 손으로 드는 무기 (라이플 상체 자세)
@@ -223,6 +224,12 @@ export class TPAnimator {
     if (this.gun === gun) return;
     if (this.gun) { this.gun.group.visible = false; if (this.gun.mag) this.gun.mag.visible = true; if (this.gun.twin) this.gun.twin.group.visible = false; }
     this.gun = gun; this.gunMag = {};
+    this.knifeShots=null;this.knifeTime=Infinity;
+    if(isFang(gun)){
+      this.root.updateMatrixWorld(true);
+      const local=this.root.matrixWorld.clone().invert();
+      this.knifeEntry={t:0,right:local.clone().multiply(this.bones.get('RightHandGrip').matrixWorld),left:local.clone().multiply(this.bones.get('LeftHandGrip').matrixWorld)};
+    }
     if (gun) { resetClipPose(gun); if (gun.twin) resetClipPose(gun.twin); }
     this.lastReloadF = null;
     for (const side of ['Left', 'Right']) {
@@ -376,6 +383,7 @@ export class TPAnimator {
     this.root.updateMatrixWorld(true);
     // 왼손: 총의 socket_hand_l 을 쥔다 (재장전 중에는 클립의 손을 그대로)
     const g = this.gun;
+    if(isFang(g)){this.followKnife(s,g);return;}
     if (gunAnimated(g)) { this.followGun(s, g, rw); this.fingers(rw); return; }
     if (g && g.group.visible) {
       const lw = socketWorld(g.group, 'socket_hand_l');
@@ -385,6 +393,29 @@ export class TPAnimator {
       }
     }
     if (g) magFollow(this.gunMag, g, B.get('LeftHandGrip'), s.rifle && s.reloadF !== null ? s.reloadF : null);
+  }
+
+  followKnife(s,g){
+    const B=this.bones,dt=this.frameDt;
+    if(this.knifeShots!==null&&s.shots>this.knifeShots&&s.alive!==false&&!s.stunned)this.knifeTime=0;
+    else this.knifeTime+=dt;
+    this.knifeShots=s.shots;
+    if(s.alive===false||s.stunned)this.knifeTime=Infinity;
+    const chest=B.get('Chest'),rootQ=this.root.getWorldQuaternion(new THREE.Quaternion());
+    setWorldQuaternion(chest,rootQ.clone().multiply(knifeTorso(this.knifeTime)).multiply(rootQ.invert()).multiply(chest.getWorldQuaternion(new THREE.Quaternion())));
+    this.root.updateMatrixWorld(true);
+    const pose=knifePose(g,this.knifeTime,this.holdSprint,'tp');
+    const world=knifeWorld(pose,this.root,B.get('Chest'),s.pitch);
+    const right=knifeHand(g,world),left=knifeWorld(knifeLeft(this.knifeTime),this.root,B.get('Chest'),s.pitch);
+    // Blend from the current hands when drawing the knife; the weapon stays seated
+    // in the solved right hand instead of leaving the fingers behind at wrist limits.
+    const entry=this.knifeEntry;entry.t+=dt;const k=smooth(0,.14,entry.t);
+    for(const [side,target,start]of [['Right',right,entry.right],['Left',left,entry.left]]){
+      if(k<1){const p=new THREE.Vector3(),q=new THREE.Quaternion(),p0=new THREE.Vector3(),q0=new THREE.Quaternion();target.decompose(p,q,_v);this.root.matrixWorld.clone().multiply(start).decompose(p0,q0,_v);target.compose(p0.lerp(p,k),q0.slerp(q,k),_one);}
+      reachGrip(side,B,side+'HandGrip',target,knifePole(B,this.root,side),null,{maxBend:.65,maxTwist:1.4,dt});
+    }
+    knifeFingers(g,B);curlHand(B,'Left',.5);
+    this.root.updateMatrixWorld(true);this.root.add(g.group);seatKnife(g,B.get('RightHandGrip').matrixWorld);
   }
 
   // 총의 장전 동작을 몸이 따라간다: 총 부품을 맞추고 → 오른손이 총 전체 동작대로 옮겨 가고 → 왼손이 anim_hand_l(또는 왼손 총)을 쥔다

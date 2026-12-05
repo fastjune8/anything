@@ -7,5 +7,6 @@
   {"id":"ar_lancer_v_7","name":"ar_lancer_v_7","kind":"gun","file":"guns/ar_lancer_v_7.glb","tris":2782,"bytes":315168,"warnings":0,"registered":"2026-11-27"},
   {"id":"pt_viper_v_8","name":"pt_viper_v_8","kind":"gun","file":"guns/pt_viper_v_8.glb","tris":3988,"bytes":364788,"warnings":3,"registered":"2026-11-27"},
   {"id":"pt_talon_v_6","name":"pt_talon_v_6","kind":"gun","file":"guns/pt_talon_v_6.glb","tris":2300,"bytes":234416,"warnings":1,"registered":"2026-11-27"},
-  {"id":"sr_highnoon_v_2","name":"High Noon","kind":"gun","file":"guns/sr_highnoon_v_2.glb","tris":21009,"bytes":5017612,"warnings":7,"registered":"2026-12-04"}
+  {"id":"sr_highnoon_v_2","name":"High Noon","kind":"gun","file":"guns/sr_highnoon_v_2.glb","tris":21009,"bytes":5017612,"warnings":7,"registered":"2026-12-04"},
+  {"id":"knife_fang_v_3","name":"팡 나이프 — 역수 그립","kind":"melee","file":"guns/knife_fang_v_3.glb","tris":940,"bytes":63152,"warnings":0,"registered":"2026-12-05"}
 ]
