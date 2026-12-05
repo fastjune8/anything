@@ -30,6 +30,50 @@ try {
   assert.equal(await page.evaluate(() => window.__combat.sfx.ctx.state), 'running');
   await page.waitForFunction(() => [...window.__combat.sfx.samples.values()].some(s => s.buf));
   console.log('✓ 첫 키 입력으로 AudioContext 시작, 실제 WAV decode/preload');
+  const bank = await page.evaluate(async () => {
+    const { sfx, WEAPONS } = window.__combat;
+    const { WEAPON_MECH_FILES } = await import('/js/audioAssets.js');
+    const { reloadSound, reloadSoundAll } = await import('/js/sfx.js');
+    const { reloadSoundSpec } = await import('/js/gunanim.js');
+    await Promise.all([...sfx.samples.values()].map(e => e.ready));
+    const firearms = WEAPONS.filter(w => WEAPON_MECH_FILES[w.id]), results = [];
+    const lookup = new Map([...sfx.samples].map(([file, e]) => [e.buf, file]));
+    for (const w of firearms) {
+      sfx.stopAll();
+      const shotFiles = [1, 2, 3].map(n => w.snd.file.replace('{n}', n));
+      sfx.shot(w);
+      const voice = [...sfx.voices][0];
+      const shotOK = sfx.voices.size === 1 && shotFiles.includes(lookup.get(voice.source.buffer));
+      const rate = voice.source.playbackRate.value;
+      sfx.stopAll();
+      reloadSound(w, 1, 0, w.reload);
+      const local = [...sfx.voices].map(v => lookup.get(v.source.buffer));
+      const expected = w.snd.reload.flatMap(e => Array(w.snd.twin ? 2 : 1).fill(WEAPON_MECH_FILES[w.id][e.k]));
+      sfx.stopGroup('reload:self');
+      const localCancelled = sfx.voices.size === 0;
+      reloadSoundAll(w, w.reload, 1, 0, 'bank:remote', { x: 3, y: 2, z: -6 });
+      const remote = [...sfx.voices].map(v => lookup.get(v.source.buffer)), spatial = sfx.stats().spatial;
+      sfx.stopGroup('bank:remote');
+      results.push({ id: w.id, decoded: shotFiles.every(f => sfx.samples.get(f)?.buf), shotOK, rate, local, remote, expected, localCancelled, remoteCancelled: sfx.voices.size === 0, spatial });
+    }
+    // Model-authored timing overrides must retain weapon id and select its bank.
+    const viper = firearms.find(w => w.id === 'revolver');
+    const skin = reloadSoundSpec({ reloadRig: { grip: { userData: { reloadSounds: [{ t: .3, k: 'boltback' }] } } } }, viper);
+    reloadSound(skin, 1, 0, viper.reload);
+    const skinFile = lookup.get([...sfx.voices][0].source.buffer);
+    sfx.stopAll(); window.__combat.mech.length = 0;
+    return { results, skinFile, mechanicsDecoded: Object.values(WEAPON_MECH_FILES).flatMap(b => Object.values(b)).every(f => sfx.samples.get(f)?.buf) };
+  });
+  assert.ok(bank.mechanicsDecoded);
+  for (const r of bank.results) {
+    assert.ok(r.decoded && r.shotOK && r.localCancelled && r.remoteCancelled, r.id);
+    assert.ok(r.rate >= .95 && r.rate <= 1.05, r.id);
+    assert.deepEqual(r.local, r.expected, `${r.id}: local stage buffers`);
+    assert.deepEqual(r.remote, r.expected, `${r.id}: remote stage buffers`);
+    assert.equal(r.spatial, r.expected.length, `${r.id}: HRTF for each stage`);
+  }
+  assert.equal(bank.skinFile, 'sounds/arsenal_v3/revolver_boltback.wav');
+  console.log('✓ 새 WAV 55개 실제 decode, 7종 발사/양손·스킨 장전 파일 선택, 원격 HRTF 및 예약 취소');
   await page.evaluate(() => { window.__g.input({ fire: true }); });
   await page.waitForFunction(() => window.__combat.fx.weaponVfx.stats().tracers > 0 && window.__combat.muzzle.muzzleStats().mine.active > 0, null, { timeout: 15000 });
   if (process.env.COMBAT_SCREENSHOT) await page.screenshot({ path: process.env.COMBAT_SCREENSHOT });
@@ -92,4 +136,30 @@ try {
   assert.equal(await page.evaluate(() => window.__combat.sfx.stats().voices), 0);
   assert.deepEqual(errors, []);
   console.log('✓ 실제 Web Audio 폴백/3D 노드, 원격 장전 취소, 서버 피해 HUD, 스킬 셰이더, 로비 정리, 브라우저 오류 0');
+  await page.evaluate(() => {
+    const c = window.__combat, original = c.sfx.mech.bind(c.sfx); c.cycles = [];
+    c.sfx.mech = (...args) => { c.cycles.push({ kind: args[0], weapon: args[4] }); return original(...args); };
+    window.__g.net.send({ t: 'lo', loadout: [{ id: 'm870', skill: 'shove' }, { id: 'awm', skill: 'backstep' }] });
+    window.__g.net.send({ t: 'rcreate', name: 'Weapon cycles', mode: 'ffa', map: 'courtyard', bots: false, minutes: 10 });
+  });
+  await page.waitForFunction(() => window.__g.joined && window.__g.me.alive && window.__g.me.lo[0].w.id === 'm870' && window.__g.me.ps.drawT <= 0, null, { timeout: 30000 });
+  await page.evaluate(() => window.__g.input({ fire: true }));
+  await page.waitForFunction(() => window.__combat.cycles.some(e => e.kind === 'pump' && e.weapon === 'm870'));
+  await page.evaluate(() => window.__g.input({ fire: false, reload: true }));
+  await page.waitForFunction(() => window.__combat.cycles.some(e => e.kind === 'shell' && e.weapon === 'm870') && window.__combat.cycles.filter(e => e.kind === 'pump' && e.weapon === 'm870').length >= 2, null, { timeout: 15000 });
+  const cycles = await page.evaluate(() => {
+    const { sfx, events, WEAPONS } = window.__combat, results = [];
+    for (const [id, kind] of [['m870', 'pump'], ['awm', 'bolt']]) {
+      sfx.stopAll();
+      events.onEvent({ e: 'shot', id: 999, w: WEAPONS.findIndex(w => w.id === id), o: [3, 2, -6], l: [[3, 2, -20, -1]], c: 0 });
+      const buffer = sfx.samples.get(`sounds/arsenal_v3/${id}_${kind}.wav`).buf;
+      results.push([...sfx.voices].some(v => v.source.buffer === buffer && v.nodes.some(n => n?.panningModel === 'HRTF')));
+    }
+    sfx.stopAll(); return results;
+  });
+  assert.deepEqual(cycles, [true, true]);
+  await page.evaluate(() => window.__g.net.send({ t: 'leave' }));
+  await page.waitForFunction(() => !window.__g.joined);
+  assert.deepEqual(errors, []);
+  console.log('✓ 실제 산탄 사격·탄피 삽입·장전 마무리 모두 전용 WAV, 원격 펌프/볼트에도 HRTF');
 } finally { if (browser) await browser.close(); server.stop(); }

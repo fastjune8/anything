@@ -41,9 +41,12 @@ export function onEvent(e) {
     case 'shot': {
       const w = WEAPONS[e.w]; if (!w) break;
       _v.fromArray(e.o); const a = otherAt(_v);
-      sfx.withVoice(null, _v, () => sfx.shot(w, a.dist, 0, a.k));
+      sfx.withVoice(null, _v, () => {
+        sfx.shot(w, a.dist, 0, a.k);
+        if (w.bolt) sfx.mech('bolt', a.k, 0, 0.5, w.id);
+        if (w.shell && !w.snd.pump) sfx.mech('pump', a.k, 0, 0.28, w.id);
+      });
       sfx.stopGroup(`reload:${e.id}`);
-      if (w.bolt) sfx.mech('bolt', a.att, a.pan, 0.5);
       const r = remotes.get(e.id);
       const sk = getSkill(r?.lo?.find(l => l.id === w.id)?.skill);
       if (e.l[0] && (SHOT_SKILLS.has(sk?.effect) || (sk?.effect === 'quickdraw' && performance.now() - r.shotAt >= sk.wait * 1000))) playSkillFx(sk.effect, _v, _w.fromArray(e.l[0]).sub(_v).normalize(), r.team);

@@ -119,8 +119,8 @@ function onShot(shot) {
   if (shot.charged) { sfx.mech('bolt', 1); playSkillFx('charge', _mz, camera.getWorldDirection(_a), me.team, true); skillFeedback('charge'); }
   const skill = me.lo[shot.slot].skill?.effect;
   if (SHOT_SKILLS.has(skill) && (skill !== 'quickdraw' || shot.close > 0)) playSkillFx(skill, _mz, camera.getWorldDirection(_a), me.team, true);
-  if (w.bolt) sfx.mech('bolt', 1, 0, 0.5);
-  if (w.shell && !w.snd.pump) sfx.mech('pump', 1, 0, 0.28); // 녹음 파일에 펌프가 들어 있으면 따로 내지 않는다
+  if (w.bolt) sfx.mech('bolt', 1, 0, 0.5, w.id);
+  if (w.shell && !w.snd.pump) sfx.mech('pump', 1, 0, 0.28, w.id); // 펌프를 별도 단계음으로 재생
 }
 
 // 매 프레임: 반동·흔들림·총구 불빛이 풀린다
