@@ -1,4 +1,4 @@
-"""Build the sculpted two-tone Talon v8, retaining the v6 akimbo reload rig byte for byte.
+"""Build Talon v9 with a revolver-style fore-end and the original akimbo reload rig.
 
 Blender 4.5+: blender -b --python tools/blender/build_talon_hybrid.py
 Optional: -- --blend /absolute/path/talon.blend
@@ -14,7 +14,7 @@ from mathutils import Matrix, Vector, Quaternion
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'content/guns/pt_talon_v_6.glb'
-DEST = ROOT / 'content/guns/pt_talon_v_8.glb'
+DEST = ROOT / 'content/guns/pt_talon_v_9.glb'
 
 def read_glb(path):
     raw = path.read_bytes()
@@ -126,42 +126,19 @@ def loop_profile(name, outer, inner, width, mat, bevel=.0005):
     bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT')
     return finish(ob,name,mat,bevel)
 
-def loft(name, sections, mat):
-    # Each section is (forward Y, half width, bottom Z, top Z, chamfer).
-    verts=[]
-    for y,w,lo,hi,c in sections:
-        verts += [(-w,y,lo+c),(-w+c,y,lo),(w-c,y,lo),(w,y,lo+c),
-                  (w,y,hi-c),(w-c,y,hi),(-w+c,y,hi),(-w,y,hi-c)]
-    faces=[tuple(reversed(range(8))),tuple(range((len(sections)-1)*8,len(sections)*8))]
-    for k in range(len(sections)-1):
-        faces += [(k*8+i,k*8+(i+1)%8,(k+1)*8+(i+1)%8,(k+1)*8+i) for i in range(8)]
-    mesh=bpy.data.meshes.new(name);mesh.from_pydata(verts,[],faces);mesh.update()
-    ob=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(ob)
-    bpy.ops.object.select_all(action='DESELECT');ob.select_set(True);bpy.context.view_layer.objects.active=ob
-    bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT')
-    return finish(ob,name,mat)
+# Revolver-inspired front: one exposed round barrel, a narrow top rib and
+# a slim continuous underlug. The v8 rear receiver and grip stay unchanged.
+cylinder('barrel',(0,.1036,0),.0115,.1736,'metal',sides=12,bevel=.0003)
+# A true recessed muzzle, with no oversized compensator cap around it.
+ring('barrel_rings',.195,0,.0115,.006,.010,'metal')
+cylinder('bore',(0,.1908,0),.0059,.0004,'dark',sides=12)
+profile('comp_plate',[(.073,.016),(.108,.016),(.118,.013),(.118,.010),(.077,.011)],.010,'body2',.0005)
+profile('comp_plate',[(.110,.011),(.193,.011),(.199,.009),(.199,.015),(.114,.015)],.0065,'body2',.0004)
 
-# The exposed barrel and open bridge restore the original silhouette's breaks.
-cylinder('barrel',(0,.104,0),.0074,.168,'metal',sides=12,bevel=.0003)
-for y in [.113,.136]:ring('barrel_rings',y,0,.0082,.0069,.004,'dark')
-profile('comp_plate',[(.073,.016),(.142,.016),(.153,.011),(.148,.008),(.077,.011)],.012,'body2',.0006)
-profile('comp_plate',[(.081,.0159),(.137,.0159),(.142,.0137),(.085,.0137)],.0122,'body',.0003)
-
-# Compact, tapered muzzle housing: a few broad planes, no hanging claw.
-loft('compensator',[(.145,.0178,-.024,.018,.006),(.174,.0178,-.024,.018,.006),(.188,.0134,-.014,.010,.004)],'dark')
-ring('barrel_rings',.1888,0,.0092,.0058,.0014,'metal')
-cylinder('bore',(0,.1890,0),.0057,.0003,'dark',sides=12)
+# The underlug follows the barrel to its muzzle instead of forming a wide nose.
+profile('talon',[(.080,-.020),(.106,-.018),(.114,-.009),(.197,-.009),(.199,-.013),(.199,-.020),(.195,-.023),(.110,-.023),(.082,-.026)],.016,'body2',.0006)
 for side in [-1,1]:
-    profile('comp_plate',[(.149,-.009),(.169,-.009),(.176,-.014),(.169,-.018),(.149,-.018)],.0008,'body',.0003,x=side*.0180)
-    for y in [.151,.161]:
-        profile('comp_ports',[(y,.009),(y+.004,.009),(y+.008,.016),(y+.004,.016)],.0006,'metal',0,x=side*.0179)
-
-# Open side window over a stepped fore-end, rather than a single full-depth slab.
-profile('talon',[(.080,-.020),(.143,-.019),(.157,-.024),(.148,-.032),(.107,-.030),(.082,-.026)],.025,'body2',.0008)
-for side in [-1,1]:
-    profile('talon_edge',[(.104,-.027),(.146,-.027),(.151,-.029),(.143,-.032),(.108,-.030)],.0006,'metal',.0002,x=side*.0128)
-    # Thin front brace encloses the window while keeping the barrel visible.
-    profile('comp_plate',[(.136,.011),(.143,.010),(.147,-.019),(.137,-.022)],.002,'body',.0004,x=side*.0125)
+    profile('talon_edge',[(.120,-.015),(.188,-.015),(.192,-.017),(.188,-.019),(.120,-.019)],.0004,'dark',.0002,x=side*.0081)
     # Three broad diagonal vents give the original slide panel its rhythm.
     for y in [-.034,-.020,-.006]:
         profile('slide_cuts',[(y,-.003),(y+.004,-.003),(y+.010,.007),(y+.006,.007)],.0006,'dark',0,x=side*.0163)
@@ -173,8 +150,8 @@ for side in [-1,1]:
     profile('comp_plate',[(-.011,-.020),(.047,-.020),(.052,-.028),(.033,-.031),(-.009,-.029)],.0005,'body',.0003,x=side*.0142)
 
 # Keep the rear sight and front blade at the existing ADS height.
-profile('part_irons_front',[(.165,.016),(.170,.029),(.176,.029),(.179,.016)],.0038,'dark',.0003)
-box('part_irons_front_dot',(0,.1697,.0275),(.0015,.0005,.0015),'accent',.0001)
+profile('part_irons_front',[(.178,.015),(.185,.029),(.193,.029),(.196,.015)],.0038,'dark',.0003)
+box('part_irons_front_dot',(0,.1847,.0275),(.0015,.0005,.0015),'accent',.0001)
 for side in [-1,1]:
     profile('part_irons_rear',[(-.054,.020),(-.052,.031),(-.046,.031),(-.044,.020)],.003,'dark',.0003,x=side*.0042)
 box('part_irons_rear',(0,-.049,.0238),(.0115,.007,.002),'dark',.0003)
@@ -244,10 +221,10 @@ for name,objects in groups.items():
         primitives.append({'attributes':{'POSITION':accessor(b['pos'],'VEC3',target=34962),'NORMAL':accessor(b['normal'],'VEC3',target=34962)},
                            'indices':accessor(b['indices'],'SCALAR',5123,34963),'material':material_ids[mat]})
     doc['nodes'][ni]['mesh']=len(doc['meshes']);doc['meshes'].append({'name':name,'primitives':primitives})
-doc['nodes'][names['socket_muzzle']]['translation']=[0,0,-.1895]
+doc['nodes'][names['socket_muzzle']]['translation']=[0,0,-.2005]
 doc['nodes'][names['socket_ads']]['translation']=[0,.029,.048]
 doc['nodes'][names['socket_optic']]['translation']=[0,.0228,0]
-doc.setdefault('extras',{})['modelRevision']='talon_hybrid_v8'
+doc.setdefault('extras',{})['modelRevision']='talon_revolver_front_v9'
 
 def compact():
     global data
@@ -295,7 +272,7 @@ if '--blend' in sys.argv:
     blend=Path(sys.argv[sys.argv.index('--blend')+1]).resolve()
     bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=str(DEST))
     bpy.context.scene.unit_settings.system='METRIC'
-    bpy.context.scene['asset_note']='Talon v8 | +Y forward, +Z up | Original v6 reload controls and magazine pivot preserved. Two instances are created by the game for akimbo.'
+    bpy.context.scene['asset_note']='Talon v9 | +Y forward, +Z up | Revolver-style front with v8 receiver and grip. Original v6 reload controls and magazine pivot preserved. Two instances are created by the game for akimbo.'
     for ob in bpy.context.scene.objects:
         if ob.name.startswith(('loader_','reload_round_')):
             ob.hide_render=True;ob.hide_set(True)
