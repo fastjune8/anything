@@ -629,12 +629,12 @@ button.ghost { background: rgba(255,255,255,.08); color: var(--ui); }
 #feed .kf .as { font-size: 11px; opacity: .85; }
 
 /* 체력 (왼쪽 아래) */
-#hp { position: absolute; left: 32px; bottom: 30px; width: min(380px, 32vw); color: #fff; }
-#hp .row { display: flex; align-items: flex-end; gap: 8px; padding-left: 4px; text-shadow: 0 2px 6px rgba(0,0,0,.75); font-family: var(--num); font-variant-numeric: tabular-nums; }
-#hp .v { font-size: 72px; font-weight: 700; font-style: italic; line-height: .9; }
-#hp .l { font-size: 20px; font-weight: 600; padding-bottom: 3px; }
-#hp .bar { margin-top: 8px; height: 30px; padding: 8px 20px 8px 8px; background: var(--hud-bg); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 100%, 0 100%); }
-#hp .track { position: relative; height: 14px; background: rgba(255,255,255,.14); }
+#hp { position: absolute; left: 32px; bottom: 30px; width: min(310px, 27vw); color: #fff; }
+#hp .row { display: flex; align-items: flex-end; gap: 7px; padding-left: 3px; text-shadow: 0 2px 6px rgba(0,0,0,.75); font-family: var(--num); font-variant-numeric: tabular-nums; }
+#hp .v { font-size: 56px; font-weight: 700; font-style: italic; line-height: .9; }
+#hp .l { font-size: 16px; font-weight: 600; padding-bottom: 2px; }
+#hp .bar { margin-top: 6px; height: 24px; padding: 6px 16px 6px 6px; background: var(--hud-bg); clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 100%, 0 100%); }
+#hp .track { position: relative; height: 12px; background: rgba(255,255,255,.14); }
 #hp .track::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(100% - 3px), rgba(10,12,15,.9) 0) 0 0 / calc(100% / 6) 100%; }
 #hp .bar i { display: block; height: 100%; width: 100%; background: #fff; transition: width .15s, background .15s; }
 #hp.low .v { color: var(--hud-low); } #hp.low .bar i { background: var(--hud-low); }
