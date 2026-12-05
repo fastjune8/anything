@@ -44,7 +44,7 @@ const PAGES = {
     return [el('div', { class: 'srow' }, el('span', { text: '화질' }), q),
       el('div', { class: 'srow' }, el('span', { text: '조준선 색' }), color), slider('조준선 크기', 'crosshairSize', 0.1, v => `×${v.toFixed(1)}`), check('프레임(FPS)·지연 시간 표시', 'showStats')];
   },
-  audio: () => [slider('전체 음량', 'volume', 0.05, v => `${Math.round(v * 100)}%`)],
+  audio: () => [slider('전체 음량', 'volume', 0.05, v => `${Math.round(v * 100)}%`), slider('다른 사람 소리', 'otherVolume', 0.05, v => `${Math.round(v * 100)}%`)],
 };
 
 function render() {

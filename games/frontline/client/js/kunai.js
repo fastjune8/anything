@@ -8,7 +8,7 @@ import { supportBelow } from '/shared/sim/movement.js';
 import { scene, camera, colliders } from './scene.js';
 import { remotes } from './remotes.js';
 import { me, wp, game, isAlly } from './state.js';
-import { sfx, audioAt } from './sfx.js';
+import { sfx, audioAt, otherAt } from './sfx.js';
 import { impact } from './fx.js';
 import { banner } from './hud.js';
 import { V3 } from './util.js';
@@ -85,6 +85,8 @@ function remoteHand(r, h, out) {
 const reveal = (p, t) => reveals.push({ x: p[0], z: p[2], until: performance.now() / 1000 + t });
 
 // ───── 사건 (net.js) ─────
+// 사건이 난 자리의 소리. 내가 일으켰거나 나를 때린 것은 그대로, 남의 것은 줄인다 (sfx.js otherAt)
+const soundOf = (id, p, victim) => (id === me.id || victim === me.id ? { ...audioAt(p), k: 1 } : otherAt(p));
 export function onKunaiEvent(e) {
   switch (e.e) {
     case 'ku': {
@@ -96,19 +98,19 @@ export function onKunaiEvent(e) {
       o.k = e.k.map((a, h) => {
         const prev = o.k && o.k[h];
         const s = a[0], p = new V3(a[1], a[2], a[3]), v = new V3(a[4], a[5], a[6]);
-        if (r && s === KS.FLY && (!prev || prev.s !== KS.FLY)) { const au = audioAt(r.pos); sfx.whoosh(au.pan); }
-        if (r && s === KS.ANCHOR && prev && prev.s === KS.FLY) { const au = audioAt(p); sfx.mech('magin', au.att * 0.6, au.pan); }
+        if (r && s === KS.FLY && (!prev || prev.s !== KS.FLY)) { const au = otherAt(r.pos); sfx.whoosh(au.pan, au.k); }
+        if (r && s === KS.ANCHOR && prev && prev.s === KS.FLY) { const au = otherAt(p); sfx.mech('magin', au.att * 0.6, au.pan); }
         const cur = s === KS.RETURN && prev && prev.cur ? prev.cur.clone() : p.clone(); // 돌아오는 중이면 지금 그려진 자리에서 이어서
         return { s, p, v, at: now, cur, dir: v.lengthSq() > 0.01 ? v.clone().normalize() : (prev && prev.dir) || new V3(0, 0, -1) };
       });
       o.pn = (e.pn || [0, 0]).map(p => (p ? new V3(p[0], p[1], p[2]) : null));
-      if (e.w && e.w.length > o.w.length && r) { const au = audioAt(r.pos); sfx.mech('bolt', au.att * 0.6, au.pan); }
+      if (e.w && e.w.length > o.w.length && r) { const au = otherAt(r.pos); sfx.mech('bolt', au.att * 0.6, au.pan); }
       o.w = e.w || []; o.ar = e.ar || 0;
       return;
     }
     case 'kuh': { // 쿠나이가 사람에게 박혔다
-      const p = new V3().fromArray(e.p), a = audioAt(p);
-      sfx.impact(a.dist, a.pan);
+      const p = new V3().fromArray(e.p), a = soundOf(e.id, p);
+      sfx.impact(a.dist, a.pan, a.k);
       if (e.kill && e.id === me.id) sfx.mech('draw', 0.7);
       return;
     }
@@ -119,18 +121,18 @@ export function onKunaiEvent(e) {
     case 'wfx': { // 와이어가 울렸다 (모두에게 보이는 짧은 번쩍임)
       const v = e.id === me.id ? mine : others.get(e.id) && others.get(e.id).view;
       if (v) v.flash = 0.35;
-      const p = new V3().fromArray(e.p), a = audioAt(p); sfx.mech('bolt', a.att * 0.7, a.pan);
+      const p = new V3().fromArray(e.p), a = soundOf(e.id, p); sfx.mech('bolt', a.att * 0.7, a.pan);
       return;
     }
     case 'wcut': {
-      const p = new V3().fromArray(e.p), a = audioAt(p);
+      const p = new V3().fromArray(e.p), a = soundOf(e.id, p);
       sfx.mech('magout', a.att, a.pan);
       if (e.id === me.id) banner('와이어가 끊겼다', 'e');
       return;
     }
     case 'kdash': { // 기동 중 부딪힘 공격
-      const p = new V3().fromArray(e.p), a = audioAt(p);
-      impact(p, 6); sfx.impact(a.dist, a.pan); sfx.land(0.8);
+      const p = new V3().fromArray(e.p), a = soundOf(e.id, p, e.v);
+      impact(p, 6); sfx.impact(a.dist, a.pan, a.k); sfx.land(0.8 * a.k, a.pan);
       return;
     }
   }

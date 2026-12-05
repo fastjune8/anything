@@ -16,7 +16,7 @@ import { TPAnimator, holdsGun, newCharState } from './charanim.js';
 import { scene, camera } from './scene.js';
 import { flashTex } from './textures.js';
 import { worldMuzzle } from './muzzlefx.js';
-import { sfx, audioAt } from './sfx.js';
+import { sfx, otherAt } from './sfx.js';
 import { isAlly } from './state.js';
 import { V3, MODE_CFG, lerp, smooth } from './util.js';
 import { dress, setOutfit, setTeamColor } from './outfit.js';
@@ -302,7 +302,7 @@ export function updateRemotes(dt) {
     const moved = Math.hypot(e.pos.x - px, e.pos.z - pz);
     if (e.alive && moved > 0.001 && !(e.flags & (PF.air | PF.crouch | PF.slide)) && !stealth) {
       e.stepDist += moved;
-      if (e.stepDist > 2.1) { e.stepDist = 0; const a = audioAt(e.pos); sfx.step(0.9 * a.att, a.pan); }
+      if (e.stepDist > 2.1) { e.stepDist = 0; const a = otherAt(e.pos); sfx.step(0.9 * a.att, a.pan); }
     }
   }
 }

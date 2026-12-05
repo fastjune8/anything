@@ -2,6 +2,7 @@
 import { Sfx, MECH_FILES, RELOAD_SOUNDS } from './audio.js';
 import { me } from './state.js';
 import { clamp } from './util.js';
+import { settings } from './settings.js';
 import { WEAPONS } from '/shared/weapons.js';
 
 export const sfx = new Sfx();
@@ -13,8 +14,8 @@ sfx.init = () => {
   for (const f of Object.values(MECH_FILES)) sfx.preload(f);
 };
 // 근접 휘두르기·쿠나이 던지기: 무기의 녹음 소리, 없으면 바람 소리 합성
-export function swingSound(w, vol = 1, pan = 0) {
-  if (!(w && w.snd && sfx.play(w.snd.file, w.snd.vol * 1.6 * vol, pan, { vars: w.snd.vars || 1, jitter: 0.08 }))) sfx.whoosh(pan);
+export function swingSound(w, vol = 1, pan = 0, whoosh = 1) {
+  if (!(w && w.snd && sfx.play(w.snd.file, w.snd.vol * 1.6 * vol, pan, { vars: w.snd.vars || 1, jitter: 0.08 }))) sfx.whoosh(pan, whoosh);
 }
 
 // 소리가 난 위치 → 거리, 좌우 방향(pan), 감쇠(att)
@@ -22,6 +23,14 @@ export function audioAt(pos) {
   const dx = pos.x - me.pos.x, dz = pos.z - me.pos.z, dist = Math.hypot(dx, dz, pos.y - me.pos.y);
   const right = dx * Math.cos(me.yaw) - dz * Math.sin(me.yaw);
   return { dist, pan: dist > 0.5 ? clamp(right / dist, -1, 1) * 0.85 : 0, att: 1 / (1 + dist / 9) };
+}
+
+// 다른 사람이 낸 소리는 거리 감쇠에 더해 이만큼 줄인다 (설정 '다른 사람 소리' 100% 기준)
+const OTHERS = 0.7;
+// k = 줄이는 배율 (거리 감쇠를 소리 쪽에서 하는 것에 곱한다), att = 거리 감쇠까지 곱한 크기
+export function otherAt(pos) {
+  const a = audioAt(pos), k = OTHERS * settings.otherVolume;
+  return { ...a, k, att: a.att * k };
 }
 
 // 장전 소리: 진행도 f 까지 지난 소리를 낸다. i = 이미 낸 개수 → 새 개수를 돌려준다. total = 이번 장전 길이(초)

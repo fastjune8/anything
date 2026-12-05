@@ -100,10 +100,10 @@ export class Sfx {
   }
 
   // dist: 음원까지 거리(m). 멀수록 작고 먹먹하게
-  shot(w, dist = 0, pan = 0) {
+  shot(w, dist = 0, pan = 0, vol = 1) {
     if (!this.ctx) return;
     const s = w.snd, att = 1 / (1 + dist / 22), muffle = 1 / (1 + dist / 45);
-    const v = s.vol * att;
+    const v = s.vol * att * vol;
     // 녹음 소리 (content/sounds): 쏠 때마다 변형·높낮이를 조금씩, 멀수록 작고 먹먹하게. 소음기는 낮고 먹먹하게
     const lp = Math.max(600, 16000 * muffle * muffle) * (w.quiet ? 0.14 : 1);
     if (this.play(s.file, v * 1.1, pan, { vars: s.vars || 1, lp, rate: w.quiet ? 1.08 : 1 })) return;
@@ -132,10 +132,10 @@ export class Sfx {
     this._burst({ dur: 0.07, f: 420 + Math.random() * 160, f2: 120, vol: 0.22 * vol, pan });
     this._burst({ dur: 0.03, type: 'highpass', f: 2500, vol: 0.03 * vol, pan });
   }
-  land(vol = 1) { this._burst({ dur: 0.12, f: 380, f2: 90, vol: 0.4 * vol }); }
+  land(vol = 1, pan = 0) { this._burst({ dur: 0.12, f: 380, f2: 90, vol: 0.4 * vol, pan }); }
 
-  impact(dist, pan) {
-    this._burst({ dur: 0.05, type: 'bandpass', f: 2600 + Math.random() * 1500, q: 1.5, vol: 0.25 / (1 + dist / 10), pan });
+  impact(dist, pan, vol = 1) {
+    this._burst({ dur: 0.05, type: 'bandpass', f: 2600 + Math.random() * 1500, q: 1.5, vol: 0.25 * vol / (1 + dist / 10), pan });
   }
   powerFault(dist=0,pan=0) {
     const vol=.18/(1+dist/8);
@@ -170,5 +170,5 @@ export class Sfx {
     this._burst({ dur: 0.9, f: 900, f2: 60, vol: 0.9 * k, pan });
     this._tone({ f: 70, f2: 30, dur: 0.6, vol: 0.7 * k, pan });
   }
-  whoosh(pan) { this._burst({ dur: 0.12, type: 'bandpass', f: 3500, f2: 900, q: 3, vol: 0.2, pan }); }
+  whoosh(pan, vol = 1) { this._burst({ dur: 0.12, type: 'bandpass', f: 3500, f2: 900, q: 3, vol: 0.2 * vol, pan }); }
 }

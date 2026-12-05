@@ -4,9 +4,9 @@ const KEY = 'fd_settings';
 export const DEFAULTS = Object.freeze({
   sens: 1, adsSens: 1, invertY: false, adsToggle: false,
   quality: 'auto', crosshairColor: '#ffffff', crosshairSize: 1, showStats: false,
-  volume: 0.6, keys: {},
+  volume: 0.6, otherVolume: 1, keys: {},
 });
-export const RANGES = { sens: [0.1, 5], adsSens: [0.2, 2], crosshairSize: [0.5, 2.5], volume: [0, 1] };
+export const RANGES = { sens: [0.1, 5], adsSens: [0.2, 2], crosshairSize: [0.5, 2.5], volume: [0, 1], otherVolume: [0, 1.5] };
 export const QUALITIES = ['auto', 'high', 'medium', 'low'];
 
 // 바꿀 수 있는 키. 가운데 값(코드)은 게임 코드가 읽는 '정해진 이름'이기도 하다: 다른 키로 바꾸면 input.js 가 그 이름으로 번역한다
