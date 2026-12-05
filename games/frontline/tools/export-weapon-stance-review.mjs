@@ -4,7 +4,7 @@ import { THREE, TPAnimator, newCharState, buildGun, WEAPONS } from '../tests/ani
 const out = process.argv[2] || '/tmp/frontline-stance-poses.json', clips = [];
 const { CHAR_FILES } = await import('../client/js/charassets.js');
 const models=JSON.parse(readFileSync(new URL('../content/models.json',import.meta.url)));
-for (const w of WEAPONS.filter(w => ['akimbo','m249'].includes(w.id))) {
+for (const w of WEAPONS.filter(w => ['akimbo','m249','revolver'].includes(w.id))) {
   const a = TPAnimator.create(), g = buildGun(w.id,false,{},false), s = newCharState();
   if (w.kind === 'akimbo') g.twin = buildGun(w.id,false,{},false);
   a.setGun(g); s.rifle = true;
@@ -23,8 +23,8 @@ for (const w of WEAPONS.filter(w => ['akimbo','m249'].includes(w.id))) {
   const frames = Math.ceil(duration*60);
   for (let frame = 0; frame <= frames; frame++) {
     const t = frame/60;
-    Object.assign(s,{ads:t>=2&&t<4?Math.min(1,(t-2)/.3):0,fwd:t>=4&&t<6?2:t>=6&&t<8?7:0,sprint:t>=6&&t<8,crouch:t>=8&&t<10,reloadF:t>=10&&t<=10+w.reload?(t-10)/w.reload:null});
-    s.shots=t>=2.5?Math.min(3,Math.floor((t-2.5)/.18)+1):0;
+    Object.assign(s,{ads:t>=2&&t<4?Math.min(1,(t-2)/.3):t>=4?Math.max(0,1-(t-4)/.3):0,fwd:t>=4&&t<6?2:t>=6&&t<8?7:0,sprint:t>=6&&t<8,crouch:t>=8&&t<10,reloadF:t>=10&&t<=10+w.reload?(t-10)/w.reload:null});
+    s.shots=t>=2.5?Math.min(3,Math.floor((t-2.5)/(w.id==='revolver'?.5:.18))+1):0;
     a.update(1/60,s); a.root.updateMatrixWorld(true);
     if (frame%4 && frame!==frames) continue; // 15Hz diagnostic bake; game playback remains continuous.
     const mesh = a.inst.meshes[0]; mesh.skeleton.update();

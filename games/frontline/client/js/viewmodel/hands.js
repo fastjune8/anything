@@ -32,6 +32,10 @@ function makeArm(parent, side, mirror = false) {
       const c = authored ? (controlSide === 'Left' ? authored.x : authored.y) : trigger === null ? handCurl(this.curl, local, dt, 0.75, 0.2) : 0.92;
       if (authored && controlSide === 'Right') trigger = authored.z;
       root.visible = true; root.scale.x = 1; root.position.set(0, 0, 0);
+      // Authored FP shoulder placement keeps a close pistol on a forward arm,
+      // rather than forcing a vertical forearm and a bent wrist. Bone lengths stay fixed.
+      const origin = gun?.holdPose?.armOrigins?.[controlSide];
+      if (origin) root.position.copy(origin).multiplyScalar(1 - (gun.holdPoleMix ?? 0));
       for (let i = 0; i < list.length; i++) list[i].quaternion.copy(base[i]);
       if (mirror) { pos.x = -pos.x; q.set(q.x, -q.y, -q.z, q.w); }
       root.updateMatrixWorld(true);
@@ -39,7 +43,7 @@ function makeArm(parent, side, mirror = false) {
       B.get(`${side}UpperArm`).getWorldPosition(_a); B.get(`${side}ForeArm`).getWorldPosition(_b);
       B.get(`${side}Hand`).getWorldPosition(_c); B.get(`Viewmodel${side}Grip`).getWorldPosition(_d);
       const reach = (_a.distanceTo(_b) + _b.distanceTo(_c)) * 0.94 + _c.distanceTo(_d) * 0.5, far = _a.distanceTo(pos);
-      if (far > reach) { root.position.copy(pos).sub(_a).multiplyScalar((far - reach) / far); root.updateMatrixWorld(true); }
+      if (far > reach) { root.position.add(_c.copy(pos).sub(_a).multiplyScalar((far - reach) / far)); root.updateMatrixWorld(true); }
       if (!knifeFingers(gun,B) && !reloadFingerPose(gun, B, side, controlSide)) curlHand(B, side, c, trigger);
       const contact = gun ? reloadContact(gun, B, side, `Viewmodel${side}Grip`, _m.compose(pos, q, _one)) : { target: _m.compose(pos, q, _one) };
       const fang=isFang(gun);

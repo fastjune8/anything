@@ -8,11 +8,11 @@ const {reloadHand}=await import('../client/js/reloadrig.js');
 assert.equal(holdSource.characterSHA256,createHash('sha256').update(readFileSync(root+'content/characters/'+holdSource.character+'.glb')).digest('hex'));
 assert.equal(holdPose({weaponId:'ar'},1,1,'tp'),null,'other weapons retain their existing hold');
 const report={},p=(a,n)=>a.bones.get(n).getWorldPosition(new T.Vector3());
-for(const id of ['akimbo','m249']){
+for(const id of ['akimbo','m249','revolver']){
  const a=TPAnimator.create(),g=buildGun(id,false,{},false),s=newCharState();s.rifle=true;if(id==='akimbo')g.twin=buildGun(id,false,{},false);a.setGun(g);
  const settle=()=>{for(let i=0;i<120;i++)a.update(1/60,s);a.root.updateMatrixWorld(true);};settle();
  const r=report[id]={idleGunY:g.group.getWorldPosition(new T.Vector3()).y,maxGripStep:0,maxLengthError:0};
- if(id==='m249')r.maxContact=0;
+ if(id!=='akimbo')r.maxContact=0;
  const segments=['Left','Right'].flatMap(side=>[[side+'UpperArm',side+'ForeArm'],[side+'ForeArm',side+'Hand']]);
  const lengths=segments.map(([x,y])=>p(a,x).distanceTo(p(a,y)));
  for(const ads of [0,1]){
@@ -27,9 +27,15 @@ for(const id of ['akimbo','m249']){
   }else{
    const contact=new T.Vector3().setFromMatrixPosition(reloadHand(g,'Left'));r.maxContact=Math.max(r.maxContact,left.distanceTo(contact));
    if(ads)r.aimGunY=g.group.getWorldPosition(new T.Vector3()).y;
+   if(id==='revolver'){
+    r[ads?'aimHandGap':'idleHandGap']=left.distanceTo(right);
+    if(ads)assert(left.distanceTo(right)<.08,'Viper support hand must join the firing hand');
+    else assert(left.y<right.y-.13&&left.distanceTo(right)>.28,'Viper free hand must rest below the one-hand ready hold');
+   }
   }
   for(const side of ['Left','Right'])assert(p(a,side+'ForeArm').y<p(a,side+'UpperArm').y-.09,'elbow raised above natural hold');
  }
+ if(id==='revolver')assert(r.maxContact<.004,'Viper hold detached from authored hand controls');
  if(id==='m249'){
   assert(r.aimGunY-r.idleGunY>.14,'LMG needs a distinct supported low carry, raised for aim');
   assert(r.maxContact<.012,`LMG support hand detached ${r.maxContact}`);

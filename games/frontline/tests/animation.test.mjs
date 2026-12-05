@@ -25,7 +25,9 @@ for (const w of WEAPONS.filter(w => !['melee', 'kunai'].includes(w.kind))) {
       a.update(dt, s);
       if (frame < 30) continue;
       const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(g.group.getWorldQuaternion(new THREE.Quaternion()));
-      assert(forward.y > -0.16 && forward.y < 0.08, `${w.id}: moving muzzle pitch`);
+      // Viper's one-hand ready pose deliberately points upward; ADS is checked below.
+      if (w.id === 'revolver') assert(forward.y > .22 && forward.y < .45, 'revolver: raised moving ready pose');
+      else assert(forward.y > -0.16 && forward.y < 0.08, `${w.id}: moving muzzle pitch`);
       if (fwd > 0) assert(pos(a.bones.get('Chest')).z < pos(a.bones.get('Hips')).z + 0.015, `${w.id}: forward balance`);
     }
   }

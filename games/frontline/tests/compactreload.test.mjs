@@ -5,9 +5,12 @@ const point=o=>o.getWorldPosition(new T.Vector3());
 const tip=(B,f)=>B.get('Left'+f+'3').localToWorld(new T.Vector3(0,f==='Thumb'?.017:.015,0));
 for(const id of ['m870','revolver']) {
   const a=TPAnimator.create(),g=buildGun(id,false,{},false),s=newCharState();a.setGun(g);s.rifle=true;
+  // The revolver now uses a relaxed free hand at hip; its support grip is ADS.
+  if(id==='revolver')s.ads=1;
   for(let i=0;i<120;i++)a.update(1/60,s);
   const index=a.bones.get('LeftIndex1'),delta=index.userData.rest.clone().invert().multiply(index.quaternion);
-  assert(Math.abs(-new T.Euler().setFromQuaternion(delta,'XYZ').x-.88)<.015,`${id}: idle must use support grip, not reload pinch`);
+  assert(Math.abs(-new T.Euler().setFromQuaternion(delta,'XYZ').x-.88)<.015,`${id}: support hold must not use reload pinch`);
+  s.ads=0;for(let i=0;i<120;i++)a.update(1/60,s);
   const duration=WEAPONS.find(w=>w.id===id).reload,n=Math.ceil(duration*60);
   let bend=0,twist=0,contact=0,samples=0,braceError=0;
   const braceSamples=[0,0];

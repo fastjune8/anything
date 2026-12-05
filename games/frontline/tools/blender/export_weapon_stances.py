@@ -6,12 +6,19 @@ ROOT=Path(__file__).resolve().parents[2];scene=bpy.data.scenes['WeaponStances'];
 C=Matrix.Rotation(math.pi/2,4,'X');CI=C.inverted()
 def sample(wid):
  out={}
- for kind in ['tp','fp','pole_r','pole_l','shoulders']:
+ for kind in ['tp','fp','pole_r','pole_l','shoulders','fp_arm_r','fp_arm_l']:
+  if wid+'_'+kind not in bpy.data.objects:continue
   m=CI@bpy.data.objects[wid+'_'+kind].matrix_basis@C;p=m.translation;q=m.to_quaternion()
   out[kind]={'p':list(p),'q':[q.x,q.y,q.z,q.w]}
+ controls={}
+ for ob in scene.objects:
+  if ob.get('weapon')!=wid or not ob.get('gun_control'):continue
+  m=CI@ob.matrix_basis@C;p=m.translation;q=m.to_quaternion()
+  controls.setdefault(ob['view'],{})[ob['gun_control']]={'p':list(p),'q':[q.x,q.y,q.z,q.w]}
+ if controls:out['controls']=controls
  return out
 profiles={}
-for wid in ['akimbo','m249']:
+for wid in sorted({ob['weapon'] for ob in scene.objects if ob.get('role')=='tp'}):
  row={}
  for name,start in [('aim',1),('sprint',61)]:
   row[name]=[]
