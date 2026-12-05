@@ -3,10 +3,10 @@
 //   무늬 종류를 늘리면: TYPES 에 번호를 더하고 셰이더에 갈래를 하나 더, shared/shop.js 의 PATTERNS 에도 이름을 더한다
 import * as THREE from 'three';
 
-const TYPES = { petals: 1, grid: 2, shards: 3, waves: 4, magma: 5, aurora: 6, royal: 7, frost: 8, embers: 9, nightbloom: 10, polar: 11, circuit: 12, ink: 13, galaxy: 14 };
+const TYPES = { petals: 1, grid: 2, shards: 3, waves: 4, magma: 5, aurora: 6, royal: 7, frost: 8, embers: 9, nightbloom: 10, polar: 11, circuit: 12, ink: 13, galaxy: 14, expedition: 15 };
 const WEIGHT = { body: 1, body2: 0.75 };                     // 색 칸별 진하기 (없는 칸 = 무늬 없음. 어두운 부품은 비워 둬야 어수선하지 않다)
 const WEIGHT_PLAIN = { metal: 1, dark: 0.7 };                // 주 색 칸이 없는 총(코드로 만든 쿠나이): 금속 날 + 어두운 손잡이
-const WEIGHT_BY = { aurora: { body: 1, body2: 0.9, dark: 0.45 }, galaxy: { body: 1, body2: 0.9, dark: 0.45 }, polar: { body: 1, body2: 0.95 } }; // 무늬별로 다르게 칠할 때
+const WEIGHT_BY = { aurora: { body: 1, body2: 0.9, dark: 0.45 }, galaxy: { body: 1, body2: 0.9, dark: 0.45 }, polar: { body: 1, body2: 0.95 }, expedition: { body: 1, body2: 0.72, dark: 0.5, metal: 0.3 } }; // 무늬별로 다르게 칠할 때
 const time = { value: 0 };
 const tick = t => { time.value = (t / 1000) % 3600; requestAnimationFrame(tick); };
 requestAnimationFrame(tick);
@@ -244,6 +244,64 @@ const GLSL = /* glsl */`
       float shoot = skLine(abs(fract(m.y) - 0.5), 0.07) * smoothstep(0.45, 0.95, fract(m.x)) * step(0.95, mh.z);
       col = mix(col, vec3(1.0), clamp(tiny * 0.8 + big + shoot, 0.0, 1.0) * k);
       glow = (cloud * dens * dens * 0.5 * (1.0 - dust) + vec3(1.0) * (tiny * 0.45 + big * 1.0 + shoot * 0.8)) * k;
+    } else if (uSkType == 15) {  // 탐사 지도: 법랑 몸통의 황동 등고선 + 나침반 장미 + 빛나는 탐사로, 보조 색 칸은 바느질한 가죽, 어두운 칸은 황동 띠
+      if (k > 0.9) {
+        float hgt = skNoise(p * 10.0 + 3.0) * 0.9 + skNoise(p * 27.0) * 0.1;
+        col *= 0.8 + 0.42 * skNoise(p * 8.0 + 11.0);                         // 법랑의 깊고 옅은 얼룩
+        float lv = hgt * 13.0, off = abs(fract(lv + 0.5) - 0.5);
+        float major = step(mod(floor(lv + 0.5), 4.0), 0.5);                   // 넷째 줄마다 굵은 선
+        float contour = (1.0 - smoothstep(0.0, fwidth(lv) * mix(0.8, 1.6, major), off)) * (1.0 - smoothstep(0.16, 0.34, fwidth(lv)));  // 비스듬한 면은 선이 뭉치므로 지운다
+        float ping = pow(0.5 + 0.5 * sin(hgt * 7.0 - t * 1.5), 60.0);          // 높이를 따라 번져 가는 탐지 파동
+        vec2 cc = vec2(mod(uv.x + 0.02, 0.25) - 0.125, uv.y - 0.001) / 0.9;
+        float r = length(cc), a = atan(cc.y, cc.x);
+        float dial = 1.0 - smoothstep(0.031, 0.034, r);                       // 나침반이 놓인 자리
+        float s4 = abs(mod(a + 0.7854, 1.5708) - 0.7854), s8 = abs(mod(a, 1.5708) - 0.7854);
+        float long4 = 1.0 - smoothstep(-0.0004, 0.0004, r * (cos(s4) + sin(s4) * 3.6) - 0.029);
+        float short4 = 1.0 - smoothstep(-0.0004, 0.0004, r * (cos(s8) + sin(s8) * 3.2) - 0.018);
+        float rings = max(skLine(abs(r - 0.0322), 0.0009), skLine(abs(r - 0.0262), 0.00035));
+        float ticks = step(abs(r - 0.0292), 0.0018) * skLine(abs(fract(a * 5.0930) - 0.5), 0.13);
+        float star = max(long4, short4 * 0.8), facet = step(0.0, sin(a * 4.0)); // 별의 반쪽은 어둡게 (입체감)
+        float hub = skLine(r, 0.0036), needle = max(rings, max(ticks, star));
+        float ty = uv.y + 0.001 - 0.019 * sin(uv.x * 24.0 + 0.7) - 0.007 * sin(uv.x * 61.0);
+        float dash = step(0.38, fract(uv.x * 58.0 - t * 0.55));
+        float route = skLine(abs(ty), 0.0013) * dash * (1.0 - dial);
+        float wx = (fract(uv.x * 9.0 + 0.31) - 0.5) / 9.0, wr = length(vec2(wx, ty));    // 탐사로의 거점 표시
+        float way = max(skLine(wr, 0.0028), skLine(abs(wr - 0.0062 - 0.0015 * sin(t * 2.6 + floor(uv.x * 9.0 + 0.31) * 2.0)), 0.0007)) * (1.0 - dial);
+        float brass = contour * mix(0.66, 1.0, major) * smoothstep(0.034, 0.041, r);
+        col = mix(col, uSkA, clamp(brass, 0.0, 1.0));
+        col = mix(col, vec3(0.012, 0.03, 0.032), dial * 0.9);
+        col = mix(col, uSkA * mix(0.42, 1.15, facet), star);
+        col = mix(col, uSkA, max(rings, ticks));
+        col = mix(col, uSkB, max(hub, max(route, way)));
+        skMetal = max(brass * 0.85, needle);
+        float sheen = pow(max(0.0, sin(p.z * 6.5 + p.y * 7.0 - t * 1.2)), 48.0);
+        glow = uSkB * (route * 0.8 + way * 1.1 + hub * 1.4 + contour * ping * (1.0 - dial) * 0.35) + uSkA * (skMetal * sheen * 0.55 + needle * 0.13);
+      } else if (k > 0.6) {                                                    // 가죽: 결 + 두 줄 바느질 + 가로지른 황동 못 띠
+        float grain = skNoise(p * 330.0), blot = skNoise(p * 21.0 + 5.0);
+        col *= 0.72 + 0.36 * blot + 0.24 * grain;
+        float row = abs(fract(uv.y / 0.062 + 0.5) - 0.5) * 0.062;
+        float groove = skLine(abs(row - 0.0052), 0.0016);
+        float stitch = skLine(abs(row - 0.0052), 0.00075) * step(0.42, fract(uv.x * 150.0));
+        col *= 1.0 - groove * 0.35;
+        col = mix(col, vec3(0.74, 0.57, 0.34), stitch * 0.85);
+        float sx = (fract(uv.x / 0.14 + 0.2) - 0.5) * 0.14;
+        float strap = step(abs(sx), 0.0075);
+        float stud = skLine(length(vec2(sx, (fract(uv.y / 0.018) - 0.5) * 0.018)), 0.0028);
+        col = mix(col, uSkA * (0.72 + 0.22 * grain), strap);
+        col = mix(col, uSkA * 1.2, stud * strap);
+        skMetal = strap;
+      } else if (k > 0.4) {                                                    // 어두운 부품: 드문 황동 띠와 눈금
+        float bx = (fract(p.z / 0.115 + 0.4) - 0.5) * 0.115;
+        float band = max(step(abs(bx), 0.0032), step(abs(bx - 0.0072), 0.0008));
+        float mark = step(abs(bx + 0.016), 0.006) * skLine(abs(fract(uv.y * 190.0) - 0.5), 0.12);
+        col = mix(col, uSkA * 0.8, max(band, mark * 0.6));
+        skMetal = band;
+      } else {                                                                 // 금속(칼날·총열): 새겨 넣은 등고선
+        float lv = (skNoise(p * 13.0 + 8.0) * 0.9 + skNoise(p * 35.0) * 0.1) * 12.0, off = abs(fract(lv + 0.5) - 0.5);
+        float cut = 1.0 - smoothstep(0.0, fwidth(lv) * 1.2, off);
+        col = mix(col, col * 0.4, cut * 0.8);
+        glow = uSkB * cut * pow(0.5 + 0.5 * sin(p.z * 14.0 - t * 1.8), 30.0) * 0.7;
+      }
     }
   }`;
 
@@ -264,7 +322,7 @@ function install(m) {
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.92, skMetal); roughnessFactor = mix(roughnessFactor, 0.3, skMetal);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += skGlow;');
   };
-  m.customProgramCacheKey = () => `${base}|skin-pattern-4`;
+  m.customProgramCacheKey = () => `${base}|skin-pattern-5`;
   m.needsUpdate = true;
   applied.set(m, u);
   return u;
