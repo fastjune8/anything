@@ -4,6 +4,7 @@ import { KS, isKunai } from '/shared/sim/kunai.js';
 import { me } from '../state.js';
 import { $ } from '../util.js';
 import { setText, setClass } from '../dom.js';
+import { setGun } from './common.js';
 
 export function updateVitals() {
   const ps = me.ps, slot = ps.cur, w = me.lo[slot].w, ws = ps.w[slot];
@@ -13,7 +14,8 @@ export function updateVitals() {
   setClass($('hp'), 'low', hp < HEALTH.max * 0.35);
   // 탄약 (쿠나이는 손에 있는 개수)
   const ku = isKunai(w), inHand = ku && ps.ku ? ps.ku.filter(k => k.s === KS.READY).length : 0;
-  setText($('amC'), w.kind === 'melee' ? '∞' : ku ? String(inHand) : String(ws.ammo)); setText($('amR'), w.kind === 'melee' ? '' : ku ? '/ 2' : `/ ${w.mag}`);
+  setText($('amC'), w.kind === 'melee' ? '∞' : ku ? String(inHand) : String(ws.ammo)); setText($('amR'), w.kind === 'melee' ? '' : ku ? '2' : String(w.mag));
+  setGun($('wImg'), w); setText($('wK'), String(slot + 1));
   setText($('wN'), w.name); setText($('wC'), ku ? `${ps.kmode ? '설치 모드' : '기동 모드'} · X 전환` : `${w.cls}${ws.rl > 0 ? ' · 재장전' : ws.over ? ' · 과열' : ''}`);
   setClass($('ammo'), 'low', w.kind !== 'melee' && !ku && ws.ammo <= Math.ceil(w.mag * 0.25));
   $('rbar').style.display = ws.rl > 0 ? 'block' : 'none';

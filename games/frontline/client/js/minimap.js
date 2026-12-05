@@ -1,4 +1,4 @@
-// 미니맵 (기획 9.2~9.4): 늘 보이는 작은 원형 지도(내 시선이 위) + 단축키(M)로 여는 전술 지도(게임은 멈추지 않는다).
+// 미니맵 (기획 9.2~9.4): 늘 보이는 작은 네모 지도(내 시선이 위) + 단축키(M)로 여는 전술 지도(게임은 멈추지 않는다).
 //   보이는 것: 아군 위치 · 거점 위치/소유/경합 · 적이 낸 소리의 "대략적인 방향" (정확한 적 좌표는 그리지 않는다)
 //   예외 하나: 내 쿠나이 와이어에 걸린 적은 그 순간의 위치를 몇 초 보여 준다 (서버가 설치자에게만 보낸다 — 무기 능력)
 //   소리 표시: 처음 들린 순간 짧은 펄스 → 같은 소리가 이어지면 그 아이콘을 갱신 → 멈추면 천천히 사라진다.
@@ -11,7 +11,7 @@ import { $, MODE_CFG } from './util.js';
 
 const mini = $('minimap'), mctx = mini.getContext('2d');
 const tac = $('tactical'), tctx = tac.getContext('2d');
-const SIZE = mini.width, R = SIZE / 2, VIEW_M = 38, K = R / VIEW_M;
+const MW = mini.width, MH = mini.height, CX = MW / 2, CY = MH / 2, R = Math.min(CX, CY), VIEW_M = 38, K = R / VIEW_M;
 const TEAM = { a: '#5aa9ff', e: '#ff4b3a', n: '#e9ecef' };
 const teamCss = t => (t < 0 ? 'n' : t === me.team ? 'a' : 'e');
 
@@ -96,20 +96,20 @@ export function updateMinimap() {
   const mx = me.pos.x, mz = me.pos.z;
   // 작은 지도: 시선이 위
   const g = mctx;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, SIZE, SIZE);
-  g.save(); g.beginPath(); g.arc(R, R, R - 1, 0, Math.PI * 2); g.clip();
-  g.fillStyle = '#141a18'; g.fillRect(0, 0, SIZE, SIZE);
-  g.setTransform(K * rx, -K * fx, K * rz, -K * fz, R - K * (rx * mx + rz * mz), R + K * (fx * mx + fz * mz));
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, MW, MH);
+  g.save(); g.beginPath(); g.rect(0, 0, MW, MH); g.clip();
+  g.fillStyle = 'rgba(10,12,15,.72)'; g.fillRect(0, 0, MW, MH);
+  g.setTransform(K * rx, -K * fx, K * rz, -K * fz, CX - K * (rx * mx + rz * mz), CY + K * (fx * mx + fz * mz));
   g.globalAlpha = 0.85; g.drawImage(bg.c, -bg.half, -bg.half, bg.half * 2, bg.half * 2); g.globalAlpha = 1;
   g.setTransform(1, 0, 0, 1, 0, 0);
-  const toXY = (x, z) => { const dx = x - mx, dz = z - mz; return [R + (dx * rx + dz * rz) * K, R - (dx * fx + dz * fz) * K]; };
+  const toXY = (x, z) => { const dx = x - mx, dz = z - mz; return [CX + (dx * rx + dz * rz) * K, CY - (dx * fx + dz * fz) * K]; };
   drawPoints(g, toXY, K);
   lastStats.allies = drawAllies(g, toXY, false);
   drawReveals(g, toXY);
-  lastStats.pings = drawPings(g, R, R, R - 4, (dx, dz) => [dx * rx + dz * rz, -(dx * fx + dz * fz)], now);
-  g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(R, R - 7); g.lineTo(R + 5, R + 5); g.lineTo(R - 5, R + 5); g.closePath(); g.fill();
+  lastStats.pings = drawPings(g, CX, CY, R - 4, (dx, dz) => [dx * rx + dz * rz, -(dx * fx + dz * fz)], now);
+  g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(CX, CY - 7); g.lineTo(CX + 5, CY + 5); g.lineTo(CX - 5, CY + 5); g.closePath(); g.fill();
   g.restore();
-  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(R, R, R - 1, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 2; g.strokeRect(1, 1, MW - 2, MH - 2);
 
   // 전술 지도: 우리 진영이 아래 (게임은 계속 진행)
   tac.style.display = inp.tactical ? 'block' : 'none';

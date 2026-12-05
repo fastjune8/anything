@@ -6,25 +6,33 @@ import { colliders } from '../scene.js';
 import { me } from '../state.js';
 import { $, clamp } from '../util.js';
 import { setText, setClass } from '../dom.js';
+import { skillIcon } from './skillicons.js';
 
 let skillFlash = '', skillFlashT = 0;
 export function flashSkill(text) { skillFlash = text; skillFlashT = 1.2; } // 스킬 칸에 잠깐 띄우는 안내 ("닿는 곳이 없다" 등)
 
 const skillEls = [0, 1].map(n => {
   const d = document.createElement('div'); d.className = 'sk';
-  d.innerHTML = `<span class="k">${SKILL_KEYS[n]}</span><div class="n"></div><div class="s"></div><i class="cd"></i>`;
-  $('skills').appendChild(d); return d;
+  d.innerHTML = `<div class="s"></div><div class="ring"><span class="ic"></span><b class="big"></b><span class="k">${SKILL_KEYS[n]}</span></div><div class="n"></div>`;
+  $('skills').appendChild(d);
+  const q = c => d.querySelector(c);
+  return { el: d, name: q('.n'), status: q('.s'), icon: q('.ic'), big: q('.big'), ring: q('.ring'), effect: null };
 });
-const slotEls = [0, 1].map(n => { const d = document.createElement('div'); $('slots').appendChild(d); d.dataset.n = n; return d; });
+// 보조 줄: 지금 들지 않은 무기의 번호와 이름만 (든 무기는 아래 무기 카드)
+const slotEls = [0, 1].map(n => {
+  const d = document.createElement('div'); d.innerHTML = `<span class="key">${n + 1}</span><span class="nm"></span>`;
+  $('slots').appendChild(d); return d;
+});
 function updateSkills() {
   const ps = me.ps;
-  skillEls.forEach((el, n) => {
+  skillEls.forEach((ui, n) => {
+    const el = ui.el;
     const l = me.lo[n], sk = l && l.skill, s = ps.sk[n];
-    setText(el.children[1], sk ? (sk.effect === 'kunai' ? (ps.kmode ? '와이어 설치' : '앵커 기동') : sk.name) : '스킬 없음');
-    let text = '', fill = 0, wait = false, on = false, hot = false;
+    setText(ui.name, sk ? (sk.effect === 'kunai' ? (ps.kmode ? '와이어 설치' : '앵커 기동') : sk.name) : '스킬 없음');
+    let text = '', fill = 0, wait = false, on = false, hot = false, big = '';
     if (sk && sk.type === 'active') {
-      if (CHARGED.has(sk.effect)) { text = `${s.ch}/${sk.charges}`; fill = s.ch >= sk.charges ? 1 : s.rech / sk.cd; wait = s.ch <= 0; }
-      else { wait = s.cd > 0; text = wait ? `${Math.ceil(s.cd)}초` : '준비'; fill = wait ? 1 - s.cd / sk.cd : 1; }
+      if (CHARGED.has(sk.effect)) { text = `${s.ch}/${sk.charges}`; fill = s.ch >= sk.charges ? 1 : s.rech / sk.cd; wait = s.ch <= 0; if (wait) big = String(Math.ceil(sk.cd - s.rech)); }
+      else { wait = s.cd > 0; if (wait) big = String(Math.ceil(s.cd)); fill = wait ? 1 - s.cd / sk.cd : 1; }
       const st = ps.st;
       if (sk.effect === 'adrenaline' && st.adren > 0) { on = true; text = `사용 중 ${st.adren.toFixed(1)}`; }
       if (sk.effect === 'stealth' && st.stealth > 0) { on = true; text = `투명 ${st.stealth.toFixed(1)}`; }
@@ -40,15 +48,19 @@ function updateSkills() {
     } else if (sk) {
       const ws = ps.w[n], held = ps.cur === n;
       on = held;
-      if (sk.effect === 'overheat') { hot = ws.over; text = ws.over ? '과열 — 식는 중' : held ? `열 ${Math.round(ws.heat * 100)}%` : '들면 켜짐'; fill = ws.heat; }
-      else if (sk.effect === 'charge' || sk.effect === 'quickdraw') { const ready = ws.idle >= sk.wait; text = ready ? '충전됨' : `${Math.ceil(sk.wait - ws.idle)}초`; fill = ready ? 1 : ws.idle / sk.wait; wait = !ready; }
-      else { text = held ? '적용 중' : '들면 켜짐'; fill = held ? 1 : 0; }
+      if (sk.effect === 'overheat') { hot = ws.over; text = ws.over ? '과열 — 식는 중' : held ? `열 ${Math.round(ws.heat * 100)}%` : ''; fill = ws.heat; }
+      else if (sk.effect === 'charge' || sk.effect === 'quickdraw') { const ready = ws.idle >= sk.wait; if (!ready) big = String(Math.ceil(sk.wait - ws.idle)); fill = ready ? 1 : ws.idle / sk.wait; wait = !ready; }
+      else fill = held ? 1 : 0;
     }
     if (skillFlashT > 0 && n === ps.cur) text = skillFlash;
-    setText(el.children[2], text); el.children[3].style.width = `${clamp(fill, 0, 1) * 100}%`;
+    setText(ui.status, text); setText(ui.big, big);
+    ui.ring.style.setProperty('--p', clamp(fill, 0, 1).toFixed(3));
+    const effect = sk ? sk.effect : '';
+    if (ui.effect !== effect) { ui.effect = effect; ui.icon.innerHTML = skillIcon(effect); }
+    setClass(el, 'num', !!big);
     setClass(el, 'none', !sk); setClass(el, 'wait', wait); setClass(el, 'on', on); setClass(el, 'hot', hot);
   });
-  slotEls.forEach((el, n) => { setText(el, `${n + 1}  ${me.lo[n].w.name}`); setClass(el, 'cur', ps.cur === n); });
+  slotEls.forEach((el, n) => { setText(el.children[1], me.lo[n].w.name); setClass(el, 'cur', ps.cur === n); });
 }
 
 // 듀얼 쿠나이 상태 (그 무기를 가지고 있을 때만): 모드 · 손마다 준비/비행/고정(남은 시간)/회수 · 와이어 남은 시간
