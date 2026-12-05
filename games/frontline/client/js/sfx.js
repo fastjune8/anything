@@ -1,6 +1,6 @@
 // 소리: 효과음 재생기와 "위치 기준 소리 크기/좌우" 계산
 import { Sfx } from './audio.js';
-import { MECH_FILES, RELOAD_SOUNDS, FEEDBACK_FILES, SKILL_FILES } from './audioAssets.js';
+import { MECH_FILES, WEAPON_MECH_FILES, RELOAD_SOUNDS, FEEDBACK_FILES, SKILL_FILES } from './audioAssets.js';
 import { me } from './state.js';
 import { clamp } from './util.js';
 import { settings } from './settings.js';
@@ -12,6 +12,7 @@ const _init = sfx.init.bind(sfx);
 sfx.init = () => {
   _init();
   for (const w of WEAPONS) if (w.snd && w.snd.file) sfx.preload(w.snd.file, w.snd.vars || 1);
+  for (const bank of Object.values(WEAPON_MECH_FILES)) for (const f of Object.values(bank)) sfx.preload(f);
   for (const f of [...Object.values(MECH_FILES), ...Object.values(FEEDBACK_FILES), ...Object.values(SKILL_FILES)]) sfx.preload(f);
 };
 sfx.bindUnlock(document);
@@ -42,8 +43,8 @@ export function reloadSound(w, f, i, total, vol = 1, pan = 0, group = 'reload:se
   while (i < list.length && f >= list[i].t) {
     const e = list[i++];
     sfx.withVoice(group, null, () => {
-      sfx.mech(e.k, vol, w.snd && w.snd.twin ? pan + 0.2 : pan);
-      if (w.snd && w.snd.twin) sfx.mech(e.k, vol * 0.8, pan - 0.2, 0.035 * (1 - e.t) * total);
+      sfx.mech(e.k, vol, w.snd && w.snd.twin ? pan + 0.2 : pan, 0, w.id);
+      if (w.snd && w.snd.twin) sfx.mech(e.k, vol * 0.8, pan - 0.2, 0.035 * (1 - e.t) * total, w.id);
     });
   }
   return i;
@@ -54,8 +55,8 @@ export function reloadSoundAll(w, total, vol, pan, group, pos) {
   sfx.withVoice(group, pos, () => {
     const list = (w.snd && w.snd.reload) || (w.shell ? [{ t: 0.72, k: 'shell' }] : RELOAD_SOUNDS);
     for (const e of list) {
-      sfx.mech(e.k, vol, pan, e.t * total);
-      if (w.snd && w.snd.twin) sfx.mech(e.k, vol * 0.8, pan, (e.t + 0.035 * (1 - e.t)) * total);
+      sfx.mech(e.k, vol, pan, e.t * total, w.id);
+      if (w.snd && w.snd.twin) sfx.mech(e.k, vol * 0.8, pan, (e.t + 0.035 * (1 - e.t)) * total, w.id);
     }
   });
 }

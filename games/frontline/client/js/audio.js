@@ -1,10 +1,7 @@
-// Web Audio 효과음: 대부분 합성, 총소리는 snd.file 이 있으면 녹음 파일(content/sounds) 재생
-// 기계음 파일 (tools/synth_weapons.py V.2: 짧은 공진 딸깍·둔한 턱·마찰. 펌프는 산탄총 녹음에서 떼어 낸 것)
-//   무기별 장전 순서는 weapons.json snd.reload (진행도 t 에 소리 k). 아래 이름이 k 로 쓸 수 있는 소리다
-// V.3: 사용자가 준 녹음에서 떼어 낸 것 (임시, tools/cut_recorded_sounds.py). 녹음에 없는 산탄 넣기만 합성 V.2
-// V.4: 먹먹하던 소리를 선명하게 보정한 것 (tools/brighten_mech.py). 나머지는 V.3 그대로
+// Web Audio 효과음: 총성·총기별 단계음은 arsenal_v3, 파일이 없으면 즉시 합성.
+// 제작: tools/synth_weapon_bank.py. 단계 타이밍: weapons.json snd.reload / GLB reloadSounds.
 import { AudioManager } from './audioManager.js';
-import { MECH_FILES, FEEDBACK_FILES, SKILL_FILES } from './audioAssets.js';
+import { MECH_FILES, WEAPON_MECH_FILES, FEEDBACK_FILES, SKILL_FILES } from './audioAssets.js';
 export { MECH_FILES, RELOAD_SOUNDS } from './audioAssets.js';
 
 export class Sfx extends AudioManager {
@@ -62,9 +59,10 @@ export class Sfx extends AudioManager {
     this._burst({ dur: s.dur * 4.5, f: 1100 * muffle, f2: 180, vol: v * 0.22, pan, rate, when: 0.03 });
   }
 
-  mech(kind, vol = 1, pan = 0, when = 0) {
+  mech(kind, vol = 1, pan = 0, when = 0, weaponId = null) {
     if (!this.ctx) return;
-    if (this.play(MECH_FILES[kind], vol * (kind === 'pump' ? 0.55 : 0.95), pan, { when, jitter: 0.04 })) return; // 녹음(합성 제작) 기계음, 없으면 아래 합성
+    const file = WEAPON_MECH_FILES[weaponId]?.[kind] || MECH_FILES[kind];
+    if (this.play(file, vol * (kind === 'pump' ? 0.55 : 0.95), pan, { when, jitter: 0.04 })) return;
     const b = (f, d, v, w = 0, type = 'bandpass') => this._burst({ dur: d, type, f, q: 2.5, vol: v * vol, pan, when: when + w });
     switch (kind) {
       case 'cylopen': case 'coveropen': case 'eject': case 'magout': b(1400, 0.05, 0.35); b(700, 0.08, 0.25, 0.04); break;

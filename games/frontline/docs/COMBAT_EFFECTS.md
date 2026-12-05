@@ -10,7 +10,7 @@
 - `main.js`의 requestAnimationFrame → `predict.js`의 고정 tick 예측 → `playerfx.js`의 사건 연출 → 카메라/무기/원격 모델/효과/HUD → 렌더링 순서를 유지했다.
 - 현재 서버는 **Python이 아닌 Node.js + ws**다. Python은 `tools/`의 Blender·음원 제작 도구다. 기존 Node WebSocket 프로토콜을 최소 확장했으며 서버 교체는 하지 않았다.
 - 서버는 60Hz 판정, 30Hz 스냅샷, `ev.l` 사건 묶음을 전송한다. `shot`은 원격 사격, `dmg`는 확정 피해, `sk/gl/boom`은 스킬/유탄 트리거다. 자신의 사격·스킬은 예측으로 그리고 히트마커는 확정 `dmg`에서만 낸다.
-- 총성/기계음 WAV가 이미 있으며 `content/sounds/`에는 87개 파일이 있다. 기존 반동·탄흔·피격 비네팅·대쉬와 모델 장전 동작을 유지하고 누락된 수명/취소/공간 음향을 보완했다.
+- 사전 분석 당시 총성/기계음 WAV 87개가 이미 있었다. 기존 반동·탄흔·피격 비네팅·대쉬와 모델 장전 동작을 유지하고 누락된 수명/취소/공간 음향을 보완했다. 이후 7종 총기의 새 WAV 55개와 전용 재장전음을 추가한 내용은 [WEAPON_AUDIO.md](WEAPON_AUDIO.md)를 참고한다.
 
 ## 구현
 
@@ -58,7 +58,7 @@
 
 1. **총성:** `content/weapons.json`의 해당 무기 `snd.file`을 사용한다. 기존 파일과 같은 이름으로 새 파일을 넣으면 코드 수정 없이 교체된다. 다른 이름은 `snd.file`만 바꾼다.
 2. **변형:** 예를 들어 `sounds/ar_custom_{n}.ogg`, `snd.vars: 3`이면 `ar_custom_1.ogg`~`ar_custom_3.ogg` 세 파일을 프리로드한다. 하나만 있으면 `{n}`을 빼고 vars를 1로 둔다.
-3. **장전:** `client/js/audioAssets.js`의 `MECH_FILES.magout/magin/bolt` 또는 무기별 cylinder/pump 키의 경로를 바꾼다. 전체 장전 통파일 대신 짧은 각 단계 파일을 사용한다.
+3. **장전:** `client/js/audioAssets.js`의 `WEAPON_MECH_FILES[weaponId][stage]` 경로를 바꾼다. 공용 효과는 `MECH_FILES`를 사용한다. 전체 장전 통파일 대신 짧은 각 단계 파일을 사용한다.
 4. **타이밍:** `content/weapons.json`의 `snd.reload`는 `{t: 0~1 진행도, k: 기계음 키}` 배열이다. GLB의 authored `reloadSounds`가 있으면 기존 `reloadSoundSpec()`이 그것을 우선하므로 모델 단계표도 함께 확인한다.
 5. **히트·시전:** `audioAssets.js`의 `FEEDBACK_FILES.hit/headshot/skill`, `SKILL_FILES.dash` 등의 null을 `sounds/hit.ogg` 같은 경로로 바꾸고 파일을 넣는다. null이면 합성만 사용한다.
 6. 페이지를 새로고침하고 클릭/키 입력한다. 캐시는 AudioContext 수명 동안 유지한다. 실패한 파일도 같은 세션에서 반복 요청하지 않으므로 복구한 뒤에는 새로고침한다.
@@ -147,4 +147,4 @@ Chrome 검증은 SwiftShader 기반이다. 실제 헤드폰으로 음색/거리�
 - `server/http.js` — MP3/OGG MIME 지원
 - `docs/ARCHITECTURE.md`, `docs/PROTOCOL.md` — 책임/수명·필드 규약
 
-`package.json`, lockfile, 무기 밸런스/스킬 정의, Python 제작 도구는 변경하지 않았다.
+초기 효과 시스템 구현에서는 `package.json`, lockfile, 무기 밸런스/스킬 정의, Python 제작 도구를 변경하지 않았다. 후속 음원 교체는 `snd`의 파일 매핑과 별도 Python 제작 도구를 추가하며, 자세한 변경 목록은 [WEAPON_AUDIO.md](WEAPON_AUDIO.md)에 있다.

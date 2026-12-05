@@ -255,7 +255,7 @@ export function updateViewmodel(dt) {
     shellRl = !!rl.shell; endT = -1; endShots = wp.shots;
   } else {
     // 산탄총: 장전이 끝나면 총을 내리며 한 손 펌프. 쏘면 바로 그만둔다
-    if (shellRl) { shellRl = false; if (hasClip(g, 'reload_end') && wp.shots === endShots) { endT = 0; sfx.mech('pump', 0.9, 0, 0.06); } } // 마무리 펌프 (클립: 0.10 당김 · 0.30 밀기)
+    if (shellRl) { shellRl = false; if (hasClip(g, 'reload_end') && wp.shots === endShots) { endT = 0; sfx.mech('pump', 0.9, 0, 0.06, w.id); } } // 마무리 펌프 (클립: 0.10 당김 · 0.30 밀기)
     if (endT >= 0) { endT += dt; if (endT >= END_SEC || wp.shots !== endShots) endT = -1; }
     if (endT >= 0) {
       shellPose(P, 1 - smooth(0, 0.35, endT / END_SEC));
