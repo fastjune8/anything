@@ -8,5 +8,9 @@
   {"id":"pt_viper_v_8","name":"pt_viper_v_8","kind":"gun","file":"guns/pt_viper_v_8.glb","tris":3988,"bytes":364788,"warnings":3,"registered":"2026-11-27"},
   {"id":"pt_talon_v_6","name":"pt_talon_v_6","kind":"gun","file":"guns/pt_talon_v_6.glb","tris":2300,"bytes":234416,"warnings":1,"registered":"2026-11-27"},
   {"id":"sr_highnoon_v_2","name":"High Noon","kind":"gun","file":"guns/sr_highnoon_v_2.glb","tris":21009,"bytes":5017612,"warnings":7,"registered":"2026-12-04"},
-  {"id":"knife_fang_v_3","name":"팡 나이프 — 역수 그립","kind":"melee","file":"guns/knife_fang_v_3.glb","tris":940,"bytes":63152,"warnings":0,"registered":"2026-12-05"}
+  {"id":"knife_fang_v_3","name":"팡 나이프 — 역수 그립","kind":"melee","file":"guns/knife_fang_v_3.glb","tris":940,"bytes":63152,"warnings":0,"registered":"2026-12-05"},
+  {"id":"pt_viper_v_9","name":"바이퍼 — 롱 배럴","kind":"gun","file":"guns/pt_viper_v_9.glb","tris":5948,"bytes":409008,"warnings":6,"registered":"2026-12-06"},
+  {"id":"pt_talon_v_7","name":"탈론 — 헤비 프레임","kind":"gun","file":"guns/pt_talon_v_7.glb","tris":3528,"bytes":298800,"warnings":1,"registered":"2026-12-06"},
+  {"id":"pt_talon_v_8","name":"탈론 — 투톤 프레임","kind":"gun","file":"guns/pt_talon_v_8.glb","tris":3688,"bytes":298676,"warnings":1,"registered":"2026-12-06"},
+  {"id":"pt_talon_v_9","name":"탈론 — 리볼버형 총열","kind":"gun","file":"guns/pt_talon_v_9.glb","tris":3280,"bytes":273500,"warnings":1,"registered":"2026-12-06"}
 ]
