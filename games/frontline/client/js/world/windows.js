@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import { windowDefs } from '../../../shared/maps/windows.js';
+import { windowDefs, WINDOW_GLASS } from '../../../shared/maps/windows.js';
 
 // Individual panes stay sortable. One bounded pool renders all shattering glass.
 export function createWindows(scene) {
   let defs=[],meshes=new Map(),cursor=0;
   const stats={panes:0,meshes:0,broken:0,shards:0},broken=new Set();
-  const material=new THREE.MeshStandardMaterial({color:'#8daaaa',transparent:true,opacity:.18,roughness:.3,metalness:.05,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true});
+  const material=new THREE.MeshStandardMaterial({...WINDOW_GLASS,transparent:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true});
   const shardGeo=new THREE.BufferGeometry();
   shardGeo.setAttribute('position',new THREE.Float32BufferAttribute([-.5,-.35,0,.5,-.25,0,.05,.6,0],3));shardGeo.computeVertexNormals();
   const shardMat=new THREE.MeshStandardMaterial({color:'#c2e7e6',metalness:.25,roughness:.16,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true});

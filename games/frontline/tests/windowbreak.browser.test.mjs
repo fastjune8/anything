@@ -17,6 +17,13 @@ try {
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.goto(`http://localhost:${srv.port}/?nolock&auto=GlassReview&bots=0`);
   await page.waitForFunction(()=>window.__g?.joined&&window.__g.me.alive&&!window.__g.me.ps.st.intro,null,{timeout:45000});
+  const lanterns=await page.evaluate(async()=>{
+    const {scene}=await import('/js/scene.js'),spans=[];
+    scene.traverse(o=>{if(o.material?.name==='District_glazing'){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;spans.push([b.max.x-b.min.x,b.max.z-b.min.z]);}});
+    return spans;
+  });
+  assert.equal(lanterns.length,3,'Each lighthouse shell has its own transparency sort centre');
+  assert(lanterns.every(s=>s.every(v=>v<2.3)),'Distant lanterns are never batched into one transparent object');
   observer=await connect(srv.port,'GlassObserver').ready();observer.send({t:'qm',mode:'dom'});
   assert.equal((await observer.waitFor('welcome')).players.length,2);
   const p=windowDefs(getMap('aster').layout)[0];

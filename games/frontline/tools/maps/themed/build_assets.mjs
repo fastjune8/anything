@@ -7,6 +7,7 @@ import { rampGeo } from '../../../client/js/world/geometry.js';
 import { ARCHITECTURE, MAP_SCALE } from '../../../shared/maps/architecture.js';
 import { detailParts } from './detail_parts.mjs';
 import { SURFACES, surfaceFor } from './surfaces.mjs';
+import { WINDOW_GLASS } from '../../../shared/maps/windows.js';
 const root=new URL('../../../content/assets/',import.meta.url);
 export const modelParts=id=>[...ARCHITECTURE[id].filter(p=>!p.invisible).map(p=>p.renderHeight===undefined?p:{...p,h:p.renderHeight}),...detailParts(id,ARCHITECTURE[id])];
 function bevelBox(w,h,d,r) {
@@ -46,7 +47,7 @@ export function geometry(p,id='') {
     g=r?bevelBox(p.w,p.h,p.d,Math.min(r,p.w/5,p.h/5,p.d/5)):new THREE.BoxGeometry(p.w,p.h,p.d);
   }
   if(p.kind==='ramp')g=rampGeo(p.w,p.h,p.d,{axis:'x',up:p.dir==='e'?1:-1});
-  if(p.kind==='cyl')g=new THREE.CylinderGeometry(p.top,p.w/2,p.h,48,1,false);
+  if(p.kind==='cyl')g=new THREE.CylinderGeometry(p.top,p.w/2,p.h,48,1,!!p.openEnded);
   if(p.kind==='tube') {
     const shape=new THREE.Shape();shape.absarc(0,0,p.w/2,0,Math.PI*2,false);
     const hole=new THREE.Path();hole.absarc(0,0,p.inner,0,Math.PI*2,true);shape.holes.push(hole);
@@ -134,6 +135,7 @@ function encode(id) {
     const s=SURFACES[key],pbr={baseColorFactor:[1,1,1,1],metallicFactor:s.metal,roughnessFactor:s.rough};
     const material={name:'District_'+key,pbrMetallicRoughness:pbr};
     if(key==='glazing'||key==='window_glazing'){pbr.baseColorFactor=[.65,.9,.9,.18];material.alphaMode='BLEND';material.doubleSided=true;}
+    if(key==='window_glazing')pbr.baseColorFactor=[...new THREE.Color(WINDOW_GLASS.color).toArray(),WINDOW_GLASS.opacity];
     if(s.source){pbr.baseColorTexture={index:tex(s.source,'color')};pbr.metallicRoughnessTexture={index:tex(s.source,'orm')};material.normalTexture={index:tex(s.source,'normal'),scale:s.normal};}
     materials.push(material);
   }

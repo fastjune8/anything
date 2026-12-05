@@ -1,3 +1,4 @@
+import { WINDOW_GLASS } from '../../../shared/maps/windows.js';
 // All names identify byte-identical materials across GLBs (mapassets shares them).
 export const SURFACES = {
   plaster: { source:'stone', tile:1.5, metal:0, rough:.95, normal:.35 },
@@ -7,7 +8,7 @@ export const SURFACES = {
   roof: { source:'metal', tile:1.8, metal:.25, rough:.88, normal:.35 },
   wood: { source:'wood', tile:1.25, metal:0, rough:.9, normal:.4 },
   glazing: { tile:1, metal:.05, rough:.18, normal:0 },
-  window_glazing: { tile:1, metal:.05, rough:.3, normal:0 },
+  window_glazing: { tile:1, metal:WINDOW_GLASS.metalness, rough:WINDOW_GLASS.roughness, normal:0 },
   glass: { tile:1, metal:.3, rough:.25, normal:0 },
 };
 export function surfaceFor(p, id) {

@@ -1,3 +1,6 @@
+// Shared by the exported GLB and its runtime fallback, without a second overlay.
+export const WINDOW_GLASS={color:'#b1cbd3',opacity:.42,roughness:.1,metalness:.2,envMapIntensity:1.8};
+
 // IDs follow generated collider order, so every client and room agrees on a pane.
 export function windowDefs(layout) {
   return layout.colliders.filter(c=>Number.isInteger(c.windowId)).map(c=>({
