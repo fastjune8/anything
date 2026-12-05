@@ -1,37 +1,33 @@
 // 서버 통신: 연결 하나로 로비와 경기를 모두 (docs/PROTOCOL.md). 페이지를 열면 바로 접속해 손님 계정으로 로그인한다.
 import { skinName } from '/shared/shop.js';
 import { TIERS, rewardName, rewardSummary } from '/shared/pass.js';
-import { WEAPONS } from '/shared/weapons.js';
-import { reloadSoundSpec } from './gunanim.js';
-import { HEALTH } from '/shared/sim/config.js';
 import { me, inp, game, roster, net, lobby, takeMe } from './state.js';
 import { fromServer, setServerGunSkins } from './loadout.js';
 import { makeLoadout } from '/shared/sim/player.js';
 import { addChatLine, clearChat, closeChat } from './chat.js';
-import { impact, addTracer, spawnGrenade, explode, clearGrenades, clearImpacts } from './fx.js';
-import { onKunaiEvent, clearKunai } from './kunai.js';
-import { playFx, vfx } from './vfx.js';
+import { clearGrenades, clearImpacts } from './fx.js';
+import { clearKunai } from './kunai.js';
+import { vfx } from './vfx.js';
 import { clearMuzzleFx } from './muzzlefx.js';
-import { nameOf, killFeed, feedNote, hurt, showHit, damageNumber, rosterSet, applyKD, showEnd, showDeath, setHudOn, banner, setZones } from './hud.js';
-import { remotes, addRemote, removeRemote, clearRemotes, remoteFired, remoteMuzzle, remoteReload, onSnapshot, remoteSpawn, remoteDied, remoteHook } from './remotes.js';
-import { onSound, clearSounds } from './minimap.js';
-import { loadMap, world, breakWindow, setWindowStates } from './scene.js';
-import { sfx, audioAt, otherAt, swingSound, reloadSoundAll } from './sfx.js';
+import { feedNote, rosterSet, showEnd, setHudOn } from './hud.js';
+import { addRemote, clearRemotes, onSnapshot } from './remotes.js';
+import { clearSounds } from './minimap.js';
+import { loadMap } from './scene.js';
 import { clock } from './clock.js';
 import { apply as applyDelta } from '/shared/delta.js';
 import { diag } from './netdiag.js';
-import { takeCmds, reconcile, resetSession, placeMe, bindSend, teleport } from './predict.js';
-import { flinch } from './recoil.js';
+import { takeCmds, reconcile, resetSession, bindSend } from './predict.js';
 import { lobbyUpdate, lobbyNote, showLobby } from './lobby.js';
-import { $, V3, NOLOCK, setMode, START_AT, esc } from './util.js';
+import { $, NOLOCK, setMode, esc } from './util.js';
 import { onAuth, accountChanged } from './menu/account.js';
 import { moveOnHi, onMove } from './menu/move.js';
 import { isMuted } from './menu/players.js';
 import { setDisplay } from './dom.js';
 import { track } from './analytics.js';
 import { showAd, closeAd } from './lobbystore.js';
+import { setText, startMatchState } from './net/match.js';
+import { onEvent } from './net/events.js';
 
-const _v = new V3(), _w = new V3();
 let retry = 0;
 bindSend(m => net.send(m));
 
@@ -163,95 +159,6 @@ function onMessage(m) {
       game.matchState = 'victory'; showEnd(m); if (m.me && m.me.profile) takeMe(m.me.profile);
       track('match_completed', { mode: game.mode, result: m.me?.result, match_seconds: m.dur });
       break;
-  }
-}
-function startMatchState(m) {
-  world.setConsoleStates(m.brokenConsoles||[]);
-  setWindowStates(m.brokenWindows||[]);
-  game.matchState = 'playing'; game.goal = m.goal; game.teamScores = m.sc || [0, 0];
-  game.endsAt = performance.now() + (m.left || 0); game.overtime = !!m.ot; game.respawn = m.respawn || game.respawn;
-  game.end = null; game.death = null; game.rematch = null;
-  game.dom = m.dom ? { pts: m.dom.pts } : null;
-  setZones(m.dom ? m.dom.zones.map(([id, name, x, z, r, y = 0, height = 4, below = 1]) => ({ id, name, x, z, r, y, height, below })) : []);
-}
-const setText = (id, v) => { $(id).textContent = v; setDisplay($(id), !!v); };
-
-function onEvent(e) {
-  switch (e.e) {
-    case 'glass': {
-      if(breakWindow(e.id,e.d)){_v.fromArray(e.p);const a=audioAt(_v);sfx.glassBreak(a.dist,a.pan);}
-      break;
-    }
-    case 'console': {
-      if(world.breakConsole(e.id,false,e.p)){_v.fromArray(e.p);const a=audioAt(_v);sfx.powerFault(a.dist,a.pan);}
-      break;
-    }
-    case 'spawn':
-      if (e.id === me.id) {
-        placeMe(e.p, e.y); me.hp = HEALTH.max; game.death = null;
-        if (START_AT.length === 2 && !game.startedAt) teleport(START_AT[0], 0, START_AT[1]); // 스튜디오 "여기서 시작"
-        game.startedAt = true;
-      } else remoteSpawn(e.id, e.p, e.y);
-      break;
-    case 'pj': rosterSet(e.p); if (e.p.id !== me.id) addRemote(e.p); if (!e.p.bot) feedNote(`<span class="w">${esc(e.p.name)} 입장</span>`); break;
-    case 'pl': { const p = roster.get(e.id); if (p && !p.bot) feedNote(`<span class="w">${esc(p.name)} 퇴장</span>`); roster.delete(e.id); removeRemote(e.id); break; }
-    case 'shot': {
-      const w = WEAPONS[e.w]; if (!w) break;
-      _v.fromArray(e.o); const a = otherAt(_v);
-      sfx.shot(w, a.dist, a.pan, a.k);
-      if (w.bolt) sfx.mech('bolt', a.att, a.pan, 0.5);
-      const r = remotes.get(e.id);
-      if (r) { remoteMuzzle(r, e); remoteFired(r); }
-      for (const l of e.l) { _w.set(l[0], l[1], l[2]); addTracer(_v, _w); impact(_w, l[3]); }
-      break;
-    }
-    case 'mel': { const r = remotes.get(e.id); if (r) { remoteFired(r); const a = otherAt(r.pos); swingSound(WEAPONS[r.weapon], a.att, a.pan, a.k); } break; }
-    case 'rl': { const r = remotes.get(e.id); const w = WEAPONS[e.w]; if (r && w) { const a = otherAt(r.pos); reloadSoundAll(reloadSoundSpec(r.rig.guns[e.w],w), w.reload, a.att, a.pan); remoteReload(r, e.w); } break; }
-    case 'sk': { const r = remotes.get(e.id); if (r) { const a = otherAt(r.pos); sfx.whoosh(a.pan, a.k); if (e.k === 'adrenaline') playFx('skill_adrenaline', r.pos); } break; }
-    case 'sw': { const r = remotes.get(e.id); if (r) { r.weapon = e.w; r.reload = null; } break; }
-    case 'hook': remoteHook(e.id, e.p); break;
-    case 'gl': spawnGrenade(e.id, e.o, e.v); if (e.by !== me.id) { const a = otherAt(_v.fromArray(e.o)); sfx.mech('pump', a.att, a.pan); } break;
-    case 'boom': { explode(e.id, e.p, e.r); const a = audioAt(_v.fromArray(e.p)); sfx.boom(a.dist, a.pan); break; }
-    case 'dmg': {
-      if (e.to === me.id) {
-        const src = remotes.get(e.from);
-        me.hp = e.hp; hurt(e.d, src ? src.pos : null); sfx.hurt();
-        flinch((Math.random() - 0.3) * 0.02, (Math.random() - 0.5) * 0.02);
-      } else {
-        const r = remotes.get(e.to);
-        if (r) { r.hp = e.hp; if (e.k !== 'bleed') { _v.copy(r.pos); _v.y += 1.1; impact(_v, 6); } }
-      }
-      // 맞힘 표시는 서버가 피해를 확정했을 때만 낸다 (화면에서 먼저 내면 서버 판정과 어긋날 때 "맞았는데 피해가 없다"가 된다). 출혈의 지속 피해는 처치 때만
-      if (e.from === me.id && e.to !== me.id) { damageNumber(e.d, !!e.h); if (e.k !== 'bleed' || e.hp <= 0) showHit(!!e.h, e.hp <= 0); }
-      break;
-    }
-    case 'blk': damageNumber('보호', false); break;
-    case 'kill': {
-      applyKD(e.kd); if (e.sc) game.teamScores = e.sc;
-      killFeed(e.k, e.v, e.w, e.how, e.as);
-      if (e.as?.includes(me.id)) banner(`어시스트 · ${nameOf(e.v)}`, 'a');
-      if (e.k === me.id && e.v !== me.id) sfx.kill();
-      if (e.v === me.id) { me.alive = false; me.hp = 0; game.respawnAt = performance.now() + (e.rs || game.respawn) * 1000; showDeath(e); }
-      else remoteDied(e.v);
-      break;
-    }
-    case 'shove':
-      if (e.id === me.id) { sfx.hurt(); flinch(0.06); }
-      else { const r = remotes.get(e.id); if (r) { const a = otherAt(r.pos); sfx.land(a.k / (1 + a.dist / 10), a.pan); playFx('skill_shove_hit', _v.copy(r.pos).setY(r.pos.y + 1.2)); } }
-      break;
-    case 'bleed': if (e.id === me.id) banner('출혈!', 'e'); break;
-    case 'dom': game.dom = { pts: e.pts }; game.teamScores = e.sc; break;
-    case 'cap': {
-      const z = game.zones[e.z], ours = e.team === me.team;
-      banner(`${z ? z.id : ''} 거점 ${ours ? '점령!' : '을 빼앗겼다'}`, ours ? 'a' : 'e');
-      feedNote(`<span class="${ours ? 'a' : 'e'}">${ours ? '아군' : '적'}이 ${z ? esc(z.name || z.id) : '거점'} 을 점령</span>`);
-      if (ours) sfx.kill();
-      break;
-    }
-    case 'contest': { const z = game.zones[e.z]; if (z && Math.hypot(me.pos.x - z.x, me.pos.z - z.z) < z.r + 12) banner(`${z.id} 거점 경합 중`, 'c'); break; }
-    case 'ot': game.overtime = true; banner('연장전 — 점수가 갈리는 순간 끝납니다', 'c'); break;
-    case 'snd': onSound(e); break;
-    case 'ku': case 'kuh': case 'wtrip': case 'aenter': case 'aexit': case 'wslow': case 'wfx': case 'wcut': case 'kdash': onKunaiEvent(e); break; // 듀얼 쿠나이 (kunai.js)
   }
 }
 

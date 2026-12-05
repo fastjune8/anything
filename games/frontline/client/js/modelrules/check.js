@@ -1,0 +1,155 @@
+// 모델 검사: 게임에 쓸 수 있는지와 주의할 점
+import * as THREE from 'three';
+import { MELEE_LEN, MELEE_SOCKETS, PISTOL_LEN, SLOTS, SOCKETS, TRI, keyOf, modelType, slotOf } from './constants.js';
+import { boxOf, posOf, scanModel } from './scan.js';
+
+// 규칙 검사. 반환: [{ level: 'ok'|'warn'|'fail', text }]
+export function checkModel(root, { bytes = 0, clips = [] } = {}, scan = scanModel(root)) {
+  const out = [], ok = t => out.push({ level: 'ok', text: t }), warn = t => out.push({ level: 'warn', text: t }), fail = t => out.push({ level: 'fail', text: t });
+  const { sockets: S, parts: P, meshes } = scan;
+  if (!meshes.length) { fail('모양(메시)이 하나도 없습니다'); return out; }
+  if (modelType(scan) === 'melee') { checkMelee(root, scan, bytes, ok, warn, fail); return out; }
+
+  // 1) 필수 지점
+  const missing = Object.entries(SOCKETS).filter(([k, v]) => v.required && !S[k]).map(([k]) => `socket_${k}`);
+  if (missing.length) fail(`필수 부착 지점이 없습니다: ${missing.join(', ')}`);
+  else ok('필수 부착 지점 4개가 있습니다');
+  const unknown = Object.keys(S).filter(k => !SOCKETS[k]);
+  if (unknown.length) warn(`모르는 부착 지점 (무시됨): ${unknown.map(k => 'socket_' + k).join(', ')}`);
+  if (!S.optic) warn('socket_optic 이 없어 조준경 파츠를 달 수 없습니다');
+  if (!S.grip) warn('socket_grip 이 없어 앞 손잡이 파츠를 달 수 없습니다 (권총이면 괜찮음)');
+
+  // 2) 크기·방향
+  const box = boxOf(meshes), size = box.getSize(new THREE.Vector3()), len = size.z;
+  if (len > 3) fail(`길이가 ${len.toFixed(2)}m 입니다 — 단위가 cm 로 내보내졌을 수 있습니다 (Blender 단위 배율 1.0, 크기 적용 Ctrl+A)`);
+  else if (len < 0.1) fail(`길이가 ${len.toFixed(3)}m 입니다 — 너무 작습니다 (1 = 1m)`);
+  else if (size.x > len || size.y > len) fail(`총이 앞(-Z)을 향하지 않습니다 (가로 ${size.x.toFixed(2)} · 높이 ${size.y.toFixed(2)} · 길이 ${len.toFixed(2)}m). Blender 에서 총구가 +Y 쪽이어야 합니다`);
+  else ok(`크기 ${len.toFixed(2)}m (가로 ${size.x.toFixed(2)} · 높이 ${size.y.toFixed(2)})${len < PISTOL_LEN ? ' — 권총으로 다룹니다' : ''}`);
+  if (S.ads && S.muzzle) {
+    const a = posOf(S.ads), m = posOf(S.muzzle);
+    if (m.z >= a.z) fail('총구가 가늠자보다 뒤에 있습니다 — 총이 거꾸로 향합니다 (Blender: 총구 = +Y)');
+    if (S.hand_r && posOf(S.hand_r).y >= a.y) fail('오른손이 가늠자보다 위에 있습니다 — 위아래가 뒤집혔을 수 있습니다 (Blender: 위 = +Z)');
+    const off = Math.max(Math.abs(a.x), Math.abs(m.x));
+    if (off > 0.005) warn(`가늠자·총구가 가운데에서 ${(off * 100).toFixed(1)}cm 벗어났습니다 (x = 0 에 두세요)`);
+    const c = (box.min.z + box.max.z) / 2;
+    if (Math.abs(c - (S.hand_r ? posOf(S.hand_r).z : c)) > len * 0.45) warn('원점이 총에서 멀리 떨어져 있습니다 — 방아쇠 위 총열 높이에 두세요');
+  }
+  let scaled = false;
+  root.traverse(o => { if (o !== root && (Math.abs(o.scale.x - 1) > 1e-3 || Math.abs(o.scale.y - 1) > 1e-3 || Math.abs(o.scale.z - 1) > 1e-3) && !keyOf(o.name, 'socket_')) scaled = true; });
+  if (scaled) warn('크기가 적용되지 않은 물체가 있습니다 (Blender 에서 Ctrl+A → 모두 적용)');
+
+  // 3) 부품
+  if (P.mag) {
+    const mb = new THREE.Box3().setFromObject(P.mag), top = posOf(P.mag).y;
+    if (Math.abs(mb.max.y - top) > 0.02) warn('part_mag 의 원점이 탄창 윗면에 있지 않습니다 (확장 탄창이 위로도 늘어납니다)');
+    else ok('탄창(part_mag) 이 따로 있습니다');
+  } else warn('part_mag 가 없어 재장전 때 탄창이 빠지는 동작이 없습니다');
+  if (!P.irons.length) warn('part_irons 가 없습니다 — 조준경을 달아도 가늠자가 그대로 보입니다');
+
+  checkCommon(root, scan, bytes, ok, warn, fail);
+  checkClips(root, scan, clips, ok, warn, fail);
+  return out;
+}
+
+// 모션 클립 (docs/GUN_MODELING.md 11): 아는 이름인가, 대상이 있는가, 처음과 끝이 쉴 때 자세인가
+export const CLIP_NAMES = {
+  cycle: '발사 후 볼트 조작 — 발사 시계와 동기화',
+  reload: '재장전 (탄창식 총) — 게임이 재장전 시간에 맞춰 재생',
+  reload_shell: '한 발씩 장전 (산탄총) — 한 발마다 재생',
+  reload_end: '한 발씩 장전이 끝난 뒤 마무리 동작',
+};
+function checkClips(root, scan, clips, ok, warn, fail) {
+  if (!clips.length) { ok('모션 클립 없음 — 선택 사항 (재장전은 코드 동작, docs/GUN_MODELING.md 11)'); return; }
+  const names = new Set(); root.traverse(o => names.add(o.name));
+  for (const c of clips) {
+    if (!CLIP_NAMES[c.name]) warn(`모르는 클립 "${c.name}" — 게임이 쓰지 않습니다 (${Object.keys(CLIP_NAMES).join(', ')})`);
+    const missing = [...new Set(c.tracks.map(t => t.name.split('.')[0]).filter(n => !names.has(n)))];
+    if (missing.length) fail(`클립 ${c.name}: 모델에 없는 물체를 움직입니다 — ${missing.join(', ')}`);
+    if (c.tracks.some(t => t.name.endsWith('.scale'))) warn(`클립 ${c.name}: 크기(scale)에 키가 있습니다 — 확장 탄창 파츠와 겹치니 위치·회전만 쓰세요`);
+    const open = c.tracks.filter(t => { // 첫 키와 마지막 키가 다르다 = 끝난 뒤 쉴 때 자세로 튄다
+      const n = t.getValueSize(), v = t.values, last = v.length - n;
+      for (let i = 0; i < n; i++) if (Math.abs(v[i] - v[last + i]) > (t.name.endsWith('.quaternion') ? 0.01 : 0.002)) return true;
+      return false;
+    }).map(t => t.name.split('.')[0]);
+    if (open.length) warn(`클립 ${c.name}: 첫 프레임과 마지막 프레임이 다릅니다 (${[...new Set(open)].join(', ')}) — 끝나면 쉴 때 자세로 튑니다`);
+    const hand = c.tracks.find(t => /^anim_hand_l/i.test(t.name) && t.name.endsWith('.position'));
+    if (hand && scan.sockets.hand_l && c.name !== 'reload_shell') { // reload_shell 의 왼손은 장전구에서 시작한다 (게임이 부드럽게 잇는다)
+      const hl = scan.sockets.hand_l.position, v = hand.values;
+      if (Math.hypot(v[0] - hl.x, v[1] - hl.y, v[2] - hl.z) > 0.01) warn(`클립 ${c.name}: anim_hand_l 의 첫 키가 socket_hand_l 과 다른 자리입니다 — 재장전을 시작할 때 왼손이 튑니다`);
+    }
+    if (!missing.length) ok(`클립 ${c.name} (${c.duration.toFixed(2)}초 · 움직이는 것 ${new Set(c.tracks.map(t => t.name.split('.')[0])).size}개)`);
+  }
+}
+
+// 근접 무기 (칼 등): 오른손·날 끝, 날 끝이 손보다 앞(-Z). 탄창·조준 관련 규칙은 없다
+function checkMelee(root, scan, bytes, ok, warn, fail) {
+  const { sockets: S, meshes } = scan;
+  ok('근접 무기로 다룹니다 (socket_tip 이 있고 socket_muzzle 이 없음)');
+  const missing = Object.entries(MELEE_SOCKETS).filter(([k, v]) => v.required && !S[k]).map(([k]) => `socket_${k}`);
+  if (missing.length) fail(`필수 부착 지점이 없습니다: ${missing.join(', ')}`);
+  else ok('필수 부착 지점 2개(오른손 · 날 끝)가 있습니다');
+  const unknown = Object.keys(S).filter(k => !MELEE_SOCKETS[k]);
+  if (unknown.length) warn(`근접 무기에서 쓰지 않는 부착 지점 (무시됨): ${unknown.map(k => 'socket_' + k).join(', ')}`);
+  const box = boxOf(meshes), size = box.getSize(new THREE.Vector3()), len = size.z;
+  if (len > 3) fail(`길이가 ${len.toFixed(2)}m 입니다 — 단위가 cm 로 내보내졌을 수 있습니다 (Blender 단위 배율 1.0, 크기 적용 Ctrl+A)`);
+  else if (len < MELEE_LEN.min) fail(`길이가 ${len.toFixed(3)}m 입니다 — 너무 작습니다 (1 = 1m)`);
+  else if (len > MELEE_LEN.max) warn(`길이가 ${len.toFixed(2)}m — 근접 무기로는 깁니다 (${MELEE_LEN.max}m 이하 권장)`);
+  else if (size.x > len || size.y > len) fail(`날이 앞(-Z)을 향하지 않습니다 (가로 ${size.x.toFixed(2)} · 높이 ${size.y.toFixed(2)} · 길이 ${len.toFixed(2)}m). Blender 에서 날 끝이 +Y 쪽이어야 합니다`);
+  else ok(`크기 ${len.toFixed(2)}m (가로 ${size.x.toFixed(2)} · 높이 ${size.y.toFixed(2)})`);
+  if (S.hand_r && S.tip) {
+    const h = posOf(S.hand_r), t = posOf(S.tip);
+    if (t.z >= h.z) fail('날 끝이 손잡이보다 뒤에 있습니다 — 거꾸로 향합니다 (Blender: 날 끝 = +Y)');
+    const off = Math.max(Math.abs(h.x), Math.abs(t.x));
+    if (off > 0.005) warn(`손잡이·날 끝이 가운데에서 ${(off * 100).toFixed(1)}cm 벗어났습니다 (x = 0 에 두세요)`);
+    if (h.length() > 0.05) warn('원점이 손잡이(socket_hand_r)에서 멀리 떨어져 있습니다 — 쥐는 곳에 두세요');
+  }
+  checkCommon(root, scan, bytes, ok, warn, fail);
+}
+
+// 정점 색(COLOR_0)이 있는 메시 수와 평균 밝기
+export function aoInfo(meshes) {
+  let count = 0, sum = 0, n = 0;
+  for (const m of meshes) {
+    const c = m.geometry.attributes.color;
+    if (!c) continue;
+    count++;
+    for (let i = 0; i < c.count; i++) { sum += (c.getX(i) + c.getY(i) + c.getZ(i)) / 3; n++; }
+  }
+  return { count, mean: n ? sum / n : 1 };
+}
+
+// 총·근접 무기 공통: 크기 적용, 삼각형 수, 색 칸, 용량
+function checkCommon(root, scan, bytes, ok, warn, fail) {
+  const { meshes, materials } = scan;
+  let highnoon = false;
+  root.traverse(o => { if (o.userData.weaponProfile === 'highnoon_pbr_v1') highnoon = true; });
+  const maxTris = highnoon ? 22000 : TRI.max, maxBytes = highnoon ? 6 * 1024 * 1024 : 800 * 1024;
+  if (modelType(scan) === 'melee') {
+    let scaled = false;
+    root.traverse(o => { if (o !== root && (Math.abs(o.scale.x - 1) > 1e-3 || Math.abs(o.scale.y - 1) > 1e-3 || Math.abs(o.scale.z - 1) > 1e-3) && !keyOf(o.name, 'socket_')) scaled = true; });
+    if (scaled) warn('크기가 적용되지 않은 물체가 있습니다 (Blender 에서 Ctrl+A → 모두 적용)');
+  }
+  // 4) 삼각형 수·재질·용량
+  let tris = 0;
+  for (const m of meshes) { const g = m.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; }
+  if (tris > maxTris) fail(`삼각형 ${Math.round(tris).toLocaleString()}개 — 최대 ${maxTris.toLocaleString()}개`);
+  else if (tris > TRI.good) warn(`삼각형 ${Math.round(tris).toLocaleString()}개 — 권장 ${TRI.good.toLocaleString()}개 이하`);
+  else ok(`삼각형 ${Math.round(tris).toLocaleString()}개`);
+  const names = [...new Set(materials.map(m => slotOf(m.name)))];
+  const bad = names.filter(n => !SLOTS[n]);
+  if (bad.length) warn(`색 칸 이름이 아닌 재질: ${bad.join(', ')} — 스킨이 적용되지 않습니다 (${Object.keys(SLOTS).join(' / ')})`);
+  else ok(`색 칸: ${names.join(', ')}`);
+  // 정점 색 AO (선택): 틈새 그림자를 정점 색으로 구워 넣었는가. 엔진이 기본 색에 곱한다 → 스킨을 바꿔도 그림자는 남는다
+  const ao = aoInfo(meshes);
+  if (!ao.count) ok('정점 색 AO 없음 — 선택 사항 (넣으면 틈새 그림자가 생긴다, docs/GUN_MODELING.md 5-1)');
+  else {
+    if (ao.count < meshes.length) warn(`정점 색 AO 가 일부 물체(${ao.count}/${meshes.length})에만 있습니다 — 없는 물체는 그림자 없이 밝게 보입니다`);
+    if (ao.mean < 0.35) warn(`정점 색 AO 가 너무 어둡습니다 (평균 밝기 ${Math.round(ao.mean * 100)}%) — 굽기 거리(Distance)를 줄이거나 밝게 조정하세요`);
+    else if (ao.count === meshes.length) ok(`정점 색 AO 있음 (평균 밝기 ${Math.round(ao.mean * 100)}%)`);
+  }
+  if (materials.some(m => m.map) && !highnoon) warn('텍스처 이미지를 쓰고 있습니다 — 기본 총기 프로필은 단색 재질을 사용합니다');
+  if (highnoon) ok('하이눈 PBR 프로필: 공유 아틀라스·고정 부품, 22,000 삼각형 / 6MB 한도');
+  if (bytes > maxBytes) fail(`파일 ${(bytes / 1024).toFixed(0)}KB — 최대 ${(maxBytes / 1024).toFixed(0)}KB`);
+  else if (bytes > 300 * 1024) warn(`파일 ${(bytes / 1024).toFixed(0)}KB — 권장 300KB 이하`);
+  else if (bytes) ok(`파일 ${(bytes / 1024).toFixed(0)}KB`);
+}

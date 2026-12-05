@@ -107,6 +107,23 @@ games/frontline/
 
 **구조 가드** `tests/arch.test.mjs` (`npm test` 에 포함, 1초): `wp` 필드는 쓰는 모듈이 정해져 있다(`WP_OWNERS` — 새 필드를 만들면 쓰는 모듈을 거기 적어야 통과). 위 표의 "알면 안 되는 것" 중 기계로 확인할 수 있는 것을 지킨다 — `shared/` 는 브라우저·서버를 모른다, `predict.js` 는 연출을 모른다, 순수 모듈은 아무것도 불러오지 않는다, 순환 참조 없음. 규칙은 `RULES` 표에 한 줄 추가. 규칙을 일부러 바꿀 때는 이 문서의 표도 같이 고친다.
 
+## 나눈 파일
+큰 파일은 같은 이름의 폴더로 나눴다. **바깥에서는 계속 원래 파일에서 불러온다** (원래 파일이 다시 내보낸다). 폴더 안의 파일끼리는 순환 참조를 만들지 않는다.
+
+| 원래 파일 | 폴더 안 |
+|---|---|
+| `shared/sim/movement.js` (`stepMove`) | `movement/` state 상태 · collision 충돌 · forces 줄·외부 힘 · actions 넘어가기·스킬 이동 |
+| `shared/content/schema.js` (맵·무기 검사) | `schema/` fields · check(공통 검사) · 대상별 규격 map·weapons·looks·skills·gunmat·effects·modes |
+| `client/js/net.js` (연결·로비 메시지) | `net/` match 경기 상태 · events 경기 중 사건 |
+| `client/js/remotes.js` (받기·상태) | `remotes/` rig 몸 한 벌 · state 목록 · draw 그리기 |
+| `client/js/guns.js` (총 객체) | `guns/` shapes · build 코드로 만드는 총 · parts · soldier |
+| `client/js/charanim.js` | `charanim/` common · tp 3인칭 · fp 1인칭 |
+| `client/js/modelrules.js` (스킨 색) | `modelrules/` constants · scan 치수 · check 검사 |
+| `client/js/gunpattern.js` (재질에 끼우기) | `gunpattern/` shader 조립 · common · nature·sky·craft 무늬 |
+| `client/js/world.js` (조립) | `world/` 에 ground · hills · shadowcull · batch 합치기 · trees 추가 |
+
+화면 스타일은 `client/css/` 에 화면별로 있고 `index.html` 의 연결 순서가 곧 우선순위다: base → menu → match → lobby → shop → windows → combat-hud → lobby-play.
+
 ## 모드/맵 전환은 새로고침 없이
 - 클라이언트의 현재 모드는 `MODE_CFG`(`util.js`)에 있고 `setMode(id)` 로 바뀐다. 다른 모듈은 이 객체를 그대로 읽는다.
 - 맵은 `scene.js` 의 `loadMap(id)` 가 구조물을 통째로 갈아 끼우고 `colliders` 배열 내용을 교체한다. (하늘·지면·조명은 그대로)
@@ -143,8 +160,8 @@ games/frontline/
 | 로그인 규칙 | `server/auth/` |
 | 저장(표·SQL) | `server/store/` — 다른 코드는 SQL 을 모른다 |
 | 설정 항목 | `client/js/settings.js`(값) · `client/js/menu/settingsmenu.js`(화면) |
-| HUD·킬피드·결과 화면 | `client/js/hud.js`, 모양은 `client/css/style.css` 아래 "새 화면" |
-| 로비 화면 | `client/js/lobby.js` · `lobby/`, `client/index.html` |
+| HUD·킬피드·결과 화면 | `client/js/hud.js`, 모양은 `client/css/` 의 `base` · `match` · `combat-hud` |
+| 로비 화면 | `client/js/lobby.js` · `lobby/`, `client/index.html`, 모양은 `client/css/` 의 `lobby` · `lobby-play` · `shop` |
 | 명중 판정 크기 | `shared/hitbox.js` 의 `HITBOX` (눈높이는 `BODY.EYE`) |
 | 넘어가기 판정 | `shared/vault.js` 맨 위 `VAULT` |
 | 캐릭터 모델·애니메이션 | `client/js/charassets.js`, `charanim.js` (docs/CHARACTER_ANIMATION.md) |

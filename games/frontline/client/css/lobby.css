@@ -1,0 +1,150 @@
+/* 로비 — 창 크기에 맞춰 한 화면에 들어오고(안쪽만 스크롤), 가운데에 총 3D 모델을 띄운다 */
+#menu { --accent: #ff7a59; --ui: #f3f5fb; --dim: #b4bdd3; --mint: #3ddbc0; --gold: #ffd24a; align-items: stretch; padding: 0 24px 18px; background: radial-gradient(ellipse 60% 50% at 30% 0%, rgba(255,122,89,.10), transparent 70%), #262d40; }
+#menu [hidden] { display: none !important; }
+#menu .lobby { width: min(1400px, 100%); height: 100%; min-height: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; position: relative; }
+#menu button { padding: 0; font: inherit; font-weight: 400; font-size: 13px; border: 0; border-radius: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+#menu button:hover { filter: none; }
+#menu button:focus-visible, #menu input:focus-visible, #menu select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#menu .panel { background: #313a52; border: 0; border-radius: 20px; padding: 18px; min-height: 0; }
+
+/* 공용 */
+#menu .seg { display: flex; gap: 4px; padding: 4px; background: rgba(255,255,255,.05); border-radius: 10px; flex: none; }
+#menu .seg button { flex: 1; text-align: center; padding: 8px 6px; color: var(--dim); border: 0; background: none; border-radius: 7px; font-weight: 500; }
+#menu .seg button.on { background: rgba(255,255,255,.12); color: var(--ui); font-weight: 700; }
+#menu .btn { padding: 7px 12px; border: 1px solid rgba(255,255,255,.09); border-radius: 8px; background: rgba(255,255,255,.06); color: var(--ui); white-space: nowrap; text-align: center; }
+#menu .btn:hover { background: rgba(255,255,255,.12); }
+#menu .btn.pri { background: var(--accent); border-color: var(--accent); color: #1d2233; font-weight: 700; }
+#menu .btn.sm { padding: 4px 9px; font-size: 12px; } #menu .btn.sq { padding: 3px 10px; font-size: 15px; }
+#menu .cta { display: block; width: 100%; padding: 15px; border-radius: 14px; background: var(--gold); box-shadow: 0 5px 0 #c99a12; color: #1d2233; text-align: center; font-size: 18px; font-weight: 800; letter-spacing: .08em; }
+#menu .cta:hover { filter: brightness(1.06); } #menu .cta:active { transform: translateY(3px); box-shadow: 0 2px 0 #c99a12; } #menu .cta:disabled { opacity: .5; cursor: default; filter: none; }
+#menu input[type=text], #menu input[type=password], #menu select { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 8px 11px; color: var(--ui); font: inherit; font-size: 13px; outline: none; min-width: 0; }
+#menu input::placeholder { color: rgba(233,236,239,.5); }
+#menu select option { background: #1b1e21; }
+#menu h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--dim); letter-spacing: .04em; }
+#menu .dim { color: var(--dim); } #menu .note { margin: 10px 0 0; font-size: 12px; color: var(--dim); text-align: center; }
+
+/* 왼쪽: 매칭 */
+
+#paneCustom { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+#menu .phead { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-top: 4px; } #menu .phead span { flex: 1; color: var(--dim); font-size: 12px; }
+#menu #roomList .room { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; background: rgba(255,255,255,.05); border-radius: 8px; padding: 9px 12px; margin-bottom: 6px; cursor: pointer; font-size: 12px; }
+#menu #roomList .room span { color: var(--dim); } #menu #roomList .room code { grid-row: 1 / 3; grid-column: 2; align-self: center; color: var(--accent); font-weight: 700; }
+#menu .codejoin { display: flex; gap: 6px; } #menu .codejoin #codeIn { width: 80px; letter-spacing: .25em; text-transform: uppercase; } #menu .codejoin #passIn { flex: 1; }
+#menu #createForm { display: flex; flex-direction: column; gap: 8px; }
+#menu .row2 { display: flex; gap: 6px; } #menu .row2 > * { flex: 1; min-width: 0; } #menu .row2 label { font-size: 12px; color: var(--dim); display: flex; gap: 6px; align-items: center; } #menu .row2 label select { flex: 1; min-width: 0; }
+#menu .chk { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--dim); cursor: pointer; }
+
+/* 가운데: 무장 — 위 탭(주무기·보조무기·외형) / [3D 무대 | 무기 목록] / 스킨 / 스킬 + 설명 */
+#menu .ktabs { display: flex; gap: 8px; flex: none; }
+#menu .kt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border: 1px solid rgba(255,255,255,.09); border-radius: 10px; background: #3d4868; }
+#menu .kt:hover { background: rgba(255,255,255,.12); }
+#menu .kt.on { border-color: rgba(255,122,89,.7); background: rgba(255,122,89,.1); }
+#menu .kt small { font-size: 11px; color: var(--dim); } #menu .kt.on small { color: var(--accent); }
+#menu .kt b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#menu .kt.out { flex: 0 0 96px; }
+#menu #ltLoadout { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+
+#menu .stage { position: relative; min-height: 120px; min-width: 0; border-radius: 12px; overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(255,255,255,.12), rgba(255,255,255,.015) 70%); border: 1px solid rgba(255,255,255,.06); }
+#menu .stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 45% 40% at 50% 58%, var(--glow, rgba(255,122,89,.18)), transparent 70%); pointer-events: none; }
+#menu #wCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#menu #wArt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8% 6%; pointer-events: none; } #menu #wArt svg { width: 100%; height: 100%; }
+#menu .stage.fallback #wCanvas { display: none; }
+#menu .wname { position: absolute; left: 16px; top: 12px; pointer-events: none; display: flex; flex-direction: column; gap: 3px; text-shadow: 0 2px 10px rgba(0,0,0,.7); }
+#menu .wname b { font-size: clamp(20px, 3.6vh, 32px); font-weight: 800; line-height: 1; } #menu .wname small { font-size: 12px; color: var(--dim); }
+#menu .stage .hint { position: absolute; right: 12px; top: 12px; font-size: 11px; color: rgba(233,236,239,.38); pointer-events: none; }
+#menu #wStats { position: absolute; left: 14px; right: 14px; bottom: 10px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; pointer-events: none; }
+#menu .stat { display: flex; flex-direction: column; gap: 4px; font-size: 11px; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+#menu .stat .top { display: flex; justify-content: space-between; gap: 6px; } #menu .stat .k { color: var(--dim); } #menu .stat .v { font-weight: 700; font-size: 12px; }
+#menu .stat .bar { height: 3px; background: rgba(255,255,255,.14); border-radius: 2px; overflow: hidden; } #menu .stat .bar i { display: block; height: 100%; background: var(--accent); }
+/* 무기 목록: 세로로 늘어놓고 휠로 넘긴다 */
+#menu #wList { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; min-height: 0; flex: 1; padding-right: 3px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent; overscroll-behavior: contain; }
+#menu #wList .w { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: #3d4868; flex: none; min-width: 0; }
+#menu #wList .w:hover { background: rgba(255,255,255,.12); }
+#menu #wList .w.on { border-color: rgba(255,122,89,.7); background: rgba(255,122,89,.1); }
+#menu #wList .w .chip { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255,255,255,.22); flex: none; }
+#menu #wList .w .wt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#menu #wList .w b { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #menu #wList .w.on b { color: var(--accent); }
+#menu #wList .w small { font-size: 10.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#menu #wList .w em { font-style: normal; font-size: 10px; color: var(--dim); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 1px 6px; flex: none; }
+/* 스킨 · 스킬 */
+#menu .srow { display: flex; align-items: center; gap: 12px; flex: none; }
+#menu .srow > span { width: 36px; font-size: 12px; color: var(--dim); flex: none; }
+#menu #skinRow { display: flex; gap: 6px; flex-wrap: wrap; }
+#menu .sw { display: flex; align-items: center; gap: 7px; padding: 4px 12px 4px 5px; border: 1px solid rgba(255,255,255,.09); border-radius: 999px; background: #3d4868; font-size: 12px; }
+#menu .sw:hover { background: rgba(255,255,255,.12); }
+#menu .sw.on { border-color: rgba(255,122,89,.7); background: rgba(255,122,89,.12); color: var(--accent); }
+#menu .sw i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); flex: none; }
+#menu #skillBox { display: flex; flex-direction: column; gap: 8px; flex: none; min-width: 0; }
+#menu .sklist { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+#menu .skc { display: flex; align-items: baseline; gap: 6px; padding: 6px 12px; border: 1px solid rgba(255,255,255,.09); border-radius: 8px; background: #3d4868; min-width: 0; }
+#menu .skc:hover { background: rgba(255,255,255,.12); }
+#menu .skc.on { border-color: rgba(255,122,89,.7); background: rgba(255,122,89,.12); }
+#menu .skc b { font-size: 12.5px; font-weight: 700; } #menu .skc.on b { color: var(--accent); } #menu .skc small { font-size: 11px; color: var(--dim); }
+#menu .sklist .none { font-size: 13px; color: var(--dim); padding: 6px 2px; }
+#menu .skd { margin: 0; min-height: 3.1em; padding: 9px 12px; border-radius: 8px; background: rgba(0,0,0,.26); border: 1px solid rgba(255,255,255,.06); font-size: 12.5px; line-height: 1.55; color: var(--ui); }
+#menu .skd b { margin-right: 8px; color: var(--accent); } #menu .skd em { font-style: normal; font-size: 11px; color: var(--dim); margin-right: 10px; }
+#menu #ltOutfit { overflow-y: auto; }
+#menu #outfitBox { display: flex; flex-direction: column; gap: 8px; }
+#menu .osel { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; } #menu .osel select { min-width: 180px; }
+
+/* 오른쪽: 파티 · 친구 · 채팅 */
+#menu .sblk { display: flex; flex-direction: column; gap: 8px; min-height: 0; } #menu .sblk.grow { flex: 1; }
+#menu .pm, #menu .fr, #menu .inv { display: flex; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; }
+#menu .pm .tx, #menu .fr .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; } #menu .pm b, #menu .fr b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#menu .pm small, #menu .fr small { font-size: 11px; color: var(--dim); }
+#menu .inv b { flex: 1; }
+#menu #frAdd { display: flex; gap: 6px; } #menu #frAdd input { flex: 1; }
+#menu #friendList { overflow-y: auto; min-height: 0; }
+#menu .fr.req b { flex: 1; }
+#menu .st { width: 8px; height: 8px; border-radius: 50%; background: #7a7f85; flex: none; } #menu .st.on { background: #4cd07a; } #menu .st.busy { background: var(--accent); }
+#menu #lobbyLog { height: clamp(70px, 15vh, 150px); overflow-y: auto; background: rgba(0,0,0,.3); border-radius: 10px; padding: 8px 10px; font-size: 12px; line-height: 1.5; user-select: text; }
+#menu #lobbyLog b { color: var(--accent); margin-right: 4px; }
+#menu #lobbyChat input { width: 100%; }
+
+/* 알림 한 줄 (연결 중·거절 사유 …) */
+#menu #msg { position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%); font-size: 13px; color: var(--accent); background: rgba(14,17,21,.92); padding: 6px 16px; border-radius: 999px; pointer-events: none; z-index: 3; }
+#menu #msg:empty { display: none; }
+
+/* 낮은 창 (노트북 …): 글자·여백을 줄여 한 화면에 */
+@media (max-height: 800px) {
+  #menu header { height: 54px; } #menu .panel { padding: 12px; }
+  #menu .kt { padding: 6px 12px; } #menu .wname small { display: none; }
+  #menu #lobbyLog { height: 64px; } #menu #wList .w { padding: 6px 9px; } #menu .skd { padding: 7px 11px; }
+}
+@media (max-width: 1180px) {
+   #menu #wStats { gap: 8px; } #menu .stat { font-size: 10px; } #menu .stage .hint { display: none; }
+}
+@media (max-height: 700px) {
+  #menu #wList .w small { display: none; } #menu .note { display: none; }
+}
+@media (max-width: 1000px) {
+  #menu { padding: 0 12px 12px; } #menu .lobby { height: auto; }
+  #menu .lobby { min-height: 0; } #menu .panel { overflow: visible; min-height: auto; }
+   #menu #wList { max-height: 240px; }
+  #menu .stage { min-height: 260px; flex: none; } #menu header { flex-wrap: wrap; height: auto; padding: 8px 0; gap: 10px 16px; }
+}
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 20; }
+.modal[hidden] { display: none; }
+.modal .mbox { width: min(760px, 94vw); max-height: 86vh; overflow: auto; background: #313a52; border-radius: 20px; padding: 20px 24px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.modal .mh { display: flex; align-items: center; margin-bottom: 14px; } .modal .mh h3 { flex: 1; margin: 0; font-size: 20px; } .modal .mh button { width: 36px; height: 36px; padding: 0; border-radius: 10px; background: #3d4868; color: #f3f5fb; font-size: 16px; }
+.modal .sgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.modal .sgrid div { background: #3d4868; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; } .modal .sgrid b { font-size: 18px; } .modal .sgrid span { font-size: 11px; color: var(--dim); }
+
+/* 새 로비: 위 메뉴 · 페이지 */
+#menu .page { flex: 1; min-height: 0; }
+#menu .lockerpage { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr) minmax(300px, 420px); gap: 14px; }
+#menu .lockerpage > section { min-width: 0; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+#menu .lockerpage.outfit .lk-mid .stage { display: none; }
+#menu .lk-mid { padding: 14px; } #menu .lk-mid .stage { flex: 1; }
+#menu .lk-left .ktabs { flex-direction: column; } #menu .lk-left .kt.out { flex: none; }
+#menu .lk-right > div { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
+#menu .lk-right #skinRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 8px; flex: 0 0 auto; max-height: min(300px, 40vh); overflow-y: auto; } /* 스킨이 많아도 아래 스킬이 밀려나지 않게 목록만 스크롤 */
+#menu .lk-right .sw { border-radius: 14px; padding: 10px 12px; background: #3d4868; font-size: 13px; font-weight: 700; } #menu .lk-right .sw i { width: 28px; height: 28px; }
+#menu .lk-right .srow > span { display: none; } #menu .lk-right .srow { align-items: flex-start; }
+#menu .lk-right .skc { padding: 8px 12px; }
+#menu .ostage { position: relative; flex: 1; min-height: 300px; border-radius: 12px; overflow: hidden; background: radial-gradient(ellipse 45% 55% at 50% 62%, rgba(255,180,58,.2), transparent 70%), linear-gradient(#30395a, #1f2536); }
+#menu .ostage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#menu .ohost { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6%; pointer-events: none; }
+#menu .ostage .fwrap { width: calc(0.85 * var(--ppm, 100px)); height: calc(1.85 * var(--ppm, 100px)); }
+
+#netdiag { display: none; position: absolute; left: 14px; top: 44px; margin: 0; padding: 6px 9px; background: rgba(0,0,0,.6); color: #9fe6a8; font: 11px/1.45 ui-monospace, Menlo, monospace; border-radius: 4px; white-space: pre; pointer-events: none; }

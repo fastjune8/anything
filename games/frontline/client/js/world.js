@@ -1,7 +1,6 @@
 import { createAmbience } from './world/ambience.js';
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { assetModel } from './mapassets.js';
 import { rng, canvasTex } from './world/proctex.js';
 import { drawMat } from './world/matstyle.js';
@@ -9,6 +8,11 @@ import { presetOf, derivedMaps } from './world/materials.js';
 import { INDOOR, INDOOR_BOXES, MAX_INDOOR, patchIndoor } from './world/indoor.js';
 import { boxGeo, rampGeo, beamGeo } from './world/geometry.js';
 import { createWindows } from './world/windows.js';
+import { createGround } from './world/ground.js';
+import { createHills } from './world/hills.js';
+import { createShadowCull } from './world/shadowcull.js';
+import { createBatch, MERGE_CELL } from './world/batch.js';
+import { addTrees } from './world/trees.js';
 import { WINDOW_GLASS } from '../../shared/maps/windows.js';
 
 export { MAT_PRESETS } from './world/materials.js';
@@ -63,32 +67,9 @@ export function buildWorld(scene, renderer, look, opts = {}) {
   const fill = new THREE.HemisphereLight(0xbfd4ea, 0x5a5140, 0.55);
   scene.add(fill);
 
-  // ── 지면 ──
-  // 64×64 칸으로 나눠 꼭짓점 색에 큰 규모의 밝기·색 변화를 싣는다 (같은 텍스처가 14m 마다 반복돼 보이는 것을 가린다) → paintGround
-  const GSEG = 64;
-  const groundGeo = new THREE.PlaneGeometry(600, 600, GSEG, GSEG);
-  groundGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array((GSEG + 1) * (GSEG + 1) * 3).fill(1), 3));
-  const ground = new THREE.Mesh(groundGeo);
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  // ── 먼 산 ──  (가까운 줄 26개 + 더 멀고 크고 옅은 줄 14개: 안개 속에서 겹겹이 깊이가 생긴다)
-  const r = rng(99);
-  const hillMat = new THREE.MeshStandardMaterial({ color: 0x4d5a45, roughness: 1, flatShading: true });
-  const hillFarMat = new THREE.MeshStandardMaterial({ color: 0x4d5a45, roughness: 1, flatShading: true });
+  const { ground, paintGround } = createGround(scene);
+  const { hills, hillMat, hillFarMat } = createHills(scene);
   let leafMats = [], leafKey = '';
-  const hills = [];
-  for (let i = 0; i < 40; i++) {
-    const far = i >= 26, a = far ? ((i - 26) / 14) * Math.PI * 2 + r() * 0.3 : (i / 26) * Math.PI * 2 + r() * 0.2;
-    const dist = far ? 480 + r() * 90 : 330 + r() * 120, h = far ? 45 + r() * 45 : 22 + r() * 40;
-    const hill = new THREE.Mesh(new THREE.ConeGeometry((far ? 150 : 100) + r() * 90, h, 9, 2), far ? hillFarMat : hillMat);
-    const pos = hill.geometry.attributes.position;
-    for (let k = 0; k < pos.count; k++) pos.setXYZ(k, pos.getX(k) + (r() - 0.5) * 22, pos.getY(k) + (r() - 0.5) * 6, pos.getZ(k) + (r() - 0.5) * 22);
-    hill.geometry.computeVertexNormals();
-    hill.position.set(Math.cos(a) * dist, h / 2 - 3, Math.sin(a) * dist);
-    scene.add(hill); hills.push(hill);
-  }
 
   // ── 구조물 / 나무: 맵마다 다르므로 setMap 으로 통째로 갈아 끼운다 ──
   const ambience = createAmbience(scene);
@@ -156,63 +137,8 @@ export function buildWorld(scene, renderer, look, opts = {}) {
     if (lastLayout && (!only || names.some(k => k !== 'ground') || leavesChanged)) setMap(lastLayout);
   }
 
-  // ── 그림자 대상 줄이기 ──
-  // 그림자 맵은 카메라 뒤·옆에 있는 물체까지 매번 다시 그린다. 그런데 어떤 물체의 그림자가 화면에 보이려면
-  // 그 물체를 해의 반대 방향으로 바닥까지 늘린 모양(그림자 기둥)이 카메라 시야에 걸려야 한다. 안 걸리면 이번 프레임
-  // 그림자 맵에서 뺀다 (castShadow=false). 매 프레임 다시 계산하므로 캐릭터·카메라가 움직여도 그림자는 그대로 따라온다.
-  // shadowMap.autoUpdate 나 그림자 카메라·해상도는 건드리지 않는다. api.shadowCull=false 로 끄면 예전과 같다.
-  let shadowFloor = 0;
-  const _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _bx = new THREE.Box3(), _bx2 = new THREE.Box3(), _sv = new THREE.Vector3();
-  let cullOn = true;
-  const SHADOW_MARGIN = 2; // m, 부드러운 그림자 가장자리와 부동소수 오차 여유
-  function casts(box) {
-    if (!cullOn) return true;
-    const t = Math.max(0, box.max.y - shadowFloor) / Math.max(sunDir.y, 0.05); // 해 반대 방향으로 바닥에 닿기까지의 길이
-    _bx.copy(box).expandByScalar(SHADOW_MARGIN);
-    _bx2.copy(_bx).translate(_sv.copy(sunDir).multiplyScalar(-t));
-    return _fr.intersectsBox(_bx.union(_bx2));
-  }
-  // 렌더 직전에 호출. bodies(casts) 는 움직이는 물체(캐릭터)가 자기 박스로 casts 를 불러 판정하는 콜백
-  function beginShadowCull(cam, bodies) {
-    cullOn = api.shadowCull;
-    cam.updateMatrixWorld();
-    _pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_pm);
-    let on = 0, total = 0;
-    for (const m of mapGroup.children) {
-      if (!m.userData.cs) continue;
-      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-      const c = casts(m.geometry.boundingBox);
-      if (m.castShadow !== c) m.castShadow = c;
-      total++; if (c) on++;
-    }
-    api.shadowStats.staticTotal = total; api.shadowStats.staticOn = on;
-    if (bodies) bodies(casts);
-  }
-
-  // 정적 구조물·나무는 그리기 호출을 줄이려고 (재질 × 그림자 설정 × 공간 칸) 별로 지오메트리를 합쳐 한 메쉬로 만든다.
-  // 충돌·총알은 layout.colliders 만 쓰므로 여기(눈에 보이는 모양)와 무관하다. 칸 단위로 합쳐서 칸 단위 프러스텀 컬링이 유지된다.
-  // MERGE_CELL 보다 긴 물체(외곽 벽 등)는 합치면 컬링 범위만 넓어지므로 따로 둔다.
-  const MERGE_CELL = 40;
+  const shadow = createShadowCull(sunDir, mapGroup, () => api);
   const mapStats = { sources: 0, meshes: 0, merged: 0, unmerged: 0, assetInstances: 0, assetMeshes: 0, assetTris: 0 };
-
-  // 지면 꼭짓점 색: ① 아주 큰 얼룩(밝기·따뜻함이 수십 m 마다 조금씩 달라진다) ② 플레이 공간 바깥은 어둡고 채도를 뺀다 (싸우는 곳과 배경을 가른다)
-  // half = 플레이 공간 반지름(외곽 벽 안쪽 면). 값은 1 주변이라 재질 색을 거의 안 바꾼다
-  const _gc = new THREE.Color();
-  function paintGround(half) {
-    const pos = groundGeo.attributes.position, col = groundGeo.attributes.color;
-    const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-    for (let k = 0; k < pos.count; k++) {
-      const x = pos.getX(k), z = -pos.getY(k);
-      const n1 = 0.5 * Math.sin(x * 0.045 + 1.3) * Math.cos(z * 0.037 + 0.4) + 0.3 * Math.sin(x * 0.11 + z * 0.09 + 2) + 0.2 * Math.sin(z * 0.17 - x * 0.05);
-      const n2 = Math.sin(x * 0.027 - 0.8) * Math.sin(z * 0.031 + 1.9);
-      let rr = 1 + 0.07 * n1 + 0.04 * n2, gg = 1 + 0.07 * n1 - 0.01 * n2, bb = 1 + 0.07 * n1 - 0.05 * n2;
-      const out = sm(0, 16, Math.max(Math.abs(x), Math.abs(z)) - half); // 0 = 안, 1 = 바깥
-      const lum = (rr + gg + bb) / 3, desat = 0.45 * out, dark = 1 - 0.18 * out;
-      rr = (rr + (lum - rr) * desat) * dark; gg = (gg + (lum - gg) * desat) * dark; bb = (bb + (lum - bb) * desat) * dark;
-      _gc.setRGB(rr, gg, bb); col.setXYZ(k, _gc.r, _gc.g, _gc.b);
-    }
-    col.needsUpdate = true;
-  }
 
   // glb 재질: 이름으로 프리셋을 골라 반사 세기를 맞추고 실내 조명을 넣는다 (텍스처는 glb 것 그대로, 한 번만)
   const tunedAssets = new WeakSet();
@@ -243,18 +169,18 @@ export function buildWorld(scene, renderer, look, opts = {}) {
     { let ext = 0; for (const b of layout.boxes) if (!b.invisible) ext = Math.max(ext, Math.abs(b.x) + b.w / 2, Math.abs(b.z) + b.d / 2);
       const R = Math.min(80, Math.max(30, ext + 6)); sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.updateProjectionMatrix(); }
     INDOOR.uIndoorN.value = 0;
-    shadowFloor = 0;
-    for (const b of layout.boxes) if (!b.invisible && b.y < shadowFloor) shadowFloor = b.y; // 그림자를 받을 수 있는 가장 낮은 면
-    const groups = new Map(); // key → { mat, cast, recv, geoms }
+    let floor = 0;
+    for (const b of layout.boxes) if (!b.invisible && b.y < floor) floor = b.y; // 그림자를 받을 수 있는 가장 낮은 면
+    shadow.setFloor(floor);
     mapStats.sources = 0; mapStats.meshes = 0; mapStats.merged = 0; mapStats.unmerged = 0; mapStats.assetInstances = 0; mapStats.assetMeshes = 0; mapStats.assetTris = 0;
     // 시각 모델(.glb): 불러온 것만. replacedBy 가 가리키는 모델이 있으면 그 박스의 눈에 보이는 모양은 건너뛴다 (충돌 박스는 layout.colliders 가 따로 갖는다)
     const assetGeos = []; // 모델 메쉬도 아래 emit 으로 (재질 × 그림자 × 공간 칸) 묶음에 합친다 — 같은 이름 재질은 모델끼리 공유하므로(mapassets.js) 모델이 늘어도 그리기 호출이 덜 는다
-    const placed = new Set(), _am = new THREE.Matrix4(), _aq = new THREE.Quaternion(), _ae = new THREE.Euler();
+    const placed = new Set(), _pos = new THREE.Vector3(), _bx = new THREE.Box3(), _am = new THREE.Matrix4(), _aq = new THREE.Quaternion(), _ae = new THREE.Euler();
     for (const a of layout.assets || []) {
       const model = assetModel(a.id);
       if (!model) continue;
       placed.add(a.id); mapStats.assetInstances++;
-      _am.compose(_sv.set(a.x, a.y, a.z), _aq.setFromEuler(_ae.set(0, -THREE.MathUtils.degToRad(a.rot || 0), 0)), new THREE.Vector3(a.s || 1, a.s || 1, a.s || 1));
+      _am.compose(_pos.set(a.x, a.y, a.z), _aq.setFromEuler(_ae.set(0, -THREE.MathUtils.degToRad(a.rot || 0), 0)), new THREE.Vector3(a.s || 1, a.s || 1, a.s || 1));
       const ib = INDOOR_BOXES[a.id];
       if (ib && INDOOR.uIndoorN.value < MAX_INDOOR) { // 실내 상자도 같은 변환으로 (180° 대칭 복제 포함)
         _bx.set(new THREE.Vector3(...ib.min), new THREE.Vector3(...ib.max)).applyMatrix4(_am);
@@ -271,19 +197,7 @@ export function buildWorld(scene, renderer, look, opts = {}) {
         mapStats.assetMeshes++; mapStats.assetTris += (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
       });
     }
-    // 모양(위치까지 구워 넣은 지오메트리)을 내놓는다. big 이면 합치지 않고 바로 메쉬로
-    const emit = (geo, mat, x, z, cast, recv, big) => {
-      mapStats.sources++;
-      if (big) {
-        const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = cast; mesh.receiveShadow = recv; mesh.userData.cs = cast;
-        mapGroup.add(mesh); mapStats.meshes++; mapStats.unmerged++;
-        return mesh;
-      }
-      const key = Math.floor(x / MERGE_CELL) + ',' + Math.floor(z / MERGE_CELL) + '|' + mat.uuid + '|' + cast + recv;
-      let g = groups.get(key);
-      if (!g) groups.set(key, g = { mat, cast, recv, geoms: [] });
-      g.geoms.push(geo);
-    };
+    const { emit, flush } = createBatch(mapGroup, mapStats);
     // Each pane/lantern shell needs its own depth-sort centre. Merging distant
     // lighthouses can reorder the shell against the lamp inside as the eye moves.
     for (const [geo, mat, x, z, cast, recv] of assetGeos) {
@@ -306,40 +220,8 @@ export function buildWorld(scene, renderer, look, opts = {}) {
       if(b.glass)windows.addPane(mesh);
     }
 
-    // ── 나무 ──
-    for (const t of layout.trees) {
-      const s = t.s;
-      const trunk = new THREE.CylinderGeometry(0.16 * s, 0.26 * s, 5 * s, 7);
-      trunk.translate(t.x, 2.5 * s, t.z);
-      emit(trunk, trunkMat, t.x, t.z, true, false, false);
-      for (let i = 0; i < 5; i++) {
-        const leaf = new THREE.IcosahedronGeometry((1.3 + r() * 0.9) * s, 1);
-        const pos = leaf.attributes.position;
-        for (let k = 0; k < pos.count; k++) {
-          const j = 1 + (Math.sin(pos.getX(k) * 12.9 + pos.getY(k) * 78.2 + pos.getZ(k) * 37.7) * 0.5) * 0.3;
-          pos.setXYZ(k, pos.getX(k) * j, pos.getY(k) * j * 0.85, pos.getZ(k) * j);
-        }
-        leaf.computeVertexNormals();
-        leaf.translate(t.x + (r() - 0.5) * 2.2 * s, (4.2 + r() * 2.4) * s, t.z + (r() - 0.5) * 2.2 * s);
-        emit(leaf, leafMats[i % leafMats.length], t.x, t.z, true, false, false);
-      }
-    }
-
-    for (const g of groups.values()) {
-      let merged = g.geoms[0];
-      if (g.geoms.length > 1) {
-        const mixed = g.geoms.some(x => x.index) && g.geoms.some(x => !x.index); // 인덱스 유무가 섞이면 합칠 수 없다
-        const list = mixed ? g.geoms.map(x => x.index ? x.toNonIndexed() : x) : g.geoms;
-        merged = mergeGeometries(list, false);
-        if (merged) { for (const x of g.geoms) x.dispose(); if (mixed) for (const x of list) x.dispose(); }
-      }
-      if (merged) {
-        const mesh = new THREE.Mesh(merged, g.mat); mesh.castShadow = g.cast; mesh.receiveShadow = g.recv; mesh.userData.cs = g.cast;
-        mapGroup.add(mesh); mapStats.meshes++; mapStats.merged += g.geoms.length;
-      } else { // 속성이 맞지 않아 합치지 못하면 하나씩 (일어나지 않아야 한다)
-        for (const x of g.geoms) { const mesh = new THREE.Mesh(x, g.mat); mesh.castShadow = g.cast; mesh.receiveShadow = g.recv; mesh.userData.cs = g.cast; mapGroup.add(mesh); mapStats.meshes++; mapStats.unmerged++; }
-      }
-    }
+    addTrees(layout.trees, emit, r, trunkMat, leafMats);
+    flush();
     for (const mesh of mapGroup.children) {
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       if (mats.every(m => !m.transparent && !m.alphaTest && !m.displacementMap)) {
@@ -350,6 +232,6 @@ export function buildWorld(scene, renderer, look, opts = {}) {
   }
 
   setLook(look);
-  const api = { setMap, setLook, breakWindow:windows.breakPane,setWindowStates:windows.setStates,windowStats:windows.stats,breakConsole:ambience.breakConsole,setConsoleStates:ambience.setConsoleStates,get powerStats(){return ambience.powerStats;}, ambienceStats: ambience.stats, sunDir, mapStats, beginShadowCull, shadowCull: true, shadowStats: { staticTotal: 0, staticOn: 0 }, get look() { return current; } };
+  const api = { setMap, setLook, breakWindow:windows.breakPane,setWindowStates:windows.setStates,windowStats:windows.stats,breakConsole:ambience.breakConsole,setConsoleStates:ambience.setConsoleStates,get powerStats(){return ambience.powerStats;}, ambienceStats: ambience.stats, sunDir, mapStats, beginShadowCull: shadow.beginShadowCull, shadowCull: true, shadowStats: { staticTotal: 0, staticOn: 0 }, get look() { return current; } };
   return api;
 }

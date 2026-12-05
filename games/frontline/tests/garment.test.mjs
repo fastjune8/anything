@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { check, failed, ROOT } from './helpers.mjs';
-import { parseGlb, readAccessor, validateGarment, failsOf, jointNames, loadBody } from '../tools/validate_garment.mjs';
+import { parseGlb, readAccessor, validateGarment, failsOf, loadBody } from '../tools/validate_garment.mjs';
 
 // 검증기 시험용 옷은 tests/fixtures/garment/ (폐기한 절차적 옷의 사본). 프로덕션 카탈로그(content/cosmetics.json)는 외부 에셋이 들어올 때까지 비어 있다.
 const FIX = path.join(ROOT, 'tests/fixtures/garment');

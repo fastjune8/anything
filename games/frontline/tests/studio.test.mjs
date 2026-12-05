@@ -568,7 +568,7 @@ try {
       opticSightY:sight ? gun.group.worldToLocal(sight.getWorldPosition(new T.Vector3())).y : null};
   }, W('mp5'));
   // Bare iron-sight height and the equipped optic's physical sight are distinct.
-  const WEAPON_SCALE = Number(/export const WEAPON_SCALE = ([\d.]+)/.exec(fs.readFileSync(path.join(ROOT, 'client/js/guns.js'), 'utf8'))[1]);
+  const WEAPON_SCALE = Number(/export const WEAPON_SCALE = ([\d.]+)/.exec(fs.readFileSync(path.join(ROOT, 'client/js/guns/shapes.js'), 'utf8'))[1]);
   check(gm.models[W('mp5')] === 'zz_gun_test' && Math.abs(gm.baseSightY - 0.064 * WEAPON_SCALE) < 1e-3,
     '게임에서 등록된 MP5 모델과 배율이 적용된 기본 가늠자 높이를 사용한다', JSON.stringify(gm));
   check(gm.opticSightY !== null && Math.abs(gm.sightY-gm.opticSightY)<1e-4,
