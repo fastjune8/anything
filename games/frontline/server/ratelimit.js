@@ -10,7 +10,7 @@ export const LIMITS = { // [초당 충전, 최대 보관]
   other: [10, 20],
   strike: [20, 300], // 버려도 봐주는 양. 다 쓰면 끊는다
 };
-const LOBBY = new Set(['hello', 'name', 'lo', 'fr+', 'fra', 'fr-', 'pinv', 'pjoin', 'pleave', 'qm', 'rooms', 'rcreate', 'rjoin', 'stats', 'shop', 'buy', 'passbuy', 'claim', 'claimall', 'auth', 'report']);
+const LOBBY = new Set(['hello', 'name', 'lo', 'fr+', 'fra', 'fr-', 'pinv', 'pjoin', 'pleave', 'qm', 'rooms', 'rcreate', 'rjoin', 'stats', 'shop', 'buy', 'passbuy', 'claim', 'claimall', 'want', 'order', 'adstart', 'addone', 'auth', 'report']);
 export const groupOf = t => (t === 'cmd' || t === 'ping' ? t : LOBBY.has(t) ? 'lobby' : 'other');
 
 export function createLimiter(now = () => performance.now()) {

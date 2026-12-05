@@ -1,8 +1,9 @@
 // 상점 규칙. 서버와 클라이언트 공용. 상품·값은 content/shop.json
-//  - 코인은 경기로만 번다 (현금 결제 없음). 지금 파는 것은 총기 스킨(색 칸별 색)뿐 — 판정·이동에 아무 영향이 없다
+//  - 코인은 경기(와 보상 광고)로만 번다 (코인을 돈으로 팔지 않는다. 유료 상품은 shared/store.js). 지금 파는 것은 총기 스킨(색 칸별 색)뿐 — 판정·이동에 아무 영향이 없다
 //  - 산 스킨은 계정 것: 어느 무기에나 입힐 수 있다. 단 weapon 이 붙은 것("도색" = content/shop.json paint, 모양까지 바꾸는 model 스킨)은 그 무기 전용이고 항상 판다
 // freeSkins(색은 client/js/modelrules.js SKINS)는 누구나 쓴다
 //  - season 이 붙은 스킨은 배틀패스 보상 전용 (shared/pass.js): 값이 없고 상점에 진열하지 않는다
+//  - cash 가 붙은 스킨은 유료 상품 전용 (shared/store.js): 코인 값이 없고 진열하지 않는다
 //  - 진열: 날짜로 정해지는 "오늘의 추천" 1개 + 목록. 매일 한국 시간 오전 9시(= UTC 0시)에 바뀐다
 import data from '../content/shop.json' with { type: 'json' };
 import { WEAPONS } from './weapons.js';
@@ -35,7 +36,7 @@ export const fitsWeapon = (key, weaponId) => !SHOP_SKINS.get(key)?.weapon || SHO
   if (SHOP_SKINS.size !== ALL.length) errors.push('스킨 id 가 겹칩니다');
   for (const s of ALL) {
     if (!/^[a-z0-9_]+$/.test(s.id) || FREE_SKINS.includes(s.id)) errors.push(`${s.id}: id 는 영문 소문자·숫자`);
-    if (!s.name || !Object.hasOwn(RARITY, s.rarity) || (!s.season && (!Number.isInteger(s.price) || s.price <= 0))) errors.push(`${s.id}: name · rarity · price 확인`);
+    if (!s.name || !Object.hasOwn(RARITY, s.rarity) || (!s.season && !s.cash && (!Number.isInteger(s.price) || s.price <= 0))) errors.push(`${s.id}: name · rarity · price 확인`);
     if (s.model && (!WEAPONS.some(w => w.id === s.weapon && w.model) || !s.model.endsWith('.glb'))) errors.push(`${s.id}: model 스킨은 모델이 있는 weapon 과 .glb 파일이 필요합니다`);
     if (s.pattern && (!PATTERNS.includes(s.pattern.type) || [s.pattern.color, s.pattern.color2].some(c => !/^#[0-9a-f]{6}$/i.test(c)))) errors.push(`${s.id}: pattern 은 { type: ${PATTERNS.join(' | ')}, color, color2 }`);
     if (!s.colors || Object.values(s.colors).some(c => !/^#[0-9a-f]{6}$/i.test(c))) errors.push(`${s.id}: colors 는 '#rrggbb'`);
@@ -62,7 +63,7 @@ const DAY_MS = 86400000;
 export const shopDay = now => Math.floor(now / DAY_MS);
 export const shopEndsIn = now => (shopDay(now) + 1) * DAY_MS - now;
 export function dailyOffer(day) {
-  const ids = [...SHOP_SKINS.values()].filter(s => !s.season && !s.weapon).map(s => s.id);
+  const ids = [...SHOP_SKINS.values()].filter(s => !s.season && !s.cash && !s.weapon).map(s => s.id);
   let seed = (Math.imul(day | 0, 2654435761) ^ 0x5f356495) >>> 0;
   const next = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }

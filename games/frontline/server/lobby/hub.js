@@ -11,6 +11,7 @@ import { WEAPONS } from '../../shared/weapons.js';
 import { enter, rename, profile, touch } from './accounts.js';
 import { banOf, removeAccount } from '../store/repo.js';
 import { runAuth } from '../auth/service.js';
+import { usableSkins } from './billing.js';
 import { AUTH_ENABLED, GOOGLE_CLIENT_ID, VERSION, STARTED_AT } from '../config.js';
 import { sessions, send, sessionOf, note } from './sessions.js';
 import { SOCIAL, pushFriends, notifyFriends, refreshParty, leaveParty, forgetFriend, forgetChat } from './social.js';
@@ -23,7 +24,7 @@ const BAN_CHECK_MS = 30000;
 
 const BUILD = `${VERSION}-${STARTED_AT.toString(36)}`; // 서버를 다시 켜면(배포) 달라진다 → 열려 있던 화면이 새로고침해 새 코드를 받는다
 const WEAPON_IDS = WEAPONS.map(w => w.id);
-const gunSkinsOf = (a, raw) => sanitizeGunSkins(raw, a.owned, WEAPON_IDS);
+const gunSkinsOf = (a, raw) => sanitizeGunSkins(raw, usableSkins(a), WEAPON_IDS);
 
 // ───── 접속 / 종료 ─────
 function refuseBanned(ws, ban) { ws.send(JSON.stringify({ t: 'banned', reason: ban.reason, until: ban.until })); ws.close(BANNED_CLOSE); }
@@ -59,8 +60,19 @@ function evict(accountId, reason) {
 }
 // 운영 도구(server/admin.js)가 정지한 계정을 접속 중에도 내보낸다
 setInterval(() => {
-  for (const s of [...sessions.values()]) { const ban = banOf(s.id); if (ban) { dropSession(s); refuseBanned(s.ws, ban); } }
+  for (const s of [...sessions.values()]) {
+    const ban = banOf(s.id);
+    if (ban) { dropSession(s); refuseBanned(s.ws, ban); } else dropLostSkins(s);
+  }
 }, BAN_CHECK_MS).unref();
+// 체험이 끝났거나 환불로 회수한 스킨은 벗긴다 (진행 중인 경기에는 다음 경기부터)
+function dropLostSkins(s) {
+  const skins = gunSkinsOf(s.acc, s.skins);
+  if (JSON.stringify(skins) === JSON.stringify(s.skins)) return;
+  s.skins = s.acc.skins = skins; touch(s.acc);
+  send(s, { t: 'lo', loadout: s.loadout, outfit: s.outfit, skins });
+  send(s, { t: 'profile', me: profile(s.acc) });
+}
 
 // ───── 로그인 ─────
 async function auth(s, m) {

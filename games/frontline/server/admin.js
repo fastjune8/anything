@@ -4,6 +4,9 @@
 //   node server/admin.js ban <계정 번호> <일수> <이유…>      접속 중이면 30초 안에 끊긴다
 //   node server/admin.js unban <계정 번호>
 //   node server/admin.js stats
+//   node server/admin.js orders [개수]                       유료 구매 기록
+//   node server/admin.js refund <구매 번호>                  환불 처리: 지급한 것을 회수한다 (돈은 결제사에서 따로 돌려준다)
+//   node server/admin.js interest                            상품별 '관심 있어요' 수
 //   node server/admin.js backup <파일>                       서버가 켜진 채로 DB 의 온전한 사본을 만든다
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
@@ -48,10 +51,24 @@ const COMMANDS = {
     fs.chmodSync(args[0], 0o600);
     console.log(`사본: ${args[0]}`);
   },
+  orders() {
+    const rows = db.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT ?').all(Number(args[0]) || 20);
+    for (const r of rows) console.log(`#${r.id}  ${when(r.created)}  ${accountName(r.account)}  ${r.product}  ${r.amount}원  ${r.provider}  ${r.status}${r.refunded ? ` (${when(r.refunded)})` : ''}`);
+    console.log(`${rows.length}개`);
+  },
+  refund() {
+    need(Number.isInteger(Number(args[0])), 'refund <구매 번호>');
+    console.log(db.prepare("UPDATE orders SET status = 'refunded', refunded = ? WHERE id = ? AND status = 'paid'").run(Date.now(), Number(args[0])).changes ? '환불 처리했습니다 (접속 중이면 30초 안에 장착이 풀립니다)' : '환불할 수 있는 구매가 아닙니다');
+  },
+  interest() {
+    const rows = db.prepare('SELECT product, count(*) AS n FROM interest GROUP BY product ORDER BY n DESC').all();
+    for (const r of rows) console.log(`${String(r.n).padStart(6)}  ${r.product}`);
+    console.log(`${rows.length}개 상품`);
+  },
   stats() {
     const n = sql => db.prepare(sql).get().n;
     console.log(`계정 ${n('SELECT count(*) AS n FROM accounts')} · 아이디 ${n('SELECT count(*) AS n FROM logins')} · 구글 ${n('SELECT count(*) AS n FROM google')} · 신고 ${n('SELECT count(*) AS n FROM reports')} · 정지 중 ${n(`SELECT count(*) AS n FROM bans WHERE until > ${Date.now()}`)}`);
   },
 };
-need(Object.hasOwn(COMMANDS, cmd || ''), 'find | reports | ban | unban | stats | backup');
+need(Object.hasOwn(COMMANDS, cmd || ''), 'find | reports | ban | unban | stats | backup | orders | refund | interest');
 COMMANDS[cmd]();

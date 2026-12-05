@@ -25,6 +25,9 @@
 | 서버 | `shop` | `{ day, featured, list, endsIn(ms) }` |
 | 서버 | `bought` | `{ id }` (바로 앞에 `profile` 로 남은 코인·가진 스킨) |
 | 브라우저 | `passbuy` · `claim` `{ level, track: 'free'\|'premium' }` · `claimall` | 배틀패스 프리미엄 해금(코인) · 보상 수령 · 받을 수 있는 보상 전체 수령(`claimedall` `{ list }`). 서버가 `profile` 로 답한다 (`shared/pass.js`) |
+| 브라우저 | `want` `{ id }` · `order` `{ id }` | 상품 '관심 있어요' · 구매(지금은 개발 서버의 시험 결제뿐). 서버가 `store` (`order` 는 `profile` 도)로 답한다 (`shared/store.js`) |
+| 브라우저 | `adstart` `{ kind: 'coins'\|'trial', skin? }` · `addone` `{ id }` | 보상 광고 시작 → `ad` `{ id, kind, skin, seconds }` · 다 본 뒤 `addone` → `adreward` + `profile`. 시간·하루 횟수는 서버가 확인 |
+| 서버 | `store` `{ mode: 'off'\|'test', interest, bought, ads }` | `shop` 요청에도 함께 보낸다. `profile.me` 에는 `trials` `{ 스킨: 남은 ms }` · `badge` |
 | 서버 | `claimed` `{ level, track }` | 보상을 지급함 |
 | 브라우저 | `stats` | 서버 `profile` |
 | 브라우저 | `ping` `{ c }` | 서버가 바로 `pong` `{ c, n }` 로 돌려준다 (c = 보낸 시각 그대로, n = 서버 tick). 로그인 전에도 된다. 클라이언트가 1초마다 보내 RTT 를 잰다 (F3) |

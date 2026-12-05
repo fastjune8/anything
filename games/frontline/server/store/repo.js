@@ -29,6 +29,10 @@ const q = {
   addGoogle: db.prepare('INSERT INTO google (sub, account, created) VALUES (?, ?, ?)'),
   ban: db.prepare('SELECT until, reason FROM bans WHERE account = ? AND until > ?'),
   report: db.prepare('INSERT INTO reports (reporter, target, reason, context, created) VALUES (?, ?, ?, ?, ?)'),
+  addOrder: db.prepare("INSERT OR IGNORE INTO orders (account, product, amount, provider, ref, granted, status, created) VALUES (?, ?, ?, ?, ?, ?, 'paid', ?)"),
+  paidOrders: db.prepare("SELECT product, granted FROM orders WHERE account = ? AND status = 'paid' ORDER BY id"),
+  addInterest: db.prepare('INSERT OR IGNORE INTO interest (account, product, created) VALUES (?, ?, ?)'),
+  interests: db.prepare('SELECT product FROM interest WHERE account = ?'),
 };
 
 // ───── 계정 ─────
@@ -107,3 +111,10 @@ export const isRegistered = accountId => !!loginOf(accountId) || hasGoogle(accou
 // ───── 운영: 이용 정지 · 신고 ─────
 export const banOf = (accountId, now = Date.now()) => q.ban.get(accountId, now) || null;
 export const addReport = (reporter, target, reason, context) => { q.report.run(reporter, target, reason, context, Date.now()); };
+
+// ───── 유료 구매 · 구매 의향 (규칙은 lobby/billing.js) ─────
+// 같은 결제(provider + ref)는 한 번만 기록된다 (결제사가 알림을 여러 번 보내도 안전). 반환: 이번에 새로 기록했는가
+export const addOrder = (accountId, product, amount, provider, ref, granted) => q.addOrder.run(accountId, product, amount, provider, ref, JSON.stringify(granted), Date.now()).changes === 1;
+export const paidOrders = accountId => q.paidOrders.all(accountId).map(r => ({ product: r.product, granted: JSON.parse(r.granted) }));
+export const addInterest = (accountId, product) => { q.addInterest.run(accountId, product, Date.now()); };
+export const interestsOf = accountId => q.interests.all(accountId).map(r => r.product);

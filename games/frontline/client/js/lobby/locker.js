@@ -10,7 +10,7 @@ import { $, esc } from '../util.js';
 import { el, skinOf, setPage, locker } from './ui.js';
 
 // 이 무기에 고를 수 있는 스킨: 기본 프리셋 + 산 것 (도색은 그 무기 것만)
-const mySkins = weaponId => [...FREE_SKINS, ...[...SHOP_SKINS.keys()].filter(id => ownsSkin(lobby.me && lobby.me.owned, id) && fitsWeapon(id, weaponId))];
+const mySkins = weaponId => [...FREE_SKINS, ...[...SHOP_SKINS.keys()].filter(id => (ownsSkin(lobby.me && lobby.me.owned, id) || (lobby.trialEnds?.[id] || 0) > Date.now()) && fitsWeapon(id, weaponId))];
 const statRows = w => {
   const clamp = v => `${Math.round(Math.max(0, Math.min(1, v)) * 100)}%`;
   return [

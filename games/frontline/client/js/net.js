@@ -4,7 +4,7 @@ import { TIERS, rewardName, rewardSummary } from '/shared/pass.js';
 import { WEAPONS } from '/shared/weapons.js';
 import { reloadSoundSpec } from './gunanim.js';
 import { HEALTH } from '/shared/sim/config.js';
-import { me, inp, game, roster, net, lobby } from './state.js';
+import { me, inp, game, roster, net, lobby, takeMe } from './state.js';
 import { fromServer, setServerGunSkins } from './loadout.js';
 import { makeLoadout } from '/shared/sim/player.js';
 import { addChatLine, clearChat, closeChat } from './chat.js';
@@ -29,6 +29,7 @@ import { moveOnHi, onMove } from './menu/move.js';
 import { isMuted } from './menu/players.js';
 import { setDisplay } from './dom.js';
 import { track } from './analytics.js';
+import { showAd, closeAd } from './lobbystore.js';
 
 const _v = new V3(), _w = new V3();
 let retry = 0;
@@ -93,11 +94,14 @@ function onMessage(m) {
       if (serverBuild && m.build !== serverBuild) { location.reload(); return; } // 그 사이 배포됨: 새 화면 코드를 받는다
       serverBuild = m.build;
       localStorage.setItem('fd_token', m.token);
-      lobby.me = m.me; lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; fromServer(m.loadout, m.skins); net.send({ t: 'shop' });
+      takeMe(m.me); lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; fromServer(m.loadout, m.skins); net.send({ t: 'shop' });
       lobby.auth = m.auth; lobbyUpdate('me'); lobbyNote(''); accountChanged(); moveOnHi();
       if (!entered) { entered = true; track('lobby_entered', { load_seconds: Math.round(performance.now() / 1000) }); } // 다시 접속은 세지 않는다
       break;
-    case 'profile': lobby.me = m.me; if (m.me.pass) lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; lobbyUpdate('me'); accountChanged(); break;
+    case 'store': lobby.store = m; lobbyUpdate('shop'); break;
+    case 'ad': showAd(m); break;
+    case 'adreward': track('ad_rewarded', { kind: m.kind, test: true }); lobbyNote(m.kind === 'coins' ? `광고 보상 ◆ ${m.amount} 을 받았습니다` : `${skinName(m.skin)} 스킨을 ${m.hours}시간 쓸 수 있습니다`); break;
+    case 'profile': takeMe(m.me); if (m.me.pass) lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; lobbyUpdate('me'); accountChanged(); break;
     case 'friends': lobby.friends = m.list; lobby.inc = m.inc; lobbyUpdate('friends'); break;
     case 'party': lobby.party = m.party; lobbyUpdate('party'); break;
     case 'pinv': lobby.invites = [...lobby.invites.filter(i => i.party !== m.party), m]; lobbyUpdate('party'); break;
@@ -112,7 +116,7 @@ function onMessage(m) {
     case 'claimed': lobbyNote(`${rewardName(TIERS[m.level - 1][m.track])} 보상을 받았습니다`); break;
     case 'claimedall': lobbyNote(`보상 ${m.list.length}개를 받았습니다 · ${rewardSummary(m.list)}`); break;
     case 'bought': lobbyUpdate('shop'); lobbyNote(`${skinName(m.id)} 스킨을 샀습니다`); break;
-    case 'lobby': lobby.me = m.me; toLobbyScreen(''); lobbyUpdate('me'); break;
+    case 'lobby': takeMe(m.me); toLobbyScreen(''); lobbyUpdate('me'); break;
     case 'kicked': lobbyNote(m.reason === 'logout' ? '이 계정의 로그인이 해제되었습니다. 새로고침한 뒤 다시 로그인하세요.' : '다른 곳에서 같은 계정으로 접속해 연결을 끊었습니다.'); net.ws = null; break;
     case 'chat':
       if (isMuted(m.from)) break;
@@ -123,7 +127,7 @@ function onMessage(m) {
     // ───── 경기 ─────
     case 'welcome': {
       myState = null;
-      game.joined = true; me.id = m.id; me.team = m.team ?? -1; game.room = m.room; game.mode = m.mode;
+      closeAd(); game.joined = true; me.id = m.id; me.team = m.team ?? -1; game.room = m.room; game.mode = m.mode;
       setMode(m.mode); loadMap(m.map);
       me.lo = makeLoadout(m.lo); me.ps.id = m.id;
       resetSession(); clock.reset(); clock.onTick(m.n, true);
@@ -156,7 +160,7 @@ function onMessage(m) {
     }
     case 'ev': clock.onTick(m.n, false); for (const e of m.l) onEvent(e); break;
     case 'end':
-      game.matchState = 'victory'; showEnd(m); if (m.me && m.me.profile) lobby.me = m.me.profile;
+      game.matchState = 'victory'; showEnd(m); if (m.me && m.me.profile) takeMe(m.me.profile);
       track('match_completed', { mode: game.mode, result: m.me?.result, match_seconds: m.dur });
       break;
   }

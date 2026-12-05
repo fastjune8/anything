@@ -3,6 +3,7 @@ import { PASS_ENDS } from '../config.js';
 import { SEASON, PREMIUM_PRICE, BOOST_RATE, TIERS, MAX_LEVEL, TOTAL_XP, newPass, migratePass, passLevel, rewardState, readyList } from '../../shared/pass.js';
 import { START_COINS, SHOP_SKINS, shopDay, dailyOffer } from '../../shared/shop.js';
 import { touch } from '../store/repo.js';
+import { ownedForever } from './billing.js';
 
 // 지갑이 없는 계정(새 계정, 상점이 생기기 전의 계정)에는 시작 코인을 준다
 export function ensureWallet(a) {
@@ -15,8 +16,8 @@ export function ensureWallet(a) {
 export function buySkin(a, id, now = Date.now()) {
   const item = typeof id === 'string' ? SHOP_SKINS.get(id) : null;
   const offer = dailyOffer(shopDay(now));
-  if (!item || (!item.weapon && offer.featured !== id && !offer.list.includes(id))) return 'not_offered';
-  if (a.owned.includes(id)) return 'owned';
+  if (!item || !item.price || (!item.weapon && offer.featured !== id && !offer.list.includes(id))) return 'not_offered';
+  if (ownedForever(a).includes(id)) return 'owned';
   if (a.coins < item.price) return 'coins';
   a.coins -= item.price; a.owned.push(id); touch(a);
   return null;

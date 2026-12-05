@@ -22,6 +22,7 @@
     { "id": "s1_ember", "name": "잔불", "rarity": "epic", "season": "s1", "pattern": { "type": "embers", "color": "#ff4a12", "color2": "#ffb03a" }, "colors": { "body": "#231a18", "body2": "#1a1211", "dark": "#0f0a09", "metal": "#6a4a3e", "accent": "#ff8a3c", "core": "#ff5a1f" } },
     { "id": "s1_blossom", "name": "밤벚꽃", "rarity": "epic", "season": "s1", "pattern": { "type": "nightbloom", "color": "#ff8fd0", "color2": "#8a4fd0" }, "colors": { "body": "#1d1534", "body2": "#171028", "dark": "#0e0a18", "metal": "#6f5f96", "accent": "#e6a8d8", "core": "#ff8ad0" } },
     { "id": "s1_aurora", "name": "극광", "rarity": "legendary", "season": "s1", "pattern": { "type": "polar", "color": "#3dffb4", "color2": "#7a6bff" }, "colors": { "body": "#081426", "body2": "#0d1c30", "dark": "#050a12", "metal": "#a9c4dd", "accent": "#8ff5d8", "core": "#49f0b8" } },
+    { "id": "pioneer", "name": "개척자", "rarity": "rare", "cash": true, "colors": { "body": "#2f6f6a", "body2": "#244f4c", "dark": "#14201f", "metal": "#c9b27a", "accent": "#ffcf5a", "core": "#7dffd8" } },
     { "id": "desperado", "name": "데스페라도", "rarity": "mythic", "price": 20000, "weapon": "awm", "model": "guns/sr_highnoon_v_2.glb", "colors": { "body": "#1b1a1c", "body2": "#4a2a18", "dark": "#141214", "metal": "#8a5524", "accent": "#ff8a5c", "core": "#ff6a45" } }
   ],
   "paint": {

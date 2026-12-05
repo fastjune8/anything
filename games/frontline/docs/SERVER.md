@@ -56,7 +56,17 @@ node server/admin.js find 이름#1234
 node server/admin.js reports 30
 node server/admin.js ban <계정 번호> <일수> <이유>     # 접속 중이면 30초 안에 끊긴다
 node server/admin.js unban <계정 번호>
+node server/admin.js interest              # 상품별 '관심 있어요' 수
+node server/admin.js orders 30             # 구매 기록
+node server/admin.js refund <구매 번호>     # 지급 회수 (돈은 결제사에서 따로)
 ```
+
+## 유료 상품 · 보상 광고 (아직 실제 결제·광고 없음)
+- 목록과 값: `content/store.json`. 규칙: `server/lobby/billing.js`.
+- **라이브(`APP_ENV=prod`)는 항상 꺼져 있다**: '출시 예정'과 관심 받기만. 시험 방식은 `MONETIZE=test`(`npm run dev` 가 켠다)이며 prod 에서는 무시한다. `APP_ENV` 를 빼고 공개 서버를 켜면서 `MONETIZE=test` 를 주지 않는다.
+- 산 것은 `orders` 표에서 계산한다. 계정을 지워도 구매 기록은 남긴다.
+- 실제 결제를 붙일 때: 결제사의 서버 알림(웹훅)의 서명·금액을 확인한 뒤 `completeOrder`. 환불 알림은 `orders.status = 'refunded'`. CSP(`server/headers.js`)에 결제사·광고사 주소를 추가한다.
+- ⚠ 이 기능이 들어간 버전은 DB 판이 올라간다. 그 전 버전으로 `--rollback` 하면 서버가 켜지지 않는다 → 배포 직전에 `--backup`.
 
 ## HTTPS (라이브: https://frontiers.run)
 Caddy 가 80·443 을 받아 게임 서버(127.0.0.1:3000)로 넘긴다. 새 서버에 다시 만들 때의 순서:
@@ -93,6 +103,9 @@ POSTHOG_HOST=https://us.i.posthog.com  # EU 프로젝트면 https://eu.i.posthog
 | `match_completed` | 경기가 끝까지 갔다 | `mode` `result` `match_seconds` |
 | `match_left` | 경기 중에 나가기를 눌렀다 (탭을 닫은 것은 빠진다) | `mode` |
 | `shop_opened` · `pass_opened` | 상점 · 배틀패스를 열었다 | |
+| `store_opened` | 상점의 특별 상품 탭을 열었다 | |
+| `store_interest` | '관심 있어요'를 눌렀다 | `product` |
+| `checkout_test` · `ad_started` · `ad_rewarded` | 시험 결제 · 광고 (개발 서버) | `product` `kind` `test` |
 
 - 닉네임·채팅·계정 토큰·방 이름은 보내지 않는다. 사람은 브라우저에 만든 무작위 번호(`fd_aid`)로 구분하고, 추적 거부(DNT·GPC)를 켠 브라우저는 보내지 않는다.
 - 접속 IP 는 PostHog 에 전달된다. 저장하지 않으려면 PostHog 프로젝트 설정에서 IP 버리기를 켠다. 켜기 전에 **개인정보 안내**에 통계 수집을 적는다.

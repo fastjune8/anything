@@ -25,6 +25,10 @@ const MIGRATIONS = [
    CREATE TABLE bans (account INTEGER PRIMARY KEY REFERENCES accounts (id) ON DELETE CASCADE, until INTEGER NOT NULL, reason TEXT NOT NULL, created INTEGER NOT NULL);
    CREATE TABLE reports (id INTEGER PRIMARY KEY, reporter INTEGER NOT NULL, target INTEGER NOT NULL, reason TEXT NOT NULL, context TEXT NOT NULL, created INTEGER NOT NULL);
    CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);`,
+  // 유료 구매 기록과 구매 의향. 구매 기록은 계정을 지워도 남긴다 (거래 기록 보관) → accounts 를 참조하지 않는다
+  `CREATE TABLE orders (id INTEGER PRIMARY KEY AUTOINCREMENT, account INTEGER NOT NULL, product TEXT NOT NULL, amount INTEGER NOT NULL, provider TEXT NOT NULL, ref TEXT NOT NULL, granted TEXT NOT NULL, status TEXT NOT NULL, created INTEGER NOT NULL, refunded INTEGER, UNIQUE (provider, ref));
+   CREATE INDEX orders_account ON orders (account);
+   CREATE TABLE interest (account INTEGER NOT NULL REFERENCES accounts (id) ON DELETE CASCADE, product TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (account, product));`,
 ];
 
 export function transaction(db, fn) {

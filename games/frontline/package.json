@@ -7,7 +7,7 @@
   "engines": { "node": ">=22.13" },
   "scripts": {
     "start": "node server/index.js",
-    "dev": "PORT=${PORT:-3002} APP_ENV=dev node --watch-path=server --watch-path=shared --watch-path=content/weapons.json --watch-path=content/skills.json --watch-path=content/modes.json --watch-path=content/models.json server/index.js",
+    "dev": "PORT=${PORT:-3002} APP_ENV=dev MONETIZE=${MONETIZE:-test} node --watch-path=server --watch-path=shared --watch-path=content/weapons.json --watch-path=content/skills.json --watch-path=content/modes.json --watch-path=content/models.json --watch-path=content/store.json server/index.js",
     "test": "node tests/run.mjs",
     "test:browser": "node tests/run.mjs browser",
     "test:all": "eslint . && node tests/run.mjs all",

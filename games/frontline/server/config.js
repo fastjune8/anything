@@ -67,3 +67,6 @@ export const POSTHOG_HOST = process.env.POSTHOG_HOST === 'https://eu.i.posthog.c
 export const GOOGLE_CERTS_URL = (APP_ENV === 'test' && process.env.GOOGLE_CERTS_URL) || 'https://www.googleapis.com/oauth2/v3/certs'; // 시험에서만 바꾼다
 export const HTTP_RATE = count('HTTP_RATE', 100);   // IP 하나의 HTTP 요청: 1초에 이만큼씩 (0 = 끔)
 export const HTTP_BURST = count('HTTP_BURST', 3000); // 한꺼번에 (처음 접속은 파일 수백 개를 받는다)
+// 수익화 (server/lobby/billing.js): 아직 실제 결제사·광고사가 없다. MONETIZE=test 는 돈과 광고 없이 지급 흐름을 시험하는 방식이며 라이브(prod)에서는 어떤 값이어도 꺼진다
+export const MONETIZE_TEST = APP_ENV !== 'prod' && process.env.MONETIZE === 'test';
+export const AD_SECONDS = APP_ENV !== 'prod' ? count('AD_SECONDS', 0) : 0; // 시험 광고 길이 바꾸기 (0 = content/store.json)

@@ -8,9 +8,11 @@ import { loadout, gunSkin, setGunSkin } from './loadout.js';
 import { weaponArt, skinColors } from './lobbyart.js';
 import { createGunView } from './lobbyview.js';
 import { swatchOf } from './swatch.js';
+import { renderStore, trialButton, canUse, onTrial, hoursLeft } from './lobbystore.js';
+import { track } from './analytics.js';
 import { $, esc } from './util.js';
 
-let tab = 'today';        // today | paint | mine
+let tab = 'today';        // today | paint | mine | store
 let paintGunId = null;    // 도색 탭에서 보고 있는 무기 (없으면 주무기)
 let picked = null;        // 크게 보고 있는 스킨 (없으면 오늘의 추천)
 let armed = null;         // 한 번 누른 구매 단추 (한 번 더 누르면 산다)
@@ -32,11 +34,13 @@ function actionButton(s, big) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = `buy${big ? ' big' : ''}`; b.dataset.skin = s.id;
   const key = `${big ? 'f' : 'c'}:${s.id}`;
-  if (owned(s.id)) {
+  if (canUse(s.id) && !(big && !owned(s.id) && gunSkin.choice[targetOf(s).id] === s.id)) { // 체험 중이면 장착한 뒤에는 큰 단추가 구매로 돌아온다
     const w = targetOf(s), on = gunSkin.choice[w.id] === s.id;
     b.classList.add('equip'); b.disabled = on;
-    b.textContent = on ? '장착 중' : big ? `${w.name}에 장착` : '장착';
+    b.textContent = `${on ? '장착 중' : big ? `${w.name}에 장착` : '장착'}${onTrial(s.id) && !owned(s.id) ? ` · 체험 ${hoursLeft(s.id)}시간` : ''}`;
     b.onclick = () => { picked = s.id; setGunSkin(w.id, s.id); };
+  } else if (!s.price) {
+    b.disabled = true; b.textContent = '특별 상품 전용';
   } else if (coins() < s.price) {
     b.classList.add('poor'); b.disabled = true; b.textContent = `◆ ${num(s.price)} · 코인 부족`;
   } else {
@@ -65,7 +69,7 @@ function renderFeature(s, isFeatured) {
     try { view = view || createGunView($('shopCanvas'), $('shopStage')); view.show(w.id, s.id); ok = true; } catch (e) { console.warn('상점 3D 미리보기를 쓸 수 없어 그림으로 대신합니다', e); view3d = false; }
   }
   $('shopArt').innerHTML = ok ? '' : weaponArt(w.id, skinColors(s.id));
-  $('featBuy').replaceChildren(actionButton(s, true));
+  $('featBuy').replaceChildren(...[actionButton(s, true), trialButton(s)].filter(Boolean));
 }
 
 function renderLeft() {
@@ -96,7 +100,7 @@ function shelf(sh) {
     const gun = paintGunId || primary().id, ids = paintsFor(gun).map(s => s.id);
     return { gun, ids, first: ids.includes(gunSkin.choice[gun]) ? gunSkin.choice[gun] : ids[0] };
   }
-  if (tab === 'mine') { const ids = lobby.me.owned.filter(id => SHOP_SKINS.has(id)); return { ids, first: ids[0] || sh.featured }; }
+  if (tab === 'mine') { const ids = [...lobby.me.owned, ...Object.keys(lobby.trialEnds || {}).filter(onTrial)].filter(id => SHOP_SKINS.has(id)); return { ids, first: ids[0] || sh.featured }; }
   return { ids: [...MODEL_SKINS.map(s => s.id), ...sh.list], first: sh.featured }; // 모델 스킨은 항상 맨 앞
 }
 
@@ -104,6 +108,9 @@ export function renderShop() {
   const sh = lobby.shop;
   for (const b of $('shopTabs').querySelectorAll('[data-tab]')) b.classList.toggle('on', b.dataset.tab === tab);
   renderLeft();
+  const store = tab === 'store';
+  $('shopBody').hidden = store; $('storeBox').hidden = !store; $('shopLeft').hidden = store;
+  if (store) { renderStore($('storeBox'), renderShop); return; }
   const list = $('shopCards'), top = list.scrollTop; list.replaceChildren();
   list.classList.toggle('many', tab === 'paint');
   if (!sh || !lobby.me) { renderGunPick(null); renderFeature(null); list.innerHTML = '<p class="dim">상점 목록을 불러오는 중…</p>'; return; }
@@ -118,7 +125,7 @@ export function renderShop() {
     const kind = s.paint ? (tab === 'paint' ? '도색' : `${gunOf(s.weapon).name} 도색`) : s.weapon ? `${gunOf(s.weapon).name} 전용` : '무기 스킨';
     card.className = `scard r-${s.rarity}${shown && shown.id === id ? ' on' : ''}`; card.dataset.skin = id;
     const sw = swatchOf(s);
-    card.innerHTML = `<button type="button" class="look" aria-label="${esc(s.name)} 미리보기"><i class="${sw.cls}" style="${sw.style}"></i></button><div><b>${esc(s.name)}</b><div class="sm"><span>${owned(id) ? '보유 중' : esc(kind)}</span><span style="color:${r.color}">${r.name}</span></div></div>`;
+    card.innerHTML = `<button type="button" class="look" aria-label="${esc(s.name)} 미리보기"><i class="${sw.cls}" style="${sw.style}"></i></button><div><b>${esc(s.name)}</b><div class="sm"><span>${owned(id) ? '보유 중' : onTrial(id) ? '체험 중' : esc(kind)}</span><span style="color:${r.color}">${r.name}</span></div></div>`;
     card.querySelector('.look').onclick = () => { picked = id; disarm(); renderShop(); };
     card.append(actionButton(s, false));
     list.append(card);
@@ -129,9 +136,9 @@ export function renderShop() {
 
 // 상점 화면을 열 때: 목록이 지났으면 다시 받는다
 export function openShop() {
-  if (!lobby.shop || Date.now() >= lobby.shop.until) net.send({ t: 'shop' });
+  net.send({ t: 'shop' }); // 목록 · 상품 상태(관심·남은 광고)를 새로
   disarm(); renderShop();
 }
 
-for (const b of $('shopTabs').querySelectorAll('[data-tab]')) b.onclick = () => { tab = b.dataset.tab; picked = null; disarm(); renderShop(); };
+for (const b of $('shopTabs').querySelectorAll('[data-tab]')) b.onclick = () => { tab = b.dataset.tab; picked = null; disarm(); if (tab === 'store') track('store_opened'); renderShop(); };
 setInterval(() => { if ($('pgShop').hidden || !$('pgShop').offsetParent) return; if (lobby.shop && Date.now() >= lobby.shop.until) { picked = null; net.send({ t: 'shop' }); } renderLeft(); }, 15000);

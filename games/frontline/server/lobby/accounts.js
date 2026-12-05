@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { accountForToken, createAccount, issueToken, touch, loginOf, hasGoogle } from '../store/repo.js';
 import { ensureWallet, passOf, passWire } from './economy.js';
 import { newStats, xpToNext } from './progress.js';
+import { entitlements, ownedForever, trialsOf } from './billing.js';
 import { cleanText } from '../text.js';
 
 export { getAccount, accountByTag as byTag, touch, close as closeAccounts } from '../store/repo.js';
@@ -32,6 +33,8 @@ export function rename(a, name) { const n = cleanName(name); if (n) { a.name = n
 
 // 이 계정에 연결된 로그인 수단 (비밀번호 해시 같은 것은 절대 내보내지 않는다)
 export const linkOf = a => ({ login: loginOf(a.id)?.login ?? null, google: hasGoogle(a.id) });
+// 체험 중인 스킨 { id: 남은 ms }
+const trialLeft = (a, now = Date.now()) => Object.fromEntries(Object.entries(trialsOf(a, now)).map(([id, until]) => [id, until - now]));
 // 브라우저에 보내는 내 정보 (토큰은 hello 응답에만)
-export const profile = a => ({ id: a.id, name: a.name, tag: a.tag, level: a.level, xp: a.xp, next: xpToNext(a.level), stats: a.stats, coins: a.coins, owned: [...a.owned], pass: passWire(a), link: linkOf(a) });
+export const profile = a => ({ id: a.id, name: a.name, tag: a.tag, level: a.level, xp: a.xp, next: xpToNext(a.level), stats: a.stats, coins: a.coins, owned: ownedForever(a), trials: trialLeft(a), badge: [...entitlements(a).badges][0] || null, pass: passWire(a), link: linkOf(a) });
 export const publicCard = a => ({ id: a.id, name: a.name, tag: a.tag, level: a.level });

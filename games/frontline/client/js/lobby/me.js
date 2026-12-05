@@ -3,12 +3,15 @@ import { WEAPONS } from '/shared/weapons.js';
 import { lobby, net } from '../state.js';
 import { $, esc } from '../util.js';
 import { lobbyNote } from './ui.js';
+import { BADGES } from '/shared/store.js';
 
 // ───── 내 정보 ─────
 export function renderMe() {
   const m = lobby.me;
   if (!m) return;
   $('meName').textContent = m.name; $('meTag').textContent = `#${m.tag}`;
+  $('meBadge').hidden = !BADGES[m.badge]; $('meBadge').textContent = BADGES[m.badge] || '';
+  $('meRing').classList.toggle('badged', !!BADGES[m.badge]);
   $('meLv').textContent = String(m.level);
   $('meCoins').textContent = Number(m.coins || 0).toLocaleString('ko-KR');
   $('meRing').style.setProperty('--xp', `${Math.min(100, m.xp / m.next * 100)}%`);
