@@ -16,7 +16,8 @@ export function castRay(o, d, range, cs, targets, pierce = 0, skipId = -1) {
   found.sort((a, b) => a.t - b.t);
   const hits = found.slice(0, 1 + pierce);
   const stopT = hits.length > pierce ? hits[hits.length - 1].t : wall.t;
-  return { end: { x: o.x + d.x * stopT, y: o.y + d.y * stopT, z: o.z + d.z * stopT }, n: hits.length > pierce ? 6 : wall.noImpact ? -1 : wall.n, hits };
+  return { end: { x: o.x + d.x * stopT, y: o.y + d.y * stopT, z: o.z + d.z * stopT }, n: hits.length > pierce ? 6 : wall.noImpact ? -1 : wall.n, hits,
+    ...(hits.length<=pierce&&wall.windowId!==undefined?{windowId:wall.windowId}:{}) };
 }
 
 // 근접 공격: 정면 부채꼴로 광선 5개, 가장 가까운 한 명 (머리 판정 없음)

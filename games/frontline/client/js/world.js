@@ -8,6 +8,7 @@ import { drawMat } from './world/matstyle.js';
 import { presetOf, derivedMaps } from './world/materials.js';
 import { INDOOR, INDOOR_BOXES, MAX_INDOOR, patchIndoor } from './world/indoor.js';
 import { boxGeo, rampGeo, beamGeo } from './world/geometry.js';
+import { createWindows } from './world/windows.js';
 
 export { MAT_PRESETS } from './world/materials.js';
 
@@ -19,6 +20,7 @@ const TONE = { aces: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping, neu
 // look = content/looks.json 의 분위기 하나. 나중에 setLook 으로 바꿀 수 있다 (스튜디오에서 고치는 즉시 보기)
 // opts.fogScale: 안개 짙기 배율 (맵 에디터는 위에서 내려다보므로 옅게)
 export function buildWorld(scene, renderer, look, opts = {}) {
+  const windows=createWindows(scene);
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   let textures = {}, derived = {}, MAT_DEF = {};
   const matCache = new Map();
@@ -230,6 +232,7 @@ export function buildWorld(scene, renderer, look, opts = {}) {
     for(const hill of hills) hill.visible=!enclosed;
     ground.visible = !(layout.presentation?.revision === 2 && layout.presentation.theme === 'aster');
     ambience.setMap(layout);
+    windows.setMap(layout);
     { let half = 0; for (const b of layout.boxes) if (!b.invisible && b.h >= 4) half = Math.max(half, Math.abs(b.x) - b.w / 2, Math.abs(b.z) - b.d / 2); paintGround(half > 20 ? half : 56); } // 외곽 벽 안쪽 면
     for (const child of [...mapGroup.children]) { // 이전 맵 치우기 (재질은 공유하므로 모양만 해제)
       mapGroup.remove(child);
@@ -273,7 +276,7 @@ export function buildWorld(scene, renderer, look, opts = {}) {
       if (big) {
         const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = cast; mesh.receiveShadow = recv; mesh.userData.cs = cast;
         mapGroup.add(mesh); mapStats.meshes++; mapStats.unmerged++;
-        return;
+        return mesh;
       }
       const key = Math.floor(x / MERGE_CELL) + ',' + Math.floor(z / MERGE_CELL) + '|' + mat.uuid + '|' + cast + recv;
       let g = groups.get(key);
@@ -282,18 +285,23 @@ export function buildWorld(scene, renderer, look, opts = {}) {
     };
     // Preserve each pane as a sortable mesh; batching it with other windows
     // makes its blending order depend on a distant warehouse's centre.
-    for (const [geo, mat, x, z, cast, recv] of assetGeos) emit(geo, mat, x, z, cast, recv, [].concat(mat).some(m=>m.name==='District_window_glazing'));
+    for (const [geo, mat, x, z, cast, recv] of assetGeos) {
+      const pane=[].concat(mat).some(m=>m.name==='District_window_glazing');
+      const mesh=emit(geo,mat,x,z,cast,recv,pane);if(pane)windows.addPane(mesh);
+    }
     const r = rng(99);
     for (const b of layout.boxes) {
       if (b.invisible || (b.swap && placed.has(b.swap))) continue;
       const d = MAT_DEF[b.mat] || MAT_DEF.concrete;
       let geo;
-      if (b.beam) geo = beamGeo(b.beam);
+      if (b.glass) {geo=new THREE.PlaneGeometry(Math.max(b.w,b.d),b.h);if(b.w<b.d)geo.rotateY(Math.PI/2);}
+      else if (b.beam) geo = beamGeo(b.beam);
       else if (b.shape === 'cyl') geo = new THREE.CylinderGeometry(b.w / 2, b.w / 2, b.h, 18);
       else if (b.shape === 'ramp') geo = rampGeo(b.w, b.h, b.d, b.ramp, d.tile);
       else geo = boxGeo(b.w, b.h, b.d, b.fit ? 0 : d.tile);
       geo.translate(b.x, b.y + b.h / 2, b.z);
-      emit(geo, getMat(b.mat, b.tint), b.x, b.z, !b.noShadow, true, Math.max(b.w, b.d) > MERGE_CELL); // noShadow: 얇은 건축 장식은 그림자를 던지지 않는다 (받기는 한다)
+      const mesh=emit(geo,b.glass?windows.material:getMat(b.mat,b.tint),b.x,b.z,!b.glass&&!b.noShadow,!b.glass,!!b.glass||Math.max(b.w,b.d)>MERGE_CELL);
+      if(b.glass)windows.addPane(mesh);
     }
 
     // ── 나무 ──
@@ -340,6 +348,6 @@ export function buildWorld(scene, renderer, look, opts = {}) {
   }
 
   setLook(look);
-  const api = { setMap, setLook, breakConsole:ambience.breakConsole,setConsoleStates:ambience.setConsoleStates,get powerStats(){return ambience.powerStats;}, ambienceStats: ambience.stats, sunDir, mapStats, beginShadowCull, shadowCull: true, shadowStats: { staticTotal: 0, staticOn: 0 }, get look() { return current; } };
+  const api = { setMap, setLook, breakWindow:windows.breakPane,setWindowStates:windows.setStates,windowStats:windows.stats,breakConsole:ambience.breakConsole,setConsoleStates:ambience.setConsoleStates,get powerStats(){return ambience.powerStats;}, ambienceStats: ambience.stats, sunDir, mapStats, beginShadowCull, shadowCull: true, shadowStats: { staticTotal: 0, staticOn: 0 }, get look() { return current; } };
   return api;
 }

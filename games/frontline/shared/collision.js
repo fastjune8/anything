@@ -105,18 +105,18 @@ export function rayBeam(o, d, c, maxT) {
 }
 
 export function rayWorld(o, d, colliders, maxT = 400) {
-  let best = maxT, n = -1, noImpact = false;
+  let best = maxT, n = -1, noImpact = false, windowId;
   for (let i = 0; i < colliders.length; i++) {
     const c = colliders[i];
     if (c.noRaycast) continue; // Movement-only grilles keep their open firing lines.
     const h = c.beam ? rayBeam(o, d, c, best) : c.ramp ? rayRamp(o, d, c, best) : rayBox(o, d, c, best);
-    if (h && h.t < best) { best = h.t; n = h.n; noImpact = !!c.noImpact; }
+    if (h && h.t < best) { best = h.t; n = h.n; noImpact = !!c.noImpact; windowId=c.windowId; }
   }
   if (d.y < -1e-6) { // 지면
     const t = -o.y / d.y;
-    if (t > 0 && t < best) { best = t; n = 2; noImpact = false; }
+    if (t > 0 && t < best) { best = t; n = 2; noImpact = false; windowId=undefined; }
   }
-  return { t: best, n, ...(noImpact ? { noImpact: true } : {}) };
+  return { t: best, n, ...(noImpact ? { noImpact: true } : {}), ...(windowId!==undefined?{windowId}:{}) };
 }
 
 // Legacy/anchor FX carry a face normal rather than a collider id. Match the actual

@@ -54,8 +54,8 @@ function create(id,name,spawn,A,half) {
       model('town_balcony_cover',q*17,19,0,3.5);
       // Offset colonnades replace the closed rectangular C room.
       for(const z of [-7,7])model('town_colonnade',q*8.3,z);
-      model('bench',q*11,0,q>0?90:270); model('planter',q*32,-31);
-      model('bench',q*9,-19,q>0?90:270);
+      model('bench',q*11,0,q>0?270:90); model('planter',q*32,-31);
+      model('bench',q*9,-19,q>0?270:90);
     }
     model('well',0,0);
   } else if(id==='aster') {

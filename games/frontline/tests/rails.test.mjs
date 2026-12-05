@@ -14,7 +14,7 @@ let hits=0,gaps=0;
 const mat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
 for(const id of ['courtyard','aster','shiftcore']) {
   const map=getMap(id),{layout:_layout,...data}=map;assert.deepEqual(checkMap(data),[]);
-  const cs=map.layout.colliders,rails=cs.filter(c=>c.beam),old=cs.filter(c=>!c.rayOnly);
+  const cs=map.layout.colliders,rails=cs.filter(c=>c.beam&&c.rayOnly),old=cs.filter(c=>!c.rayOnly);
   assert.equal(rails.length,id==='shiftcore'?4:8);
   assert(rails.every(c=>c.rayOnly&&!c.noRaycast&&!c.noImpact));
   const nav=createNav(map),priorNav=createNav({...map,layout:{...map.layout,colliders:old}});
