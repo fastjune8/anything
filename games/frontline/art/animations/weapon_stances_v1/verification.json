@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-05",
+  "branch": "release/mannequin-integration",
+  "baseCommit": "8acf13b",
+  "referenceURLs": [
+    "https://www.ea.com/ea-studios/motive/news/shockwave-game-updates",
+    "https://www.dvidshub.net/image/7309275/25th-dstb-m249-range"
+  ],
+  "character": "mannequin_thirdperson_v_2",
+  "fpCharacter": "mannequin_viewmodel_v_2",
+  "assets": {
+    "content/characters/mannequin_thirdperson_v_2.glb": "05f130a3768dd39cb024e8c5a01638c534bc4baece7439baa4192a95bbe549f9",
+    "content/characters/mannequin_viewmodel_v_2.glb": "df33553fe05e5a3110035370b279789dd18d265af22ee5c03c4c67c8906cb722",
+    "content/guns/pt_talon_v_6.glb": "8b225b826a4dbbe490fd798e0cf66fe28e28846d6910f9580438551de5845f9d",
+    "content/guns/lmg_buffalo_v_2.glb": "7bc8304ba5798474371f24fc34472aba5dcc56487b06de78d6f24d5e77e23833",
+    "content/animations/weapon_stances_v1.json": "8b2c186246358fef2b21050cfc242214fe6494a3923943ff2a9e7de6e3160827",
+    "art/animations/weapon_stances_v1/weapon_stances.blend": "1e69a9fd1de708f3becdae6293816ac3144d940676e6253e557309ca33ceb720"
+  },
+  "testedCode": {
+    "client/js/weaponstance.js": "19e1bd802c9b04ee839957b1439c2330567f792c0f7e7a6ee3f501af50c2bc1d",
+    "client/js/charanim.js": "0b96c6693fcfd9c67228c961b3046a5942bc7a0731df4ee9199a6411cfcd6a64",
+    "client/js/gunanim.js": "6bbeb6408bc309cac1b2c43b04b668add49b4094eafd3b8a987a3a36a49bb84b",
+    "client/js/reloadrig.js": "83e1e4e09493506ce5a11eb7bff174be4c0e3ca2af7bc21b65a879f9fbe9a88c",
+    "client/js/viewmodel.js": "51cba447658a2a0680d4f38df2dec6e63bc0bf662238e24451df79c57cde83d6",
+    "content/animations/weapon_stances_v1.json": "8b2c186246358fef2b21050cfc242214fe6494a3923943ff2a9e7de6e3160827"
+  },
+  "metrics": {
+    "akimbo": {
+      "idleGunY": 1.1831522735508948,
+      "maxGripStep": 0.044739519274013366,
+      "maxLengthError": 1.4757199232051654e-07,
+      "idleWidth": 0.3102371217287531,
+      "aimWidth": 0.29033736711564284,
+      "shotDisplacement": 0.018300214079809467
+    },
+    "m249": {
+      "idleGunY": 1.067559787602171,
+      "maxGripStep": 0.044069796775403736,
+      "maxLengthError": 1.5293970295759962e-07,
+      "maxContact": 0.000494465141235699,
+      "aimGunY": 1.2474640400474777,
+      "shotDisplacement": 0.020244606430564947
+    }
+  },
+  "blenderPoseValidation": {
+    "akimbo": {
+      "samples": 192,
+      "maxSkinDifferenceMetres": 6.258487701416016e-07
+    },
+    "m249": {
+      "samples": 229,
+      "maxSkinDifferenceMetres": 7.166900880735192e-07
+    }
+  },
+  "blenderWeaponValidation": {
+    "akimbo": {
+      "weaponSamples": 1152,
+      "maxMatrixError": 4.172325134277344e-07,
+      "maxSceneSkinDifferenceMetres": 1.2036781326982015e-06
+    },
+    "m249": {
+      "weaponSamples": 913,
+      "maxMatrixError": 4.3213367462158203e-07,
+      "maxSceneSkinDifferenceMetres": 1.0798973400588892e-06
+    }
+  },
+  "tests": {
+    "check": {
+      "command": "npm run check",
+      "passedFiles": 44,
+      "failures": 0,
+      "existingLintWarnings": 4,
+      "seconds": 247
+    },
+    "browser": {
+      "command": "npm run test:browser",
+      "passedFiles": 14,
+      "failures": 0,
+      "seconds": 695
+    },
+    "targeted": "weaponstance, animation, reload passed after pole cancellation fix"
+  },
+  "resolvedDuringReview": [
+    {
+      "issue": "M249 FP reload cancellation elbow step 0.120818m exceeded existing 0.12m regression limit",
+      "fix": "Blend hold/reload pole weight once per pose sample using the same 45ms time constant as hands; keep existing cancellation threshold",
+      "retest": "animation.browser passed for all nine weapons",
+      "afterCancelStepMetres": 0.10314338251313679
+    }
+  ],
+  "preserved": [
+    "Official mannequin v2 meshes, weights and limb lengths",
+    "All weapon GLBs and skins",
+    "Akimbo 1.75-turn reload, mirrored timing and centered dual aim",
+    "LMG optic alignment, gameplay reload times and server rules"
+  ],
+  "visualReview": {
+    "directory": "/Users/ggrim/Documents/Codex/2026-12-03/fps-1-git-https-github-com/outputs/weapon-stance-review",
+    "views": [
+      "FP",
+      "TP front",
+      "TP side"
+    ],
+    "stillsPerWeapon": 9,
+    "videoFPS": 15,
+    "runtimeIK": "per frame"
+  },
+  "limitations": [
+    "Art-directed poses rather than weapon-weight physics",
+    "No new terrain-specific stance or foot alignment",
+    "SwiftShader rendering; not a hardware GPU performance benchmark"
+  ],
+  "fpMetrics": {
+    "akimbo": {
+      "cancel": 0.06599180816969197,
+      "elbow": 0.033759014392740115,
+      "surface": 2.372498947161962,
+      "skin": 0.8156876320297232,
+      "dual": {
+        "center": 0,
+        "height": 0,
+        "gap": 0.24000000178813935,
+        "sight": "dual"
+      }
+    },
+    "m249": {
+      "cancel": 0.10314338251313679,
+      "elbow": 0.017601105751814415,
+      "surface": 2.3724995251355248,
+      "skin": 0.767874652463244
+    }
+  },
+  "sameCameraIdleComparison": {
+    "before": {
+      "akimbo": {
+        "gunY": 1.22676440916064,
+        "rightMinusLeftX": 0.5456838103155337
+      },
+      "m249": {
+        "gunY": 1.2529277532210517,
+        "rightMinusLeftX": 0.0009785122329440676
+      }
+    },
+    "after": {
+      "akimbo": {
+        "gunY": 1.179961644409809,
+        "rightMinusLeftX": 0.30776340118091694
+      },
+      "m249": {
+        "gunY": 1.0644159164871594,
+        "rightMinusLeftX": -0.0011165436762792802
+      }
+    }
+  },
+  "logs": {
+    "check": {
+      "path": "/Users/ggrim/Documents/Codex/2026-12-03/fps-1-git-https-github-com/work/weapon-stance/check-final.log",
+      "sha256": "ff6772ee8e5e0c18ba021238cc0989714b204b2f7aab81d80d68b8a84f3ff563"
+    },
+    "browser": {
+      "path": "/Users/ggrim/Documents/Codex/2026-12-03/fps-1-git-https-github-com/work/weapon-stance/browser.log",
+      "sha256": "79436c704029281775e319f58b5cdb60539388422bfdb21a661b00781c427910"
+    }
+  },
+  "blenderSession": "Private Blender MCP instance saved and exited; no private Blender instance left running."
+}

@@ -8,7 +8,10 @@ import bpy, json, math, re
 from mathutils import Matrix, Vector
 from bpy_extras import anim_utils
 ROOT=Path(__file__).resolve().parents[2]
-OUT=ROOT/'art/animations/reloads_v7';OUT.mkdir(parents=True,exist_ok=True)
+OUT=Path(globals().get('REVIEW_OUT',ROOT/'art/animations/reloads_v7'));OUT.mkdir(parents=True,exist_ok=True)
+PREFIX=globals().get('ACTION_PREFIX','RuntimeMannequin_')
+BLEND=globals().get('REVIEW_BLEND','mannequin_reloads.blend')
+NOTE=globals().get('REVIEW_NOTE','15Hz runtime diagnostic bake. Editable gun controls are in MannequinRevolver; runtime uses continuous IK.')
 POSE_FILE=globals().get('POSE_FILE','/tmp/frontline-reload-poses.json')
 payload=json.loads(Path(POSE_FILE).read_text())
 helper=ROOT/'tools/blender/build_joint_supports.py';scope={'__file__':str(helper)}
@@ -58,12 +61,12 @@ for view in ['tp','fp']:
             mod=mesh.modifiers.new('Game linear skinning','ARMATURE');mod.object=rig;mod.use_deform_preserve_volume=False
     scene['note']='Official mannequin v2; game helper rotations are included in RuntimeMannequin_* actions.'
 baker=ROOT/'tools/blender/bake_joint_review.py'
-exec(compile(baker.read_text(),str(baker),'exec'),{'__file__':str(baker),'POSE_FILE':POSE_FILE,'REVIEW_OUT':str(OUT),'REVIEW_SAVE':False,'ACTION_PREFIX':'RuntimeMannequin_'})
+exec(compile(baker.read_text(),str(baker),'exec'),{'__file__':str(baker),'POSE_FILE':POSE_FILE,'REVIEW_OUT':str(OUT),'REVIEW_SAVE':False,'ACTION_PREFIX':PREFIX})
 template=bpy.data.scenes['JointSupport_tp'];template_rig=bpy.data.objects['tp_game_rig'];validation={}
 for clip in payload['clips']:
     scene=new_scene('Mannequin_'+clip['id']);scene['character']=payload['characters']['tp']
     rig=template_rig.copy();rig.data=template_rig.data.copy();rig.name=clip['id']+'_mannequin';scene.collection.objects.link(rig)
-    rig.animation_data_create();rig.animation_data.action=bpy.data.actions['RuntimeMannequin_'+clip['id']]
+    rig.animation_data_create();rig.animation_data.action=bpy.data.actions[PREFIX+clip['id']]
     for ob in template.objects:
         if ob.type!='MESH':continue
         copy=ob.copy();copy.name=clip['id']+'_body';copy.parent=rig;scene.collection.objects.link(copy)
@@ -93,7 +96,7 @@ for clip in payload['clips']:
             for fc in cb.fcurves:
                 for key in fc.keyframe_points:key.interpolation='CONSTANT' if fc.data_path.startswith('hide_') else 'LINEAR'
     scene.frame_end=round(clip['duration']*30)+1;scene.frame_set(1)
-    scene['note']='15Hz runtime diagnostic bake. Editable gun controls are in MannequinRevolver; runtime uses continuous IK.'
+    scene['note']=NOTE
     count=0;error=0;skin_error=0
     body=next(ob for ob in scene.objects if any(mod.type=='ARMATURE' for mod in ob.modifiers))
     for sample in clip['samples']:
@@ -112,7 +115,8 @@ for clip in payload['clips']:
     validation[clip['id']]={'weaponSamples':count,'maxMatrixError':error,'maxSceneSkinDifferenceMetres':skin_error}
     scene.frame_set(1)
 if bpy.data.scenes.get('MannequinRevolver'):scenes.append(bpy.data.scenes['MannequinRevolver'])
-bpy.context.window.scene=bpy.data.scenes['Mannequin_revolver']
-bpy.data.libraries.write(str(OUT/'mannequin_reloads.blend'),set(scenes),fake_user=True,compress=True)
+scenes.extend(bpy.data.scenes[n] for n in globals().get('INCLUDE_SCENES',[]))
+bpy.context.window.scene=bpy.data.scenes.get('Mannequin_revolver') or bpy.data.scenes['Mannequin_'+payload['clips'][0]['id']]
+bpy.data.libraries.write(str(OUT/BLEND),set(scenes),fake_user=True,compress=True)
 (OUT/'blender_weapon_validation.json').write_text(json.dumps(validation,indent=2)+'\n')
-print('Saved official mannequin review:',OUT/'mannequin_reloads.blend')
+print('Saved official mannequin review:',OUT/BLEND)

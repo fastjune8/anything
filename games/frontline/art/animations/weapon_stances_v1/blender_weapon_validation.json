@@ -1,0 +1,12 @@
+{
+  "akimbo": {
+    "weaponSamples": 1152,
+    "maxMatrixError": 4.172325134277344e-07,
+    "maxSceneSkinDifferenceMetres": 1.2036781326982015e-06
+  },
+  "m249": {
+    "weaponSamples": 913,
+    "maxMatrixError": 4.3213367462158203e-07,
+    "maxSceneSkinDifferenceMetres": 1.0798973400588892e-06
+  }
+}

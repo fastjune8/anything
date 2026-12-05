@@ -1,0 +1,10 @@
+{
+  "akimbo": {
+    "samples": 192,
+    "maxSkinDifferenceMetres": 6.258487701416016e-07
+  },
+  "m249": {
+    "samples": 229,
+    "maxSkinDifferenceMetres": 7.166900880735192e-07
+  }
+}

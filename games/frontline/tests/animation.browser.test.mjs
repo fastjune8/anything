@@ -166,6 +166,11 @@ try {
         Object.assign(wp, stance); me.vel.set(0, 0, -4.6);
         for (let frame = 0; frame < 30; frame++) view.updateViewmodel(dt);
         renderer.clear(); renderer.render(vmScene, vmCam);
+        if (['akimbo','m249'].includes(w.id)) {
+          r.surface=Math.max(r.surface,skinVolume().surfaceRatio);
+          const muzzle=pos(view.guns[wi].flash).project(vmCam);
+          if (!(Math.abs(muzzle.x)<1 && muzzle.y>-.95 && muzzle.y<1)) throw Error(`${w.id}: sprint/ADS gun left the screen (${muzzle.toArray()})`);
+        }
       }
       result.push(r);
     }
@@ -199,8 +204,9 @@ try {
     assert(r.elbow < 0.12, `${r.id}: elbow step ${r.elbow}m`);
     assert(r.wrist < 0.28, `${r.id}: wrist flip ${r.wrist}rad`);
     assert(r.cancel < 0.12, `${r.id}: cancel snap ${r.cancel}m`);
-    if (r.dual) assert(r.dual.center < 0.001 && r.dual.height < 0.001 && r.dual.gap > 0.25 && r.dual.sight === 'dual', 'dual ADS is symmetric around shared crosshair');
+    if (r.dual) assert(r.dual.center < 0.001 && r.dual.height < 0.001 && r.dual.gap > 0.22 && r.dual.gap < 0.26 && r.dual.sight === 'dual', 'dual ADS is symmetric around shared crosshair');
     console.log(`✓ FP ${r.id}: reload/move/ADS/switch (elbow ${(r.elbow * 100).toFixed(1)}cm/frame, skin ${r.skin.toFixed(3)})`);
   }
   assert.deepEqual(errors, []);
+  if(process.env.ANIMATION_REPORT)fs.writeFileSync(process.env.ANIMATION_REPORT,JSON.stringify(results,null,2)+'\n');
 } finally { await browser.close(); if (server) server.stop(); }

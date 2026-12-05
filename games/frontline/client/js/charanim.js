@@ -9,6 +9,7 @@
 //   각 층의 가중치 합은 항상 1 (모자라면 three.js 가 레스트 자세를 섞어 버린다).
 import * as THREE from 'three';
 import { tpAsset, fpAsset, makeInstance, REF_SPEED } from './charassets.js';
+import { holdPose, holdWorld, holdSource, holdRecoil } from './weaponstance.js';
 import { reachGrip, socketWorld, elbowPole, setWorldQuaternion, twoBoneIK, curlHand, handCurl, driveTwist } from './charik.js';
 import { poseClip, poseCycle, hasClip, resetClipPose } from './gunanim.js';
 import { reloadHand, reloadPole, reloadFingers, reloadContact, supportSlide, placeGun, reloadLimits, RELOAD_LIMITS } from './reloadrig.js';
@@ -331,6 +332,13 @@ export class TPAnimator {
   // 클립을 섞은 뒤: 조준 방향 보정 → 위아래 시선 → 왼손 IK → 탄창
   post(s) {
     const B = this.bones, rw = this.rifleW;
+    this.holdSprint = ease(this.holdSprint || 0, s.sprint ? 1 : 0, this.frameDt, .12);
+    const held = this.gun && holdSource.character === tpAsset.id ? holdPose(this.gun, smooth(0, 1, s.ads), this.holdSprint, 'tp') : null;
+    if (this.gun) this.gun.holdPose = held;
+    if (held) {
+      for (const [name, q] of Object.entries(holdSource.neutralShoulders)) B.get(name)?.quaternion.slerp(new THREE.Quaternion(...q), held.shoulders);
+      for (const [name, q] of Object.entries(holdSource.neutralTorso)) B.get(name)?.quaternion.slerp(new THREE.Quaternion(...q), held.torso);
+    }
     this.root.updateMatrixWorld(true);
     const rootQ = this.model.getWorldQuaternion(_q3);
     if (rw > 0.01) {
@@ -355,7 +363,7 @@ export class TPAnimator {
     const spine = B.get('Spine');
     if (spine) setWorldQuaternion(spine, _q2.setFromAxisAngle(right, -lean).multiply(spine.getWorldQuaternion(_q)));
     // 총의 방향은 팔·쇄골로 맞춘다. 허리 전체를 젖혀 조준하지 않는다.
-    if (s.rifle && this.gun && rw > 0.01) {
+    if (s.rifle && this.gun && !held && rw > 0.01) {
       const grip = B.get('RightHandGrip'), upper = B.get('RightUpperArm'), shoulder = B.get('RightShoulder');
       const from = new THREE.Vector3(0, 0, -1).applyQuaternion(grip.getWorldQuaternion(new THREE.Quaternion()));
       const to = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(1, 0, 0), p - (s.sprint ? 0.24 : 0.055) * (1 - s.ads)).applyQuaternion(this.root.getWorldQuaternion(new THREE.Quaternion()));
@@ -395,7 +403,9 @@ export class TPAnimator {
     const off = new THREE.Vector3(0, g.gripY ?? -0.085, g.gripZ ?? 0);
     // 총의 월드 변환 = 드는 자리 × (총 원점으로) × 동작
     const gunAt = m => {
-      const M = rest.clone().multiply(_m.makeTranslation(-off.x, -off.y, -off.z + (tpAsset.profile.weaponHoldInset || 0)));
+      const M = g.holdPose ? holdWorld(g.holdPose, this.root, B.get('Chest'), s.pitch || 0) : rest.clone().multiply(_m.makeTranslation(-off.x, -off.y, -off.z + (tpAsset.profile.weaponHoldInset || 0)));
+      const recoil = g.holdPose && holdRecoil(g, this.fireT);
+      if (recoil) M.multiply(new THREE.Matrix4().compose(recoil.p, recoil.q, _one));
       if (m) M.multiply(_m2.compose(m.p, m.q, _one));
       return M;
     };
@@ -422,9 +432,10 @@ export class TPAnimator {
   // 아킴보: 왼손 총은 오른손 총을 몸의 좌우 가운데면에 비춘 자리. 같은 클립을 조금 늦게 재생한다
   akimbo(g, f, gunAt, fwd, rw) {
     const B = this.bones, t = g.twin;
+    t.holdPose = g.holdPose;
     poseClip(t, 'reload', f === null ? 0 : Math.max(0, (f - 0.035) / 0.965), false, this.frameDt);
     const inRoot = new THREE.Matrix4().copy(this.root.matrixWorld).invert();
-    const spread = new THREE.Matrix4().makeTranslation(0.1, 0, 0); // 두 총 사이를 벌린다
+    const spread = new THREE.Matrix4().makeTranslation(g.holdPose ? 0 : 0.1, 0, 0); // Authored dual hold already defines each hand's lane.
     const right = spread.clone().multiply(inRoot).multiply(gunAt(g.motion));
     const left = spread.clone().multiply(inRoot).multiply(gunAt(t.motion));
     const S = new THREE.Matrix4().makeScale(-1, 1, 1);
