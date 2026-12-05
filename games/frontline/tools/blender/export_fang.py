@@ -12,15 +12,18 @@ out={'duration':scene['duration'],'poses':{},'characters':{},'fingers':{},'fpFin
 for view,ident in [('tp','mannequin_thirdperson_v_2'),('fp','mannequin_viewmodel_v_2')]:
  out['characters'][view]={'id':ident,'sha256':hashlib.sha256((ROOT/'content/characters'/f'{ident}.glb').read_bytes()).hexdigest()}
  out['poses'][view]={}
- for name,start in [('swing',1),('sprint',61)]:
+ for name,start in [('horizontal',1),('sprint',61),('rising',121)]:
   rows=[]
   for i in range(31):scene.frame_set(start+i);bpy.context.view_layer.update();rows.append(sample(view))
   out['poses'][view][name]=rows
 scene.frame_set(1);bpy.context.view_layer.update()
 for n in ['grip','fpGrip','pole_r','pole_l']:out[n]=sample(n)
-for n in ['left','torso']:
- out[n]=[]
- for frame in range(1,32):scene.frame_set(frame);bpy.context.view_layer.update();out[n].append(sample(n))
+for n in ['left','torso','pole_r']:
+ key='elbow' if n=='pole_r' else n
+ out[key]={}
+ for name,start in [('horizontal',1),('rising',121)]:
+  out[key][name]=[]
+  for frame in range(start,start+31):scene.frame_set(frame);bpy.context.view_layer.update();out[key][name].append(sample(n))
 scene.frame_set(1);bpy.context.view_layer.update()
 for f in ['Thumb','Index','Middle','Ring','Little']:
  for i in range(1,4):

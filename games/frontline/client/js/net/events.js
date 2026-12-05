@@ -52,7 +52,7 @@ export function onEvent(e) {
       for (const l of e.l) { _w.set(l[0], l[1], l[2]); addTracer(_v, _w); impact(_w, l[3]); }
       break;
     }
-    case 'mel': { const r = remotes.get(e.id); if (r) { remoteFired(r); const a = otherAt(r.pos); swingSound(WEAPONS[r.weapon], a.att, a.pan, a.k); } break; }
+    case 'mel': { const r = remotes.get(e.id); if (r) { r.meleeCut = e.cut === 1 ? 1 : 0; remoteFired(r); const a = otherAt(r.pos); swingSound(WEAPONS[r.weapon], a.att, a.pan, a.k); } break; }
     case 'rl': { const r = remotes.get(e.id); const w = WEAPONS[e.w]; if (r && w) { const a = otherAt(r.pos), total = e.t > 0 ? e.t : w.reload; reloadSoundAll(reloadSoundSpec(r.rig.guns[e.w],w), total, a.k, 0, `reload:${e.id}`, r.pos); remoteReload(r, e.w, total); } break; }
     case 'rc': { sfx.stopGroup(`reload:${e.id}`); const r = remotes.get(e.id); if (r) r.reload = null; break; }
     case 'sk': {

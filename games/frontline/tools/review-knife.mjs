@@ -46,9 +46,11 @@ try {
   await writeFile(path.join(out,name+'.png'),Buffer.from(result.png,'base64'));stats.push({name,hand:result.hand,knife:result.knife});console.log(name);
  };
  await capture('idle');await capture('idle-grip',true);
- await page.evaluate(()=>{window.r.state.wp.shots++;});
- let t=0;for(const target of [.05,.12,.2,.3125,.5]){
-  await page.evaluate(({t,target})=>{const r=window.r;while(t<target-1e-7){const dt=Math.min(1/120,target-t);t+=dt;r.state.wp.swing=Math.max(0,1-t*3.2);r.step(dt);}},{t,target});t=target;await capture('swing-'+target);
+ for(const [cut,name] of [[0,'horizontal'],[1,'rising']]){
+  await page.evaluate(cut=>{const r=window.r;r.state.wp.swing=0;for(let i=0;i<45;i++)r.step();r.state.wp.meleeCut=cut;r.state.wp.shots++;},cut);
+  let t=0;for(const target of [.05,.0833,.1458,.2083,.3125,.5]){
+   await page.evaluate(({t,target})=>{const r=window.r;while(t<target-1e-7){const dt=Math.min(1/120,target-t);t+=dt;r.state.wp.swing=Math.max(0,1-t*3.2);r.step(dt);}},{t,target});t=target;await capture(name+'-'+target);
+  }
  }
  for(const pose of [{name:'walk',speed:2},{name:'sprint',speed:7,sprint:true},{name:'crouch',crouch:true},{name:'recovered'}]){
   await page.evaluate(p=>{const r=window.r;Object.assign(r.state.wp,{sprintT:p.sprint?1:0,sprinting:!!p.sprint,swing:0});r.state.me.vel.set(0,0,-(p.speed||0));r.state.me.crouch=!!p.crouch;for(let i=0;i<90;i++){r.state.wp.bobPhase=i/60*7;r.step();}},pose);await capture(pose.name);
@@ -56,23 +58,25 @@ try {
  if(process.argv.includes('--video')){
   const captured=await page.evaluate(async()=>{
    const r=window.r,{state,sc,canvas}=r,encoded=[];let error;
+   const {nextKnifeCut}=await import('/shared/knifecombo.js');let next=0,last=-Infinity;
+   const attacks=[1,1.6,2.2,2.8,4.6,5.2,5.8,6.4].map(at=>{const cut=nextKnifeCut(next,at-last);next=1-cut;last=at;return{at,cut};});
    canvas.width=1440;canvas.height=332;sc.renderer.setSize(1440,300);
    Object.assign(state.wp,{swing:0,shots:0,sprintT:0,sprinting:false});state.me.crouch=false;state.me.vel.set(0,0,0);for(let i=0;i<90;i++)r.step();
    const encoder=new VideoEncoder({output(c){const d=new Uint8Array(c.byteLength);c.copyTo(d);let s='';for(let i=0;i<d.length;i+=16384)s+=String.fromCharCode(...d.subarray(i,i+16384));encoded.push({data:btoa(s),type:c.type,timestamp:c.timestamp});},error:e=>error=e.message});
    encoder.configure({codec:'vp8',width:1440,height:332,bitrate:3000000,framerate:30,latencyMode:'realtime'});
-   try{for(let frame=0;frame<195;frame++){
+   try{for(let frame=0;frame<252;frame++){
     let label='READY';
     for(let sub=0;sub<2;sub++){
-     const t=frame/30+sub/60,shots=[1,1.6,2.2,3.4,4.4].filter(at=>t>=at),age=shots.length?t-shots.at(-1):Infinity,sprint=t>=3&&t<4,speed=t>=2&&t<3?2:sprint?7:0;
-     Object.assign(state.wp,{shots:shots.length,swing:Math.max(0,1-age*3.2),sprinting:sprint,sprintT:state.wp.sprintT+(Number(sprint)-state.wp.sprintT)*(1-Math.exp(-1/60/.12)),bobPhase:t*7});state.me.vel.set(0,0,-speed);state.me.crouch=t>=4&&t<5;r.step();
-     label=age<.3125?'SLASH':t>=5?'RECOVERED':t>=4?'CROUCH':sprint?'SPRINT':t>=2?'WALK':t>=1?'REPEATED SLASH':'READY';
+     const t=frame/30+sub/60,shots=attacks.filter(a=>t>=a.at),age=shots.length?t-shots.at(-1).at:Infinity,sprint=t>=5&&t<6,speed=t>=2&&t<3?2:sprint?7:0;
+     Object.assign(state.wp,{shots:shots.length,meleeCut:shots.at(-1)?.cut??0,swing:Math.max(0,1-age*3.2),sprinting:sprint,sprintT:state.wp.sprintT+(Number(sprint)-state.wp.sprintT)*(1-Math.exp(-1/60/.12)),bobPhase:t*7});state.me.vel.set(0,0,-speed);state.me.crouch=t>=6&&t<7;r.step();
+     label=age<.3125?(state.wp.meleeCut?'RISING':'HORIZONTAL')+(t>=4.6&&t<4.92?' / RESET':''):t>=7?'RECOVERED':t>=3.2&&t<4.6?'PAUSE / RESET AFTER 1.2s':t>=6?'CROUCH':sprint?'SPRINT':t>=2&&t<3?'WALK':'READY';
     }
     r.render(label,false,false);const f=new VideoFrame(canvas,{timestamp:Math.round(frame*1e6/30),duration:33333});encoder.encode(f,{keyFrame:frame%30===0});f.close();
     while(encoder.encodeQueueSize>6)await new Promise(done=>encoder.addEventListener('dequeue',done,{once:true}));if(error)throw Error(error);
    }await encoder.flush();if(error)throw Error(error);}finally{encoder.close();}
    return encoded;
   });
-  await writeFile(path.join(out,'fang.webm'),reviewWebM(captured,1440,332,6500));console.log('video');
+  await writeFile(path.join(out,'fang.webm'),reviewWebM(captured,1440,332,8400));console.log('video');
  }
  if(errors.length)throw Error(errors.join('\n'));
  await writeFile(path.join(out,'poses.json'),JSON.stringify({stats,errors},null,2));

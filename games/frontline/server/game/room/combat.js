@@ -30,7 +30,7 @@ export const combatMethods = {
     if (shot.melee) {
       const h = castMelee(shot.o, P.ps.yaw, P.ps.pitch, shot.range, cs, targets);
       if (h) byVictim.set(h.id, { dmg: w.dmg * shot.mul, head: false, dist: h.t });
-      this.emit({ e: 'mel', id: P.id }, Q => Q !== P);
+      this.emit({ e: 'mel', id: P.id, cut: shot.meleeCut ?? 0 }, Q => Q !== P);
       const f = { x: -Math.sin(P.ps.yaw) * Math.cos(P.ps.pitch), y: Math.sin(P.ps.pitch), z: -Math.cos(P.ps.yaw) * Math.cos(P.ps.pitch) };
       this.cutWires(P, shot.o, { x: shot.o.x + f.x * shot.range, y: shot.o.y + f.y * shot.range, z: shot.o.z + f.z * shot.range });
     } else {

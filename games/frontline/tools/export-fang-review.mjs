@@ -3,13 +3,15 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import { THREE, TPAnimator, newCharState, buildGun, WEAPONS } from '../tests/animation-fixture.mjs';
 const out = process.argv[2] || '/tmp/frontline-fang-poses.json', clips = [];
 const { CHAR_FILES } = await import('../client/js/charassets.js');
+const {nextKnifeCut}=await import('../shared/knifecombo.js');
+let next=0,last=-Infinity;const attacks=[1,1.6,2.2,2.8,4.6,5.2,5.8,6.4].map(at=>{const cut=nextKnifeCut(next,at-last);next=1-cut;last=at;return{at,cut};});
 const models=JSON.parse(readFileSync(new URL('../content/models.json',import.meta.url)));
 for (const w of WEAPONS.filter(w => w.id === 'knife')) {
   const a = TPAnimator.create(), g = buildGun(w.id,false,{},false), s = newCharState();
   if (w.kind === 'akimbo') g.twin = buildGun(w.id,false,{},false);
   a.setGun(g); s.rifle = false;
   for (let i = 0; i < 120; i++) a.update(1/60,s);
-  const duration = 6;
+  const duration = 8.4;
   const samples = [], indices = [];
   const skin = a.inst.meshes[0], joints = skin.geometry.attributes.skinIndex, weights = skin.geometry.attributes.skinWeight;
   for(const f of [0,.25,.5,.75,1])indices.push(Math.floor((joints.count-1)*f));
@@ -23,8 +25,8 @@ for (const w of WEAPONS.filter(w => w.id === 'knife')) {
   const frames = Math.ceil(duration*60);
   for (let frame = 0; frame <= frames; frame++) {
     const t = frame/60;
-    Object.assign(s,{fwd:t>=2&&t<3?2:t>=3&&t<4?7:0,sprint:t>=3&&t<4,crouch:t>=4&&t<5,reloadF:null});
-    s.shots=[1,1.6,2.2,3.4,4.4].filter(at=>t>=at).length;
+    Object.assign(s,{fwd:t>=2&&t<3?2:t>=5&&t<6?7:0,sprint:t>=5&&t<6,crouch:t>=6&&t<7,reloadF:null});
+    const fired=attacks.filter(a=>t>=a.at);s.shots=fired.length;s.meleeCut=fired.at(-1)?.cut??0;
     a.update(1/60,s); a.root.updateMatrixWorld(true);
     if (frame%2 && frame!==frames) continue; // 30Hz diagnostic bake; game playback remains continuous.
     const mesh = a.inst.meshes[0]; mesh.skeleton.update();

@@ -30,7 +30,7 @@ for(const hz of [30,60,120]){
  for(let frame=0;frame<hz*5;frame++){
   const t=frame/hz;Object.assign(s,{fwd:t>=1&&t<2?2:t>=2&&t<3?7:0,sprint:t>=2&&t<3,crouch:t>=3&&t<4,slide:t>=4&&t<4.4,pitch:t>=1?.5*Math.sin(t*2):0});
   a.root.rotation.y=t>=1?.5*Math.sin(t):0;
-  if(frame%Math.round(hz*.6)===0){s.shots++;r.attacks++;}update();
+  if(frame%Math.round(hz*.6)===0){s.meleeCut=r.attacks%2;s.shots++;r.attacks++;}update();
   const wanted=knifeHand(g),p=new T.Vector3(),q=new T.Quaternion();wanted.decompose(p,q,new T.Vector3());
   r.grip=Math.max(r.grip,p.distanceTo(position('RightHandGrip')));r.angle=Math.max(r.angle,q.normalize().angleTo(a.bones.get('RightHandGrip').getWorldQuaternion(new T.Quaternion()).normalize()));
   const hand=position('RightHandGrip');r.maxStep=Math.max(r.maxStep,hand.distanceTo(previous));previous=hand;

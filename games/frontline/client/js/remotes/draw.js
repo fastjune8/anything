@@ -40,7 +40,7 @@ function animateBody(e, dt) {
   if (e.reload && rf >= (e.reload.shell ? 1.35 : 1)) { if (e.reload.shell) { e.endAt = now; e.endWi = e.reload.wi; } e.reload = null; }
   const ef = e.endAt && e.endWi === e.weapon && e.alive ? (now - e.endAt) / 550 : 1;
   if (ef >= 1) e.endAt = 0;
-  cs.reloadF = e.reload ? Math.min(1, rf) : null; cs.shell = !!(e.reload && e.reload.shell); cs.endF = ef < 1 ? ef : null; cs.shots = e.shots;
+  cs.reloadF = e.reload ? Math.min(1, rf) : null; cs.shell = !!(e.reload && e.reload.shell); cs.endF = ef < 1 ? ef : null; cs.shots = e.shots; cs.meleeCut = e.meleeCut ?? 0;
   if (rig.anim) rig.anim.setGun(rig.guns[e.weapon] || null);
   // Rigged slides use authored hips/legs. Rigid tilt is only the missing-model fallback.
   e.slideK = lerp(e.slideK, e.flags & PF.slide ? 1 : 0, 1 - Math.exp(-dt * 14));

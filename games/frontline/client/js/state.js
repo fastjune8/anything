@@ -27,7 +27,7 @@ export const eff = WEAPONS; // 무기 성능 (부착물 시스템은 기획 3.7 
 export const wp = {
   cur: me.lo[0].wi, slot: 0,                 // 들고 있는 무기 (WEAPONS 번호) / 자리 (0·1)
   drawT: 0, cooldown: 0, adsT: 0, sprintT: 0, reload: null,
-  kickP: 0, kickY: 0, vmKick: 0, flashT: 0, swing: 0,
+  kickP: 0, kickY: 0, vmKick: 0, flashT: 0, swing: 0, meleeCut: 0,
   bobPhase: 0, swayX: 0, swayY: 0, stepDist: 0, sprinting: false,
   burstN: 0, burstSeed: 0, sinceShot: 9, shots: 0, side: 0, // side: 아킴보 — 이번에 쏜 손 (0 오른손, 1 왼손)
   kThrow: [0, 0],                            // 쿠나이: 왼손·오른손이 던지며 앞으로 나간 정도 (1 → 0)

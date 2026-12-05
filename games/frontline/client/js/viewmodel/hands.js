@@ -43,7 +43,7 @@ function makeArm(parent, side, mirror = false) {
       if (!knifeFingers(gun,B) && !reloadFingerPose(gun, B, side, controlSide)) curlHand(B, side, c, trigger);
       const contact = gun ? reloadContact(gun, B, side, `Viewmodel${side}Grip`, _m.compose(pos, q, _one)) : { target: _m.compose(pos, q, _one) };
       const fang=isFang(gun);
-      reachGrip(side, B, `Viewmodel${side}Grip`, contact.target, fang ? knifePole(B,root,side) : gun ? reloadPole(gun, B, side, FWD, controlSide) : elbowPole(B, side, FWD), null, { ...reloadLimits(gun), ...(fang?{maxBend:.65,maxTwist:1.4}:{}), dt, effectorOffset: contact.effectorOffset });
+      reachGrip(side, B, `Viewmodel${side}Grip`, contact.target, fang ? knifePole(B,root,side,gun.knifePose) : gun ? reloadPole(gun, B, side, FWD, controlSide) : elbowPole(B, side, FWD), null, { ...reloadLimits(gun), ...(fang?{maxBend:.65,maxTwist:1.4,wristSpeed:gun.knifePose?.wristSpeed??8}:{}), dt, effectorOffset: contact.effectorOffset });
       driveTwist(B);
       if (mirror) { root.scale.x = -1; root.position.x = -root.position.x; }
       root.updateMatrixWorld(true);
