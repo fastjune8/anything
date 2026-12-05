@@ -63,9 +63,9 @@ if (arms.anim) {
 arms.outfit = arms.anim ? dress(arms.anim.inst, outfit.choice, { view: 'fp' }) : null;
 onOutfitChange(c => setOutfit(arms.outfit, c));
 const armsFor = i => !!(arms.anim && arms.guns[i]);
-// 팔 모델(AR)을 쓰지 않는 장전 총: 캐릭터 팔이 총을 쥐고 따라간다 (viewmodel/hands.js). 상자 팔은 숨긴다
+// 팔 모델(AR)을 쓰지 않는 장전 총 · 한 손 근접 무기: 캐릭터 팔이 총을 쥐고 따라간다 (viewmodel/hands.js). 상자 팔은 숨긴다
 const hands = createHands(vm.parent);
-const handsFor = i => !!(hands && !armsFor(i) && (hasClip(guns[i], 'reload') || hasClip(guns[i], 'reload_shell')));
+const handsFor = i => !!(hands && !armsFor(i) && (guns[i].oneHand || hasClip(guns[i], 'reload') || hasClip(guns[i], 'reload_shell')));
 // 왼손이 쉬는 자리에서 얼마나 옮겨 갔는지 (클립의 anim_hand_l, 총 그룹 좌표)
 const handOff = new THREE.Vector3();
 function readHand(g) {

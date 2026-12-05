@@ -3,6 +3,11 @@
 import { wp } from '../state.js';
 import { smooth } from '../util.js';
 
+// 한 손 근접 무기: 쉴 때 날 끝을 들고 안쪽으로 틀어 날의 옆면이 보이게 한다
+function meleeHold(w, P) {
+  if (w.kind !== 'melee') return;
+  P.rx += 0.32; P.ry += 0.5; P.rz += 0.2;
+}
 // 근접 무기: 휘두르기 (오른쪽 위에서 왼쪽 아래로)
 function meleeSwing(w, P) {
   if (w.kind !== 'melee' || wp.swing <= 0) return;
@@ -16,5 +21,5 @@ function boltPump(w, P, k) {
   const a = Math.sin(Math.PI * smooth(0.25, 0.85, c));
   P.rz += a * 0.22 * (1 - 0.6 * k); P.p.y -= a * 0.02 * (1 - 0.6 * k); P.rx -= a * 0.05;
 }
-const APPLY = [meleeSwing, boltPump];
+const APPLY = [meleeHold, meleeSwing, boltPump];
 export const applyWeaponPose = (w, P, k, authoredCycle = false) => { for (const f of APPLY) if (!(authoredCycle && f === boltPump)) f(w, P, k); };

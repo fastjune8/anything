@@ -86,6 +86,7 @@ function boxOf(meshes) {
 // 게임용 기준점 (guns.js 의 wrapGun 에 그대로 넣는다). 필수 지점이 없으면 null
 export function gunSpec(root, scan = scanModel(root)) {
   const { sockets: S, parts: P, meshes } = scan;
+  if (modelType(scan) === 'melee') return meleeSpec(P, S);
   if (!S.ads || !S.muzzle || !S.hand_r || !S.hand_l) return null;
   const ads = posOf(S.ads), mz = posOf(S.muzzle), hr = posOf(S.hand_r), hl = posOf(S.hand_l);
   const len = boxOf(meshes).getSize(new THREE.Vector3()).z;
@@ -103,6 +104,17 @@ export function gunSpec(root, scan = scanModel(root)) {
   if (S.grip) { const g = posOf(S.grip); spec.grip = [g.y, g.z]; }
   if (pistol) spec.small = 0.72;
   return spec;
+}
+
+// 근접 무기: 가늠자·총구가 없다. 날 끝(socket_tip)을 총구 자리로 쓴다. 한 손 무기는 왼손 지점이 없어 손잡이 아래를 받친다
+function meleeSpec(P, S) {
+  if (!S.hand_r || !S.tip) return null;
+  const hr = posOf(S.hand_r), tip = posOf(S.tip), hl = S.hand_l ? posOf(S.hand_l) : null;
+  return {
+    mag: null, stock: null, scope: null, irons: P.irons,
+    muzzleZ: tip.z, barrelY: tip.y, sightY: 0.02, adsZ: -0.4, hip: [0.16, -0.14, -0.42],
+    gripZ: hr.z, gripY: hr.y, supportZ: hl ? hl.z : hr.z, supportY: hl ? hl.y : undefined, oneHand: !hl, pistol: true, small: 0.8,
+  };
 }
 
 // 규칙 검사. 반환: [{ level: 'ok'|'warn'|'fail', text }]

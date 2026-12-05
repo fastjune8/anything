@@ -64,9 +64,10 @@ export function createHands(parent) {
       gun.group.updateWorldMatrix(true, true);
       const rp = new THREE.Vector3(), rq = new THREE.Quaternion();
       reloadHand(gun, 'Right').decompose(rp, rq, new THREE.Vector3());
-      right.reach(rp, rq, dt, 0.45, rp, gun);
+      right.reach(rp, rq, dt, gun.oneHand ? 0.92 : 0.45, rp, gun); // 칼은 검지도 손잡이를 감아쥔다 (총은 방아쇠에 걸친다)
       if (off) { off.group.updateWorldMatrix(true, true); left.root.visible = false; twin.reach(grip(off), quatOf(off.group), dt, 0.45, p, off, 'Right'); return; }
       twin.root.visible = false;
+      if (gun.oneHand) { left.root.visible = false; return; } // 한 손 근접 무기
       // 왼손 목표: 클립의 anim_hand_l (총 모양을 돌려도 손은 같이 돌지 않게 총 그룹 좌표로), 없으면 socket_hand_l
       if (gun.handTarget) p.copy(gun.handRest).multiplyScalar(gun.modelScale || 1).add(moved);
       else p.set(0, gun.supportY ?? -0.05, gun.supportZ ?? -0.2);
