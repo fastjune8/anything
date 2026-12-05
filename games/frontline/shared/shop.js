@@ -9,7 +9,7 @@ import { WEAPONS } from './weapons.js';
 
 export const RARITY = { rare: { name: '희귀', color: '#8fb8ff' }, epic: { name: '영웅', color: '#d4adff' }, legendary: { name: '전설', color: '#ffd24a' }, mythic: { name: '신화', color: '#ff5a4d' } };
 // 영웅·전설 스킨의 무늬 종류 (그리는 법은 client/js/gunpattern.js)
-export const PATTERNS = ['petals', 'grid', 'shards', 'waves', 'magma', 'aurora', 'royal'];
+export const PATTERNS = ['petals', 'grid', 'shards', 'waves', 'magma', 'aurora', 'royal', 'frost', 'embers', 'nightbloom', 'polar', 'circuit', 'ink', 'galaxy'];
 export const START_COINS = data.startCoins;
 export const FREE_SKINS = data.freeSkins;
 export const DEFAULT_SKIN = data.freeSkins[0]; // 모델 원래 색
@@ -66,7 +66,11 @@ export function dailyOffer(day) {
   let seed = (Math.imul(day | 0, 2654435761) ^ 0x5f356495) >>> 0;
   const next = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-  return { day, featured: ids[0], list: ids.slice(1, 1 + data.dailyCards) };
+  const shown = ids.slice(0, 1 + data.dailyCards);
+  // 처음 받은 코인으로 살 수 있는 것이 하나도 없는 날은 만들지 않는다
+  const cheap = id => SHOP_SKINS.get(id).price <= START_COINS;
+  if (!shown.some(cheap)) shown[shown.length - 1] = ids.find(cheap) || shown.at(-1);
+  return { day, featured: shown[0], list: shown.slice(1) };
 }
 
 // ───── 코인 ─────

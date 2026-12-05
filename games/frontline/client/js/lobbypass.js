@@ -4,13 +4,21 @@ import { SEASON, TIERS, MAX_LEVEL, PREMIUM_PRICE, passLevel, passBar, rewardStat
 import { SHOP_SKINS } from '/shared/shop.js';
 import { lobby, net } from './state.js';
 import { $ } from './util.js';
+import { swatchOf } from './swatch.js';
 
 let armed = false, armTimer = null;
 const disarm = () => { armed = false; clearTimeout(armTimer); };
 const num = n => Number(n || 0).toLocaleString('ko-KR');
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const ICON = { coins: '#ffd24a', boost: '#6b79a3' };
-const iconOf = r => { if (r.type !== 'skin') return ICON[r.type]; const c = SHOP_SKINS.get(r.id).colors; return `linear-gradient(135deg, ${c.body} 0 45%, ${c.accent} 45% 62%, ${c.dark} 62% 100%)`; };
+// 보상 칸의 그림: 스킨은 상점과 같은 견본(무늬까지), 나머지는 단색
+function iconOf(r) {
+  const i = el('i');
+  if (r.type !== 'skin') { i.style.background = ICON[r.type]; return i; }
+  const sw = swatchOf(SHOP_SKINS.get(r.id));
+  i.className = sw.cls; i.style.cssText = sw.style;
+  return i;
+}
 const ROWS = ['premium', 'free']; // 화면의 줄 순서: 위 = 프리미엄, 아래 = 무료
 const LABEL = { ready: '수령', claimed: '받음', locked: '잠김', premium: '프리미엄' };
 
@@ -20,11 +28,10 @@ function tile(pass, level, track, ended) {
   const state = rewardState(pass, level, track);
   const box = el('div', `pt${state === 'ready' && !ended ? ' can' : ''}${state === 'claimed' ? ' got' : ''}`);
   box.dataset.level = level; box.dataset.track = track; box.title = rewardName(r);
-  const icon = el('i'); icon.style.background = iconOf(r);
   const b = el('button', state === 'ready' && !ended ? 'on' : '', ended && state !== 'claimed' ? '종료' : LABEL[state]);
   b.type = 'button'; b.disabled = state !== 'ready' || ended;
   b.onclick = () => { b.disabled = true; net.send({ t: 'claim', level, track }); };
-  box.append(icon, el('b', '', rewardName(r)), b);
+  box.append(iconOf(r), el('b', '', rewardName(r)), b);
   return box;
 }
 
