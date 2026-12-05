@@ -7,6 +7,7 @@ import { tickProjectiles } from '../projectiles.js';
 import { wireOn } from '../../../shared/sim/kunai.js';
 import { perf } from '../../perf.js';
 import { RESULTS_MS, VICTORY_MS, INPUT_QUEUE } from '../../config.js';
+import { navFor } from '../../bots/nav.js';
 
 export const matchMethods = {
   // ───── 경기 진행 ─────
@@ -18,11 +19,12 @@ export const matchMethods = {
     this.scores = [0, 0]; this.grenades = [];
     if (!first && this.rotates) { this.setMap(pickMap(this.pool, this.mapId)); this.rules = createRules(this); } // 재매치: 다른 맵으로 (거점은 맵에서 오므로 규칙 객체도 새로)
     this.brokenConsoles.clear();
+    this.brokenWindows.clear(); this.map.layout.colliders.splice(0, this.map.layout.colliders.length, ...this.baseColliders); this.nav = navFor(this.mapId);
     this.rules.reset();
     this.spawnUse.clear();
     for (const P of this.players.values()) { P.kills = P.deaths = P.assists = P.caps = 0; P.m = { weapons: {} }; P.rematch = null; P.joinedAt = this.time; P.inq = []; }
     if (!first) {
-      this.broadcast({ t: 'start', brokenConsoles:[], n: this.tickN, map: this.mapId, left: this.matchMs, goal: this.goal, sc: this.scores, players: [...this.players.values()].map(Q => this.info(Q)), ...this.rules.snapshot() });
+      this.broadcast({ t: 'start', brokenConsoles:[], brokenWindows:[], n: this.tickN, map: this.mapId, left: this.matchMs, goal: this.goal, sc: this.scores, players: [...this.players.values()].map(Q => this.info(Q)), ...this.rules.snapshot() });
       for (const P of this.players.values()) this.spawn(P);
     }
   },

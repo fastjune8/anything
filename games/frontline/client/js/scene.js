@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildWorld } from './world.js';
 import { getMap } from '/shared/maps/index.js';
 import { getLook } from '/shared/looks.js';
+import { removeWindow } from '/shared/maps/windows.js';
 import { $, BASE_FOV, MODE_CFG } from './util.js';
 
 export const canvas = $('view');
@@ -23,6 +24,16 @@ camera.rotation.order = 'YXZ';
 export const world = buildWorld(scene, renderer, getLook(getMap(MODE_CFG.map).look));
 export const colliders = []; // 현재 맵의 충돌 박스 (맵을 바꿀 때 내용만 교체하므로, 다른 모듈은 이 배열을 그대로 쓰면 된다)
 export let currentMap = '';
+
+export function breakWindow(id,direction) {
+  if(!removeWindow(colliders,id))return false;
+  return world.breakWindow(id,false,direction);
+}
+export function setWindowStates(ids=[]) {
+  colliders.splice(0,colliders.length,...getMap(currentMap).layout.colliders);
+  for(const id of ids)removeWindow(colliders,id);
+  world.setWindowStates(ids);
+}
 
 // 1인칭 무기는 벽에 파묻히지 않게 별도 장면/카메라로 위에 덧그린다
 export const vmScene = new THREE.Scene();

@@ -18,7 +18,7 @@
     "test:unit": "node tests/engine.test.mjs",
     "netsim": "node tools/netsim/run.mjs",
     "admin": "node server/admin.js",
-    "test:maps": "node tests/run.mjs maprefresh maprepairs grate rails mapdetail courtyardfit mapcompact mapart.browser",
+    "test:maps": "node tests/run.mjs maprefresh maprepairs grate rails mapfixtures mapdetail courtyardfit mapcompact mapart.browser windowbreak.browser",
     "maps:build": "node tools/maps/themed/build_assets.mjs && node tools/maps/themed/gen_maps.mjs",
     "test:feedback": "node tests/run.mjs mapfeedback mapfeedback.browser"
   },

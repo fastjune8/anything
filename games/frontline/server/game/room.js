@@ -48,7 +48,13 @@ export class Room {
     this.timer = setInterval(() => this.pump(), 4);
   }
 
-  setMap(id) { this.mapId = id; this.map = getMap(id); this.nav = navFor(id); this.consoleDefs=consoleDefs(this.map.layout);this.brokenConsoles=new Set(); }
+  // 깨지는 창문은 충돌체를 빼야 해서 방마다 충돌 목록의 사본을 쓴다 (경기가 새로 시작되면 되돌린다)
+  setMap(id) {
+    this.mapId = id; const base = getMap(id);
+    this.baseColliders = base.layout.colliders;
+    this.map = { ...base, layout: { ...base.layout, colliders: [...this.baseColliders] } };
+    this.nav = navFor(id); this.consoleDefs = consoleDefs(this.map.layout); this.brokenConsoles = new Set(); this.brokenWindows = new Set();
+  }
 
   // ───── 시간: 4ms 마다 깨어나 밀린 tick 을 돌린다 (setInterval 의 들쭉날쭉함과 상관없이 1초에 60번) ─────
   pump() {
@@ -145,6 +151,7 @@ export class Room {
       room: this.custom ? { code: this.custom.code, name: this.custom.name, locked: !!this.custom.pass, host: this.custom.host } : null,
       players: [...this.players.values()].map(Q => this.info(Q)), lo: loadoutWire(P.lo), ...this.rules.snapshot(),
       brokenConsoles:[...this.brokenConsoles],
+      brokenWindows:[...this.brokenWindows],
       lan: APP_ENV !== 'prod' ? lanAddresses() : [], port: PORT,
     });
   }

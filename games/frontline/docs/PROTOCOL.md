@@ -61,7 +61,7 @@
 
 | 보내는 쪽 | 메시지 | 내용 |
 |---|---|---|
-| 서버 | `welcome` | `{ id, mode, map, team, n(서버 tick), state, left(ms), ot, goal, sc[2], respawn(초), room?, players, lo, dom? }` |
+| 서버 | `welcome` | `{ id, mode, map, team, n(서버 tick), state, left(ms), ot, goal, sc[2], respawn(초), room?, players, lo, dom?, brokenConsoles: [id], brokenWindows: [id] }` — 파괴 상태를 효과음 없이 복원 |
 | 서버 | `start` | 재매치: 새 경기 (`welcome` 의 경기 부분과 같다) |
 | 브라우저 | `cmd` `{ s: 첫 번호, c: [입력, …] }` | 서버는 받은 입력을 **큐**에 쌓고 한 tick 에 1개(밀리면 2개)씩 처리한다 — 입력이 몰려 와도 다른 사람 화면에서 순간이동하지 않는다. 1/60초 입력. 입력 = `[앞뒤, 좌우, 버튼, yaw, pitch, 무기 자리(0/1), vt]` · 버튼 비트: 점프 1 · 앉기/슬라이딩 2 · 달리기 4 · 사격 8 · 정조준 16 · 재장전 32 · 스킬Q 64 · 스킬E 128 · `vt` = 그 순간 화면에 보이던 서버 tick (랙 보정) |
 | 서버 | `me` `{ q: 처리한 마지막 입력 번호, k, n, hp, alive, ps \| d }` | 내 시뮬레이션 상태 (바뀌었을 때, 30Hz). 방에 들어와 처음은 전체 `ps`, 그 뒤는 바뀐 것만 `d` (`shared/delta.js`; `hello` 에 `d` 가 없었으면 늘 `ps`). 브라우저는 상태를 맞추고 `q` 이후 입력을 다시 계산한다 |
@@ -78,6 +78,7 @@
 | `spawn` `{ id, p, y }` | 부활 (부활 보호·등장 연출 시작) |
 | `pj` `{ p }` · `pl` `{ id }` | 들어옴(봇 포함) · 나감 |
 | `shot` `{ id, w, o, l: [[x,y,z,면], …], c }` | 다른 사람의 사격 (서버가 판정한 탄 끝점. 면 6 = 사람). 쏜 사람에게는 오지 않는다 (예측으로 이미 그림) |
+| `glass` `{ id, p: [x,y,z], d: [x,y,z] }` | 서버가 판정한 창문 파괴. 사격자 포함 전원에게 전송. id의 유리면·충돌을 제거하고 p에서 소리, d 방향으로 파편을 재생. 첫 탄은 유리에서 멈추며 이후 탄은 통과. 재매치의 `brokenWindows`는 빈 배열 |
 | `mel` `{ id }` · `rl` `{ id, w }` · `sw` `{ id, w }` · `sk` `{ id, k }` · `hook` `{ id, p }` | 근접 공격 · 재장전 · 무기 교체 · 스킬 · 그래플 지점 |
 | `gl` `{ id, by, o, v }` · `boom` `{ id, p, r }` | 유탄 발사 · 폭발 |
 | `dmg` `{ to, from, hp, d, h, k }` | 피해 (k = head·normal·melee·blast·bleed·fall) |

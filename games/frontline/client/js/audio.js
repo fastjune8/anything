@@ -142,6 +142,17 @@ export class Sfx {
     for(const when of [0,.07,.16])this._burst({dur:.09,type:'highpass',f:1700,f2:500,q:1.2,vol,pan,when});
     this._tone({f:240,f2:45,dur:.35,vol:vol*.4,type:'sawtooth',pan});
   }
+  glassBreak(dist=0,pan=0) {
+    const v=.38/(1+dist/12);
+    // Initial crack, brittle high-frequency spray, then falling fragment tinkles.
+    this._burst({dur:.065,type:'highpass',f:2800,vol:v,pan});
+    this._burst({dur:.28,type:'bandpass',f:5600,f2:1900,q:.55,vol:v*.65,pan,when:.025});
+    for(let i=0;i<7;i++) {
+      const f=2400+i*610;
+      this._tone({f,f2:f*.72,dur:.07+i*.014,vol:v*(.16-i*.013),type:'triangle',pan,when:.05+i*.055});
+    }
+    this._burst({dur:.22,type:'highpass',f:3700,vol:v*.16,pan,when:.27});
+  }
   hitmarker(head) {
     this._tone({ f: head ? 2500 : 1700, dur: 0.07, vol: 0.22, type: 'triangle' });
     if (head) this._tone({ f: 3300, dur: 0.12, vol: 0.16, type: 'triangle', when: 0.04 });

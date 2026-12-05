@@ -1,5 +1,6 @@
 // Theme props authored in metres. These same solid parts generate map collision.
 // All texture inputs are local; wood is an original deterministic procedural tile.
+import { roundedPipe } from './pipes.js';
 const stone='#c8bca2', steel='#657e7b', dark='#344a49', brass='#ba9c62', wood='#b39367';
 export function partsBuilder() {
   const parts=[];
@@ -78,7 +79,7 @@ function stair(w,len,h,theme) {
   return parts;
 }
 function gallery(w,d,y,theme,s) {
-  const {parts,box,beam}=partsBuilder(),town=theme==='town',color=town?stone:steel;
+  const {parts,box}=partsBuilder(),town=theme==='town',color=town?stone:steel;
   box(0,y-.35,0,w,.35,d,color,town?'stone':'metal');
   for(const q of [-1,1])for(const r of [-1,1]) {
     const x=q*(w/2-.25/s),z=r*(d/2-.25/s);
@@ -93,9 +94,7 @@ function gallery(w,d,y,theme,s) {
       box(0,y-.3,q*d/2,w,.16,.08,dark,'metal',false);
       box(q*w/2,y-.3,0,.08,.16,d,dark,'metal',false);
     }
-    // Harbor decks have four full-height posts; omit the hanging braces that
-    // ended in mid-air beneath the slab instead of connecting to those posts.
-    if(theme==='core')for(const x of [-w*.28,w*.28])beam([x,y-.35,q*(d/2-.4)],[x+q*.6,y-1.1,q*(d/2-.4)],.06);
+    // Full-height posts carry the deck; no detached braces below the slab.
   }
   // Inlaid paving / anti-slip strips remain flush with the walkable top.
   for(let z=-d/2+.6;z<d/2;z+=town?1.2:.7)box(0,y+.002,z,w-.12,.006,town?.018:.035,town?'#a59880':'#93a398',town?'stone':'metal',false);
@@ -172,13 +171,11 @@ export function makeFurnishings(s) {
   }
   {
     const {parts,beam,cyl}=partsBuilder();
-    // Smooth pipe legs, rounded elbow sockets and a continuous overhead header.
+    // A continuous bore and tangent elbows replace intersecting capped cylinders.
     for(const z of [-17,17]) {
-      cyl(0,0,z,.35,7.55,brass,'metal');
       cyl(0,.03,z,.52,.18,dark,'metal');
-      beam([0,7.55,z],[0,7.55,z>0?16.6:-16.6],.4,brass,'metal',true);
     }
-    beam([0,7.55,-17],[0,7.55,17],.4,brass,'metal',true);
+    parts.push(...roundedPipe([[0,0,-17],[0,7.55,-17],[0,7.55,17],[0,0,17]],.4,.9,brass));
     for(const z of [-16,-8,0,8,16])beam([0,7.55,z-.08],[0,7.55,z+.08],.49,steel);
     out.pipe_gantry=parts;
   }

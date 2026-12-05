@@ -36,7 +36,11 @@ function stoneArch(p) {
 }
 export function geometry(p,id='') {
   let g;
-  if(p.renderPlane==='z')g=new THREE.PlaneGeometry(p.w,p.h);
+  if(p.kind==='elbow') {
+    const u=new THREE.Vector3(...p.u),v=new THREE.Vector3(...p.v),n=u.clone().cross(v);
+    g=new THREE.TorusGeometry(p.bend,p.r,12,10,Math.PI/2)
+      .applyMatrix4(new THREE.Matrix4().makeBasis(u,v,n)).translate(...p.center);
+  } else if(p.renderPlane==='z')g=new THREE.PlaneGeometry(p.w,p.h);
   else if(p.kind==='box') {
     const r=p.bevel??(Math.min(p.w,p.h,p.d)>.25?.035:0);
     g=r?bevelBox(p.w,p.h,p.d,Math.min(r,p.w/5,p.h/5,p.d/5)):new THREE.BoxGeometry(p.w,p.h,p.d);
@@ -66,9 +70,9 @@ export function geometry(p,id='') {
   }
   if(p.kind==='beam'||p.kind==='plank') {
     const a=new THREE.Vector3(...p.a),b=new THREE.Vector3(...p.b),v=b.clone().sub(a);
-    g=(p.kind==='plank'?new THREE.BoxGeometry(p.r*2,v.length(),p.depth):new THREE.CylinderGeometry(p.r,p.r,v.length(),p.r>=.1?24:8)).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()));
+    g=(p.kind==='plank'?new THREE.BoxGeometry(p.r*2,v.length(),p.depth):new THREE.CylinderGeometry(p.r,p.r,v.length(),p.pipe?12:p.r>=.1?24:8)).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()));
     const mid=a.add(b).multiplyScalar(.5);g.translate(mid.x,mid.y,mid.z);
-  } else g.translate(p.x,p.y+(['arch','ring','bolt'].includes(p.kind)?0:p.h/2),p.z);
+  } else if(p.kind!=='elbow')g.translate(p.x,p.y+(['arch','ring','bolt'].includes(p.kind)?0:p.h/2),p.z);
   if(g.index){const old=g;g=g.toNonIndexed();old.dispose();}
   g.scale(MAP_SCALE,1,MAP_SCALE);
   const surface=surfaceFor(p,id),tile=SURFACES[surface].tile,color=new THREE.Color(p.color),colors=[],uv=[];

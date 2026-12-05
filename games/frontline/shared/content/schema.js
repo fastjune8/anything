@@ -43,6 +43,7 @@ export const OBJECT_SCHEMAS = {
     shape: oneOf('모양', ['cyl','beam'], opt({ hint: 'cyl = 원기둥, beam = 경사진 원형 가로대' })), noCollide: bool('충돌 없음', opt()), invisible: bool('안 보임 (충돌만)', opt()), noImpact: bool('피격 흔적 없음', opt()),
     noRaycast: bool('광선 통과 (이동 충돌 유지)', opt()),
     rayOnly: bool('피격 판정만 (이동 통과)', opt()),
+    glass: bool('파괴 가능한 유리창', opt()),
     beam: obj('원형 가로대', {dx:num('양 끝 x 차이'),dy:num('양 끝 y 차이'),dz:num('양 끝 z 차이'),r:num('반지름',{min:.001}),scaleXZ:num('수평 배율',{min:.001})},opt()),
   } },
   wall: { label: '벽', fields: {

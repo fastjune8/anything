@@ -1,4 +1,5 @@
 import { makeFurnishings, storageCrate } from './furnishings.js';
+import { roundedPipe, elbowPoint } from './pipes.js';
 // Authoring source for both GLB meshes and collision. Metres before horizontal compaction.
 // Main solids and rooftop housings have matching collision; small trim is visual only.
 // A further 12% horizontal reduction from the previous .88-sized layouts.
@@ -94,7 +95,7 @@ export const ARCHITECTURE = {
       for(const [a,b] of [[2.3,2.85],[4.15,4.65],[5.95,6.7]])box(q*(a+b)/2,1,end*7.7,b-a,1.45,.6,C.cream);
       for(const x of [3.5,5.3]) {
         const glass=box(q*x,1,end*7.7,1.3,1.45,.08,C.window);
-        Object.assign(glass,{surface:'window_glazing',role:'warehouse-glass',renderPlane:'z'});
+        Object.assign(glass,{surface:'window_glazing',role:'warehouse-glass',renderPlane:'z',glass:true,noImpact:true});
       }
     }
     for(const q of [-1,1]) box(0,3.8,q*7.7,4.6,1.4,.6,C.roof);
@@ -127,7 +128,7 @@ export const ARCHITECTURE = {
     box(-2,8.65,0,2.4,2.3,2,C.roof); // cabin bears on the header, clear of the legs
     for(const q of [-1,1]) detail(-2,9.3,q*1.025,2.1,1.1,.06,C.window);
   }),
-  turbine: recipe(({box,cyl,tube,detail,beam})=>{
+  turbine: recipe(({box,cyl,tube,detail,parts})=>{
     box(0,0,0,8,.65,14,C.stone);
     for(const z of [-4,4]) { cyl(0,.65,z,3,5.2,C.metal); cyl(0,5.85,z,2.8,.7,C.brass); tube(0,6.55,z,2.1,1.75,1,C.roof); tube(0,7.55,z,2.35,1.75,.25,C.dark);
       // Support feet at the grille bars (7.82 + .025), without filling the
@@ -136,7 +137,10 @@ export const ARCHITECTURE = {
       for(const q of [-1,1]) { detail(q*3.02,2.6,z,.08,.4,2,C.brass); }
     }
     box(0,1.1,0,2,3,2,C.roof);
-    for(const q of [-1,1]) { box(q*3.5,.65,0,.45,5.8,.45,C.clay); beam([q*3.5,6.3,-4],[q*3.5,6.3,4],.2,C.brass); for(const z of [-4,4]) beam([q*3.5,6.3,z],[q*2.7,6.3,z],.2,C.brass); }
+    for(const q of [-1,1]) {
+      box(q*3.5,.65,0,.45,5.8,.45,C.clay);
+      parts.push(...roundedPipe([[q*2.7,6.3,-4],[q*3.5,6.3,-4],[q*3.5,6.3,4],[q*2.7,6.3,4]],.2,.34,C.brass,false));
+    }
   }),
   reactor: recipe(({box,cyl,detail})=>{
     cyl(0,0,0,2.6,.45,C.stone); const jacket=cyl(0,.45,0,2.1,5.35,C.window);jacket.surface='glazing';
@@ -219,16 +223,27 @@ export function footprintBorder(points, thickness=.5) {
 // Collision approximates circular cross-sections with <=0.12m conservative steps.
 export function architectureSolids(id) {
   const out=[];
+  const roundBeam=(a,b,r,color,rayOnly=false)=>{
+    const [dx,dy,dz]=b.map((v,i)=>v-a[i]),len=Math.hypot(dx,dy,dz);
+    const [rx,ry,rz]=[dx,dy,dz].map(v=>r*Math.sqrt(Math.max(0,1-(v/len)**2)));
+    out.push({type:'box',x:(a[0]+b[0])/2,y:Math.min(a[1],b[1])-ry,z:(a[2]+b[2])/2,
+      w:Math.abs(dx)+2*rx,h:Math.abs(dy)+2*ry,d:Math.abs(dz)+2*rz,mat:'metal',tint:color,
+      shape:'beam',beam:{dx,dy,dz,r,scaleXZ:1},...(rayOnly?{rayOnly:true}:{})});
+  };
   for(const p of ARCHITECTURE[id]) {
     if(!p.solid) continue;
     const start=out.length;
     const {x,y,z,w,h,d,color}=p;
-    if(p.kind==='beam'&&p.rayOnly) {
-      const [dx,dy,dz]=p.b.map((v,i)=>v-p.a[i]),len=Math.hypot(dx,dy,dz);
-      const [rx,ry,rz]=[dx,dy,dz].map(v=>p.r*Math.sqrt(Math.max(0,1-(v/len)**2)));
-      out.push({type:'box',x:(p.a[0]+p.b[0])/2,y:Math.min(p.a[1],p.b[1])-ry,z:(p.a[2]+p.b[2])/2,
-        w:Math.abs(dx)+2*rx,h:Math.abs(dy)+2*ry,d:Math.abs(dz)+2*rz,mat:'metal',tint:color,
-        shape:'beam',beam:{dx,dy,dz,r:p.r,scaleXZ:1},rayOnly:true});
+    if(p.kind==='elbow') {
+      // Overlap the chord caps across each bend's bisector; touching caps leave
+      // wedges that a shot can pass through (and rounding can open the seam).
+      const steps=16,overlap=p.r*Math.tan(Math.PI/(4*steps))+.0001;
+      for(let i=0;i<steps;i++) {
+        const a=elbowPoint(p,i/steps),b=elbowPoint(p,(i+1)/steps),delta=b.map((v,k)=>v-a[k]),len=Math.hypot(...delta);
+        roundBeam(a.map((v,k)=>v-delta[k]/len*overlap),b.map((v,k)=>v+delta[k]/len*overlap),p.r,p.color);
+      }
+    } else if(p.kind==='beam'&&p.rayOnly) {
+      roundBeam(p.a,p.b,p.r,color,true);
     } else if(p.kind==='beam') {
       // Axis-aligned cylindrical pipes use conservative circular slices, not full box beams.
       const axis=p.a.findIndex((v,i)=>Math.abs(v-p.b[i])>.001);
@@ -261,7 +276,7 @@ export function architectureSolids(id) {
       }
     } else if(p.kind==='ramp') out.push({type:'ramp',x,y,z,len:w,w:d,h,dir:p.dir,mat:'concrete',tint:color});
     else out.push({type:'box',x,y,z,w,h,d,mat:'concrete',tint:color});
-    for(let i=start;i<out.length;i++)for(const key of ['invisible','noImpact','noRaycast']) {
+    for(let i=start;i<out.length;i++)for(const key of ['invisible','noImpact','noRaycast','glass']) {
       if(p[key]!==undefined)out[i][key]=p[key];
     }
   }

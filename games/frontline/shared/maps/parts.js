@@ -234,6 +234,7 @@ export function tower(B, x, z) {
 
 // 박스 목록 → 충돌용 AABB 목록까지 묶어서 맵 배치 완성
 export function finishLayout(boxes, trees) {
+  let windowId=0;
   for (const t of trees) boxes.push({ x: t.x, y: 0, z: t.z, w: 0.5 * t.s, h: 5 * t.s, d: 0.5 * t.s, mat: 'none', invisible: true });
   const colliders = boxes.filter(b => !b.noCollide).map(b => ({
     minX: b.x - b.w / 2, maxX: b.x + b.w / 2,
@@ -244,6 +245,7 @@ export function finishLayout(boxes, trees) {
     ...(b.noRaycast ? { noRaycast: true } : {}), // 철창: 이동은 막고 총탄 등 광선은 통과
     ...(b.rayOnly ? { rayOnly: true } : {}), // 얇은 난간: 기존 이동 동작을 유지하는 피격면
     ...(b.beam ? {beam:{...b.beam}} : {}),
+    ...(b.glass ? {windowId:windowId++,noImpact:true} : {}),
   }));
   return { boxes, trees, colliders };
 }

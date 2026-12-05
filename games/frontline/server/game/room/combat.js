@@ -3,6 +3,8 @@ import { consoleAtHit } from '../../../shared/maps/consoles.js';
 import { WEAPONS, calcDamage, isMelee } from '../../../shared/weapons.js';
 import { applyImpulse, knockDown } from '../../../shared/sim/movement.js';
 import { castRay, castMelee } from '../../../shared/sim/hitscan.js';
+import { removeWindow } from '../../../shared/maps/windows.js';
+import { createNav } from '../../bots/nav.js';
 import { ASSIST_WINDOW } from '../../../shared/sim/config.js';
 import { poseAt } from '../lagcomp.js';
 import { r2 } from './common.js';
@@ -34,6 +36,11 @@ export const combatMethods = {
     } else {
       for (const d of shot.dirs) {
         const r = castRay(shot.o, d, shot.range, cs, targets, shot.pierce);
+        if(r.windowId!==undefined&&removeWindow(cs,r.windowId)) {
+          this.brokenWindows.add(r.windowId);
+          this.emit({e:'glass',id:r.windowId,p:[r2(r.end.x),r2(r.end.y),r2(r.end.z)],d:[d.x,d.y,d.z]});
+          this.nav=createNav(this.map);
+        }
         const consoleId=consoleAtHit(this.consoleDefs,r.end,r.n);
         if(consoleId>=0&&!this.brokenConsoles.has(consoleId)) {
           this.brokenConsoles.add(consoleId);

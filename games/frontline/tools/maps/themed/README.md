@@ -22,6 +22,14 @@ Circular machinery uses conservative collision strips up to 0.22m wide. Small su
 
 The WebGL review captures facade and connection views for each map, checks draw-call budgets and repeated map switching, and verifies capture HUD/server integration. Real GPU frame pacing and human multiplayer balance still require playtesting.
 
+## December 5 fixtures and breakable warehouse windows
+
+All four Shiftcore galleries/balconies omit the detached diagonal braces beneath their decks; the full-height supporting columns remain. Courtyard's four benches and their colliders rotate 180 degrees. Gantry and turbine side pipes use constant-bore quarter-circle elbows tangent to adjacent straight runs. Gantry elbow collision follows sixteen overlapping round segments, preventing tiny firing gaps between chord caps. `mapfixtures.test.mjs` covers the reversed placements, tangent connections and 260 placed elbow hit probes.
+
+The 32 clear warehouse panes in Aster are breakable. The first hitscan bullet stops at glass and emits one authoritative `glass` event, with a positional synthesized crack/tinkle and a bounded pool of falling triangular shards. Subsequent bullets and players pass through the empty opening. Opaque architectural decorations retain their existing behavior. Each pane keeps its own sortable mesh; both the GLB path and missing-model fallback use the same stable pane IDs. Glass suppresses opaque bullet decals.
+
+Each room owns its collider array and broken-window set; the shared map cache stays intact. Late joins restore broken panes silently, and rematches restore every pane. Server navigation refreshes when glass breaks. `windowbreak.test.mjs` checks every pane from both sides, target/cover occlusion, room isolation, actual server damage before/after, multiplayer events, late joins and rematches. `windowbreak.browser.test.mjs` checks real client gunfire, hidden panes/collision, shard cleanup, sound playback, fallback rendering and state restoration.
+
 ## December 4 moving-window and handrail repair
 
 Warehouse windows render as individual, two-sided sheets instead of transparent boxes with front/back skins. Each pane is exported as a separate primitive and kept as a separate sortable mesh in the world renderer. `District_window_glazing` uses one draw pass, no depth writes and modest roughness. Window collision and the existing clear stone reveals remain unchanged. `mapdetail.test.mjs` checks one plane per pane and eight independent primitives per warehouse.
