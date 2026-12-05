@@ -23,6 +23,9 @@ export function reloadPole(g, bones, side, forward, controlSide = side) {
   const c = g.reloadRig?.[controlSide === 'Left' ? 'leftPole' : 'rightPole'];
   if (!c) return elbowPole(bones, side, forward);
   const offset = c.position.clone();
+  if (g.holdPose) {
+    offset.lerp(g.holdPose.poles[controlSide], 1 - (g.holdPoleMix ?? 0));
+  }
   const fit = bones.get(`${side}UpperArm`)?.userData.magazinePoles?.[g.reloadRig?.grip.userData.poleProfile || g.model];
   if (fit && controlSide === 'Left') {
     const f = g.reloadPhase || 0;

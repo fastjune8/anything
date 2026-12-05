@@ -25,6 +25,7 @@ import { applyWeaponPose } from './viewmodel/poses.js';
 import { driveTwist, reachGrip } from './charik.js';
 import { reloadHand, reloadPole, reloadFingers, placeGun, RELOAD_LIMITS } from './reloadrig.js';
 import { FPAnimator, RIFLE_WEAPONS, newCharState } from './charanim.js';
+import { holdPose } from './weaponstance.js';
 
 const scopeEl = $('scope');
 
@@ -204,6 +205,12 @@ export function updateViewmodel(dt) {
   _hip.fromArray(g.hip); _ads.set(ads.offsetX || 0, -g.sightY + (ads.offsetY || 0), g.adsZ);
   const p = vm.position.copy(_hip).lerp(_ads, k);
   const P = _pose; P.p = p; P.rx = P.ry = P.rz = 0;
+  const held = holdPose(g, k, wp.sprintT, 'fp'); g.holdPose = held;
+  if (held) {
+    p.add(held.position);
+    const e = new THREE.Euler().setFromQuaternion(held.quaternion);
+    P.rx = e.x; P.ry = e.y; P.rz = e.z;
+  }
 
   const sp = Math.min(1, hSpeed() / 4.6), bob = (1 - 0.88 * k) * sp * (me.onGround ? 1 : 0);
   p.x += Math.cos(wp.bobPhase) * 0.009 * bob; p.y -= Math.abs(Math.sin(wp.bobPhase)) * 0.011 * bob;
@@ -255,7 +262,7 @@ export function updateViewmodel(dt) {
   offhands.reload(wp.cur, rl ? Math.min(1, rl.t / rl.total) : null, dt); // 왼손 무기의 장전 동작
 
   if (wp.drawT > 0) { const d = wp.drawT / w.draw; p.y -= d * d * 0.28; P.rx -= d * d * 0.9; }
-  p.x -= 0.05 * wp.sprintT; p.y -= 0.03 * wp.sprintT; P.ry += 0.55 * wp.sprintT; P.rx -= 0.22 * wp.sprintT;
+  if (!held) { p.x -= 0.05 * wp.sprintT; p.y -= 0.03 * wp.sprintT; P.ry += 0.55 * wp.sprintT; P.rx -= 0.22 * wp.sprintT; }
   if (!me.onGround) p.y += clamp(me.vel.y * 0.004, -0.03, 0.03);
 
   vm.rotation.set(P.rx, P.ry, P.rz);
@@ -264,6 +271,7 @@ export function updateViewmodel(dt) {
   setDisplay(scopeEl, scoped && me.alive);
   if (handsFor(wp.cur) && vm.visible) {
     const off = offhands.gun(wp.cur);
+    if (off) off.holdPose = held;
     hideBoxArms(g); if (off) hideBoxArms(off);
     vm.updateMatrixWorld(true); hands.update(g, off, handOff, dt);
   } else if (hands) hands.hide();

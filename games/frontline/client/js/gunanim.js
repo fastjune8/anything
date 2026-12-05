@@ -146,6 +146,11 @@ function softenPose(gun, dt, handWeight, spinning) {
   // constant-track optimization otherwise keeps a contact weight at zero after
   // the first idle blend, because it does not rewrite an unchanged track.
   const k = dt > 0 ? 1 - Math.exp(-dt / 0.045) : 1;
+  // Hold/reload elbow directions need the same cancellation blend as the hand.
+  // Update once per pose sample so solving two arms cannot double the speed.
+  const f = gun.reloadPhase || 0;
+  const poleMix = THREE.MathUtils.smoothstep(f, 0, .12) * (1 - THREE.MathUtils.smoothstep(f, .88, 1)) * handWeight;
+  gun.holdPoleMix = THREE.MathUtils.lerp(gun.holdPoleMix ?? 0, poleMix, k);
   for (const v of gun.poseNodes) {
     v.rawP.copy(v.node.position); v.rawQ.copy(v.node.quaternion);
     if (v.node === gun.handTarget && handWeight < 1) {
