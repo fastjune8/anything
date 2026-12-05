@@ -1,0 +1,72 @@
+/* ═════════ 전투 HUD: 낮고 가로로 긴 무기 카드 · 원형 스킬 · 네모 미니맵 (반투명 검정 판 + 흰 총 실루엣) ═════════ */
+#hud { --hud-bg: rgba(10,12,15,.64); --hud-strip: rgba(10,12,15,.82); --hud-low: #ff6a5a;
+  --num: "Barlow Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; }
+#hud .key { width: 20px; height: 18px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 3px; background: #eef1f4; color: #111417; font: 700 14px var(--num); text-shadow: none; }
+
+#minimap { position: absolute; right: 28px; top: 24px; width: 232px; height: 164px; }
+
+#feed { position: absolute; top: 200px; right: 28px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; font-size: 13px; font-weight: 700; }
+#feed .kf { display: flex; align-items: center; gap: 9px; background: var(--hud-bg); padding: 4px 10px; min-height: 26px; transition: opacity .4s; }
+#feed .kf.out { opacity: 0; }
+#feed .kf .wi { max-width: 56px; max-height: 18px; }
+#feed .kf .how { font-size: 15px; line-height: 1; color: #fff; }
+#feed .kf .how.head { color: var(--accent); } #feed .kf .how.fall { color: #b9a6ff; } #feed .kf .how.blast { color: #ff9a3a; } #feed .kf .how.bleed { color: #ff5a6a; }
+#feed .kf.note { color: var(--dim); }
+#feed .kf .a { color: var(--ally); } #feed .kf .e { color: #ff8a7d; } #feed .kf .me { color: var(--accent); } #feed .me { color: var(--accent); }
+#feed .kf .as { font-size: 11px; opacity: .85; }
+
+/* 체력 (왼쪽 아래) */
+#hp { position: absolute; left: 32px; bottom: 30px; width: min(310px, 27vw); color: #fff; }
+#hp .row { display: flex; align-items: flex-end; gap: 7px; padding-left: 3px; text-shadow: 0 2px 6px rgba(0,0,0,.75); font-family: var(--num); font-variant-numeric: tabular-nums; }
+#hp .v { font-size: 56px; font-weight: 700; font-style: italic; line-height: .9; }
+#hp .l { font-size: 16px; font-weight: 600; padding-bottom: 2px; }
+#hp .bar { margin-top: 6px; height: 24px; padding: 6px 16px 6px 6px; background: var(--hud-bg); clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 100%, 0 100%); }
+#hp .track { position: relative; height: 12px; background: rgba(255,255,255,.14); }
+#hp .track::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(100% - 3px), rgba(10,12,15,.9) 0) 0 0 / calc(100% / 6) 100%; }
+#hp .bar i { display: block; height: 100%; width: 100%; background: #fff; transition: width .15s, background .15s; }
+#hp.low .v { color: var(--hud-low); } #hp.low .bar i { background: var(--hud-low); }
+
+/* 무기 카드 (오른쪽 아래): 실루엣 | 남은 탄 + 탄창, 아래에 번호·이름 띠 */
+#ammo { position: absolute; right: 28px; bottom: 30px; width: 260px; color: #fff; }
+#ammo .plate { display: flex; align-items: center; height: 64px; background: var(--hud-bg); clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%); }
+#ammo .pic { flex: 1; min-width: 0; display: flex; justify-content: flex-end; align-items: center; padding-left: 14px; }
+#ammo .pic img { max-width: 150px; max-height: 46px; }
+#ammo .num { width: 96px; padding-left: 32px; display: flex; flex-direction: column; justify-content: center; line-height: .95; font-family: var(--num); font-variant-numeric: tabular-nums; }
+#ammo .cur { font-size: 42px; font-weight: 700; font-style: italic; }
+#ammo .res { font-size: 17px; font-weight: 600; color: #c3cad2; }
+#ammo.low .cur { color: var(--hud-low); }
+#ammo .strip { display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 8px; background: var(--hud-strip); border-top: 2px solid var(--accent); font-size: 12px; white-space: nowrap; }
+#ammo .wn { font-weight: 700; }
+#ammo .wc { margin-left: auto; color: #c3cad2; overflow: hidden; text-overflow: ellipsis; }
+
+/* 들지 않은 무기: 카드 바로 위의 얇고 긴 이름 줄 */
+#slots { position: absolute; right: 28px; bottom: 122px; width: 260px; }
+#slots div { display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 8px 0 28px; background: var(--hud-bg); clip-path: polygon(22px 0, 100% 0, 100% 100%, 16px 100%); font-size: 12px; font-weight: 700; color: #fff; }
+#slots div.cur { display: none; }
+
+/* 스킬 (Q = 주무기, E = 보조무기): 둥근 칸, 테두리가 차오른다 */
+#skills { position: absolute; right: 302px; bottom: 30px; display: flex; gap: 4px; color: #fff; }
+#skills .sk { position: relative; width: 68px; display: flex; flex-direction: column; align-items: center; }
+#skills .sk .ring { --c: var(--accent); position: relative; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c) calc(var(--p, 0) * 1turn), rgba(255,255,255,.28) 0); }
+#skills .sk .ring::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: rgba(10,12,15,.88); }
+#skills .sk .ic, #skills .sk .big { grid-area: 1 / 1; position: relative; display: flex; }
+#skills .sk .ic svg { width: 26px; height: 26px; }
+#skills .sk .big { font: 700 26px var(--num); }
+#skills .sk.num .ic, #skills .sk.wait .ic { opacity: .25; }
+#skills .sk .k { position: absolute; bottom: -9px; left: 50%; margin-left: -11px; width: 22px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 3px; background: #eef1f4; color: #111417; font: 700 15px var(--num); }
+#skills .sk .n { margin-top: 13px; font-size: 12px; font-weight: 700; white-space: nowrap; text-shadow: 0 1px 3px #000; }
+#skills .sk .s { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); padding: 1px 6px; background: var(--hud-bg); font-size: 11px; white-space: nowrap; }
+#skills .sk .s:empty { display: none; }
+#skills .sk.on .ring { box-shadow: 0 0 10px rgba(255,180,58,.65); }
+#skills .sk.hot .ring { --c: var(--hud-low); }
+#skills .sk.none { opacity: .35; }
+/* 두 칸의 상태 글이 겹치지 않게 아래쪽 칸 것은 한 줄 위로 */
+#skills .sk + .sk .s { bottom: calc(100% + 24px); }
+
+/* 위: 팀 점수 · 시간 (양옆이 비스듬한 판) */
+#top { gap: 3px; background: none; border-radius: 0; overflow: visible; font-family: var(--num); }
+#top .sc { min-width: 82px; font-size: 34px; font-weight: 700; font-family: var(--num); }
+#top .sc.a { background: rgba(24,84,160,.82); color: #fff; clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%); }
+#top .sc.e { background: rgba(165,40,28,.82); color: #fff; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+#top .mid { background: var(--hud-bg); min-width: 150px; }
+#top #timer { font-size: 28px; font-family: var(--num); }

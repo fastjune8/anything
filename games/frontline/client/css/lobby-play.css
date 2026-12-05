@@ -1,0 +1,84 @@
+/* ═════════ 로비 위 메뉴와 플레이 화면: 인게임 HUD 와 같은 반투명 검정 판 · 비스듬한 모서리 · 호박색 강조 ═════════ */
+#menu { --hb: rgba(10,12,15,.72); --amber: #ffb43a; --num: "Barlow Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; padding: 0; background: #1b1c2b; }
+#menu .lobby { width: 100%; gap: 0; }
+#menu header { height: 64px; display: flex; align-items: center; flex: none; gap: 0; padding: 0 24px; background: #0e1016; position: relative; z-index: 6; }
+#menu header h1 { font: italic 700 30px/1 var(--num); letter-spacing: .08em; margin-right: 26px; } #menu header h1 em { color: var(--amber); }
+#menu .nav { display: flex; align-self: stretch; flex: none; }
+#menu .nav button { padding: 0 16px; font-size: 15px; font-weight: 700; color: #aab4bf; border-bottom: 3px solid transparent; }
+#menu .nav button.on { color: #fff; border-bottom-color: var(--amber); }
+#menu .hright { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
+#menu .coins { height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 13px; border-radius: 0; background: rgba(255,255,255,.07); color: var(--amber); }
+#menu .coins b { color: #fff; }
+#menu #meLogin { background: var(--amber); border-color: var(--amber); border-radius: 0; height: 36px; }
+#menu .me { position: relative; flex: none; min-width: 0; color: var(--ui); }
+#menu #meBtn { height: 40px; display: flex; align-items: center; gap: 9px; padding: 0 12px 0 5px; background: rgba(255,255,255,.07); }
+#menu .ring { --xp: 0%; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: conic-gradient(var(--amber) var(--xp), rgba(255,255,255,.2) 0); }
+#menu .ring b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #14161d; font-size: 12px; font-weight: 800; }
+#menu .who small { color: var(--dim); } #menu .sum { display: flex; } #menu .sum small { font-size: 11px; color: var(--dim); }
+#menu .who { display: flex; align-items: center; gap: 6px; white-space: nowrap; } #menu .who b { font-size: 13px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; } #menu .who small { margin: 0; font-size: 11px; }
+#menu #meMenu { position: absolute; right: 0; top: calc(100% + 8px); width: 230px; display: flex; flex-direction: column; padding: 4px 0; background: #0e1016; border-top: 2px solid var(--amber); box-shadow: 0 16px 34px rgba(0,0,0,.5); }
+#menu #meMenu .sum { padding: 8px 16px; flex-direction: column; gap: 2px; } #menu #meMenu button { padding: 10px 16px; font-weight: 700; } #menu #meMenu button:hover { background: rgba(255,255,255,.08); }
+#menu #meSettings { width: 40px; height: 40px; display: grid; place-items: center; background: rgba(255,255,255,.07); }
+#menu .lockerpage, #menu .shoppage, #menu .passpage { width: min(1400px, calc(100% - 48px)); margin: 14px auto 18px; }
+
+#menu .playpage { --accent: var(--amber); position: relative; overflow: hidden; background: linear-gradient(#151a25, #10121a); }
+#menu .soon { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; font-size: clamp(24px, 3.6vw, 52px); font-weight: 800; color: rgba(243,245,251,.5); white-space: nowrap; pointer-events: none; }
+
+#menu .passcard { position: absolute; left: 24px; top: 18px; width: clamp(200px, 21vw, 300px); display: flex; flex-direction: column; gap: 4px; padding: 10px 22px 12px 14px; background: var(--hb); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+#menu .passcard .top { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--dim); } #menu .passcard em { font-style: normal; font-weight: 700; color: var(--amber); }
+#menu .passcard .mid { display: flex; align-items: baseline; gap: 6px; } #menu .passcard .mid b { flex: 1; font-size: 15px; } #menu .passcard strong { font: italic 700 28px/1 var(--num); } #menu .passcard .mid small { font: 600 14px/1 var(--num); color: var(--dim); }
+#menu .passcard .track { height: 6px; background: rgba(255,255,255,.15); } #menu .passcard .track i { display: block; height: 100%; background: var(--amber); }
+
+#menu .startbox { position: absolute; left: 24px; bottom: 22px; width: clamp(220px, 25vw, 360px); display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+#menu #modeBtn { position: relative; height: clamp(76px, 15vh, 120px); display: flex; align-items: flex-end; padding: 0 16px 12px; background: var(--hb); border: 1px solid rgba(255,255,255,.1); }
+#menu #modeBtn .tx { display: flex; flex-direction: column; gap: 2px; } #menu #modeBtn b { font-size: clamp(18px, 3vh, 24px); } #menu #modeBtn small { font-size: 12px; color: #d5dae0; }
+#menu #modeBtn .chg { position: absolute; right: 8px; top: 8px; padding: 3px 9px; background: var(--hb); font-size: 11px; font-weight: 700; }
+#menu .startbox .cta { height: clamp(60px, 10vh, 80px); padding: 0 24px 0 12px; border-radius: 0; box-shadow: none; background: var(--amber); color: #17130a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; letter-spacing: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%); }
+#menu .startbox .cta:active { transform: translateY(2px); box-shadow: none; }
+#menu .cta b { font-size: clamp(20px, 3.4vh, 28px); font-style: italic; } #menu .startbox .cta small { font-size: 11px; font-weight: 700; opacity: .75; }
+#menu .modepop { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); display: flex; flex-direction: column; gap: 3px; }
+#menu #modes { display: flex; flex-direction: column; gap: 3px; }
+#menu .mode { display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; background: rgba(10,12,15,.96); border-left: 3px solid transparent; }
+#menu .mode:hover { background: #23252f; } #menu .mode.on { border-left-color: var(--amber); }
+#menu .mode b { font-size: 15px; } #menu .mode.on b { color: var(--amber); } #menu .mode small { font-size: 12px; color: var(--dim); } #menu .mode .md { font-size: 12px; line-height: 1.4; }
+#menu #customOpen { padding: 10px 16px; background: rgba(10,12,15,.96); font-size: 12px; font-weight: 700; color: var(--dim); text-align: center; }
+
+#menu .partybar { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: calc(100% - 2 * clamp(260px, 28vw, 400px)); min-width: 300px; height: 46px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: var(--hb); white-space: nowrap; }
+#menu #pCount { font-size: 12px; font-weight: 700; } #menu #pStage { display: flex; gap: 4px; min-width: 0; }
+#menu .pslot { display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 9px; background: rgba(255,255,255,.1); min-width: 0; font-size: 12px; } #menu .pslot b { overflow: hidden; text-overflow: ellipsis; max-width: 90px; } #menu .pslot small { font-size: 10px; color: var(--dim); } #menu .pslot i { font-style: normal; }
+#menu .pslot.me { background: var(--amber); color: #17130a; } #menu .pslot.me small { color: inherit; opacity: .7; }
+#menu .pslot.empty { width: 32px; padding: 0; justify-content: center; text-align: center; background: none; border: 1px dashed rgba(255,255,255,.38); font-size: 16px; flex: none; }
+#menu #pLeave { font-size: 12px; font-weight: 700; color: #ff9a8f; padding: 0 4px; }
+#menu #chatOpen { display: flex; align-items: center; gap: 6px; min-width: 0; border-left: 1px solid rgba(255,255,255,.18); padding-left: 10px; height: 26px; font-size: 12px; } #menu #chatLast { color: var(--dim); max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+
+#menu .loadsum { position: absolute; right: 24px; bottom: 22px; width: clamp(200px, 19vw, 260px); display: flex; flex-direction: column; gap: 8px; }
+#menu .ls.gun { display: flex; flex-direction: column; }
+#menu .ls .pic { position: relative; height: clamp(54px, 9.5vh, 76px); display: flex; align-items: center; justify-content: center; padding-top: 10px; background: var(--hb); clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%); }
+#menu .ls .pic small { position: absolute; right: 9px; top: 5px; font-size: 10px; font-weight: 700; color: var(--dim); } #menu .ls .pic img { max-width: 62%; max-height: 62%; }
+#menu .ls:hover .pic { background: rgba(40,42,52,.9); }
+#menu .ls .strip { height: 24px; display: flex; align-items: center; gap: 8px; padding: 0 8px; background: rgba(10,12,15,.9); border-top: 2px solid var(--amber); }
+#menu .ls .key { width: 19px; height: 17px; border-radius: 3px; display: grid; place-items: center; background: #eef1f4; color: #111417; font: 700 13px/1 var(--num); }
+#menu .ls .strip b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #menu .ls .strip small { margin-left: auto; font-size: 11px; color: var(--dim); white-space: nowrap; }
+#menu .ls.look { height: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; background: var(--hb); font-size: 12px; } #menu .ls.look small { color: var(--dim); }
+
+#menu #friendTab { position: absolute; right: 0; top: 24%; width: 40px; padding: 14px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--hb); border-left: 2px solid var(--amber); }
+#menu #friendTab span { writing-mode: vertical-rl; letter-spacing: .2em; font-size: 13px; font-weight: 700; } #menu #friendTab b { font: 700 17px/1 var(--num); color: #5fe0a8; }
+#menu #frNew { position: absolute; left: -6px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #ff5b4a; }
+#menu .drawer { position: absolute; top: 0; bottom: 0; width: min(340px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 16px 18px; background: #0c0e14; z-index: 5; overflow-y: auto; }
+#menu .drawer.social { right: 0; border-left: 2px solid var(--amber); } #menu .drawer.custom { left: 0; width: min(420px, 100%); border-right: 2px solid var(--amber); }
+#menu .dhead { display: flex; align-items: center; justify-content: space-between; flex: none; font-size: 16px; } #menu .dhead button { width: 30px; height: 30px; text-align: center; background: rgba(255,255,255,.1); }
+#menu #paneCustom { display: flex; flex-direction: column; gap: 12px; }
+#menu .social #lobbyLog { height: clamp(100px, 24vh, 220px); }
+#menu #msg { bottom: 66px; z-index: 8; }
+
+@media (max-width: 860px) {
+  #menu .lobby { height: auto; }
+  #menu header { flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 8px; } #menu .nav { height: 38px; order: 3; width: 100%; }
+  #menu .playpage { display: flex; flex-direction: column; gap: 10px; padding: 12px; overflow: visible; }
+  #menu .passcard, #menu .startbox, #menu .partybar, #menu .loadsum { position: static; transform: none; width: auto; max-width: none; min-width: 0; }
+  #menu .soon { position: static; transform: none; padding: 18vh 0; text-align: center; }
+  #menu .partybar { height: auto; min-height: 46px; flex-wrap: wrap; padding: 6px 10px; }
+  #menu #friendTab { position: fixed; top: 40%; }
+  #menu .drawer { position: fixed; }
+  #menu .lockerpage, #menu .shoppage, #menu .passpage { width: calc(100% - 24px); }
+}

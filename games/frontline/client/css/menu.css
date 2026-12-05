@@ -1,0 +1,50 @@
+/* 메뉴 / 일시정지 */
+.overlay { position: fixed; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: 16px;
+  background: linear-gradient(rgba(8,10,12,.78), rgba(8,10,12,.9)); z-index: 10; overflow: auto; }
+.card { margin: auto; /* 창이 낮으면 위에서부터 보이고 스크롤된다 (가운데 정렬 + 잘림 방지) */ width: min(720px, 100%); background: rgba(20,23,26,.92); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 28px 32px; }
+.card h1 { margin: 0; font-size: 34px; letter-spacing: .16em; font-weight: 800; }
+.card h1 em { font-style: normal; color: var(--accent); }
+.card .sub { color: var(--dim); font-size: 13px; margin: 6px 0 22px; }
+
+#lb .ally { color: #7fbcff; }
+#lb .foe { color: #ff8a7d; }
+
+input[type=text] { flex: 1; min-width: 160px; padding: 12px 14px; font-size: 15px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(0,0,0,.35); color: #fff; outline: none; user-select: text; }
+input[type=text]:focus { border-color: var(--accent); }
+button { padding: 12px 26px; font-size: 15px; font-weight: 700; border: 0; border-radius: 6px; background: var(--accent); color: #1a1205; cursor: pointer; }
+button:hover { filter: brightness(1.1); } button:disabled { opacity: .5; cursor: default; }
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px 22px; margin-top: 18px; font-size: 13px; }
+.keys div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.06); padding: 4px 0; }
+.keys kbd { font: inherit; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.keys span { color: var(--dim); }
+.opt { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--dim); }
+.opt input { flex: 1; accent-color: var(--accent); }
+.opt output { width: 40px; text-align: right; color: var(--ui); }
+#pause { display: none; cursor: pointer; }
+#pause .card { text-align: left; }
+#pause h2 { margin: 0 0 4px; font-size: 22px; }
+
+/* 로비: 이름 / 탭 / 친선전 */
+#roomList { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; }
+
+.seg { display: flex; gap: 8px; }
+.seg button { flex: 1; padding: 9px; border-radius: 6px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: var(--ui); font: inherit; cursor: pointer; }
+.seg button.on { border-color: var(--accent); background: rgba(255,180,58,.1); color: var(--accent); font-weight: 700; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--dim); }
+.opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.opts select { background: rgba(255,255,255,.06); color: var(--ui); border: 1px solid rgba(255,255,255,.15); border-radius: 4px; padding: 2px 6px; font: inherit; }
+
+/* 친선전 표시 / 일시정지의 나가기 */
+#roomtag { position: absolute; top: 66px; left: 50%; transform: translateX(-50%); background: var(--panel); border-radius: 4px; padding: 3px 10px; font-size: 12px; color: var(--accent); display: none; white-space: nowrap; }
+
+#leave { margin-top: 16px; width: 100%; padding: 10px; border-radius: 6px; border: 1px solid rgba(255,75,58,.5); background: rgba(255,75,58,.12); color: var(--danger); font: inherit; font-weight: 700; cursor: pointer; }
+#leave:hover { background: rgba(255,75,58,.22); }
+
+/* 무기고: 3D 벽(캔버스) 위에 제목·이름표·오른쪽 패널을 얹는다. 빈 곳의 마우스는 캔버스로 통과한다. */
+
+.pslot .pt { font-size: 11px; color: var(--dim); letter-spacing: .08em; margin-bottom: 5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 6px 11px; font-size: 12px; font-weight: 600; border-radius: 5px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: var(--ui); }
+.chip:hover { border-color: rgba(255,255,255,.4); filter: none; }
+.chip.on { border-color: var(--accent); background: rgba(255,180,58,.12); color: var(--accent); }

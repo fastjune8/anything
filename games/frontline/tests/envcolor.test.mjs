@@ -1,5 +1,5 @@
 // 환경 색 가드 (서버·브라우저 없이, 1초 미만): outpost 의 환경 색이 팀 색과 헷갈리지 않는지 검사한다.
-//  - 팀 색은 코드(client/js/remotes.js 의 제복, client/js/objective.js 의 거점·HUD)에서 읽는다. 값을 따로 복사해 두지 않는다.
+//  - 팀 색은 코드(client/js/remotes/rig.js 의 제복, client/js/objective.js 의 거점·HUD)에서 읽는다. 값을 따로 복사해 두지 않는다.
 //  - 오류: 파랑·빨강 색조(채도 30% 이상)이거나, 팀 색과 색 차이(ΔE76)가 15 미만
 //  - 주의(실패 아님): 색 차이 30 미만 → 화면 캡처로 확인할 대상
 // 기준 근거: docs/ENV_ART_BIBLE.md 5.2, docs/ENV_ART_ANALYSIS.md 6.2
@@ -14,9 +14,9 @@ const src = f => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const hexOf = n => '#' + n.toString(16).padStart(6, '0');
 
 // ── 팀 색 (코드에서 읽는다) ──
-const remotes = src('client/js/remotes.js').match(/const TEAM_COLORS = \{ ally: \[(0x[0-9a-fA-F]{6}), (0x[0-9a-fA-F]{6})\], foe: \[(0x[0-9a-fA-F]{6}), (0x[0-9a-fA-F]{6})\] \}/);
+const remotes = src('client/js/remotes/rig.js').match(/const TEAM_COLORS = \{ ally: \[(0x[0-9a-fA-F]{6}), (0x[0-9a-fA-F]{6})\], foe: \[(0x[0-9a-fA-F]{6}), (0x[0-9a-fA-F]{6})\] \}/);
 const objective = src('client/js/objective.js').match(/export const COLORS = \{ a: (0x[0-9a-fA-F]{6}), e: (0x[0-9a-fA-F]{6})/);
-check(!!remotes && !!objective, '팀 색 정의를 코드에서 찾는다 (remotes.js TEAM_COLORS, objective.js COLORS)');
+check(!!remotes && !!objective, '팀 색 정의를 코드에서 찾는다 (remotes/rig.js TEAM_COLORS, objective.js COLORS)');
 if (!remotes || !objective) process.exit(1);
 const TEAM = {
   '아군 제복': hexOf(+remotes[1]), '아군 조끼': hexOf(+remotes[2]), '적 제복': hexOf(+remotes[3]), '적 조끼': hexOf(+remotes[4]),

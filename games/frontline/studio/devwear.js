@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { tpAsset, fpAsset, makeInstance, wearableCacheSize } from '/js/charassets.js';
-import { dress, setOutfit, equip, undress, outfitState } from '/js/outfit.js';
+import { dress, setOutfit, undress, outfitState } from '/js/outfit.js';
 import { ITEMS, PALETTES, SLOTS } from '/shared/cosmetics.js';
 
 const canvas = document.getElementById('c');
@@ -50,12 +50,12 @@ const fpCam = new THREE.PerspectiveCamera(52, 1, 0.01, 10);
 const tp = makeInstance(tpAsset), fp = makeInstance(fpAsset);
 tpScene.add(tp.root); fpScene.add(fp.root);
 const tpMix = new THREE.AnimationMixer(tp.root), fpMix = new THREE.AnimationMixer(fp.root);
-let tpAct = null, fpAct = null, paused = false, tpClipName = null, fpClipName = null;
+let tpAct = null, fpAct = null, paused = false, tpClipName = null;
 function setClip(name, which = 'tp') {
   const asset = which === 'tp' ? tpAsset : fpAsset, mix = which === 'tp' ? tpMix : fpMix;
   const clip = asset.clips.get(name); if (!clip) return false;
   const a = mix.clipAction(clip); mix.stopAllAction(); a.reset().play();
-  if (which === 'tp') { tpAct = a; tpClipName = name; } else { fpAct = a; fpClipName = name; }
+  if (which === 'tp') { tpAct = a; tpClipName = name; } else { fpAct = a; }
   return true;
 }
 function setTime(t) { paused = true; for (const [m, a] of [[tpMix, tpAct], [fpMix, fpAct]]) if (a) { a.time = t % a.getClip().duration; a.paused = true; m.update(0); } }

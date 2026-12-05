@@ -79,7 +79,7 @@ for (const id of index) {
 }
 
 // ── 맵 데이터 ↔ 충돌 ──
-const withoutAssets = def => ({ ...def, objects: def.objects.filter(o => o.type !== 'asset').map(o => { const { replacedBy, ...r } = o; return r; }) });
+const withoutAssets = def => ({ ...def, objects: def.objects.filter(o => o.type !== 'asset').map(o => { const { replacedBy: _, ...r } = o; return r; }) });
 for (const [id, def] of Object.entries(mapDefs)) {
   const L = buildLayout(def), L0 = buildLayout(withoutAssets(def));
   check(JSON.stringify(L.colliders) === JSON.stringify(L0.colliders), `${id}: asset·replacedBy 가 있어도 충돌 박스가 완전히 같다 (${L.colliders.length}개)`);
