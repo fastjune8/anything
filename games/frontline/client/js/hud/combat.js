@@ -3,6 +3,7 @@
 import { spreadOf } from '/shared/sim/player.js';
 import { HEALTH } from '/shared/sim/config.js';
 import { camera } from '../scene.js';
+import { pulse } from '../feedback.js';
 import { sfx } from '../sfx.js';
 import { me, wp } from '../state.js';
 import { viewOf } from '../weaponview.js';
@@ -14,15 +15,26 @@ const crossParts = { l: crossEl.querySelector('.l'), r: crossEl.querySelector('.
 
 // ───── 맞힘 / 맞음 ─────
 let hitT = 0, vigT = 0, dirT = 0, dirFrom = null, killT = 0;
-export function showHit(head, kill = false) { hitT = 0.22; setClass(hitEl, 'head', head); setClass(hitEl, 'kill', kill); if (kill) killT = 0.4; sfx.hitmarker(head); }
+export function showHit(head, kill = false) { hitT = 0.22; pulse(hitEl, 'hit-pulse'); setClass(hitEl, 'head', head); setClass(hitEl, 'kill', kill); if (kill) killT = 0.4; sfx.hitmarker(head); }
 export function hurt(dmg, from) { vigT = Math.min(1, 0.4 + dmg / 90); dirT = 1.4; dirFrom = from; }
 const dmgNums = $('dmgnums');
+const numberPool = Array.from({ length: 16 }, () => {
+  const el = document.createElement('div'); el.className = 'dn'; el.style.display = 'none'; dmgNums.append(el);
+  return { el, life: 0 };
+});
+let numberNext = 0;
 export function damageNumber(d, head) {
-  const el = document.createElement('div'); el.className = 'dn' + (head ? ' h' : ''); el.textContent = d;
-  el.style.left = `calc(50% + ${(Math.random() - 0.5) * 40}px)`;
-  dmgNums.append(el); setTimeout(() => el.remove(), 700);
+  const p = numberPool[numberNext]; numberNext = (numberNext + 1) % numberPool.length;
+  p.life = .7; p.el.style.display = 'block'; p.el.className = 'dn' + (head ? ' h' : ''); p.el.textContent = d;
+  p.el.style.left = `calc(50% + ${(Math.random() - .5) * 40}px)`;
+  p.el.style.animation = 'none'; void p.el.offsetWidth; p.el.style.animation = '';
 }
-
+export function clearCombatFeedback() {
+  hitT = vigT = dirT = killT = 0; dirFrom = null;
+  for (const el of [hitEl, vigEl, dirEl]) el.style.opacity = '0';
+  hitEl.classList.remove('hit-pulse', 'head', 'kill');
+  for (const p of numberPool) { p.life = 0; p.el.style.display = 'none'; }
+}
 
 // 도트 사이트: 정조준하면 조준경 유리 한가운데에 빨간 점 (총과 같이 움직이지 않고 화면 중앙에 고정 — 시선 = 조준선)
 let dotOp = -1;
@@ -33,6 +45,7 @@ function updateReticle(ads) {
 
 // 매 프레임
 export function updateCombat(dt) {
+  for (const p of numberPool) if (p.life > 0) { p.life = Math.max(0, p.life - dt); if (!p.life) p.el.style.display = 'none'; }
   const ps = me.ps, hp = Math.max(0, Math.ceil(me.hp));
   // 조준선: 실제 탄퍼짐 크기
   const spread = spreadOf(ps, me.lo), px = Math.tan(spread * DEG) / Math.tan(camera.fov * DEG / 2) * (innerHeight / 2);

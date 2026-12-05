@@ -2,6 +2,7 @@
 //   네트워크: 서버는 30Hz 로 위치를 보낸다. 받은 스냅샷을 버퍼에 쌓고, 서버 시각보다 0.1초 앞(clock.render)을 두 스냅샷 사이로 보간해 그린다
 //   → 끊김 없이 부드럽고, 그 vt 를 입력에 붙여 보내면 서버가 같은 순간으로 되감아 판정한다 (오버워치·CS 와 같은 방식)
 //   모델: 캐릭터 glb(charassets.js) + TPAnimator. 불러오지 못하면 상자 병사
+import { sfx } from './sfx.js';
 import { MAX_HP } from '/shared/constants.js';
 import { WEAPONS } from '/shared/weapons.js';
 import { PF } from '/shared/sim/config.js';
@@ -46,6 +47,7 @@ export function addRemote(info) {
   return r;
 }
 export function removeRemote(id) {
+  sfx.stopGroup(`reload:${id}`);
   const r = remotes.get(id);
   if (!r) return;
   const rig = r.rig;
@@ -69,6 +71,7 @@ export function onSnapshot(n, rows) {
   }
 }
 export function remoteSpawn(id, p, yaw) {
+  sfx.stopGroup(`reload:${id}`);
   const r = remotes.get(id);
   if (!r) return;
   r.alive = true; r.hasPos = true; r.deadT = 0; r.hp = MAX_HP; r.buf.length = 0; r.pos.fromArray(p); r.yaw = yaw; r.reload = null; r.flags = PF.protect | PF.intro; r.introT = 0;
@@ -92,5 +95,5 @@ export function remoteMuzzle(r, e) {
   else r.rig.flash.position.fromArray(e.o);
   r.rig.flashT = 0.05;
 }
-export function remoteReload(r, wi) { const w = WEAPONS[wi]; if (!w) return; r.endAt = 0; r.reload = { start: performance.now(), total: w.reload, wi, shell: !!w.shell }; }
+export function remoteReload(r, wi, total) { const w = WEAPONS[wi]; if (!w) return; r.endAt = 0; r.reload = { start: performance.now(), total: total || w.reload, wi, shell: !!w.shell }; }
 export function remoteHook(id, p) { const r = remotes.get(id); if (r) r.hook = new V3().fromArray(p); }

@@ -9,7 +9,7 @@ export function launch(room, P, g, sk, wi) {
   const v = { x: g.d.x * sk.speed, y: g.d.y * sk.speed + 1.5, z: g.d.z * sk.speed };
   const gr = { id: nextId++, by: P, wi, sk, p: { ...g.o }, v, t: 0, done: false };
   room.grenades.push(gr);
-  room.emit({ e: 'gl', id: gr.id, by: P.id, o: [g.o.x, g.o.y, g.o.z], v: [v.x, v.y, v.z] });
+  room.emit({ e: 'gl', id: gr.id, by: P.id, team: P.team, o: [g.o.x, g.o.y, g.o.z], v: [v.x, v.y, v.z] });
 }
 export function tickProjectiles(room, dt) {
   const cs = room.map.layout.colliders;
@@ -27,7 +27,7 @@ export function tickProjectiles(room, dt) {
   room.grenades = room.grenades.filter(g => !g.done);
 }
 function explode(room, g, cs) {
-  room.emit({ e: 'boom', id: g.id, p: [g.p.x, g.p.y, g.p.z], r: g.sk.radius });
+  room.emit({ e: 'boom', id: g.id, by: g.by.id, team: g.by.team, p: [g.p.x, g.p.y, g.p.z], r: g.sk.radius });
   room.noise(g.by, 'fire', g.p);
   for (const v of room.players.values()) {
     if (!v.alive) continue;

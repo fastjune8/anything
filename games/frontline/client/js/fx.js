@@ -1,45 +1,22 @@
 // 이펙트: 총알 궤적, 탄흔, 파편/피, 총구 불빛 (풀링해서 매번 새로 만들지 않는다)
 import * as THREE from 'three';
+import { createWeaponVfx } from './weaponVfx.js';
 import { normalOf, allowsImpact } from '/shared/collision.js';
 import { scene, colliders } from './scene.js';
 import { stepGrenade } from '/shared/skills.js';
-import { playFx } from './vfx.js';
+import { playSkillFx, skillVfx } from './vfx.js';
 import { softTex } from './textures.js';
+import { SKILL_COLORS } from './skillVfx.js';
+import { isAlly } from './state.js';
 import { V3 } from './util.js';
 
 export const muzzleLight = new THREE.PointLight(0xffb060, 0, 16, 2);
 scene.add(muzzleLight);
 
-// ───── 총알 궤적 ─────
-const tracers = [];
-const tracerGeo = new THREE.BoxGeometry(1, 1, 1);
-const tracerMat = new THREE.MeshBasicMaterial({ color: 0xffdca0, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
-for (let i = 0; i < 40; i++) {
-  const m = new THREE.Mesh(tracerGeo, tracerMat); m.visible = false; m.frustumCulled = false; scene.add(m);
-  tracers.push({ m, a: new V3(), d: new V3(), len: 0, head: 0, on: false });
-}
-let tracerI = 0;
-export function addTracer(a, b) {
-  const t = tracers[tracerI = (tracerI + 1) % tracers.length];
-  t.a.copy(a); t.d.copy(b).sub(a); t.len = t.d.length();
-  if (t.len < 1.5) return;
-  t.d.divideScalar(t.len); t.head = Math.min(3, t.len); t.on = true;
-}
-const _tp = new V3();
-export function updateTracers(dt) {
-  for (const t of tracers) {
-    if (!t.on) continue;
-    const TL = 9;
-    const tail = Math.max(0, t.head - TL), head = Math.min(t.len, t.head);
-    if (tail >= t.len) { t.on = false; t.m.visible = false; continue; }
-    const seg = Math.max(0.05, head - tail);
-    t.m.visible = true;
-    t.m.position.copy(t.a).addScaledVector(t.d, tail + seg / 2);
-    t.m.lookAt(_tp.copy(t.m.position).add(t.d));
-    t.m.scale.set(0.022, 0.022, seg);
-    t.head += 420 * dt;
-  }
-}
+// 총기 효과 전용 풀 (기존 fx.js API 유지)
+export const weaponVfx = createWeaponVfx(scene);
+export const addTracer = weaponVfx.tracer;
+export const updateTracers = weaponVfx.update;
 
 // ───── 탄흔 ─────
 const decals = [];
@@ -87,6 +64,7 @@ export function impact(point, n) {
   }
   if (!allowsImpact(point, n, colliders)) return;
   _n.fromArray(normalOf(n));
+  weaponVfx.impact(point, _n);
   const d = decals[decalI = (decalI + 1) % decals.length];
   d.position.copy(point).addScaledVector(_n, 0.012);
   d.lookAt(_v.copy(d.position).add(_n));
@@ -103,30 +81,52 @@ export function impact(point, n) {
 // 서버가 알려 준 시작점·속도로 같은 계산(shared/skills.js)을 해서 그린다. 터지는 순간은 서버의 boom 이 정한다
 const grenades = new Map();
 const glGeo = new THREE.SphereGeometry(0.07, 10, 8), glMat = new THREE.MeshStandardMaterial({ color: 0x2b2f2a, roughness: 0.6, metalness: 0.4 });
-export function spawnGrenade(id, o, v) {
-  const m = new THREE.Mesh(glGeo, glMat); m.position.fromArray(o); scene.add(m);
-  grenades.set(id, { m, g: { p: { x: o[0], y: o[1], z: o[2] }, v: { x: v[0], y: v[1], z: v[2] }, t: 0 } });
+const grenadePool = Array.from({ length: 24 }, () => {
+  const m = new THREE.Mesh(glGeo, glMat); m.visible = false; scene.add(m);
+  return { m, id: null, team: -1, self: false, trailT: 0, age: 0, g: { p: { x: 0, y: 0, z: 0 }, v: { x: 0, y: 0, z: 0 }, t: 0, done: false } };
+});
+let grenadeNext = 0;
+export function spawnGrenade(id, o, v, team = -1, self = false) {
+  const old = grenades.get(id); if (old) { old.m.visible = false; old.id = null; }
+  const gr = grenadePool[grenadeNext]; grenadeNext = (grenadeNext + 1) % grenadePool.length;
+  if (gr.id !== null) grenades.delete(gr.id);
+  gr.id = id; gr.team = team; gr.self = self; gr.trailT = gr.age = 0;
+  gr.g.p.x = o[0]; gr.g.p.y = o[1]; gr.g.p.z = o[2];
+  gr.g.v.x = v[0]; gr.g.v.y = v[1]; gr.g.v.z = v[2];
+  gr.g.t = 0; gr.g.done = false; gr.m.position.fromArray(o); gr.m.visible = true;
+  grenades.set(id, gr);
 }
 const boomLight = new THREE.PointLight(0xffa040, 0, 30, 2); scene.add(boomLight);
-export function explode(id, p, r = 4) {
+export function explode(id, p, r = 4, team = -1, self = false) {
   const gr = grenades.get(id);
-  if (gr) { scene.remove(gr.m); grenades.delete(id); }
-  const at = new V3().fromArray(p);
-  if (playFx('grenade_explode', at, { scale: r / 5 })) return; // 효과 에디터에서 만든 폭발 (없으면 아래 예전 효과)
-  _v.set(0, 0, 0);
-  puff(at, _v, 0xffc070, 0.4, r * 1.3, 0.22, 0, 1); // 섬광
-  for (let i = 0; i < 18; i++) {
-    _v.set(Math.random() - 0.5, Math.random() * 0.8, Math.random() - 0.5).normalize().multiplyScalar(2 + Math.random() * r);
-    puff(at, _v, i < 6 ? 0xff9a3a : 0x4a4640, 0.3, 1.2 + Math.random() * r * 0.4, 0.6 + Math.random() * 0.8, i < 6 ? 0 : -0.6, i < 6 ? 0.9 : 0.6);
-  }
-  boomLight.position.copy(at); boomLight.intensity = 400;
+  if (gr) { gr.m.visible = false; gr.id = null; grenades.delete(id); }
+  _n.fromArray(p); _v.set(0, 1, 0);
+  playSkillFx('grenade', _n, _v, gr?.team ?? team, gr?.self ?? self, r / 2);
+  boomLight.position.copy(_n); boomLight.intensity = 400;
 }
 export function updateGrenades(dt) {
   for (const [id, gr] of grenades) {
     if (!gr.g.done) stepGrenade(gr.g, dt, colliders);
     gr.m.position.set(gr.g.p.x, gr.g.p.y, gr.g.p.z);
-    if (gr.g.t > 6) { scene.remove(gr.m); grenades.delete(id); } // 서버 소식이 끊겼을 때 정리
+    gr.trailT += dt; gr.age += dt;
+    if (gr.trailT >= .04) { gr.trailT = 0; _v.set(0, 1, 0); skillVfx.trail(gr.m.position, _v, gr.self || isAlly(gr.team) ? SKILL_COLORS.ally : SKILL_COLORS.enemy, 2, .6, .22, 0); }
+    if (gr.age > 6) { gr.m.visible = false; gr.id = null; grenades.delete(id); } // 서버 소식이 끊겼을 때 정리
   }
   boomLight.intensity *= Math.exp(-dt * 10);
 }
-export function clearGrenades() { for (const gr of grenades.values()) scene.remove(gr.m); grenades.clear(); }
+export function clearGrenades() { for (const gr of grenadePool) { gr.m.visible = false; gr.id = null; } grenades.clear(); grenadeNext = 0; }
+
+// 경기 전환에서는 GPU 자산을 재사용하고, 페이지 종료 때만 dispose한다.
+export function clearWeaponFx() {
+  weaponVfx.clear(); clearImpacts();
+  for (const p of parts) { p.life = 0; p.s.visible = false; }
+  muzzleLight.intensity = boomLight.intensity = 0;
+}
+export function disposeFx() {
+  clearWeaponFx(); clearGrenades(); weaponVfx.dispose();
+  for (const d of decals) scene.remove(d);
+  for (const p of parts) { scene.remove(p.s); p.s.material.dispose(); }
+  for (const gr of grenadePool) scene.remove(gr.m);
+  decalGeo.dispose(); decalMat.dispose(); glGeo.dispose(); glMat.dispose();
+  scene.remove(muzzleLight, boomLight); muzzleLight.dispose(); boomLight.dispose();
+}

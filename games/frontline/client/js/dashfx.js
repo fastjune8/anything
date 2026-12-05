@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { scene, camera, canvas } from './scene.js';
 import { softTex } from './textures.js';
-import { me } from './state.js';
+import { me, game } from './state.js';
 import { V3, clamp } from './util.js';
 
 // 카메라가 쓰는 값 (main.js 가 읽는다): fov = 더해 줄 시야각(도), roll = 카메라 기울기(라디안)
@@ -98,7 +98,7 @@ export function startDashFx() {
 
 export function updateDashFx(dt) {
   // 세기: 대쉬 중에는 빨리 올라가고, 끝나면 천천히 가라앉는다
-  const on = me.alive && me.dashT > 0;
+  const on = game.joined && me.alive && me.dashT > 0;
   k += ((on ? 1 : 0) - k) * (1 - Math.exp(-(on ? 28 : 7) * dt));
   if (k < 0.002) k = 0;
 
@@ -149,4 +149,16 @@ export function updateDashFx(dt) {
     if (t >= 1) ring.visible = false;
     else { ring.scale.setScalar(0.4 + 2.8 * (1 - (1 - t) * (1 - t))); ring.material.opacity = 0.5 * (1 - t); }
   }
+}
+
+export function clearDashFx() {
+  k = 0; dashView.fov = dashView.roll = 0; lines.style.opacity = '0'; ring.visible = false; ringT = 9;
+  for (const s of streaks) s.m.visible = false;
+  for (const d of dust) d.s.visible = false;
+}
+export function disposeDashFx() {
+  clearDashFx(); lines.remove();
+  for (const s of streaks) { scene.remove(s.m); s.m.material.dispose(); }
+  for (const d of dust) { scene.remove(d.s); d.s.material.dispose(); }
+  scene.remove(ring); ring.geometry.dispose(); ring.material.dispose(); streakGeo.dispose(); streakTex.dispose();
 }

@@ -2,9 +2,17 @@
 //   쓰는 곳(EFFECT_HOOKS, shared/content/schema.js)의 id 와 같은 효과가 있으면 그 순간에 재생하고, 없으면 false (부르는 쪽은 예전 코드 효과)
 import list from '/content/effects.json' with { type: 'json' };
 import { createEffects } from './effects.js';
+import { createSkillVfx } from './skillVfx.js';
+import { isAlly } from './state.js';
 import { scene } from './scene.js';
 
 const byId = new Map(list.map(e => [e.id, e]));
 export const vfx = createEffects(scene);
 // id 효과를 pos(Vector3)에서. o = { dir, scale }. 반환: 재생했는가
 export function playFx(id, pos, o) { const d = byId.get(id); if (!d) return false; vfx.play(d, pos, o); return true; }
+
+// 스킬은 고정 풀: 피아 색은 로컬 팀을 기준으로 결정 (개인전의 다른 사람은 적).
+export const skillVfx = createSkillVfx(scene);
+export function playSkillFx(effect, pos, dir, team, self = false, scale = 1, length = 3) {
+  return skillVfx.play(effect, pos, dir, self || isAlly(team), scale, length);
+}

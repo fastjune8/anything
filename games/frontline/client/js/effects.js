@@ -204,5 +204,11 @@ export function createEffects(scene, opts = {}) {
   const stats = () => ({ particles: [...groups.values()].reduce((n, g) => n + g.list.length, 0), rings: rings.length, running: running.length });
   // 스튜디오용: 층 하나만 보기(solo) / 끄기(mute)
   const setView = (s, m) => { solo = s || null; muted = new Set(m || []); };
-  return { play, update, clear, stats, setView };
+  function dispose() {
+    clear();
+    for (const g of groups.values()) { scene.remove(g.points); g.geo.dispose(); g.points.material.dispose(); }
+    groups.clear();
+    for (const L of lights) { scene.remove(L.l); L.l.dispose(); }
+  }
+  return { play, update, clear, dispose, stats, setView };
 }

@@ -11,7 +11,7 @@ import { updateScreens } from './hud/screens.js';
 import { game } from './state.js';
 
 export { nameOf, sideOf, rosterSet, applyKD } from './hud/common.js';
-export { showHit, hurt, damageNumber } from './hud/combat.js';
+export { showHit, hurt, damageNumber, clearCombatFeedback } from './hud/combat.js';
 export { killFeed, feedNote } from './hud/feed.js';
 export { flashSkill } from './hud/skills.js';
 export { banner, setZones } from './hud/match.js';

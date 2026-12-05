@@ -5,10 +5,8 @@ import { me, inp, game, roster, net, lobby, takeMe } from './state.js';
 import { fromServer, setServerGunSkins } from './loadout.js';
 import { makeLoadout } from '/shared/sim/player.js';
 import { addChatLine, clearChat, closeChat } from './chat.js';
-import { clearGrenades, clearImpacts } from './fx.js';
+import { clearCombatFx } from './combatLifecycle.js';
 import { clearKunai } from './kunai.js';
-import { vfx } from './vfx.js';
-import { clearMuzzleFx } from './muzzlefx.js';
 import { feedNote, rosterSet, showEnd, setHudOn } from './hud.js';
 import { addRemote, clearRemotes, onSnapshot } from './remotes.js';
 import { clearSounds } from './minimap.js';
@@ -58,7 +56,7 @@ export function connect() {
 // 경기 화면 → 로비 화면 (상태 정리)
 function toLobbyScreen(message = '') {
   game.joined = false; game.matchState = 'idle'; game.room = null; game.end = null; game.death = null; game.dom = null;
-  clearRemotes(); roster.clear(); clearGrenades(); clearImpacts(); clearSounds(); vfx.clear(); clearMuzzleFx(); clearKunai();
+  clearRemotes(); roster.clear(); clearSounds(); clearCombatFx(); clearKunai();
   me.alive = true; me.team = -1;
   inp.keys.clear(); inp.fireHeld = inp.adsHeld = false;
   if (inp.chatOpen) closeChat();
@@ -127,7 +125,7 @@ function onMessage(m) {
       setMode(m.mode); loadMap(m.map);
       me.lo = makeLoadout(m.lo); me.ps.id = m.id;
       resetSession(); clock.reset(); clock.onTick(m.n, true);
-      clearRemotes(); roster.clear(); clearChat(); clearGrenades(); clearImpacts(); clearSounds(); vfx.clear(); clearMuzzleFx(); clearKunai();
+      clearRemotes(); roster.clear(); clearChat(); clearSounds(); clearCombatFx(); clearKunai();
       startMatchState(m);
       for (const p of m.players) { rosterSet(p); if (p.id !== m.id) addRemote(p); }
       rosterSet({ id: m.id, acc: lobby.me?.id, name: me.name, team: me.team });
@@ -139,7 +137,7 @@ function onMessage(m) {
       break;
     }
     case 'start':
-      clearImpacts();
+      clearCombatFx();
       if (m.map) loadMap(m.map); // 재매치는 다른 맵일 수 있다 (loadMap 은 같은 맵이면 아무것도 안 한다)
       roster.clear(); rosterSet({ id: me.id, name: me.name, team: me.team });
       for (const p of m.players) { rosterSet(p); if (p.id !== me.id) addRemote(p); }
@@ -156,6 +154,7 @@ function onMessage(m) {
     }
     case 'ev': clock.onTick(m.n, false); for (const e of m.l) onEvent(e); break;
     case 'end':
+      clearCombatFx();
       game.matchState = 'victory'; showEnd(m); if (m.me && m.me.profile) takeMe(m.me.profile);
       track('match_completed', { mode: game.mode, result: m.me?.result, match_seconds: m.dur });
       break;

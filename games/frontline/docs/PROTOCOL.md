@@ -82,12 +82,13 @@
 | `pj` `{ p }` · `pl` `{ id }` | 들어옴(봇 포함) · 나감 |
 | `shot` `{ id, w, o, l: [[x,y,z,면], …], c }` | 다른 사람의 사격 (서버가 판정한 탄 끝점. 면 6 = 사람). 쏜 사람에게는 오지 않는다 (예측으로 이미 그림) |
 | `glass` `{ id, p: [x,y,z], d: [x,y,z] }` | 서버가 판정한 창문 파괴. 사격자 포함 전원에게 전송. id의 유리면·충돌을 제거하고 p에서 소리, d 방향으로 파편을 재생. 첫 탄은 유리에서 멈추며 이후 탄은 통과. 재매치의 `brokenWindows`는 빈 배열 |
-| `mel` `{ id }` · `rl` `{ id, w }` · `sw` `{ id, w }` · `sk` `{ id, k }` · `hook` `{ id, p }` | 근접 공격 · 재장전 · 무기 교체 · 스킬 · 그래플 지점 |
-| `gl` `{ id, by, o, v }` · `boom` `{ id, p, r }` | 유탄 발사 · 폭발 |
+| `mel` `{ id }` · `rl` `{ id, w, t, s? }` · `sw` `{ id, w }` · `sk` `{ id, k, skill, p, d, team }` · `hook` `{ id, p }` | 근접 공격 · 재장전 · 무기 교체 · 스킬 · 그래플 지점 |
+| `rc` `{ id }` | 재장전 종료/취소 (원격 단계음 즉시 중단) |
+| `gl` `{ id, by, team, o, v }` · `boom` `{ id, by, team, p, r }` | 유탄 발사 · 폭발 |
 | `dmg` `{ to, from, hp, d, h, k }` | 피해 (k = head·normal·melee·blast·bleed·fall) |
 | `blk` `{ id }` | 부활 보호·무적에 막힘 (쏜 사람에게만) |
 | `kill` `{ k, v, w, how, as, sc, kd, rs }` | 처치 (k = -1 이면 스스로/환경). how = 킬피드 아이콘, as = 어시스트 id, kd = [[id, 킬, 데스, 어시], …], rs = 부활 대기(초) |
-| `shove` `{ id, by }` · `bleed` `{ id }` | 넉백에 넘어짐 · 출혈 시작 |
+| `shove` `{ id, by }` · `bleed` `{ id, by, team }` | 넉백에 넘어짐 · 출혈 시작 |
 | `dom` `{ pts: [[주인, 진행팀, 진행도, 경합, 0팀 인원, 1팀 인원], …], sc }` | 점령전 거점 상태 (바뀌었을 때 0.2초마다) |
 | `cap` `{ z, team }` · `contest` `{ z }` · `ot` | 점령 · 경합 시작 · 연장전 |
 | `snd` `{ s, k, b, w }` | 들린 적의 소리: s = 소리 주인 표시용 번호(목숨마다 새로), k = 종류(walk·sprint·slide·land·fire·reload·skill), b = 방향(15° 단위, 월드 기준), w = 세기 1~3. **좌표는 없다** |
@@ -97,3 +98,14 @@
 1. 위 표에 적는다. 2. 서버: 로비면 `hub.js` 의 `LOBBY`, 경기면 `room.js` 의 `handle`. 3. 브라우저: `client/js/net.js` 의 `onMessage`/`onEvent`. 4. `tests/server.test.mjs` 에 확인을 더한다.
 
 `welcome`·`pj` 의 players 항목에는 그 사람의 총기 스킨 `gs = { 무기id: 스킨 }` 이 들어 있고, `end` 의 `me` 에는 이번 경기에서 번 `coins` 와 배틀패스 `passXp`·`passUps`·`boosted` 가 있다.
+
+## 전투 효과 트리거 (2026-12)
+
+- `rl.t`: 서버가 적용한 실제 재장전 시간(초). 빠른 재장전 패시브를 반영한다. `s: 1`은 산탄 한 발의 다음 단계다.
+- `rc { id }`: 재장전 종료/취소. 완료·무기 교체·산탄총 사격·넘어가기에서 서버 상태가 전이할 때 보낸다. `kill`·`pl`도 클라이언트가 해당 예약음을 중단한다.
+- `sk.k`는 기존 effect, `skill`은 content/skills.json의 id, `p`는 시전 위치, `d`는 이동/조준 방향, `team`은 시전자 팀이다. 자신에게는 보내지 않아 예측 연출과 중복되지 않는다.
+- `gl`·`boom`·`bleed`의 `by/team`은 시전자의 색을 고르는 데 쓴다. 탄약·피해·이동·쿨타임 판정은 바꾸지 않는다.
+- 색·파티클·셰이더·오디오 노드/볼륨은 전송하지 않는다. 기존 `snd` 미니맵 소음 메시지도 그대로다.
+- 새 클라이언트는 구버전의 `rl`에 t가 없으면 기본 장전 시간, `sk`에 p/d/team이 없으면 원격 상태를 쓴다. 즉시 취소와 스킬 좌표를 모두 쓰려면 클라이언트와 서버를 함께 업데이트한다.
+
+구현과 시험 방법: [COMBAT_EFFECTS.md](COMBAT_EFFECTS.md).

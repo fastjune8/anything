@@ -167,3 +167,11 @@ games/frontline/
 | 캐릭터 모델·애니메이션 | `client/js/charassets.js`, `charanim.js` (docs/CHARACTER_ANIMATION.md) |
 | 조작키 | `client/js/input.js` (로비 아래 조작 안내는 `client/index.html`) |
 | 새 메시지 | `docs/PROTOCOL.md` 맨 아래 순서대로 |
+
+## 전투 연출 수명
+
+`weaponVfx.js`와 `skillVfx.js`는 Three.js만 받는 고정 풀 팩토리다. 기존 `fx.js`·`muzzlefx.js`·`vfx.js`가 장면별 인스턴스를 보유하고 `playerfx.js`·`net/events.js`가 트리거한다. `main.js`가 update와 오디오 청취자 자세를 갱신한다.
+
+`audioManager.js`는 AudioContext·버퍼 캐시·노드 수명·취소 그룹, `audio.js`는 실제/합성 소리, `audioAssets.js`는 경로를 담당한다. `combatLifecycle.js`는 방 시작/종료·재매치·연결 종료 때 clear, 페이지 종료 때 dispose를 모은다. 예측 코드와 shared 규칙은 연출 모듈에 의존하지 않는다.
+
+자세한 목록과 검증: [COMBAT_EFFECTS.md](COMBAT_EFFECTS.md).

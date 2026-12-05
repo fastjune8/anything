@@ -70,6 +70,7 @@ export const inputMethods = {
   },
   runCmd(P, cmd, arrived = this.tickN) { // arrived = 입력이 도착한 tick (랙 보정의 기준)
     if (this.state !== 'playing') { P.ps.yaw = cmd.yaw; P.ps.pitch = cmd.pitch; return; }
+    const reloadSlot = P.ps.cur, wasReloading = P.ps.w[reloadSlot].rl > 0;
     const wasStealth = P.ps.st.stealth > 0;
     const ev = stepPlayer(P.ps, cmd, P.lo, this.map.layout.colliders, DT);
     if (!P.alive) return;
@@ -77,9 +78,17 @@ export const inputMethods = {
     for (const shot of ev.shots) this.resolveShot(P, shot, vt);
     if (ev.kuThrow) { const ks = kunaiSlot(P.lo); if (ks >= 0) this.wstat(P, P.lo[ks].w.id).shots += ev.kuThrow.length; this.noise(P, 'walk'); }
     if (ev.ku) this.kunaiHits(P, ev.ku, vt);
-    if (ev.reload) { this.emit({ e: 'rl', id: P.id, w: P.lo[P.ps.cur].wi }, Q => Q !== P); this.noise(P, 'reload'); }
-    else if (ev.shell) this.emit({ e: 'rl', id: P.id, w: P.lo[P.ps.cur].wi, s: 1 }, Q => Q !== P); // 한 발씩 장전의 다음 발 (동작만, 소리 없음)
-    if (ev.skills) for (const s of ev.skills) { this.emit({ e: 'sk', id: P.id, k: s.effect }, Q => Q !== P); this.noise(P, 'skill'); }
+    if (wasReloading && (P.ps.cur !== reloadSlot || P.ps.w[reloadSlot].rl <= 0)) this.emit({ e: 'rc', id: P.id }, Q => Q !== P);
+    if (ev.reload) { this.emit({ e: 'rl', id: P.id, w: P.lo[P.ps.cur].wi, t: r3(P.ps.w[P.ps.cur].rlT) }, Q => Q !== P); this.noise(P, 'reload'); }
+    else if (ev.shell) this.emit({ e: 'rl', id: P.id, w: P.lo[P.ps.cur].wi, s: 1, t: r3(P.ps.w[P.ps.cur].rlT) }, Q => Q !== P); // 한 발씩 장전의 다음 단계 (동작·단계음 재시작)
+    if (ev.skills) for (const s of ev.skills) {
+      const ps = P.ps, mo = ps.mo;
+      let dx = -Math.sin(ps.yaw) * Math.cos(ps.pitch), dy = Math.sin(ps.pitch), dz = -Math.cos(ps.yaw) * Math.cos(ps.pitch);
+      if (mo && Number.isFinite(mo.vx)) { const len = Math.hypot(mo.vx, mo.vz) || 1; dx = mo.vx / len; dy = 0; dz = mo.vz / len; }
+      else if (s.effect === 'backstep') { dx = Math.sin(ps.yaw); dy = 0; dz = Math.cos(ps.yaw); }
+      this.emit({ e: 'sk', id: P.id, k: s.effect, skill: P.lo[s.slot].skill.id, p: [r2(ps.x), r2(ps.y + 1), r2(ps.z)], d: [r3(dx), r3(dy), r3(dz)], team: P.team }, Q => Q !== P);
+      this.noise(P, 'skill');
+    }
     if (ev.slash) P.slashHit = { dmg: ev.slash.dmg, wi: P.lo[ev.slash.slot].wi, ids: new Set() };
     if (ev.grenade) launch(this, P, ev.grenade, P.lo[ev.grenade.slot].skill, P.lo[ev.grenade.slot].wi);
     if (ev.grapple) this.emit({ e: 'hook', id: P.id, p: [r2(ev.grapple.x), r2(ev.grapple.y), r2(ev.grapple.z)] }, Q => Q !== P);

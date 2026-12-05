@@ -1,0 +1,15 @@
+/* 조준 중앙은 비워 두고 화면 가장자리로 시전과 이동을 알린다. */
+#skill-flash, #skill-speed { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 4; mix-blend-mode: screen; }
+#skill-flash { background: radial-gradient(ellipse at center, transparent 40%, rgba(69,217,255,.35)); }
+#skill-speed { background: repeating-conic-gradient(from 5deg, transparent 0deg 9deg, rgba(190,240,255,.65) 9.2deg 9.5deg, transparent 10deg 16deg); mask-image: radial-gradient(ellipse, transparent 38%, #000 95%); }
+#skill-flash.cast { animation: skill-cast 180ms ease-out; }
+#skill-speed.speed { animation: skill-speed 420ms ease-out; }
+#hitm.hit-pulse { animation: hit-pulse 180ms ease-out; }
+@keyframes skill-cast { from { opacity: .65; } to { opacity: 0; } }
+@keyframes skill-speed { from { opacity: .75; transform: scale(.96); } to { opacity: 0; transform: scale(1.08); } }
+@keyframes hit-pulse { from { scale: 1.45; } to { scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  #skill-speed.speed { animation: none; }
+  #skill-flash.cast { animation-duration: 100ms; }
+  #hitm.hit-pulse { animation: none; }
+}

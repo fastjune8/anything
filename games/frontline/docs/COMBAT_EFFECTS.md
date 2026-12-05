@@ -1,0 +1,150 @@
+# 전투 VFX · Web Audio 구현 안내
+
+기준: `fastjune8/anything`의 `main`, `4d9c6b705df89946b1ffd2b08326b2fd3ef5925b` (2026-12-06 확인).
+
+## 코드 작성 전 분석
+
+- 실제 실행 대상은 `games/frontline/`. 루트 `src/`는 Roblox Coin Clicker, `archive/`는 구버전이다.
+- 클라이언트는 빌드 없는 ES 모듈과 Three.js 0.170.0. 월드 `scene`과 1인칭 `vmScene`을 별도로 렌더링하며 HUD는 HTML/CSS다. 기존 three.quarks 의존성도 있으나 이번 구현은 추가 패키지가 없다.
+- 무기 9종은 `content/weapons.json`, 스킬 20종(액티브 11, 패시브 9)은 `content/skills.json`. `shared/weapons.js`, `shared/skills.js`가 읽고 검사한다.
+- `main.js`의 requestAnimationFrame → `predict.js`의 고정 tick 예측 → `playerfx.js`의 사건 연출 → 카메라/무기/원격 모델/효과/HUD → 렌더링 순서를 유지했다.
+- 현재 서버는 **Python이 아닌 Node.js + ws**다. Python은 `tools/`의 Blender·음원 제작 도구다. 기존 Node WebSocket 프로토콜을 최소 확장했으며 서버 교체는 하지 않았다.
+- 서버는 60Hz 판정, 30Hz 스냅샷, `ev.l` 사건 묶음을 전송한다. `shot`은 원격 사격, `dmg`는 확정 피해, `sk/gl/boom`은 스킬/유탄 트리거다. 자신의 사격·스킬은 예측으로 그리고 히트마커는 확정 `dmg`에서만 낸다.
+- 총성/기계음 WAV가 이미 있으며 `content/sounds/`에는 87개 파일이 있다. 기존 반동·탄흔·피격 비네팅·대쉬와 모델 장전 동작을 유지하고 누락된 수명/취소/공간 음향을 보완했다.
+
+## 구현
+
+| 영역 | 동작 |
+|---|---|
+| 총구 | 40~60ms 별 모양 ShaderMaterial, AdditiveBlending, 발사마다 크기·회전 변화, 별도 PointLight 풀. 1인칭 4개/원격 24개 |
+| 탄궤적 | 64개 고정 Mesh, 시작점→끝점 이동과 개별 opacity 페이드. 너무 짧은 탄도 기존 슬롯을 안전하게 반환 |
+| 충돌 | 384개 슬롯의 단일 Points 스파크, 기존 풀링 탄흔·먼지·피 연동 |
+| 화면 | 기존 recoil 유지. 서버 확정 히트에 X 펄스, 기존 붉은 비네팅. 피해 숫자도 16개 DOM 풀로 바꿔 타이머/요소 누적 방지 |
+| 스킬 | 32개 Mesh + 256개 Points 슬롯. UV 스크롤·프레넬·디졸브 셰이더와 피아별 청록/주황빨강. 유탄 24개 풀과 색상별 꼬리/폭발 |
+| 화면 스킬 | 정적인 CSS 시전 플래시/속도선. pointer-events:none, 중앙은 비움. reduced-motion은 속도선·히트 확대 생략 |
+| 오디오 | 첫 pointerdown/keydown에 생성·resume, AudioBuffer 프리로드/캐시, 8초 로드 제한. 파일 부재/404/디코딩 실패/로딩 중에는 즉시 합성 |
+| 총성 | 실제 음원과 노이즈 폴백 모두 0.95~1.05 playbackRate. 필터와 피치 엔벨로프, 거리별 고역 감쇠 |
+| 장전 | 기존 무기/모델 단계표 사용. 로컬 진행도, 원격 서버 장전 시간에 동기화. 교체·산탄 사격·넘어가기·사망·퇴장·연결 종료 시 그룹 중단 |
+| 공간 음향 | 원격 총성/장전/시전에 HRTF PannerNode. 실제 렌더 카메라의 위치/앞/위 방향을 AudioListener에 매 프레임 반영 |
+
+효과가 꽉 차면 오래된 슬롯을 순환 재사용한다. 성능 급락을 피하도록 무한히 늘리지 않는다. AudioBufferSourceNode는 Web Audio 규격상 한 번만 재생할 수 있으므로 노드 자체를 풀링하지 않는다. 버퍼를 공유하고 최대 96개 음성 소스로 제한하며 `onended` 또는 취소 때 source/filter/gain/panner를 모두 disconnect한다.
+
+`combatLifecycle.js`는 welcome·로비 복귀·재매치·경기 종료·연결 종료·숨김 탭에서 clear한다. 숨긴 탭의 오디오는 suspend하며 돌아와 클릭/키 입력하면 다시 resume한다. pagehide가 BFCache 저장이면 clear, 실제 종료이면 geometry/material/light/audio/fetch/timer를 dispose한다. 기존 공용 텍스처는 그 소유자가 계속 사용하므로 개별 효과에서 임의로 해제하지 않는다.
+
+반복 전투 연출의 진입점 `fx.js`, `muzzlefx.js`, `vfx.js`는 유지했다. 총구 및 charge/adrenaline/grenade의 런타임 연출은 이제 전용 풀/프로필을 사용한다. 이 연출을 바꾸려면 `weaponVfx.js`/`skillVfx.js`를 수정한다. 기존 범용 `effects.js`와 효과 에디터는 다른 데이터 효과에 계속 사용할 수 있다.
+
+## 스킬 연결
+
+| 스킬 id | 실제 트리거/표현 |
+|---|---|
+| dash, roll, slash, backstep | Q/E 시전 → 이동 방향 잔광/부채꼴 베기, 속도선·시전 플래시 |
+| adrenaline, stealth | Q/E 시전 → 짧은 에너지 외피. 지속 상태·투명화는 기존 모델/HUD가 계속 담당 |
+| grenade | Q/E 시전, 서버 gl/boom → 발사 섬광·유탄 꼬리·폭발 고리/입자 |
+| grapple | Q/E 시전 + hook → 광선/실제 걸린 지점까지 줄 연출 |
+| shove, fanning | Q/E 시전 → 충격 고리. shove 피격은 맞은 위치에 추가 연출 |
+| thread (effect=kunai) | 스킬 시전 잔광. 기존 kunai.js의 앵커·와이어·영역 렌더링/판정 유지 |
+| sprint | 장착한 상태로 달리기를 시작할 때 잔광/화면 피드백 |
+| overheat, caliber, bang, kickback | 해당 패시브를 장착하고 발사할 때 외피/광선/충격/잔광 |
+| charge | 실제 shot.charged 및 원격 shot.c에서 광선과 시전 플래시 |
+| quickdraw | 강화 사격 조건을 만족한 발에서 외피. 원격은 기존 장비/발사 간격으로 시각 효과만 재구성 |
+| fastreload | 해당 패시브로 장전 시작할 때 외피/화면 피드백. 서버 rl.t로 짧아진 장전 시간을 전달 |
+| bleed | 서버 출혈 발동 사건에서 피격 위치 입자/기존 출혈 HUD. 색은 시전자 팀 기준 |
+
+피아색은 `skillVfx.js`의 `SKILL_COLORS.ally/enemy`에 분리했다. 팀 모드에서는 내 팀이 청록, 상대 팀이 빨강이다. 개인전에서는 자신의 효과만 청록이다. 새 공격 판정이나 지속 장판 스킬을 만들지는 않았다.
+
+## 실제 음원 교체
+
+모든 경로는 `games/frontline/content/` 기준이다. `.wav`, `.ogg`, `.mp3`를 지원한다. 브라우저가 지원하지 않는 코덱은 합성 폴백으로 처리된다.
+
+1. **총성:** `content/weapons.json`의 해당 무기 `snd.file`을 사용한다. 기존 파일과 같은 이름으로 새 파일을 넣으면 코드 수정 없이 교체된다. 다른 이름은 `snd.file`만 바꾼다.
+2. **변형:** 예를 들어 `sounds/ar_custom_{n}.ogg`, `snd.vars: 3`이면 `ar_custom_1.ogg`~`ar_custom_3.ogg` 세 파일을 프리로드한다. 하나만 있으면 `{n}`을 빼고 vars를 1로 둔다.
+3. **장전:** `client/js/audioAssets.js`의 `MECH_FILES.magout/magin/bolt` 또는 무기별 cylinder/pump 키의 경로를 바꾼다. 전체 장전 통파일 대신 짧은 각 단계 파일을 사용한다.
+4. **타이밍:** `content/weapons.json`의 `snd.reload`는 `{t: 0~1 진행도, k: 기계음 키}` 배열이다. GLB의 authored `reloadSounds`가 있으면 기존 `reloadSoundSpec()`이 그것을 우선하므로 모델 단계표도 함께 확인한다.
+5. **히트·시전:** `audioAssets.js`의 `FEEDBACK_FILES.hit/headshot/skill`, `SKILL_FILES.dash` 등의 null을 `sounds/hit.ogg` 같은 경로로 바꾸고 파일을 넣는다. null이면 합성만 사용한다.
+6. 페이지를 새로고침하고 클릭/키 입력한다. 캐시는 AudioContext 수명 동안 유지한다. 실패한 파일도 같은 세션에서 반복 요청하지 않으므로 복구한 뒤에는 새로고침한다.
+
+외부 URL/HTML audio 요소는 사용하지 않는다. 기본 기계음 목록의 모든 키는 파일이 없어도 합성 폴백이 난다.
+
+## 로컬 실행과 수동 확인
+
+Node.js 22.13 이상이 필요하다. 저장소 루트에서:
+
+```sh
+cd games/frontline
+npm ci
+npm run dev
+```
+
+브라우저에서 `http://localhost:3002`를 열고 클릭/키 입력으로 소리를 시작한다. 로비 보관함에서 무기/스킬을 선택한 뒤 봇 방 또는 빠른 매칭으로 입장한다.
+
+1. **발사:** AR을 들고 좌클릭/길게 누르기. 벽에 주황 스파크와 탄흔, 빠른 궤적, 짧은 총구 빛과 반동을 확인한다. 다른 무기·조준·아킴보 양손에서도 확인한다.
+2. **장전:** 몇 발 쏘고 R. 탄창 분리→장착→노리쇠(무기에 맞춘 순서)를 듣는다. 중간에 2/휠로 무기를 바꾸면 뒤 단계가 없어야 한다. 산탄총은 장전 중 사격, 넘어가기/사망으로도 취소를 확인한다.
+3. **확정 명중/피격:** 봇을 맞히면 X 히트마커·짧은 톤, 헤드샷은 강조. 봇에게 맞으면 붉은 비네팅·방향 표시가 나온다. 부활 보호에 막힌 탄은 명중 X를 띄우지 않는다.
+4. **스킬:** AR 대쉬 Q, 보조 리볼버 구르기 E로 속도선·시전 플래시. 로비로 돌아가 유탄·그래플·슬래시·스텔스 등으로 바꾸어 위 표의 연출을 확인한다. 패시브는 Q/E가 아니라 표의 발동 조건으로 시험한다.
+5. **멀티플레이/피아색:** 일반 창과 시크릿 창(다른 손님 계정)에서 같은 커스텀 방 코드로 입장한다. 팀전에서 아군/적군 색을 확인하고, 상대를 좌우·앞뒤·멀리 두어 사격 방향/거리에 따른 소리를 확인한다. 상대 장전 중 교체·사망 시 원격 단계음도 끊겨야 한다.
+6. **폴백:** DevTools Network request blocking에 `*/content/sounds/*`를 넣고 새로고침한다. 클릭 후 발사/장전/명중/Q를 수행한다. 차단 상태에서도 소리가 나야 한다. 차단 해제 후 새로고침하면 실제 음원으로 돌아온다.
+7. **정리:** 연사·스킬 후 로비 복귀, 재입장/재매치 반복, 창 숨김/복귀를 확인한다. 잔여 총성·장전·속도선이 남으면 안 된다. F3의 렌더 통계와 아래 stats를 비교한다.
+
+게임 DevTools 콘솔에서 (top-level await):
+
+```js
+const { sfx } = await import('/js/sfx.js');
+const { weaponVfx } = await import('/js/fx.js');
+const { skillVfx } = await import('/js/vfx.js');
+const { muzzleStats } = await import('/js/muzzlefx.js');
+console.log(sfx.stats(), weaponVfx.stats(), skillVfx.stats(), muzzleStats());
+```
+
+로비 복귀 직후 `voices`, `tracers`, `active`, `following`은 0이다. `samples`와 `capacity`는 재사용을 위해 유지하는 고정 캐시/예산이며 활성 효과 수가 아니다.
+
+## 검증
+
+```sh
+# games/frontline 안에서
+node tests/run.mjs combatfx combat-events arch engine reload
+node tests/server.test.mjs
+node tests/browser.test.mjs
+node tests/combatfx.browser.test.mjs
+```
+
+Chrome 경로가 기본 macOS 위치와 다르면 `CHROME_PATH=/path/to/chrome node tests/combatfx.browser.test.mjs`를 사용한다. 일반 `tests/run.mjs browser`는 **전체 브라우저 테스트 묶음**이므로 위 개별 파일 명령이 빠르다.
+
+확인 완료:
+
+- 효과 10,000회 반복: THREE 객체·재질·기하 참조 재사용, 용량 상한, 만료 후 활성 0, 청록/빨강 색 분리, clear/dispose.
+- Audio 대역 테스트: 실패 요청 캐시, 실제 버퍼/합성 분기, 0.95~1.05 속도, 96 소스 상한, 예약 장전 취소/자연 종료의 disconnect, fetch/타이머/컨텍스트 정리.
+- 서버 실제 공유 시뮬레이션: rl.t, 교체/완료 rc, sk의 id/위치/방향/팀, 시전자 echo 제외.
+- 기존 arch/engine/reload 테스트, 실제 WebSocket 서버 통합 테스트, Chrome 기본 게임 흐름 통과.
+- 새 Chrome 테스트: 실제 WAV 디코딩, 키 입력 활성화, 실제 발사/Q/장전 취소, PannerNode·폴백, 확정 피해 HUD·스킬 셰이더, 로비 정리, 브라우저 오류 0.
+- 변경 JS 구문 검사 및 git diff --check 통과.
+
+Chrome 검증은 SwiftShader 기반이다. 실제 헤드폰으로 음색/거리감 청취, 실기기 GPU 장시간 성능 계측, 전체 저장소 테스트 전부를 완료했다고 주장하지 않는다. 게임의 실제 피해·이동·탄약·쿨타임 계산은 수정하지 않았다.
+
+## 변경 파일
+
+모든 경로는 `games/frontline/` 기준이다.
+
+새 파일:
+
+- `client/js/weaponVfx.js` — 총구·탄궤적·Points 고정 풀
+- `client/js/skillVfx.js` — 스킬 프로필·피아색·셰이더/입자 풀
+- `client/js/audioManager.js` — AudioContext·버퍼·노드·Panner·취소 그룹 수명
+- `client/js/audioAssets.js` — 음원 경로와 단계 기본값
+- `client/js/feedback.js`, `client/css/feedback.css` — CSS 오버레이/히트 펄스
+- `client/js/combatLifecycle.js` — 경기/페이지 정리 경계
+- `tests/combatfx.test.mjs`, `tests/combat-events.test.mjs`, `tests/combatfx.browser.test.mjs` — 반복/자원·서버·브라우저 회귀 검증
+- `docs/COMBAT_EFFECTS.md` — 이 문서
+
+수정 파일:
+
+- `client/js/fx.js`, `client/js/muzzlefx.js`, `client/js/vfx.js` — 기존 진입점에 전용 풀 연결, 유탄 풀
+- `client/js/audio.js`, `client/js/sfx.js` — 실제/합성 음원, 공간 음향·장전 그룹
+- `client/js/playerfx.js`, `client/js/net/events.js`, `client/js/remotes.js` — 로컬 예측/서버 사건 연결
+- `client/js/main.js`, `client/js/net.js` — 프레임 업데이트·청취자·수명 경계
+- `client/js/hud.js`, `client/js/hud/combat.js`, `client/index.html` — 히트/피해 숫자 풀·오버레이
+- `client/js/dashfx.js`, `client/js/effects.js` — 기존 효과 clear/dispose 보완
+- `server/game/room/input.js`, `server/game/room/combat.js`, `server/game/projectiles.js` — 최소 트리거 필드/종료 이벤트
+- `server/http.js` — MP3/OGG MIME 지원
+- `docs/ARCHITECTURE.md`, `docs/PROTOCOL.md` — 책임/수명·필드 규약
+
+`package.json`, lockfile, 무기 밸런스/스킬 정의, Python 제작 도구는 변경하지 않았다.

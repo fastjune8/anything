@@ -77,7 +77,7 @@ export const combatMethods = {
   bleedHit(P, V, shot) {
     const b = shot.bleed, list = (P.bleedHits.get(V.id) || []).filter(t => this.time - t < b.wait);
     list.push(this.time);
-    if (list.length >= b.hits) { V.bleed = { by: P.id, wi: shot.wi, t: b.dur, dps: b.dps, acc: 0 }; list.length = 0; this.emit({ e: 'bleed', id: V.id }); }
+    if (list.length >= b.hits) { V.bleed = { by: P.id, wi: shot.wi, t: b.dur, dps: b.dps, acc: 0 }; list.length = 0; this.emit({ e: 'bleed', id: V.id, by: P.id, team: P.team }); }
     P.bleedHits.set(V.id, list);
   },
   wstat(P, wid) { return P.m.weapons[wid] || (P.m.weapons[wid] = { kills: 0, deaths: 0, dmg: 0, shots: 0, hits: 0, heads: 0 }); },
