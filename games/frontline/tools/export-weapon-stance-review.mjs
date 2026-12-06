@@ -28,7 +28,9 @@ for (const w of WEAPONS.filter(w => ['akimbo','m249','revolver'].includes(w.id))
     if(w.id==='revolver'){
       Object.assign(s,{ads:t>=3.2&&t<4.6?Math.min(1,(t-3.2)/.2):t>=4.6?Math.max(0,1-(t-4.6)/.2):0,
         sprint:false,crouch:false,fwd:t>=5&&t<6?2:0,reloadF:t>=6.5&&t<7.25?(t-6.5)/w.reload:null});
-      s.shots=[.8,1.3,1.8,3.65,4.15,7.8].filter(time=>t+1e-6>=time).length;
+      const start=[.8,1.3,1.8,7.8].find(time=>t+1e-6>=time&&t<time+.1-1e-6);
+      s.firePrep=start===undefined?null:(t-start)/.1;
+      s.shots=[.9,1.4,1.9,3.65,4.15,7.9].filter(time=>t+1e-6>=time).length;
     }
     a.update(1/60,s); a.root.updateMatrixWorld(true);
     if (frame%4 && frame!==frames) continue; // 15Hz diagnostic bake; game playback remains continuous.

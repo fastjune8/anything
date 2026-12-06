@@ -12,6 +12,7 @@ import { BTN, SPAWN, clamp, lerp } from './config.js';
 import { stepKunai, resetKunai, copyKunai, isKunai, KUNAI } from './kunai.js';
 
 import { nextKnifeCut } from '../knifecombo.js';
+import { revolverLead } from '../revolverfire.js';
 
 const DEG = Math.PI / 180;
 
@@ -49,7 +50,7 @@ export function respawnSim(ps, lo, x, y, z, yaw) {
   Object.assign(ps, newMove(x, y, z, yaw));
   ps.alive = true; ps.cur = 0; ps.drawT = lo[0].w.draw; ps.adsT = 0; ps.bloom = 0; ps.fireN = ps.fireN | 0; ps.btn = 0; ps.qsk = -1;
   ps.w = lo.map(l => ({ ammo: l.w.mag, rl: 0, rlT: 0, cd: 0, heat: 0, over: false, heatT: 9, idle: 99, knifeNext: 0, burst: 0, burstCd: 0,
-    mode: false, rou: 0, rouOn: false, rouLoad: false, brg: 0, brgT: 0, brgGap: 0 })); // mode = 켜고 끄는 사격 방식, rou = 룰렛 실탄 칸, brg = 난사 남은 파동
+    prep: -1, prepT: 0, mode: false, rou: 0, rouOn: false, rouLoad: false, brg: 0, brgT: 0, brgGap: 0 })); // mode = 켜고 끄는 사격 방식, rou = 룰렛 실탄 칸, brg = 난사 남은 파동
   ps.st = { protect: SPAWN.protect, intro: SPAWN.intro, invuln: 0, stealth: 0, dr: 0, adren: 0, shove: 0, bs: 0, slow: 0, // slow = 쿠나이 와이어에 걸려 느려짐
     phase: 0, slug: 0, flame: 0, rail: 0, nade: 0, noKnife: 0 };
   ps.adrenRate = 0; ps.drMul = 1; ps.bsMul = 1; ps.phaseMul = 1; ps.shove = null; ps.fanSpread = 0; ps.fanGap = 0.07;
@@ -167,7 +168,7 @@ export function stepPlayer(ps, cmd, lo, cs, dt) {
   ps.yaw = cmd.yaw; ps.pitch = cmd.pitch;
   const btn = cmd.btn, prev = ps.btn | 0, press = b => (btn & b) && !(prev & b);
   ps.btn = btn;
-  if (!ps.alive) return ev;
+  if (!ps.alive) { for (const ws of ps.w) ws.prep = -1; return ev; }
   for (const k in ps.st) if (ps.st[k] > 0) ps.st[k] = Math.max(0, ps.st[k] - dt);
   tickSkills(ps, lo, dt);
   const act = canAct(ps);
@@ -176,6 +177,7 @@ export function stepPlayer(ps, cmd, lo, cs, dt) {
   if (act && cmd.slot !== ps.cur && lo[cmd.slot]) {
     setBrace(ps, lo, ps.cur, false); // 자세고정: 무기를 바꾸면 풀린다
     ps.w[ps.cur].rl = 0; ps.w[ps.cur].burst = 0; ps.w[ps.cur].brg = 0; ps.w[ps.cur].rouLoad = false;
+    ps.w[ps.cur].prep = -1;
     for (const ws of ps.w) ws.knifeNext = 0; // A new equip always starts with the horizontal cut.
     ps.cur = cmd.slot; ps.drawT = curW(ps, lo).draw; ps.adsT = 0; ps.bloom = 0;
     ps.st.stealth = 0; // 스텔스: 무기를 바꾸면 풀린다
@@ -244,7 +246,21 @@ export function stepPlayer(ps, cmd, lo, cs, dt) {
   const knifeGone = ps.st.noKnife > 0 && !!skillAt(lo, ps.cur, 'hookknife');
   const ready = act && ps.drawT <= 0 && !slideBlock && !sprintBlock && !motionBlocksFire(ps) && !s.over && ps.st.phase <= 0 && s.brg <= 0 && !knifeGone;
   const nade = launching(ps, lo), mode = modeOn(ps, lo, ps.cur, 'burst');
-  if (nade) { // 유탄 모드: 기본 사격 대신 유탄 (탄창은 그대로)
+  const preparing = s.prep >= 0;
+  if (preparing) {
+    // Once accepted, a short click completes; reload/equip/death/stun cancel it.
+    if (!ready || s.rl > 0 || press(BTN.reload) || s.burst > 0) {
+      s.prep = -1; ev.prepare = { wi: lo[ps.cur].wi, duration: 0 };
+    } else {
+      s.prep = Math.max(0, s.prep - dt);
+      if (s.prep <= 1e-9 && s.cd <= 1e-9) {
+        s.prep = -1;
+        if (s.rouOn && s.ammo > 0 && !(s.rou >> (w.mag - s.ammo) & 1)) {
+          s.ammo--; s.cd = interval(ps, lo) * .7; s.idle = 0; ps.st.protect = 0; ps.fireN++; ev.click = true;
+        } else if (s.ammo > 0) { fire(ps, lo, ev); s.cd = interval(ps, lo); }
+      }
+    }
+  } else if (nade) { // 유탄 모드: 기본 사격 대신 유탄 (탄창은 그대로)
     s.burst = 0;
     if (fireHeld && ready && s.cd <= 1e-9) {
       ev.grenade = { slot: ps.cur, o: { x: ps.x, y: eyeY(ps), z: ps.z }, d: aimDir(ps.yaw, ps.pitch) };
@@ -259,12 +275,14 @@ export function stepPlayer(ps, cmd, lo, cs, dt) {
         fire(ps, lo, ev, mode ? 0 : ps.fanSpread); s.burst--; s.burstCd += mode ? mode.gap : ps.fanGap;
         if (s.burst <= 0 || s.ammo <= 0) { s.burst = 0; s.cd = mode ? mode.pause : interval(ps, lo); }
       } else if (!ready && ps.stun > 0) s.burst = 0;
-    } else if (fireHeld && ready && s.cd <= 1e-9) {
+    } else if (fireHeld && ready && s.cd <= (s.ammo > 0 ? revolverLead(w, ps.adsT) : 0) + 1e-9) {
       const fresh = press(BTN.fire);
       if (w.auto || fresh) {
         if (s.rl > 0 && w.shell && s.ammo > 0) { s.rl = 0; } // 산탄총: 장전 중 사격으로 끊는다
         if (s.rl <= 0) {
-          if (s.rouOn && s.ammo > 0 && !(s.rou >> (w.mag - s.ammo) & 1)) { s.ammo--; s.cd += interval(ps, lo) * 0.7; s.idle = 0; ps.st.protect = 0; ps.fireN++; ev.click = true; } // 룰렛의 빈 칸
+          const lead = revolverLead(w, ps.adsT);
+          if (lead > 0 && s.ammo > 0) { s.prep = s.prepT = lead; ev.prepare = { wi: lo[ps.cur].wi, duration: lead }; }
+          else if (s.rouOn && s.ammo > 0 && !(s.rou >> (w.mag - s.ammo) & 1)) { s.ammo--; s.cd += interval(ps, lo) * 0.7; s.idle = 0; ps.st.protect = 0; ps.fireN++; ev.click = true; } // 룰렛의 빈 칸
           else if (isMelee(w) || s.ammo > 0) { fire(ps, lo, ev); s.cd += interval(ps, lo); }
           else { if (fresh) ev.dry = true; if (startReload(ps, lo, ps.cur)) ev.reload = true; }
         }

@@ -41,6 +41,8 @@ function animateBody(e, dt) {
   const ef = e.endAt && e.endWi === e.weapon && e.alive ? (now - e.endAt) / 550 : 1;
   if (ef >= 1) e.endAt = 0;
   cs.reloadF = e.reload ? Math.min(1, rf) : null; cs.shell = !!(e.reload && e.reload.shell); cs.endF = ef < 1 ? ef : null; cs.shots = e.shots; cs.meleeCut = e.meleeCut ?? 0;
+  const prep = e.firePrep;
+  cs.firePrep = prep && prep.wi === e.weapon && e.alive && !e.reload && now - prep.start < 1000 ? Math.min(1, (now - prep.start) / 1000 / prep.total) : null;
   if (rig.anim) rig.anim.setGun(rig.guns[e.weapon] || null);
   // Rigged slides use authored hips/legs. Rigid tilt is only the missing-model fallback.
   e.slideK = lerp(e.slideK, e.flags & PF.slide ? 1 : 0, 1 - Math.exp(-dt * 14));
@@ -61,7 +63,7 @@ function animateBody(e, dt) {
     const dist = e.pos.distanceTo(camera.position);
     e.animAcc = (e.animAcc || 0) + dt;
     const every = dist > 60 ? 1 / 15 : dist > 30 ? 1 / 30 : 0;
-    if (root.visible && (e.animAcc >= every || !e.animInit)) { rig.anim.update(Math.min(e.animAcc, 0.1), cs); e.animAcc = 0; e.animInit = true; }
+    if (e.fireEffects?.length || root.visible && (e.animAcc >= every || !e.animInit)) { rig.anim.update(Math.min(e.animAcc, 0.1), cs); e.animAcc = 0; e.animInit = true; }
   } else rig.guns.forEach((g, i) => { g.group.visible = i === e.weapon; });
 }
 function finish(e, dt) {
@@ -132,6 +134,8 @@ export function updateRemotes(dt) {
     rig.bar.visible = e.alive && dist < TAG_RANGE && !(stealth && !ally);
     s.root.position.copy(e.pos); s.root.rotation.y = e.yaw;
     animateBody(e, dt);
+    for (const effect of e.fireEffects || []) effect();
+    if (e.fireEffects) e.fireEffects.length = 0;
     finish(e, dt);
     // 진단: 이번 프레임에 이만큼 움직였는데 실제 속도로 갈 거리는 이만큼 (F3 의 "튐")
     if (p && e.alive) {

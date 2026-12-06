@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "branch": "release/mannequin-integration",
-  "baseCommit": "3e9b9d28afbc3be14201954d8f409780d65a41d0",
+  "baseCommit": "733f04d163b93db4f39f78b8b8f0895d444d9ab2",
   "modelIntegrationCommit": "db64477",
   "model": "pt_viper_v_9",
   "references": {
@@ -21,27 +21,42 @@
     "content/guns/pt_viper_v_9.glb": "422646626d8c6c58eff44b3587e4692eccc450ca3d69e131d0f529cda65c98cf",
     "content/guns/lmg_buffalo_v_2.glb": "7bc8304ba5798474371f24fc34472aba5dcc56487b06de78d6f24d5e77e23833",
     "content/guns/knife_fang_v_3.glb": "de0ecc64439d189f269f0361ecaf455340deb0355441f0d75f8c96d677e8a107",
-    "content/animations/weapon_stances_v1.json": "e2ec576b8fa54f669c381f945351e82614a2630518aa48ce1da239ffb3756383",
+    "content/animations/weapon_stances_v1.json": "d6b617bc20733f58876aa2d783bb9227238a16a82476d2f2229a3e2837c0f6ff",
     "content/animations/fang_v1.json": "46ec860c8b8bedf86d01dae09cf6d54ac53b29c63e1407399532df0b245720e4",
-    "art/animations/weapon_stances_v1/weapon_stances.blend": "53c3fbe5b28376d90d4c19c09b9ce136421e516c2abc193b8c3ee6ab52cb37d6",
+    "art/animations/weapon_stances_v1/weapon_stances.blend": "bf7b838d258b3900543288a36560c140071fb9957730030acfb887bfb431287c",
     "content/guns/pt_talon_v_9.glb": "fdcd80bca008007e1d83a3c8d21452a4bd6221df64e236845ded1d8b8a482efc"
   },
   "testedCode": {
-    "client/js/weaponstance.js": "beff899a0f954be2f7258c4771babb9e93a4ad548441b12108c084c32f2b8b7a",
+    "client/js/weaponstance.js": "70e0c866d285c6317034692963ee230d6007a00e65e22908260b42a146f04556",
     "client/js/gunanim.js": "aee66f15f7be0b93418494127c8cdc023b2f7a8776d1e9f8046f3b2e6103586f",
     "client/js/viewmodel/hands.js": "31462951651583f7abc6f3411da1a19bad0b6184fc0cafe8707daa43fd4e0d41",
     "client/js/reloadrig.js": "f66ac83692181781e5205b40bf7dcd1e61936aad8da0182f65110e1353bb794a",
-    "client/js/charanim/tp.js": "8ac50e98a62202b7b2055d68a5a91ebbe5c969b80b9864ed3fb69d8bd44bc671",
-    "client/js/viewmodel.js": "566663b1f1ee902a79ba5ed8df1a99fa3a372cca5f8b7ac05b9a8fa5483dbe08",
-    "tests/revolverstance.browser.test.mjs": "282f22bc5007086da2a1acb322e35235624fad22b0a86f0918819c273094f1fa",
+    "client/js/charanim/tp.js": "27259f7f9f75e224f92c00d3ea190b108e52ad674f4593ddbb4095e8349fa67f",
+    "client/js/viewmodel.js": "5e7a34259a6140edba861c3ae9810821b3aba8ffe22e2ddc06b15d525b1fe25c",
+    "tests/revolverstance.browser.test.mjs": "de0b70e5b9a413cb4fdbad9ff2685004dd795e6a33b98b6187b14319e0e98bae",
     "tools/blender/author_revolver_stance.py": "5fc0ca36ed4cb3276719061e77273b486f68ec450a3cf6378a3424d7a6dbd165",
     "tools/blender/export_weapon_stances.py": "eef7d9d66b9e205a89398917f3c2902a8a60285cdd12092bc470c3381e567067",
-    "tests/revolverfire.test.mjs": "ec3b85593c42bf5bdd57c701b6f3a082e90e5934018a643216648ad95fc4652d",
+    "tests/revolverfire.test.mjs": "02df7ed37bb552abac558e7dee782b047b1468c2dfc0fa85d8e2c2103b0b54f7",
     "tests/weaponstance.test.mjs": "6ebb613af8ff58c2b30c30dcc1cb5bfc15695d7a2ad20a9e8c56a70bb08416f5",
     "tests/combatfx.browser.test.mjs": "20d0061a0ef2f09e052f4c5badee48f90eafe030ef5796bd769341fbbf774019",
-    "tools/blender/author_revolver_fire.py": "a176ba73af7eaff158ca1854ab34ea1b0b2443bb51033f55ce554a546e81b368",
-    "tools/export-weapon-stance-review.mjs": "244b4b954d527c780ef8b8377ecc860a867bcc0d6b7f3d2f4764c075a2e4d12e",
-    "tools/review-weapon-stances.mjs": "a36226edec3ba1d8e2f8b0cf9236f52c74648b529c6010fdff32e30c6f918ffa"
+    "tools/blender/author_revolver_fire.py": "ad41e620ccc33044244607ad51648aaefb6d10d2235e9b8873225c680209f95f",
+    "tools/export-weapon-stance-review.mjs": "4832c81de95b877c0385060ae19275db6c94b5357c3bbd1b1caadcab8a72f7da",
+    "tools/review-weapon-stances.mjs": "c6b84e37dc6d6528a75e2f9fa5f40f9ffc966ff4ddcc3c0bcea379e524504ef6",
+    "client/js/charanim/common.js": "ee723da451dd20d382d392cdb0ff6356d21a913a5db12b5966e62d20f6a52dfd",
+    "client/js/main.js": "a7d0bb22ca03181b665879edfa900e8595d7a9a595da19d74b82d650859a176d",
+    "client/js/net/events.js": "02b2e9681ac73e8d21e9bdb79b3bb4d9dcc2a17460b4e65371c61bb91879d6df",
+    "client/js/playerfx.js": "07e88f9995bc977dac251288a7da5106cc1a697220dd7f3bb421e03d684af28b",
+    "client/js/predict.js": "415350f35d11215c12bf55f4314e05620becb12689b8ce284d468f7bad61b607",
+    "client/js/remotes.js": "22fda83d3005b6734a3372f036e190634fe2c414991f1a3a05b94f399776431e",
+    "client/js/remotes/draw.js": "83d418c73be481ace8552e093b90d80abd2b495bca11ebe787d0d5025c765936",
+    "client/js/selfview.js": "44d6494f790c25004795e55771a071f5b7c8e423e4ebcfb285c868e467c10d2e",
+    "client/js/state.js": "f2e702b3ac2491cf5a7f0246774935acec05a32640789c5ceac504e6b3bd34bc",
+    "server/game/room/input.js": "01d8bc7ad8d8902c353dcde0e8e5f4234c188e1bbcf98adbf55ff48df267ba9f",
+    "shared/sim/player.js": "bef286d6fa4ca66f00d1c57d307704d943384b0fb316c6c1a4610ba228714921",
+    "tests/arch.test.mjs": "316a886f30bd537869eec2f8253ddf35a7146874b92f9a3b33b33e5cc62633c5",
+    "shared/revolverfire.js": "268b367c8a2c4a65417165339a8c4a831bc68d6be6775b8a7642d2ef2b5d2c66",
+    "tests/revolvertiming.test.mjs": "94cb48272547ed81c513b993d767ce07d492bcd04e9f075d45b1faed4a2ad4c1",
+    "tests/revolvertiming.browser.test.mjs": "45a522348f71eca0aa2df0bd7eafb5726720bec7cfb593111a515cb22f6e20a4"
   },
   "metrics": {
     "akimbo": {
@@ -119,18 +134,19 @@
         "fire": [
           {
             "ads": 0,
-            "peak": 0.9383120525754944,
-            "peakTime": 0.16666666666666666,
-            "lowered": 0.038483201628196774,
+            "peak": 0.9290574334683412,
+            "peakTime": 0.2,
+            "lowered": -2.2378151542885138e-10,
             "lowerTime": 0.1,
-            "maxTurnRate": 15.192963401953708,
-            "contact": 0.0009711445012407843,
-            "leftDrift": 9.460175725059127e-09,
-            "surface": 2.372497768385601,
-            "handScreenX": 0.7529197814786811,
-            "bend": 0.2799995570587976,
+            "maxTurnRate": 16.097874978318153,
+            "contact": 0.0006960563703879337,
+            "leftDrift": 1.2463893221237512e-08,
+            "surface": 2.372497775946723,
+            "handScreenX": 0.7504096596843094,
+            "bend": 0.2799995570587944,
             "twist": 1.1500000000000004,
             "startJump": 0,
+            "discharge": -2.2378151542885138e-10,
             "recovery": 0
           },
           {
@@ -144,9 +160,10 @@
             "leftDrift": 0.020974917837973155,
             "surface": 2.372497677653588,
             "handScreenX": 0,
-            "bend": 0.2799996402380316,
+            "bend": 0.27999964021468987,
             "twist": 1.1500000000000006,
             "startJump": 0,
+            "discharge": 0,
             "recovery": 0
           }
         ],
@@ -193,23 +210,24 @@
         "fire": [
           {
             "ads": 0,
-            "peak": 0.9383120525754944,
-            "peakTime": 0.16666666666666666,
-            "lowered": 0.007895527923313455,
-            "lowerTime": 0.08333333333333333,
-            "maxTurnRate": 17.9281934529702,
-            "contact": 0.0009508078826520416,
-            "leftDrift": 1.0618799960188148e-08,
-            "surface": 2.3724977683855966,
-            "handScreenX": 0.7529197814786811,
-            "bend": 0.27999955705880075,
-            "twist": 1.1500000000000006,
+            "peak": 0.9423384864352514,
+            "peakTime": 0.18333333333333332,
+            "lowered": -2.2378151542885138e-10,
+            "lowerTime": 0.1,
+            "maxTurnRate": 18.19848334180673,
+            "contact": 0.0008670746797945955,
+            "leftDrift": 1.2463893221237512e-08,
+            "surface": 2.3724977759467225,
+            "handScreenX": 0.7533970295839287,
+            "bend": 0.27999955705880236,
+            "twist": 1.1500000000000004,
             "startJump": 0,
+            "discharge": -2.2378151542885138e-10,
             "recovery": 0
           },
           {
             "ads": 1,
-            "peak": 0.18992825104162883,
+            "peak": 0.1899282510416288,
             "peakTime": 0.08333333333333333,
             "lowered": 0,
             "lowerTime": 0,
@@ -218,9 +236,10 @@
             "leftDrift": 0.021265380002947722,
             "surface": 2.372497677653567,
             "handScreenX": 0,
-            "bend": 0.2799996402380284,
+            "bend": 0.27999964021468826,
             "twist": 1.1500000000000008,
             "startJump": 0,
+            "discharge": 0,
             "recovery": 0
           }
         ],
@@ -267,34 +286,36 @@
         "fire": [
           {
             "ads": 0,
-            "peak": 0.9383120525754944,
-            "peakTime": 0.16666666666666666,
-            "lowered": 0.007895527923313455,
-            "lowerTime": 0.08333333333333333,
-            "maxTurnRate": 17.928193573239838,
-            "contact": 0.0009651609525305275,
-            "leftDrift": 1.0618799960188148e-08,
-            "surface": 2.372497768385601,
-            "handScreenX": 0.7530357003246192,
+            "peak": 0.9423384864352514,
+            "peakTime": 0.18333333333333332,
+            "lowered": -2.2378151542885138e-10,
+            "lowerTime": 0.1,
+            "maxTurnRate": 18.19848406776245,
+            "contact": 0.0009784765476407145,
+            "leftDrift": 1.2463893082127144e-08,
+            "surface": 2.372497775946723,
+            "handScreenX": 0.7533970295839287,
             "bend": 0.2799995570587992,
-            "twist": 1.1500000000000004,
+            "twist": 1.1500000000000006,
             "startJump": 0,
+            "discharge": -2.2378151542885138e-10,
             "recovery": 0
           },
           {
             "ads": 1,
-            "peak": 0.18992825104162883,
+            "peak": 0.1899282510416288,
             "peakTime": 0.08333333333333333,
             "lowered": 0,
             "lowerTime": 0,
             "maxTurnRate": 3.55203419630155,
-            "contact": 0.0005820603513291453,
+            "contact": 0.0005820603513289625,
             "leftDrift": 0.02126538000508274,
             "surface": 2.372497677653588,
             "handScreenX": 0,
             "bend": 0.27999964021468987,
-            "twist": 1.1500000000000006,
+            "twist": 1.1500000000000004,
             "startJump": 0,
+            "discharge": 0,
             "recovery": 0
           }
         ],
@@ -336,46 +357,59 @@
     }
   },
   "checks": [
-    "npm run lint",
-    "node tests/run.mjs revolverfire weaponstance compactreload animation knife knife-combo",
-    "node tests/run.mjs revolverstance.browser animation.browser"
+    "npm run check (lint + 55 test files)",
+    "node tests/run.mjs revolverstance.browser revolvertiming.browser",
+    "node tests/run.mjs animation.browser combatfx.browser knife.browser",
+    "60fps preview playback: 540 video frames and decoded audio, ended normally"
   ],
   "logs": {
-    "node2.log": {
-      "artifact": "checks/node2.log",
-      "sha256": "ae392cbebe13f0b25ffa3e63f05820438afdd0c681853a9060026d4c1d10b33b"
+    "check.log": {
+      "artifact": "checks/check.log",
+      "sha256": "163cd4166a9e43ef4758ef8969e8c8991a4829c340dc1e38b8b992d549a72d7a"
     },
-    "browser2.log": {
-      "artifact": "checks/browser2.log",
-      "sha256": "066989da793c4a168b1c2b5d0fb4a785d49e41fdfc1be02cc74f6ec639d5f1df"
+    "browser-timing.log": {
+      "artifact": "checks/browser-timing.log",
+      "sha256": "e41846cb5ed0052ea3038e05bdcf54ec9f1c3942f9bee7d94645c9e92ab46e49"
     },
-    "lint-final.log": {
-      "artifact": "checks/lint-final.log",
-      "sha256": "fdc2c9e95567f11df2a6af430f7b9e75d41448feaf62f388e5e6001d2dffb2e8"
+    "browser-regression.log": {
+      "artifact": "checks/browser-regression.log",
+      "sha256": "3f23b124119600c1a4613ecd515f20004d9254d656a857f19a92cca5ec0d0674"
     },
     "video-playback.log": {
       "artifact": "checks/video-playback.log",
-      "sha256": "92799bb83e9ce7d4f462133526099d9a6bfdc0758131f7d22e18f2681f354753"
+      "sha256": "b47f9895083e6fa0ee5509c60d01c94313c2d12f3613926bad161c4cfd352f72"
     },
     "preservation.json": {
       "artifact": "checks/preservation.json",
-      "sha256": "83c3d9fb045856338247998c2a2e05e4668e70c5560e93011ebd451911d50acd"
+      "sha256": "3527354c7573003223452ff6e3833c3c3bd0b6f03f5237d6efc0cfc0d856d48e"
     },
-    "fire-fp.json": {
-      "artifact": "checks/fire-fp.json",
-      "sha256": "0941291967ba8e11f4a7f2e7ba4816599c8267edb1e8b6fd08ebbb8c669a2feb"
+    "stance-browser.json": {
+      "artifact": "checks/stance-browser.json",
+      "sha256": "b906e00dd2aada32ef7c08e03a1e77b2cfa986b575a8d1136cdc1732409dc68f"
     },
     "fire-tp.json": {
       "artifact": "checks/fire-tp.json",
-      "sha256": "9224bc1db38c3430bc2d31796f64050aedd3d637438934bc48fb7e62fc474bd1"
+      "sha256": "285d013b757b82fd99c0924c051f14245dc26559ee17ac1bebcf156aaff1cb55"
     },
     "animation-fp.json": {
       "artifact": "checks/animation-fp.json",
       "sha256": "b2e89fb4fd6f6935fa62451f03b8a2b52ced5c058a274effdfc8302d4ebc11a4"
     },
-    "close-final.log": {
-      "artifact": "checks/close-final.log",
-      "sha256": "5ec35cbbfa25c86178a83c0b33ddb9cc5a40805556963fb855ca41154a2960b4"
+    "timing-browser.json": {
+      "artifact": "checks/timing-browser.json",
+      "sha256": "839f29491abde94a98e3a8e71db1e4a24389fa88553911a526f1e92067a19f50"
+    },
+    "close.log": {
+      "artifact": "checks/close.log",
+      "sha256": "f4f5619ee1b55ae29bbd26a04b9b8248885065d68365c1411e6e9a353a8e4fe1"
+    },
+    "render.log": {
+      "artifact": "checks/render.log",
+      "sha256": "abc50a656efade38465b9b1aee649d2ab8e4fe1b0b7470e8b5c56f20e26e993d"
+    },
+    "lint-final.log": {
+      "artifact": "checks/lint-final.log",
+      "sha256": "fdc2c9e95567f11df2a6af430f7b9e75d41448feaf62f388e5e6001d2dffb2e8"
     }
   },
   "preserved": {
@@ -387,22 +421,61 @@
     "rpm": 120,
     "wristBendRadians": 0.28,
     "wristTwistRadians": 1.15,
-    "allApprovedHoldFields": "Exact equality with 3e9b9d2 for existing hold fields and fp_ads/tp_ads/fp_ads_arm shot channels",
-    "cameraRecoilAndShotTiming": "Unchanged; authored reaction starts on accepted shot, without prefire delay"
+    "allApprovedHoldFields": "Exact equality with 733f04d for all hold fields and fp_ads/tp_ads/fp_ads_arm shot channels",
+    "cameraRecoil": "Original recoil.js identical; applied on actual discharge frame"
   },
   "visualReview": {
-    "actualRuntime": "9s / 30fps FP + TP front/side. Ready, lowering intermediate, low point, kick and recovery stills inspected.",
-    "playback": "Eight actual presented frames around the lowering/kick captured with requestVideoFrameCallback and inspected; timestamps in checks/video-playback.log.",
-    "comparison": "3e9b9d2 abrupt start vs new eased start; same model and camera; animation-only rendering.",
+    "actualRuntime": "9s / 60fps FP + TP front/side; first-person game muzzle pool. Ready, lowering, exact low-point discharge, kick, repeat, ADS, walk and reload cancellation inspected.",
+    "audio": "Existing game revolver WAV samples composited at preview discharge frames; live AudioContext synchronization independently verified by browser test.",
+    "playback": {
+      "times": [
+        [
+          0.799,
+          0.8
+        ],
+        [
+          0.849,
+          0.85
+        ],
+        [
+          0.899,
+          0.9
+        ],
+        [
+          0.915,
+          0.916667
+        ],
+        [
+          0.982,
+          0.983333
+        ],
+        [
+          1.099,
+          1.1
+        ],
+        [
+          3.649,
+          3.65
+        ],
+        [
+          3.732,
+          3.733333
+        ]
+      ],
+      "duration": 9,
+      "decodedAudio": 57606,
+      "frames": 540,
+      "ended": true
+    },
     "artifacts": {
       "preview": "preview.html",
-      "video": "after/revolver.webm",
-      "beforeVideo": "before/revolver.webm",
-      "frames": "video-frames.png"
+      "video": "revolver-sync.mp4",
+      "frames": "timing-frames.png",
+      "presentedFrames": "playback-frames.png"
     }
   },
   "blenderSession": {
-    "dedicatedPID": 58426,
+    "dedicatedPID": 59235,
     "savedAndExited": true,
     "userProcessesNotModified": true,
     "scenes": [
@@ -421,35 +494,35 @@
     {
       "hz": 30,
       "readyPitch": 0.3455533309571921,
-      "peak": 0.6381080039863973,
-      "peakTime": 0.16666666666666666,
-      "lowered": 0.027276062886135825,
+      "peak": 0.6314140014301196,
+      "peakTime": 0.2,
+      "lowered": 3.702886687247752e-11,
       "lowerTime": 0.1,
-      "maxTurnRate": 10.26971801188504,
-      "contact": 0.0009416848070708087,
-      "leftDrift": 0.0033726829408377815,
+      "maxTurnRate": 10.893126673911262,
+      "contact": 0.0009341991990649026,
+      "leftDrift": 0.003372683558732168,
       "surface": 2.5466906096872517,
-      "lengthError": 1.4594520830746305e-07,
+      "lengthError": 1.639523153629252e-07,
       "bend": 0.27999969611797754,
-      "twist": 1.0606932907621474,
+      "twist": 1.0606932900176922,
       "startJump": 2.9802322387695312e-08,
       "recovery": 2.9802322387695312e-08,
-      "aimPeak": 0.18601598952023413
+      "aimPeak": 0.18601598952023407
     },
     {
       "hz": 60,
       "readyPitch": 0.3455533309571921,
-      "peak": 0.6381080039863973,
-      "peakTime": 0.16666666666666666,
-      "lowered": 0.00548882091378205,
-      "lowerTime": 0.08333333333333333,
-      "maxTurnRate": 12.050515080389301,
-      "contact": 0.000989888701372832,
-      "leftDrift": 0.003372678976352531,
+      "peak": 0.6408258818800545,
+      "peakTime": 0.18333333333333332,
+      "lowered": 3.702886687247752e-11,
+      "lowerTime": 0.1,
+      "maxTurnRate": 12.235588986092901,
+      "contact": 0.0009837695111349243,
+      "leftDrift": 0.003372678952845712,
       "surface": 2.546687201133675,
-      "lengthError": 1.4595410419149246e-07,
-      "bend": 0.27999969611837533,
-      "twist": 1.060692026989851,
+      "lengthError": 1.6395453486528488e-07,
+      "bend": 0.2799996961183738,
+      "twist": 1.0606920269898858,
       "startJump": 2.9802322387695312e-08,
       "recovery": 2.9802322387695312e-08,
       "aimPeak": 0.1899282510431976
@@ -457,17 +530,17 @@
     {
       "hz": 120,
       "readyPitch": 0.3455533309571921,
-      "peak": 0.6381080039863973,
-      "peakTime": 0.16666666666666666,
-      "lowered": 0.00548882091378205,
-      "lowerTime": 0.08333333333333333,
-      "maxTurnRate": 12.050516027374789,
-      "contact": 0.0009899387148972092,
-      "leftDrift": 0.003372673069237422,
+      "peak": 0.6408258818800545,
+      "peakTime": 0.18333333333333332,
+      "lowered": 3.702886687247752e-11,
+      "lowerTime": 0.1,
+      "maxTurnRate": 12.235590276917176,
+      "contact": 0.0009838192460948662,
+      "leftDrift": 0.0033726728717746674,
       "surface": 2.5466906096869693,
-      "lengthError": 1.4595430747332827e-07,
+      "lengthError": 1.6395230958976548e-07,
       "bend": 0.2799996961203755,
-      "twist": 1.0606857566130539,
+      "twist": 1.060685756613053,
       "startJump": 2.9802322387695312e-08,
       "recovery": 2.9802322387695312e-08,
       "aimPeak": 0.1899282510431976
@@ -475,7 +548,7 @@
   ],
   "fireAnimation": {
     "durationSeconds": 0.5,
-    "peakKeySeconds": 0.17,
+    "peakKeySeconds": 0.18,
     "readyReturnSeconds": 0.46,
     "blenderFrames": [
       121,
@@ -493,10 +566,10 @@
     ],
     "cancellation": "reload/sprint/stun/death fade; equip and counter rollback reset",
     "freeHand": "inverse shot transform blended out in ADS",
-    "loweringSeconds": 0.09,
+    "loweringSeconds": 0.1,
     "retrigger": "Blend from last visible shot/arm transform over the lowering interval; no ready-pose snap",
-    "ADS": "Original shot curves/timing unchanged",
-    "continuityChecks": "30/60/120Hz: zero FP start rotation jump; 0.5/0.12/0.07s shot intervals continuous; down-before-up order and angular-speed bound verified"
+    "ADS": "Original ADS curves: immediate discharge, kick starts at ADS time zero",
+    "continuityChecks": "30/60/120Hz: continuous ready/lowering start; repeated preparation every .5/.2s; lowest pitch on discharge; existing contact/skin/wrist bounds pass"
   },
   "revolverReloadFP": {
     "id": "revolver",
@@ -560,7 +633,630 @@
     "guns": 1
   },
   "result": {
-    "testFilesPassed": 8,
+    "testFilesPassed": 60,
     "lintPassed": true
+  },
+  "shotSynchronization": {
+    "hipLeadSeconds": 0.1,
+    "authoritative": "Shared 60Hz player simulation, ammo/hit/shot at lead completion",
+    "prediction": "prep/prepT included in snapshots and copied during reconciliation",
+    "localEffects": "Counter positions FP/TP at .1s key before flushing sound/flash in same render frame",
+    "remoteEffects": "prep event anticipates; shot event forces TP update before effects, including animation LOD",
+    "cancel": "Reload, swap, death, stun or movement that blocks firing; no queued discharge",
+    "shortClick": "Accepted shot completes after button release",
+    "cadence": "120RPM; next preparation accepted in last 100ms of cooldown",
+    "ADSAndFanning": "Immediate existing cadence",
+    "liveBrowser": {
+      "hip": {
+        "sound": {
+          "frame": 32,
+          "at": 5295.200000286102,
+          "pitch": -2.2378151542885138e-10,
+          "ads": 0,
+          "prep": null,
+          "ammo": 5,
+          "fireN": 1,
+          "flashes": 1,
+          "files": [
+            "sounds/arsenal_v3/revolver_shot_1.wav"
+          ]
+        },
+        "frames": [
+          {
+            "frame": 25,
+            "prep": 0,
+            "shots": 0,
+            "ammo": 6,
+            "sounds": 0,
+            "flashes": 0
+          },
+          {
+            "frame": 26,
+            "prep": 0.16666666666666663,
+            "shots": 0,
+            "ammo": 6,
+            "sounds": 0,
+            "flashes": 0
+          },
+          {
+            "frame": 27,
+            "prep": 0.16666666666666663,
+            "shots": 0,
+            "ammo": 6,
+            "sounds": 0,
+            "flashes": 0
+          },
+          {
+            "frame": 28,
+            "prep": 0.33333333333333326,
+            "shots": 0,
+            "ammo": 6,
+            "sounds": 0,
+            "flashes": 0
+          },
+          {
+            "frame": 29,
+            "prep": 0.4999999999999999,
+            "shots": 0,
+            "ammo": 6,
+            "sounds": 0,
+            "flashes": 0
+          },
+          {
+            "frame": 30,
+            "prep": 0.6666666666666665,
+            "shots": 0,
+            "ammo": 6,
+            "sounds": 0,
+            "flashes": 0
+          },
+          {
+            "frame": 31,
+            "prep": 0.8333333333333331,
+            "shots": 0,
+            "ammo": 6,
+            "sounds": 0,
+            "flashes": 0
+          },
+          {
+            "frame": 32,
+            "prep": null,
+            "shots": 1,
+            "ammo": 5,
+            "sounds": 1,
+            "flashes": 1
+          }
+        ]
+      },
+      "ads": {
+        "frame": 75,
+        "at": 5979.800000190735,
+        "pitch": 0,
+        "ads": 1,
+        "prep": null,
+        "ammo": 4,
+        "fireN": 2,
+        "flashes": 1,
+        "files": [
+          "sounds/arsenal_v3/revolver_shot_3.wav"
+        ]
+      },
+      "localSounds": [
+        {
+          "frame": 32,
+          "at": 5295.200000286102,
+          "pitch": -2.2378151542885138e-10,
+          "ads": 0,
+          "prep": null,
+          "ammo": 5,
+          "fireN": 1,
+          "flashes": 1,
+          "files": [
+            "sounds/arsenal_v3/revolver_shot_1.wav"
+          ]
+        },
+        {
+          "frame": 75,
+          "at": 5979.800000190735,
+          "pitch": 0,
+          "ads": 1,
+          "prep": null,
+          "ammo": 4,
+          "fireN": 2,
+          "flashes": 1,
+          "files": [
+            "sounds/arsenal_v3/revolver_shot_3.wav"
+          ]
+        }
+      ],
+      "remote": {
+        "events": [
+          {
+            "e": "prep",
+            "t": 0.1,
+            "n": 305,
+            "at": 4986.5
+          },
+          {
+            "e": "shot",
+            "n": 311,
+            "at": 5089.799999713898
+          }
+        ],
+        "sounds": [
+          {
+            "time": 0.1,
+            "pitch": 3.702886687247752e-11,
+            "shots": 1
+          }
+        ],
+        "poses": [
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 0
+          },
+          {
+            "prep": 0.14400000095367432,
+            "shots": 0
+          },
+          {
+            "prep": 0.31,
+            "shots": 0
+          },
+          {
+            "prep": 0.47400000095367434,
+            "shots": 0
+          },
+          {
+            "prep": 0.6319999980926513,
+            "shots": 0
+          },
+          {
+            "prep": 0.7949999999999999,
+            "shots": 0
+          },
+          {
+            "prep": 0.9469999980926513,
+            "shots": 0
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          },
+          {
+            "prep": null,
+            "shots": 1
+          }
+        ]
+      }
+    }
   }
 }

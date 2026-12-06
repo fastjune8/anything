@@ -73,9 +73,10 @@ try{
     wp.adsT=ads;settle();const base=sample(),q0=g.group.getWorldQuaternion(new T.Quaternion());
     const fire={ads,peak:0,peakTime:0,lowered:Infinity,lowerTime:0,maxTurnRate:0,contact:0,leftDrift:0,surface:1,handScreenX:0,bend:0,twist:0};
     let previousQ=q0.clone();
-    wp.shots++;wp.vmKick=1;
+    const leadFrames=ads?0:Math.round(hz*.1);
     for(let frame=0;frame<=Math.ceil(hz*.6);frame++){
-     view.updateViewmodel(dt);const now=sample(),angle=pitch(),q=g.group.getWorldQuaternion(new T.Quaternion());if(frame===0)fire.startJump=q.angleTo(q0);
+     wp.firePrep=frame<leadFrames?frame/leadFrames:null;if(frame===leadFrames){wp.shots++;wp.vmKick=1;}
+     view.updateViewmodel(dt);const now=sample(),angle=pitch(),q=g.group.getWorldQuaternion(new T.Quaternion());if(frame===0)fire.startJump=q.angleTo(q0);if(frame===leadFrames)fire.discharge=angle;
      fire.maxTurnRate=Math.max(fire.maxTurnRate,q.angleTo(previousQ)/dt);previousQ.copy(q);
      if(frame/hz<=.12&&angle<fire.lowered){fire.lowered=angle;fire.lowerTime=frame/hz;}
      if(angle>fire.peak){fire.peak=angle;fire.peakTime=frame/hz;}
@@ -89,10 +90,11 @@ try{
    }
    // Repeated accepted shots, followed by interruption and re-equip.
    wp.adsT=0;settle();const readyQ=g.group.getWorldQuaternion(new T.Quaternion()),readyError=()=>g.group.getWorldQuaternion(new T.Quaternion()).angleTo(readyQ);
-   for(const interval of [.5,.12,.07])for(let shot=0;shot<4;shot++){
-    const before=g.group.getWorldQuaternion(new T.Quaternion());wp.shots++;view.updateViewmodel(dt);if(g.group.getWorldQuaternion(new T.Quaternion()).angleTo(before)>.004)throw Error('FP retrigger snapped back to ready');
-    for(let i=1;i<Math.round(hz*interval);i++)view.updateViewmodel(dt);
+   for(const interval of [.5,.2])for(let shot=0;shot<4;shot++){
+    const before=g.group.getWorldQuaternion(new T.Quaternion());wp.firePrep=0;view.updateViewmodel(dt);if(g.group.getWorldQuaternion(new T.Quaternion()).angleTo(before)>.004)throw Error('FP preparation snapped back to ready');
+    for(let i=1;i<Math.round(hz*interval);i++){wp.firePrep=i<hz*.1?i/(hz*.1):null;if(i===Math.round(hz*.1))wp.shots++;view.updateViewmodel(dt);}
    }
+   wp.firePrep=null;
    wp.reload={t:.3,total:w.reload,shell:false};for(let i=0;i<Math.ceil(hz*.12);i++)view.updateViewmodel(dt);wp.reload=null;settle();
    r.fireCancel=readyError();
    wp.cur=WEAPONS.findIndex(w=>w.id==='knife');view.updateViewmodel(dt);wp.cur=wi;view.updateViewmodel(dt);r.fireReequip=readyError();
@@ -114,7 +116,8 @@ try{
   assert(r.maxSpeed<10,`${r.hz}Hz: discontinuous hand transition ${r.maxSpeed}m/s`);
   assert(r.recovery<.004&&r.reequip<.004,'ready pose did not recover after cancel/equip');
   for(const f of r.fire){
-   assert(f.startJump<.004,'FP firing must start at the visible pose');
+   assert(f.startJump<.004,'FP preparation must start at the visible pose');
+   assert(Math.abs(f.discharge)<.001,'FP flash/audio frame must have a level bore');
    if(!f.ads)assert(f.lowered<.05&&f.lowerTime>=.06&&f.lowerTime<=.12,'FP must ease down before kicking upward');
    assert(f.maxTurnRate<26,'FP firing pose snapped between frames');
    assert(f.peak>(f.ads?.16:.85)&&f.peak<(f.ads?.23:1.05),'missing or doubled authored FP kick');

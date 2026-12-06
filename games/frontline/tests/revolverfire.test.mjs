@@ -16,9 +16,9 @@ for(const hz of [30,60,120]){
  const lengths=segments.map(([x,y])=>p(x).distanceTo(p(y))),surface=a.inst.meshes.map(mesh=>makeHandSurfaceProbe(T,mesh));
  const r={hz,readyPitch:pitch(),peak:0,peakTime:0,lowered:Infinity,lowerTime:0,maxTurnRate:0,contact:0,leftDrift:0,surface:1,lengthError:0,bend:0,twist:0};
  let previousQ=readyQ.clone();
- s.shots++;
  for(let frame=0;frame<=Math.ceil(hz*.6);frame++){
-  update();const angle=pitch();if(frame===0)r.startJump=g.group.quaternion.angleTo(readyQ);
+  s.firePrep=frame<hz*.1?frame/(hz*.1):null;if(frame===Math.round(hz*.1))s.shots++;
+  update();const angle=pitch();if(frame===Math.round(hz*.1))assert(Math.abs(angle)<.001,'TP discharge must be at the lowered key');if(frame===0)r.startJump=g.group.quaternion.angleTo(readyQ);
   r.maxTurnRate=Math.max(r.maxTurnRate,g.group.quaternion.angleTo(previousQ)/dt);previousQ.copy(g.group.quaternion);
   if(frame/hz<=.12&&angle<r.lowered){r.lowered=angle;r.lowerTime=frame/hz;}
   if(angle>r.peak){r.peak=angle;r.peakTime=frame/hz;}
@@ -38,11 +38,15 @@ for(const hz of [30,60,120]){
  assert(r.recovery<.004&&p('RightHandGrip').distanceTo(start)<.004,'TP shot failed to return to approved ready hold');
  assert(r.contact<.004&&r.leftDrift<.012,'firing hand detached or free hand swung with the weapon');
  assert(r.surface<4&&r.lengthError<1e-4&&r.bend<.30&&r.twist<1.17,'firing distorted the mannequin');
- // A rapid shot must retain the actual previous pose at the retrigger boundary.
- for(const interval of [.5,.12,.07])for(let shot=0;shot<4;shot++){
-  const before=g.group.quaternion.clone();s.shots++;update();assert(g.group.quaternion.angleTo(before)<.004,'shot counter snapped back to ready');
-  for(let frame=1;frame<Math.round(hz*interval);frame++)update();
+ // Preparation can start during recovery without snapping; the actual shot
+ // commits only when the low key is reached.
+ for(const interval of [.5,.2])for(let shot=0;shot<4;shot++){
+  const before=g.group.quaternion.clone();s.firePrep=0;update();assert(g.group.quaternion.angleTo(before)<.004,'preparation snapped back to ready');
+  for(let frame=1;frame<Math.round(hz*interval);frame++){
+   s.firePrep=frame<hz*.1?frame/(hz*.1):null;if(frame===Math.round(hz*.1))s.shots++;update();
+  }
  }
+ s.firePrep=null;
  s.reloadF=.3;for(let i=0;i<Math.ceil(hz*.15);i++)update();s.reloadF=null;settle();assert(g.group.quaternion.angleTo(readyQ)<.004,'reload cancellation replayed a prior shot');
  // Switching and shot-counter rollback must not invent a new firing gesture.
  a.setGun(buildGun('ar',false,{},false));a.update(dt,s);a.setGun(g);update();assert(Math.abs(pitch()-r.readyPitch)<.01,'weapon switch replayed another gun shot');

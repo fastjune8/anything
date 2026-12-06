@@ -7,13 +7,19 @@ from mathutils import Matrix,Vector,Quaternion,Euler
 from bpy_extras import anim_utils
 ROOT=Path(__file__).resolve().parents[2]
 scene=bpy.data.scenes['WeaponStances'];bpy.context.window.scene=scene;scene.frame_set(1)
-# A file reopened on a diagnostic scene can retain stale control matrices until
-# the newly selected view layer is evaluated. Always derive deltas from ready.
-bpy.context.view_layer.update()
 C=Matrix.Rotation(math.pi/2,4,'X');CI=C.inverted()
-base={view:(CI@bpy.data.objects['revolver_'+view].matrix_basis@C).to_quaternion() for view in ['fp','tp']}
+# Read the editable ready key directly. Switching from a diagnostic scene can
+# leave inactive-scene matrix_basis cached until the next event-loop update.
+def ready_rotation(view):
+ ob=bpy.data.objects['revolver_'+view];ad=ob.animation_data
+ cb=anim_utils.action_get_channelbag_for_slot(ad.action,ad.action_slot)
+ curves={fc.array_index:fc for fc in cb.fcurves if fc.data_path=='rotation_quaternion'}
+ assert len(curves)==4
+ q=Quaternion([curves[i].evaluate(1) for i in range(4)]).normalized()
+ return (CI@q.to_matrix().to_4x4()@C).to_quaternion()
+base={view:ready_rotation(view) for view in ['fp','tp']}
 grip=Vector((0,-.078,.04))*.9 # unchanged v9 right-hand control, runtime weapon scale
-times=[0,.045,.09,.17,.22,.30,.38,.46,.5]
+times=[0,.05,.1,.18,.23,.30,.38,.46,.5]
 fp_angles=[None,(.225,.04,-.04),(0,0,0),(.96,-.025,-.14),(.88,-.02,-.12),(.66,.025,-.10),(.48,.065,-.085),None,None]
 tp_angles=[None,(.175,-.04,-.025),(0,0,0),(.65,-.10,-.07),(.60,-.10,-.07),(.47,-.09,-.06),(.37,-.08,-.05),None,None]
 fp_pull=[(0,0,0),(0,-.007,-.006),(0,-.015,-.012),(-.009,.014,.026),(-.006,.018,.032),(-.002,.010,.018),(0,.003,.004),(0,0,0),(0,0,0)]
@@ -55,8 +61,8 @@ for view,angles,pulls in [('fp',fp_angles,fp_pull),('tp',tp_angles,tp_pull)]:
 action('fp_arm',[(p,Quaternion())for p in [(0,0,0),(0,.015,.02),(0,.03,.04),(0,-.015,-.10),(0,-.01,-.085),(0,-.005,-.04),(0,0,-.008),(0,0,0),(0,0,0)]])
 action('fp_ads_arm',[(p,Quaternion())for p in [(0,0,0),(0,0,0),(0,-.005,-.025),(0,-.004,-.018),(0,-.002,-.008),(0,0,0),(0,0,0),(0,0,0)]],ads_times)
 scene['revolver_shot_duration']=.5
-scene['revolver_shot_lowering']=.09
-scene['revolver_shot_reference']='Blizzard Cassidy Peacekeeper reference, adapted to approved raised idle. Start at ready on frame 121, ease down over 90ms, kick at 170ms, recover by 460ms. ADS retains its shorter kick. Gameplay firing remains immediate; the visual lowering adds no gameplay delay.'
+scene['revolver_shot_lowering']=.1
+scene['revolver_shot_reference']='Blizzard Cassidy Peacekeeper reference, adapted to approved raised idle. Start at ready on frame 121, ease down over 100ms, discharge at 100ms, kick at 180ms, recover by 460ms. ADS retains its shorter kick. Server and prediction emit the actual shot at the lowered key; ADS fires immediately and starts its recoil channel at zero.'
 scene['revolver_shot_reference_url']='https://overwatch.blizzard.com/en-us/heroes/cassidy/'
 scene.frame_end=max(scene.frame_end,136)
 p=ROOT/'tools/blender/export_weapon_stances.py';exec(compile(p.read_text(),str(p),'exec'),{'__file__':str(p)})

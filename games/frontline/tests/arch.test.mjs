@@ -54,7 +54,7 @@ for (const r of RULES) {
 
 // wp(1인칭 무기 상태) 필드별 쓰는 모듈 — 전역 가변 상태가 얽히지 않게, 새 필드는 쓰는 모듈을 여기에 정해야 한다 (읽기는 누구나)
 const WP_OWNERS = {
-  cur: ['predict', 'loadout', 'state'], slot: ['predict', 'loadout'], adsT: ['predict'], drawT: ['predict'], cooldown: ['predict'], reload: ['predict'], sprintT: ['predict'], sprinting: ['predict'],
+  cur: ['predict', 'loadout', 'state'], slot: ['predict', 'loadout'], adsT: ['predict'], drawT: ['predict'], cooldown: ['predict'], firePrep: ['predict'], reload: ['predict'], sprintT: ['predict'], sprinting: ['predict'],
   kickP: ['recoil'], kickY: ['recoil'], burstN: ['recoil'], burstSeed: ['recoil'], sinceShot: ['recoil'],
   shots: ['playerfx'], side: ['playerfx'], vmKick: ['playerfx'], flashT: ['playerfx'], swing: ['playerfx'], stepDist: ['playerfx'], bobPhase: ['playerfx'], kThrow: ['playerfx', 'kunai'], meleeCut: ['playerfx'],
   swayX: ['viewmodel'], swayY: ['viewmodel'],

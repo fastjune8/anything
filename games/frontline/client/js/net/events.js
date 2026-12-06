@@ -40,31 +40,16 @@ export function onEvent(e) {
       break;
     case 'pj': rosterSet(e.p); if (e.p.id !== me.id) addRemote(e.p); if (!e.p.bot) feedNote(`<span class="w">${esc(e.p.name)} 입장</span>`); break;
     case 'pl': { const p = roster.get(e.id); if (p && !p.bot) feedNote(`<span class="w">${esc(p.name)} 퇴장</span>`); roster.delete(e.id); removeRemote(e.id); break; }
-    case 'shot': {
-      const w = WEAPONS[e.w]; if (!w) break;
-      _v.fromArray(e.o); const a = otherAt(_v);
-      sfx.withVoice(null, _v, () => {
-        if (e.k === 'rail' || e.k === 'slug' || e.k === 'flame') sfx.power(e.k, 0, a.k); else if (e.k === 'roulette') sfx.power('lucky', 0, a.k);
-        sfx.shot(w, a.dist, 0, a.k);
-        if (w.bolt) sfx.mech('bolt', a.k, 0, 0.5, w.id);
-        if (w.shell && !w.snd.pump) sfx.mech('pump', a.k, 0, 0.28, w.id);
-      });
-      sfx.stopGroup(`reload:${e.id}`);
+    case 'prep': {
       const r = remotes.get(e.id);
-      const sk = getSkill(r?.lo?.find(l => l.id === w.id)?.skill);
-      if (e.l[0] && SHOT_SKILLS.has(sk?.effect)) playSkillFx(sk.effect, _v, _w.fromArray(e.l[0]).sub(_v).normalize(), r.team);
-      if (e.c && e.l[0]) playSkillFx('charge', _v, _w.fromArray(e.l[0]).sub(_v).normalize(), r?.team);
-      if (r) { remoteMuzzle(r, e); remoteFired(r); }
-      const ally = isAlly(r?.team);
-      if (e.k === 'flame') powerVfx.flame(_v, _w.fromArray(e.d), e.r, e.a);
-      for (const l of e.l) {
-        _w.set(l[0], l[1], l[2]);
-        if (e.k === 'rail') railShot(_v, _w.clone(), ally);
-        else if (e.k === 'slug') powerVfx.slug(_v, _w);
-        else if (e.k === 'roulette') powerVfx.lucky(_v, _w);
-        else addTracer(_v, _w);
-        _w.set(l[0], l[1], l[2]); impact(_w, l[3]);
-      }
+      if (r) r.firePrep = e.t > 0 ? { wi: e.w, start: performance.now(), total: e.t } : null;
+      break;
+    }
+    case 'shot': {
+      const r = remotes.get(e.id);
+      if (r && WEAPONS[e.w]?.id === 'revolver') {
+        remoteFired(r); (r.fireEffects || (r.fireEffects = [])).push(() => drawShot(e, true));
+      } else drawShot(e);
       break;
     }
     case 'mel': { const r = remotes.get(e.id); if (r) { r.meleeCut = e.cut === 1 ? 1 : 0; remoteFired(r); const a = otherAt(r.pos); swingSound(WEAPONS[r.weapon], a.att, a.pan, a.k); } break; }
@@ -78,7 +63,7 @@ export function onEvent(e) {
       if (CAST[e.k] && e.on !== 0 && e.k !== 'brace') powerVfx.charge(_v, CAST[e.k]);
       const a = otherAt(_v); sfx.withVoice(null, _v, () => (e.on === 0 ? sfx.power(e.k === 'brace' ? 'unbrace' : 'off', 0, a.k) : sfx.skill(e.k, 0, a.k))); break;
     }
-    case 'sw': { sfx.stopGroup(`reload:${e.id}`); const r = remotes.get(e.id); if (r) { r.weapon = e.w; r.reload = null; } break; }
+    case 'sw': { sfx.stopGroup(`reload:${e.id}`); const r = remotes.get(e.id); if (r) { r.weapon = e.w; r.reload = null; r.firePrep = null; } break; }
     case 'hook': { remoteHook(e.id, e.p); const r = remotes.get(e.id); if (r) { _v.copy(r.pos).setY(r.pos.y + 1.3); _w.fromArray(e.p).sub(_v); const len = _w.length(); playSkillFx('grapple', _v, _w.normalize(), r.team, false, 1, len); } break; }
     case 'gl': spawnGrenade(e.id, e.o, e.v, e.team ?? remotes.get(e.by)?.team, e.by === me.id); if (e.by !== me.id) { const a = otherAt(_v.fromArray(e.o)); sfx.mech('pump', a.att, a.pan); } break;
     case 'boom': { explode(e.id, e.p, e.r, e.team, e.by === me.id); const a = audioAt(_v.fromArray(e.p)); sfx.boom(a.dist, a.pan); break; }
@@ -125,5 +110,32 @@ export function onEvent(e) {
     case 'ot': game.overtime = true; banner('연장전 — 점수가 갈리는 순간 끝납니다', 'c'); break;
     case 'snd': onSound(e); break;
     case 'ku': case 'kuh': case 'wtrip': case 'aenter': case 'aexit': case 'wslow': case 'wfx': case 'wcut': case 'kdash': onKunaiEvent(e); break; // 듀얼 쿠나이 (kunai.js)
+  }
+}
+
+function drawShot(e, counted = false) {
+  const w = WEAPONS[e.w]; if (!w) return;
+  _v.fromArray(e.o); const a = otherAt(_v);
+  sfx.withVoice(null, _v, () => {
+    if (e.k === 'rail' || e.k === 'slug' || e.k === 'flame') sfx.power(e.k, 0, a.k); else if (e.k === 'roulette') sfx.power('lucky', 0, a.k);
+    sfx.shot(w, a.dist, 0, a.k);
+    if (w.bolt) sfx.mech('bolt', a.k, 0, 0.5, w.id);
+    if (w.shell && !w.snd.pump) sfx.mech('pump', a.k, 0, 0.28, w.id);
+  });
+  sfx.stopGroup(`reload:${e.id}`);
+  const r = remotes.get(e.id);
+  const sk = getSkill(r?.lo?.find(l => l.id === w.id)?.skill);
+  if (e.l[0] && SHOT_SKILLS.has(sk?.effect)) playSkillFx(sk.effect, _v, _w.fromArray(e.l[0]).sub(_v).normalize(), r.team);
+  if (e.c && e.l[0]) playSkillFx('charge', _v, _w.fromArray(e.l[0]).sub(_v).normalize(), r?.team);
+  if (r) { remoteMuzzle(r, e); if (!counted) remoteFired(r); }
+  const ally = isAlly(r?.team);
+  if (e.k === 'flame') powerVfx.flame(_v, _w.fromArray(e.d), e.r, e.a);
+  for (const l of e.l) {
+    _w.set(l[0], l[1], l[2]);
+    if (e.k === 'rail') railShot(_v, _w.clone(), ally);
+    else if (e.k === 'slug') powerVfx.slug(_v, _w);
+    else if (e.k === 'roulette') powerVfx.lucky(_v, _w);
+    else addTracer(_v, _w);
+    _w.set(l[0], l[1], l[2]); impact(_w, l[3]);
   }
 }

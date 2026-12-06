@@ -20,7 +20,7 @@ import { onSimEvents } from './predict.js';
 import { momentumOf } from '/shared/sim/player.js';
 import { noteShot, applyRecoil, updateRecoil } from './recoil.js';
 import { viewOf } from './weaponview.js';
-import { me, wp } from './state.js';
+import { me, wp, game } from './state.js';
 import { lerp } from './util.js';
 import { WEAPONS } from '/shared/weapons.js';
 import { reloadSoundSpec } from './gunanim.js';
@@ -34,6 +34,13 @@ const KUNAI = WEAPONS.find(w => w.kind === 'kunai');
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _mz = new THREE.Vector3();
 
 let reloadEv = 0, reloading = false, sprinting = false;
+const pendingShots = [];
+// The shot counter first places the revolver at its discharge key. Emit sound
+// and muzzle effects after that frame's viewmodel update, at the current socket.
+export function flushPlayerShots() {
+  for (const shot of pendingShots) if (game.joined) onShot(shot, false);
+  pendingShots.length = 0;
+}
 // 시뮬레이션 사건 → 소리·궤적·반동·화면 표시 (predict.js 의 onSimEvents 로 받는다)
 function onEvents(ev) {
   const mv = ev.move;
@@ -82,7 +89,10 @@ function onEvents(ev) {
   if (ev.wire) { sfx.mech('bolt', 1); flashSkill(KIND_NAME[ev.threadKind] ? `${KIND_NAME[ev.threadKind]} 설치` : '와이어 설치'); }
   if (ev.pin) { sfx.mech('magin', 0.6); for (const s of ev.pin) { const p = me.ps.pins[s]; _b.set(p.x, p.y, p.z); impact(_b, p.n); } }
   if (ev.areaEnd) flashSkill('영역이 풀렸다');
-  for (const shot of ev.shots) onShot(shot);
+  for (const shot of ev.shots) {
+    if (WEAPONS[shot.wi].id === 'revolver') { wp.shots++; pendingShots.push(shot); }
+    else onShot(shot);
+  }
 }
 function onSkill(effect, on) {
   const ps = me.ps;
@@ -110,9 +120,9 @@ function muzzleWorld(out) {
   const k = wp.adsT; return out.set(lerp(0.13, 0, k) * (wp.side ? -1 : 1), lerp(-0.11, -0.04, k), -0.75).applyQuaternion(camera.quaternion).add(camera.position);
 }
 
-function onShot(shot) {
+function onShot(shot, count = true) {
   const w = me.lo[shot.slot].w, targets = liveTargets();
-  noteShot(); wp.shots++; wp.side = w.kind === 'akimbo' ? shot.n % 2 : 0;
+  noteShot(); if (count) wp.shots++; wp.side = w.kind === 'akimbo' ? shot.n % 2 : 0;
   if (shot.melee) {
     wp.swing = 1; wp.meleeCut = shot.meleeCut ?? 0; swingSound(w);
     const h = castMelee(shot.o, me.ps.yaw, me.ps.pitch, shot.range, colliders, targets);

@@ -237,7 +237,7 @@ export class TPAnimator {
     this.holdSprint = ease(this.holdSprint || 0, s.sprint ? 1 : 0, this.frameDt, .12);
     const held = this.gun && holdSource.character === tpAsset.id ? holdPose(this.gun, smooth(0, 1, s.ads), this.holdSprint, 'tp') : null;
     if (this.holdFire) {
-      stepHoldFire(this.holdFire, s.shots, this.frameDt, s.reloadF !== null || s.alive === false || !!s.stunned || !!s.sprint);
+      stepHoldFire(this.holdFire, s.shots, this.frameDt, s.reloadF !== null || s.alive === false || !!s.stunned || !!s.sprint, s.firePrep ?? null);
       applyHoldFire(this.gun, held, this.holdFire, smooth(0, 1, s.ads), 'tp');
     }
     if (this.gun) this.gun.holdPose = held;

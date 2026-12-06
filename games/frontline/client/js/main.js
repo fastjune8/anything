@@ -10,7 +10,7 @@ import { updateDashFx } from './dashfx.js';
 import { updateRemotes, remotes, liveTargets, cullRemoteShadows } from './remotes.js';
 import { updateViewmodel, guns as vmGuns, arms as fpArms } from './viewmodel.js';
 import { updatePrediction, teleport, netStats } from './predict.js';
-import { updatePlayerFx } from './playerfx.js';
+import { updatePlayerFx, flushPlayerShots } from './playerfx.js';
 import { updateHud } from './hud.js';
 import { updateObjective } from './objective.js';
 import { updateMinimap, lastStats as minimapStats } from './minimap.js';
@@ -46,6 +46,7 @@ function frame(now) {
   const dt = Math.min(0.05, real);
   const active = isActive();
   let cam = camera;
+  updateMuzzleFx(dt); // Age previous flashes before creating this frame's flashes.
   diag.frame(real * 1000);
   if (game.joined) {
     clock.update(real); // 서버 시계·보간 재생 위치를 먼저 갱신 (원격 플레이어는 새 값으로 그리고, 입력의 vt 는 아직 화면에 보이는 직전 값 clock.seen())
@@ -58,6 +59,7 @@ function frame(now) {
     sendInputs(real);
     cam = thirdPersonCamera() || camera;
   } else updateMenuCamera(dt);
+  flushPlayerShots(); // Pose is now at the actual discharge key.
   inp.mdx = inp.mdy = 0;
   updateRemotes(dt);
   if (remotes.size !== remoteCount) { remoteCount = remotes.size; setTimeout(precompile, 300); } // 새 플레이어 모델(재질)이 장면에 들어오면 처음 보이기 전에 셰이더를 미리 컴파일한다 (scene.js precompile)
@@ -67,7 +69,7 @@ function frame(now) {
   powerVfx.update(dt);
   cam.getWorldDirection(audioForward); audioUp.set(0, 1, 0).applyQuaternion(cam.quaternion);
   sfx.updateListener(cam.position, audioForward, audioUp);
-  updateMuzzleFx(dt); // 총 장면 자세(updateViewmodel)가 정해진 뒤에
+  updateMuzzleFx(0); // Follow updated sockets without aging a newly emitted flash.
   updateDashFx(dt);
   updateObjective(dt);
   if (game.joined) { updateHud(dt, inp.board); updateMinimap(); }

@@ -70,6 +70,7 @@ function syncView() {
   me.dashT = dash ? Math.max(0, dash.dur - dash.t) : 0; me.dashV = dash ? { x: dash.vx, z: dash.vz } : me.dashV;
   wp.slot = slot; wp.cur = me.lo[slot].wi;
   wp.drawT = ps.drawT; wp.adsT = ps.adsT; wp.cooldown = ws.cd;
+  wp.firePrep = ws.prep >= 0 && ws.prepT > 0 ? 1 - ws.prep / ws.prepT : null;
   wp.reload = ws.rl > 0 ? { t: ws.rlT - ws.rl, total: ws.rlT, shell: !!w.shell, first: true } : null;
   const fireHeld = inp.fireHeld && !!(ps.btn & BTN.fire);
   const lowered = (ps.sprinting && !(canSprintFire(me.lo, slot) && (fireHeld || wp.sinceShot < 0.4))) || !!ps.vault || (ps.slide > 0 && !w.slideFire);

@@ -75,6 +75,8 @@ export const inputMethods = {
     const ev = stepPlayer(P.ps, cmd, P.lo, this.map.layout.colliders, DT);
     if (!P.alive) return;
     const vt = P.bot ? this.tickN : clampVt(cmd.vt, arrived, this.tickN);
+    if (ev.prepare) this.emit({ e: 'prep', id: P.id, w: ev.prepare.wi, t: ev.prepare.duration }, Q => Q !== P);
+    if (ev.click) this.emit({ e: 'prep', id: P.id, w: P.lo[P.ps.cur].wi, t: 0 }, Q => Q !== P);
     for (const shot of ev.shots) this.resolveShot(P, shot, vt);
     if (ev.kuThrow) { const ks = kunaiSlot(P.lo); if (ks >= 0) this.wstat(P, P.lo[ks].w.id).shots += ev.kuThrow.length; this.noise(P, 'walk'); }
     if (ev.ku) this.kunaiHits(P, ev.ku, vt);

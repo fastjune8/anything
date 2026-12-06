@@ -215,7 +215,7 @@ export function updateViewmodel(dt) {
   const p = vm.position.copy(_hip).lerp(_ads, k);
   const P = _pose; P.p = p; P.rx = P.ry = P.rz = 0;
   const held = holdPose(g, k, wp.sprintT, 'fp'); g.holdPose = held;
-  stepHoldFire(holdFire, wp.shots, dt, !!wp.reload || wp.drawT > 0 || !me.alive || me.stunT > 0 || !!wp.sprinting);
+  stepHoldFire(holdFire, wp.shots, dt, !!wp.reload || wp.drawT > 0 || !me.alive || me.stunT > 0 || !!wp.sprinting, wp.firePrep);
   const authoredFire = applyHoldFire(g, held, holdFire, k, 'fp');
   if(wp.shots!==knifeAttackShots){knifeAttackAllowed=wp.shots>knifeAttackShots;knifeAttackShots=wp.shots;knifeAttackTime=0;}
   knifeAttackTime=wp.swing>0?(1-wp.swing)/3.2:knifeAttackTime+dt;
