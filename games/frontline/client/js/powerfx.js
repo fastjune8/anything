@@ -292,7 +292,9 @@ export function createPowerVfx(scene) {
   function daggerEnd(id, p, hit, back) {
     const s = daggers.find(x => x.id === id); if (!s) return;
     const c = colors(s.ally), against = V().copy(s.d).negate();
-    s.end = V().set(p[0], p[1], p[2]); s.p.copy(s.end); s.back = s.total = back; s.hit = hit;
+    // 서버의 back=0은 판정상 즉시 회수라는 뜻이다. 화면에서는 단검이 손으로 돌아오는 짧은 궤적을 보여 준다.
+    const returnTime = back > 0 ? back : .3;
+    s.end = V().set(p[0], p[1], p[2]); s.p.copy(s.end); s.back = s.total = returnTime; s.hit = hit;
     if (hit) { flare(s.end, c.main, .42, .09); spray(s.end, against, c.pale, 18, 7, .9, { life: .35 }); spray(s.end, s.d, c.main, 10, 6, .5); light(s.end, c.main, 40, .2); }
     else { spray(s.end, against, 0xffe2a8, 14, 6, .8, { life: .3 }); rubble(s.end, against, 5, 3, s.end.y - 1.5, .035); smoke(s.end, DUST, 3, .6, .14); }
   }
