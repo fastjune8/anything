@@ -165,6 +165,11 @@ console.log('[서버 판정]');
   for (let i = 0; i < 60; i++) { tickProjectiles(room, DT); stepMove(B.ps, NO_MOVE, [], DT); }
   const gap = Math.hypot(B.ps.x - A.ps.x, B.ps.z - A.ps.z);
   check(B.hp === HEALTH.max - 30 && gap < 3, `단검: 맞은 적을 앞으로 끌어온다 (12m → ${gap.toFixed(1)}m)`);
+  room = makeRoom(); A = join(room, LO('knife', 'hookknife'), 0, 0); B = join(room, LO('ar', 'dash'), 0, -18);
+  use(room, A, BTN.sk1);
+  for (let i = 0; i < 60; i++) { tickProjectiles(room, DT); stepMove(B.ps, NO_MOVE, [], DT); }
+  const longGap = Math.hypot(B.ps.x - A.ps.x, B.ps.z - A.ps.z), pulled = 18 - longGap;
+  check(pulled > 8.5 && pulled < 11.5 && longGap > 6, `단검: 먼 적은 최대 10m만 끌어온다 (18m → ${longGap.toFixed(1)}m)`);
   const hitCd = A.ps.sk[0].cd;
   room = makeRoom(); A = join(room, LO('knife', 'hookknife'), 0, 0);
   use(room, A, BTN.sk1);
