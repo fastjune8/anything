@@ -6,7 +6,7 @@ import { TYPES, GLSL } from './gunpattern/shader.js';
 
 const WEIGHT = { body: 1, body2: 0.75 };                     // 색 칸별 진하기 (없는 칸 = 무늬 없음. 어두운 부품은 비워 둬야 어수선하지 않다)
 const WEIGHT_PLAIN = { metal: 1, dark: 0.7 };                // 주 색 칸이 없는 총(코드로 만든 쿠나이): 금속 날 + 어두운 손잡이
-const WEIGHT_BY = { aurora: { body: 1, body2: 0.9, dark: 0.45 }, galaxy: { body: 1, body2: 0.9, dark: 0.45 }, polar: { body: 1, body2: 0.95 }, expedition: { body: 1, body2: 0.72, dark: 0.5, metal: 0.3 } }; // 무늬별로 다르게 칠할 때
+const WEIGHT_BY = { aurora: { body: 1, body2: 0.9, dark: 0.45 }, galaxy: { body: 1, body2: 0.9, dark: 0.45 }, polar: { body: 1, body2: 0.95 }, expedition: { body: 1, body2: 0.72, dark: 0.5, metal: 0.3 }, banana: { body: 1, body2: 0.85, dark: 0.55, metal: 0.3 } }; // 무늬별로 다르게 칠할 때
 const time = { value: 0 };
 const tick = t => { time.value = (t / 1000) % 3600; requestAnimationFrame(tick); };
 requestAnimationFrame(tick);
@@ -28,7 +28,7 @@ function install(m) {
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.92, skMetal); roughnessFactor = mix(roughnessFactor, 0.3, skMetal);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += skGlow;');
   };
-  m.customProgramCacheKey = () => `${base}|skin-pattern-5`;
+  m.customProgramCacheKey = () => `${base}|skin-pattern-6`;
   m.needsUpdate = true;
   applied.set(m, u);
   return u;

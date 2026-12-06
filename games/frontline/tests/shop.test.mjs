@@ -21,8 +21,8 @@ check(JSON.stringify(sanitizeGunSkins({ ar: arPaint, mp5: arPaint }, [arPaint], 
 const D = SHOP_SKINS.get('desperado');
 check(D.name === '데스페라도' && D.rarity === 'mythic' && D.price === 20000 && MODEL_SKINS.includes(D) && fs.existsSync(new URL(`../content/${D.model}`, import.meta.url)), '데스페라도: 신화, 20000코인, 모델 파일이 있다');
 check(fitsWeapon('desperado', 'awm') && !fitsWeapon('desperado', 'ar') && !paintsFor('awm').includes(D) && Array.from({ length: 100 }, (_, d) => dailyOffer(d)).every(o => ![o.featured, ...o.list].includes('desperado')), '데스페라도: 저격소총 전용, 도색·날짜 진열과 별개 (항상 판다)');
-const fancy = [...SHOP_SKINS.values()].filter(s => ['epic', 'legendary'].includes(s.rarity));
-check(fancy.length === PATTERNS.length && new Set(fancy.map(s => s.pattern?.type)).size === PATTERNS.length && [...SHOP_SKINS.values()].every(s => s.rarity !== 'rare' || !s.pattern), '영웅·전설 스킨은 저마다 다른 무늬, 희귀(색만)는 무늬 없음');
+const fancy = [...SHOP_SKINS.values()].filter(s => s.pattern); // 영웅·전설·헌정: 무늬가 있는 스킨
+check(fancy.length === PATTERNS.length && new Set(fancy.map(s => s.pattern?.type)).size === PATTERNS.length && [...SHOP_SKINS.values()].every(s => s.rarity !== 'rare' || !s.pattern), '무늬 있는 스킨(영웅·전설·헌정)은 저마다 다른 무늬, 희귀(색만)는 무늬 없음');
 const cssDir = new URL('../client/css/', import.meta.url), css = fs.readdirSync(cssDir).map(f => fs.readFileSync(new URL(f, cssDir), 'utf8')).join('\n');
 check(PATTERNS.every((p, i) => css.includes(`.swatch.pat-${p} `) && TYPES[p] === i + 1 && GLSL.includes(`uSkType == ${i + 1})`) && !GLSL.includes('undefined')), '무늬마다 총에 그리는 법과 상점 견본이 있다');
 const r = { sec: 600, kills: 10, assists: 3, caps: 2, result: 'win' };

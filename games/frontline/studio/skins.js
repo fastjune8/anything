@@ -11,9 +11,9 @@ const passAt = new Map(); // 스킨 id → 'N단계 무료/프리미엄'
 TIERS.forEach((t, i) => { for (const track of ['free', 'premium']) if (t[track]?.type === 'skin') passAt.set(t[track].id, `배틀패스 ${i + 1}단계 ${track === 'free' ? '무료' : '프리미엄'}`); });
 const cashAt = new Map(PRODUCTS.size ? [...PRODUCTS.values()].flatMap(p => (p.skins || []).map(id => [id, `유료 상품 · ${p.name}`])) : []);
 
-const sourceOf = s => passAt.get(s.id) || cashAt.get(s.id) || (s.paint ? '상점 · 무기 도색' : s.model ? '상점 · 모델 스킨(항상 판매)' : s.price ? `상점 · ◆ ${s.price.toLocaleString('ko-KR')}` : '획득 경로 없음');
-const groupOf = s => (s.season ? 'pass' : cashAt.has(s.id) ? 'cash' : s.paint ? 'paint' : 'shop');
-const GROUPS = { all: '전체', pass: '배틀패스', shop: '상점', cash: '유료', paint: '무기 도색' };
+const sourceOf = s => (s.tribute ? '헌정 스킨 (지급 전용)' : null) || passAt.get(s.id) || cashAt.get(s.id) || (s.paint ? '상점 · 무기 도색' : s.model ? '상점 · 모델 스킨(항상 판매)' : s.price ? `상점 · ◆ ${s.price.toLocaleString('ko-KR')}` : '획득 경로 없음');
+const groupOf = s => (s.tribute ? 'tribute' : s.season ? 'pass' : cashAt.has(s.id) ? 'cash' : s.paint ? 'paint' : 'shop');
+const GROUPS = { all: '전체', pass: '배틀패스', shop: '상점', cash: '유료', tribute: '헌정', paint: '무기 도색' };
 const list = [...SHOP_SKINS.values()];
 let group = 'pass', weapon = 'ar', picked = null;
 const view = createGunView($('gv'), $('stage'));

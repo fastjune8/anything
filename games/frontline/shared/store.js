@@ -13,7 +13,7 @@ export const AD_KINDS = ['coins', 'trial'];
 // '관심 있어요' 를 받을 수 있는 것: 상품 + 보상 광고
 export const interestable = id => PRODUCTS.has(id) || AD_KINDS.some(k => id === `ad_${k}`);
 // 광고로 잠깐 써 볼 수 있는 스킨 (배틀패스 보상 전용은 제외)
-export const trialable = id => SHOP_SKINS.has(id) && !SHOP_SKINS.get(id).season;
+export const trialable = id => SHOP_SKINS.has(id) && !SHOP_SKINS.get(id).season && !SHOP_SKINS.get(id).tribute;
 // 결제사의 가격 ID → 상품 (환경별). 알림의 가격 ID 로 무엇을 샀는지 정한다 — 브라우저가 보낸 값은 믿지 않는다
 export const productByPrice = (env, priceId) => (priceId ? [...PRODUCTS.values()].find(p => p.paddle && p.paddle[env === 'production' ? 'live' : 'sandbox'] === priceId) || null : null);
 // 결제 지역: 사용자가 고른다 (접속 위치 추정 아님). 나라에 따라 결제사가 통화·세금을 정해 보여 준다

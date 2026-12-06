@@ -4,11 +4,12 @@
 // freeSkins(색은 client/js/modelrules.js SKINS)는 누구나 쓴다
 //  - season 이 붙은 스킨은 배틀패스 보상 전용 (shared/pass.js): 값이 없고 상점에 진열하지 않는다
 //  - cash 가 붙은 스킨은 유료 상품 전용 (shared/store.js): 코인 값이 없고 진열하지 않는다
+//  - tribute 가 붙은 스킨은 헌정 스킨: 등급(희귀·영웅…)이 없고 값도 없다. 팔지 않고 진열하지 않으며 광고 체험도 없다 — 계정에 직접 지급한다
 //  - 진열: 날짜로 정해지는 "오늘의 추천" 1개 + 목록. 매일 한국 시간 오전 9시(= UTC 0시)에 바뀐다
 import data from '../content/shop.json' with { type: 'json' };
 import { WEAPONS } from './weapons.js';
 
-export const RARITY = { rare: { name: '희귀', color: '#8fb8ff' }, epic: { name: '영웅', color: '#d4adff' }, legendary: { name: '전설', color: '#ffd24a' }, mythic: { name: '신화', color: '#ff5a4d' } };
+export const RARITY = { rare: { name: '희귀', color: '#8fb8ff' }, epic: { name: '영웅', color: '#d4adff' }, legendary: { name: '전설', color: '#ffd24a' }, mythic: { name: '신화', color: '#ff5a4d' }, tribute: { name: '헌정', color: '#ffe45c' } }; // tribute = 헌정 스킨: 등급 없이 이름표만 '헌정' (판매하지 않고 지급만)
 // 영웅·전설 스킨의 무늬 종류 (그리는 법은 client/js/gunpattern.js)
 export const PATTERNS = ['petals', 'grid', 'shards', 'waves', 'magma', 'aurora', 'royal', 'frost', 'embers', 'nightbloom', 'polar', 'circuit', 'ink', 'galaxy', 'expedition', 'sunset', 'storm', 'banana'];
 export const START_COINS = data.startCoins;
@@ -36,7 +37,7 @@ export const fitsWeapon = (key, weaponId) => !SHOP_SKINS.get(key)?.weapon || SHO
   if (SHOP_SKINS.size !== ALL.length) errors.push('스킨 id 가 겹칩니다');
   for (const s of ALL) {
     if (!/^[a-z0-9_]+$/.test(s.id) || FREE_SKINS.includes(s.id)) errors.push(`${s.id}: id 는 영문 소문자·숫자`);
-    if (!s.name || !Object.hasOwn(RARITY, s.rarity) || (!s.season && !s.cash && (!Number.isInteger(s.price) || s.price <= 0))) errors.push(`${s.id}: name · rarity · price 확인`);
+    if (!s.name || !Object.hasOwn(RARITY, s.rarity) || (!s.season && !s.cash && !s.tribute && (!Number.isInteger(s.price) || s.price <= 0))) errors.push(`${s.id}: name · rarity · price 확인`);
     if (s.model && (!WEAPONS.some(w => w.id === s.weapon && w.model) || !s.model.endsWith('.glb'))) errors.push(`${s.id}: model 스킨은 모델이 있는 weapon 과 .glb 파일이 필요합니다`);
     if (s.pattern && (!PATTERNS.includes(s.pattern.type) || [s.pattern.color, s.pattern.color2].some(c => !/^#[0-9a-f]{6}$/i.test(c)))) errors.push(`${s.id}: pattern 은 { type: ${PATTERNS.join(' | ')}, color, color2 }`);
     if (!s.colors || Object.values(s.colors).some(c => !/^#[0-9a-f]{6}$/i.test(c))) errors.push(`${s.id}: colors 는 '#rrggbb'`);
@@ -63,7 +64,7 @@ const DAY_MS = 86400000;
 export const shopDay = now => Math.floor(now / DAY_MS);
 export const shopEndsIn = now => (shopDay(now) + 1) * DAY_MS - now;
 export function dailyOffer(day) {
-  const ids = [...SHOP_SKINS.values()].filter(s => !s.season && !s.cash && !s.weapon).map(s => s.id);
+  const ids = [...SHOP_SKINS.values()].filter(s => !s.season && !s.cash && !s.tribute && !s.weapon).map(s => s.id);
   let seed = (Math.imul(day | 0, 2654435761) ^ 0x5f356495) >>> 0;
   const next = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
