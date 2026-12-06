@@ -18,15 +18,16 @@ function importmapHash() {
 
 export function gamePolicy() {
   const google = GOOGLE_CLIENT_ID ? 'https://accounts.google.com/gsi/' : '';
+  const ads = ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net', 'https://tpc.googlesyndication.com', 'https://*.adtrafficquality.google', 'https://www.google.com'];
   const list = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", importmapHash(), google && `${google}client`, PADDLE && 'https://cdn.paddle.com'],
+    'script-src': ["'self'", importmapHash(), google && `${google}client`, PADDLE && 'https://cdn.paddle.com', ...ads],
     'style-src': ["'self'", "'unsafe-inline'", google && `${google}style`, PADDLE && 'https://cdn.paddle.com'],
-    'img-src': ["'self'", 'data:', 'blob:', PADDLE && 'https://*.paddle.com'],
+    'img-src': ["'self'", 'data:', 'blob:', PADDLE && 'https://*.paddle.com', ...ads],
     'media-src': ["'self'", 'data:', 'blob:'],
-    'connect-src': ["'self'", 'data:', 'blob:', google, POSTHOG_KEY && POSTHOG_HOST, PADDLE && 'https://*.paddle.com', APP_ENV !== 'prod' && 'ws:'], // 개발: 네트워크 장애 재현 프록시(다른 포트)
+    'connect-src': ["'self'", 'data:', 'blob:', google, ...ads, POSTHOG_KEY && POSTHOG_HOST, PADDLE && 'https://*.paddle.com', APP_ENV !== 'prod' && 'ws:'], // 개발: 네트워크 장애 재현 프록시(다른 포트)
     'worker-src': ["'self'", 'blob:'],
-    'frame-src': [google || (PADDLE ? '' : "'none'"), PADDLE && 'https://*.paddle.com'], // 결제창 (구성이 있을 때만). 샌드박스에서 실제 필요한 도메인을 확인할 것
+    'frame-src': [...ads, google, PADDLE && 'https://*.paddle.com'], // 결제창 (구성이 있을 때만). 샌드박스에서 실제 필요한 도메인을 확인할 것
     'frame-ancestors': ["'self'"],
     'object-src': ["'none'"],
     'base-uri': ["'none'"],

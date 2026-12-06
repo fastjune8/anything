@@ -16,7 +16,8 @@
 <link rel="stylesheet" href="/css/windows.css">
 <link rel="stylesheet" href="/css/combat-hud.css">
 <link rel="stylesheet" href="/css/lobby-play.css">
-  <link rel="stylesheet" href="/css/feedback.css">
+<link rel="stylesheet" href="/css/feedback.css">
+<script type="module" src="/js/adManager.js"></script>
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -87,6 +88,9 @@
     <div class="page playpage" id="pgPlay">
       <p class="soon">(뭔가 들어올 예정)</p>
       <button type="button" class="passcard" id="passCard"><span class="top"><small id="pcSeason"></small><em id="pcReady"></em></span><span class="mid"><b>배틀패스</b><strong id="pcLv"></strong><small id="pcMax"></small></span><span class="track"><i id="pcBar"></i></span></button>
+      <section class="ad-slot ad-slot-lobby" data-ad-slot-key="primary" aria-label="Advertisement">
+        <span class="ad-label">Advertisement</span>
+      </section>
       <div class="startbox">
         <div class="modepop" id="modePop" hidden><div id="modes"></div><button type="button" id="customOpen">커스텀 방 · 방 만들기 · 코드로 입장 ›</button></div>
         <button type="button" id="modeBtn" aria-expanded="false" aria-controls="modePop"><span class="tx"><b id="modeName"></b><small id="modeSub"></small></span><span class="chg">모드 변경 ▴</span></button>
@@ -170,6 +174,16 @@
       <div class="panel pgrid" id="passGrid"></div>
     </div>
     <div id="msg" role="status"></div>
+    <footer class="site-footer" aria-label="사이트 안내">
+      <span>FRONTIER · 웹 FPS</span>
+      <nav aria-label="정책 및 문의">
+        <a href="/guide.html">게임 가이드</a>
+        <a href="/privacy.html">개인정보처리방침</a>
+        <a href="/terms.html">이용약관</a>
+        <a href="/about.html">소개</a>
+        <a href="/contact.html">문의</a>
+      </nav>
+    </footer>
   </div>
   <div id="stats" class="modal" hidden><div class="mbox" role="dialog" aria-label="전적"><div class="mh"><h3>전적</h3><button type="button" id="statsClose" aria-label="닫기">✕</button></div><div id="statsBody"></div></div></div>
 </div>

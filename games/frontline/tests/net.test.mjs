@@ -136,7 +136,7 @@ console.log('[진단 · 프레임 사이 감속/렌더 정체/넘어가기]');
     s.vault.t = .4;
     const mover = { id: 1, alive: true, bot: true, ps: { ...s, cur: 0 }, lo: [{ wi: 0 }], hp: 150 };
     const observer = { id: 2, bot: false }, sent = [];
-    Room.prototype.sendSnapshots.call({ players: new Map([[1, mover], [2, observer]]), tickN: 24, flagsOf: () => 0, send: (_, msg) => sent.push(msg) });
+    Room.prototype.sendSnapshots.call({ players: new Map([[1, mover], [2, observer]]), tickN: 24, flagsOf: () => 0, send: (_, msg) => sent.push(msg), sendRaw: (_, str) => sent.push(JSON.parse(str)) });
     const row = sent[0].p[0], v = snapshotVelocity(s);
     check(Math.abs(row[10] - v.vx) <= .005 && Math.abs(row[12] - v.vz) <= .005 && Math.hypot(row[10], row[12]) > 0, `${type}: 실제 서버 스냅샷에도 경로 속도가 실린다`);
   }

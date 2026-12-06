@@ -100,7 +100,7 @@ function onMessage(m) {
     case 'store': lobby.store = m; lobbyUpdate('shop'); break;
     case 'ad': showAd(m); break;
     case 'checkout': openCheckout(m); break;
-    case 'adreward': track('ad_rewarded', { kind: m.kind, test: true }); lobbyNote(m.kind === 'coins' ? `광고 보상 ◆ ${m.amount} 을 받았습니다` : `${skinName(m.skin)} 스킨을 ${m.hours}시간 쓸 수 있습니다`); break;
+    case 'adreward': track('ad_rewarded', { kind: m.kind, test: lobby.store?.mode === 'test' }); lobbyNote(m.kind === 'coins' ? `광고 보상 ◆ ${m.amount} 을 받았습니다` : `${skinName(m.skin)} 스킨을 ${m.hours}시간 쓸 수 있습니다`); break;
     case 'profile': if (!warmed) { warmed = true; setTimeout(() => warmAssets(), 1500); } takeMe(m.me); if (m.me.pass) lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; lobbyUpdate('me'); accountChanged(); break;
     case 'friends': lobby.friends = m.list; lobby.inc = m.inc; lobbyUpdate('friends'); break;
     case 'party': lobby.party = m.party; lobbyUpdate('party'); break;

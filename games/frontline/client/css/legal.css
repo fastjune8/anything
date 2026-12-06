@@ -1,0 +1,24 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #171b27; color: #e9ecf5; font: 15px/1.8 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+.legal-shell { width: min(860px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 80px; }
+.legal-nav { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 28px; font-size: 13px; }
+h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 42px); line-height: 1.2; letter-spacing: -.03em; }
+h2 { margin: 42px 0 10px; font-size: 20px; line-height: 1.35; }
+h3 { margin: 24px 0 6px; font-size: 16px; }
+p { margin: 10px 0; }
+a { color: #ffc08c; }
+.muted { color: #aeb8cf; font-size: 13px; }
+.summary { margin: 24px 0; padding: 16px 20px 16px 38px; background: #252d42; border-radius: 14px; }
+.summary li + li { margin-top: 6px; }
+.legal-card { padding: 20px; background: #252d42; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; }
+.legal-card + .legal-card { margin-top: 12px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 13.5px; }
+th, td { border: 1px solid #46516e; padding: 9px 11px; text-align: left; vertical-align: top; }
+th { background: #303a55; }
+code { padding: 1px 5px; background: #101522; border-radius: 4px; font-size: 12.5px; }
+.legal-footer { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 48px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); color: #aeb8cf; font-size: 13px; }
+ul { padding-left: 22px; }
+li + li { margin-top: 5px; }
+

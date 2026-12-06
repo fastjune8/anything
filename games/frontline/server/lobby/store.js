@@ -21,7 +21,7 @@ export const STORE = {
   want(s, m) { if (wantProduct(s.acc, m.id)) note(s, '관심 상품으로 기록했습니다. 알려 주셔서 고맙습니다'); sendStore(s); },
   order(s, m) {
     const p = PRODUCTS.get(m.id);
-    const fail = p && p.passPremium && MODE !== 'off' ? (passEnded() ? 'ended' : passOf(s.acc).premium ? 'owned' : purchase(s.acc, m.id)) : purchase(s.acc, m.id);
+    const fail = p && p.passPremium && MODE !== 'off' && MODE !== 'ads' ? (passEnded() ? 'ended' : passOf(s.acc).premium ? 'owned' : purchase(s.acc, m.id)) : purchase(s.acc, m.id);
     if (fail) note(s, ORDER_FAIL[fail]);
     sendProfile(s); sendStore(s);
     if (fail) return;
@@ -51,7 +51,7 @@ export const STORE = {
   },
   // 배틀패스 (shared/pass.js). 결과는 항상 profile 로 알린다
   passbuy(s) {
-    const fail = MODE === 'off' ? buyPremium(s.acc) : 'cash'; // 결제가 열리면 프리미엄은 현금 구매만 (코인 구매는 닫는다)
+    const fail = MODE === 'off' || MODE === 'ads' ? buyPremium(s.acc) : 'cash'; // 결제가 열리면 프리미엄은 현금 구매만 (코인 구매는 닫는다)
     if (fail) note(s, PASS_FAIL[fail]);
     sendProfile(s);
     if (!fail) note(s, '배틀패스 프리미엄을 해금했습니다');
