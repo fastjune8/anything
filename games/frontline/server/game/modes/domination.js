@@ -29,13 +29,15 @@ export function createDomination(room) {
       }
       const sc = scoreTick(pts, acc, dt, cfg);
       room.scores[0] = sc[0]; room.scores[1] = sc[1];
+      const res = judge(room.scores, room.goal, timeUp, room.overtime, overtimeOver);
       sendAcc += dt * 1000;
+      if (res.over) sendAcc = SEND_MS; // 끝나는 순간의 점수(이긴 쪽 100점)는 모아 두지 않고 바로 보낸다
       if (sendAcc >= SEND_MS) {
         sendAcc = 0;
         const s = snap(), key = JSON.stringify([s.pts, room.scores]);
         if (key !== lastKey) { lastKey = key; room.emit({ e: 'dom', pts: s.pts, sc: room.scores }); }
       }
-      return judge(room.scores, room.goal, timeUp, room.overtime, overtimeOver);
+      return res;
     },
     snapshot() { return { dom: snap() }; },
     // 봇이 갈 곳: 우리 것이 아닌 가까운 거점 (경합 중이면 우선)

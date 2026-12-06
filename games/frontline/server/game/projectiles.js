@@ -50,7 +50,7 @@ function explode(room, g, cs) {
 }
 
 // ───── 단검 투척 ─────
-const KNIFE_REACH = 0.55, PULL_STOP = 1.7;
+const KNIFE_REACH = 0.55, PULL_FRONT = 0.95; // 끌려온 적이 서는 자리: 던진 사람이 보는 방향으로 이만큼 앞 (몸이 겹치지 않을 만큼 — 반지름 0.35 의 둘)
 export function throwKnife(room, P, k, sk, wi) {
   const knife = { id: nextId++, by: P, wi, sk, slot: k.slot, p: { ...k.o }, d: { ...k.d }, flown: 0, done: false };
   room.knives.push(knife); room.noise(P, 'skill');
@@ -76,9 +76,11 @@ function knifeHit(room, k, V) {
   const P = k.by, owner = P.alive && room.players.get(P.id) === P;
   const dealt = room.damage(owner ? P : null, V, k.sk.dmg, { wi: k.wi, how: 'melee', part: 'body' });
   if (dealt > 0 && V.alive && owner) { // 내 앞까지 끌어온다 (끌려오는 동안 움직이거나 쏠 수 없다)
-    const dx = P.ps.x - V.ps.x, dz = P.ps.z - V.ps.z, flat = Math.hypot(dx, dz) || 1, dist = Math.max(0, flat - PULL_STOP);
+    // 목표 = 던진 사람 바로 앞 (시선 방향). 어디서 맞았든 그 자리로 끌려온다
+    const tx = P.ps.x - Math.sin(P.ps.yaw) * PULL_FRONT, tz = P.ps.z - Math.cos(P.ps.yaw) * PULL_FRONT;
+    const dx = tx - V.ps.x, dz = tz - V.ps.z, dist = Math.hypot(dx, dz);
     knockDown(V.ps, k.sk.stun);
-    if (dist > 0.3) startMotion(V.ps, 'pulled', { dir: { x: dx / flat, z: dz / flat }, dist, dur: Math.min(0.6, Math.max(0.15, dist / 34)), end: 1 });
+    if (dist > 0.3) startMotion(V.ps, 'pulled', { dir: { x: dx / dist, z: dz / dist }, dist, dur: Math.min(0.6, Math.max(0.15, dist / 34)), end: 1 });
     V.meDirty = true; V.hitBy = { id: P.id, t: room.time };
   }
   knifeEnd(room, k, V);

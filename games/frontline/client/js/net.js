@@ -155,6 +155,7 @@ function onMessage(m) {
     case 'ev': clock.onTick(m.n, false); for (const e of m.l) onEvent(e); break;
     case 'end':
       clearCombatFx();
+      if (m.sc) game.teamScores = m.sc; // 마지막 점수 사건(dom)은 0.2초 모아 보내서 이긴 순간의 100점이 화면에 안 올 수 있다 → 끝 메시지의 최종 점수로 맞춘다
       game.matchState = 'victory'; showEnd(m); if (m.me && m.me.profile) takeMe(m.me.profile);
       track('match_completed', { mode: game.mode, result: m.me?.result, match_seconds: m.dur });
       break;

@@ -11,6 +11,7 @@ import { poseAt } from '../lagcomp.js';
 import { r2 } from './common.js';
 import { noteKill } from '../cheatwatch.js';
 
+const RAIL_KILL = 9999; // 레일건 피해: 체력보다 늘 크다 (부활 보호·위상 질주 무적은 그대로 막는다)
 export const combatMethods = {
   // ───── 사격 판정 ─────
   targetsAt(P, vt) {
@@ -53,7 +54,7 @@ export const combatMethods = {
         ends.push([r2(r.end.x), r2(r.end.y), r2(r.end.z), r.n]);
         this.cutWires(P, shot.o, r.end);
         r.hits.forEach(h => {
-          const dmg = calcDamage(wc, h.part, h.t, { headMul: shot.headMul }) * shot.mul;
+          const dmg = shot.kind === 'rail' ? RAIL_KILL : calcDamage(wc, h.part, h.t, { headMul: shot.headMul }) * shot.mul; // 레일건: 맞으면 부위·거리와 상관없이 한 방
           const a = byVictim.get(h.id) || { dmg: 0, head: false, dist: h.t };
           a.dmg += dmg; if (h.part === 'head') a.head = true;
           byVictim.set(h.id, a);
