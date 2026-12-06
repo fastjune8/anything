@@ -103,6 +103,8 @@ export class Room {
   send(P, m) { const ws = P.sess && P.sess.ws; if (ws && ws.readyState === 1) {
     if (m.t === 'snap' && ws.bufferedAmount > SNAP_BACKLOG) return; // 못 받고 밀린 연결에는 위치를 더 쌓지 않는다 (곧 새 것이 간다)
     const s = JSON.stringify(m); perf.out(s.length); ws.send(s); } }
+  // 이미 문자열인 메시지 (snap: 못 받고 밀린 연결에는 쌓지 않는다)
+  sendRaw(P, s, isSnap = false) { const ws = P.sess && P.sess.ws; if (!ws || ws.readyState !== 1) return; if (isSnap && ws.bufferedAmount > SNAP_BACKLOG) return; perf.out(s.length); ws.send(s); }
   broadcast(m) { const s = JSON.stringify(m); for (const P of this.players.values()) { const ws = P.sess && P.sess.ws; if (ws && ws.readyState === 1) { perf.out(s.length); ws.send(s); } } }
   // 사건: tick 끝에 한 묶음으로 (filter(P) 가 true 인 사람에게만)
   emit(e, filter = null) { for (const P of this.players.values()) if (!P.bot && (!filter || filter(P))) P.out.push(e); }

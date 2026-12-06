@@ -22,9 +22,13 @@ export const snapshotsMethods = {
       const ps = P.ps, v = snapshotVelocity(ps);
       rows.push([P.id, r3(ps.x), r3(ps.y), r3(ps.z), r3(ps.yaw), r3(ps.pitch), this.flagsOf(P), P.lo[ps.cur].wi, Math.ceil(P.hp), r3(crouchOf(ps)), r2(v.vx), r2(v.vy), r2(v.vz)]);
     }
+    // 행은 한 번만 문자열로 만들고, 받는 사람마다 자기 행만 빼고 이어 붙인다 (사람 수의 제곱으로 늘던 JSON 변환을 없앤다)
+    const strs = rows.map(r => JSON.stringify(r)), head = `{"t":"snap","n":${this.tickN},"p":[`;
     for (const P of this.players.values()) {
       if (P.bot) continue;
-      this.send(P, { t: 'snap', n: this.tickN, p: rows.filter(r => r[0] !== P.id) });
+      let body = '';
+      for (let i = 0; i < rows.length; i++) if (rows[i][0] !== P.id) body += (body ? ',' : '') + strs[i];
+      this.sendRaw(P, head + body + ']}', true);
       if (P.meDirty) { P.meDirty = false; this.send(P, { t: 'me', q: P.doneSeq, k: P.tpn, n: this.tickN, hp: Math.ceil(P.hp), alive: P.alive, ...this.stateOf(P) }); }
     }
   },
