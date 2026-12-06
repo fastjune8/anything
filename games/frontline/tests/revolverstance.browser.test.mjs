@@ -71,10 +71,13 @@ try{
    r.fire=[];
    for(const ads of [0,1]){
     wp.adsT=ads;settle();const base=sample(),q0=g.group.getWorldQuaternion(new T.Quaternion());
-    const fire={ads,peak:0,peakTime:0,contact:0,leftDrift:0,surface:1,handScreenX:0,bend:0,twist:0};
+    const fire={ads,peak:0,peakTime:0,lowered:Infinity,lowerTime:0,maxTurnRate:0,contact:0,leftDrift:0,surface:1,handScreenX:0,bend:0,twist:0};
+    let previousQ=q0.clone();
     wp.shots++;wp.vmKick=1;
     for(let frame=0;frame<=Math.ceil(hz*.6);frame++){
-     view.updateViewmodel(dt);const now=sample(),angle=pitch();if(frame===0)fire.discharge=angle;
+     view.updateViewmodel(dt);const now=sample(),angle=pitch(),q=g.group.getWorldQuaternion(new T.Quaternion());if(frame===0)fire.startJump=q.angleTo(q0);
+     fire.maxTurnRate=Math.max(fire.maxTurnRate,q.angleTo(previousQ)/dt);previousQ.copy(q);
+     if(frame/hz<=.12&&angle<fire.lowered){fire.lowered=angle;fire.lowerTime=frame/hz;}
      if(angle>fire.peak){fire.peak=angle;fire.peakTime=frame/hz;}
      fire.contact=Math.max(fire.contact,now.Right.contact,ads?now.Left.contact:0);
      fire.leftDrift=Math.max(fire.leftDrift,now.Left.p.distanceTo(base.Left.p));
@@ -86,8 +89,8 @@ try{
    }
    // Repeated accepted shots, followed by interruption and re-equip.
    wp.adsT=0;settle();const readyQ=g.group.getWorldQuaternion(new T.Quaternion()),readyError=()=>g.group.getWorldQuaternion(new T.Quaternion()).angleTo(readyQ);
-   for(const interval of [.5,.12])for(let shot=0;shot<4;shot++){
-    wp.shots++;view.updateViewmodel(dt);if(Math.abs(pitch())>.015)throw Error('FP firing counter failed to retrigger');
+   for(const interval of [.5,.12,.07])for(let shot=0;shot<4;shot++){
+    const before=g.group.getWorldQuaternion(new T.Quaternion());wp.shots++;view.updateViewmodel(dt);if(g.group.getWorldQuaternion(new T.Quaternion()).angleTo(before)>.004)throw Error('FP retrigger snapped back to ready');
     for(let i=1;i<Math.round(hz*interval);i++)view.updateViewmodel(dt);
    }
    wp.reload={t:.3,total:w.reload,shell:false};for(let i=0;i<Math.ceil(hz*.12);i++)view.updateViewmodel(dt);wp.reload=null;settle();
@@ -111,9 +114,11 @@ try{
   assert(r.maxSpeed<10,`${r.hz}Hz: discontinuous hand transition ${r.maxSpeed}m/s`);
   assert(r.recovery<.004&&r.reequip<.004,'ready pose did not recover after cancel/equip');
   for(const f of r.fire){
-   assert(Math.abs(f.discharge)<.015,'FP firing must start with the bore lowered');
+   assert(f.startJump<.004,'FP firing must start at the visible pose');
+   if(!f.ads)assert(f.lowered<.05&&f.lowerTime>=.06&&f.lowerTime<=.12,'FP must ease down before kicking upward');
+   assert(f.maxTurnRate<26,'FP firing pose snapped between frames');
    assert(f.peak>(f.ads?.16:.85)&&f.peak<(f.ads?.23:1.05),'missing or doubled authored FP kick');
-   assert(f.peakTime>=.06&&f.peakTime<=.17,'FP recoil peak timing');
+   assert(f.peakTime>=(f.ads?.06:.14)&&f.peakTime<=(f.ads?.17:.22),'FP recoil peak timing');
    assert(f.recovery<.004&&f.contact<.004,'FP shot failed to settle or palm detached');
    if(!f.ads)assert(f.leftDrift<.004&&f.handScreenX<.95,'free hand swung or firing grip left the screen');
    assert(f.surface<4&&f.bend<.30&&f.twist<1.17,'FP recoil distorted hand/wrist');

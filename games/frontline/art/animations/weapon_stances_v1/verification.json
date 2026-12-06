@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "branch": "release/mannequin-integration",
-  "baseCommit": "6a84c28",
+  "baseCommit": "3e9b9d28afbc3be14201954d8f409780d65a41d0",
   "modelIntegrationCommit": "db64477",
   "model": "pt_viper_v_9",
   "references": {
@@ -21,27 +21,27 @@
     "content/guns/pt_viper_v_9.glb": "422646626d8c6c58eff44b3587e4692eccc450ca3d69e131d0f529cda65c98cf",
     "content/guns/lmg_buffalo_v_2.glb": "7bc8304ba5798474371f24fc34472aba5dcc56487b06de78d6f24d5e77e23833",
     "content/guns/knife_fang_v_3.glb": "de0ecc64439d189f269f0361ecaf455340deb0355441f0d75f8c96d677e8a107",
-    "content/animations/weapon_stances_v1.json": "5a4a4d207428365b3f6ddfa78473ef5959f32a1fcf08664dfd4fa05fdfbcb202",
+    "content/animations/weapon_stances_v1.json": "e2ec576b8fa54f669c381f945351e82614a2630518aa48ce1da239ffb3756383",
     "content/animations/fang_v1.json": "46ec860c8b8bedf86d01dae09cf6d54ac53b29c63e1407399532df0b245720e4",
-    "art/animations/weapon_stances_v1/weapon_stances.blend": "f22de4902cc4065e9d5e83c6b0b522e6d54601d754fbf0ed493178a5128fe5f7",
+    "art/animations/weapon_stances_v1/weapon_stances.blend": "53c3fbe5b28376d90d4c19c09b9ce136421e516c2abc193b8c3ee6ab52cb37d6",
     "content/guns/pt_talon_v_9.glb": "fdcd80bca008007e1d83a3c8d21452a4bd6221df64e236845ded1d8b8a482efc"
   },
   "testedCode": {
-    "client/js/weaponstance.js": "353ea4a2b6582973786284a38d803039da587d8bf2e24b4a10ffd0169abe0c91",
+    "client/js/weaponstance.js": "beff899a0f954be2f7258c4771babb9e93a4ad548441b12108c084c32f2b8b7a",
     "client/js/gunanim.js": "aee66f15f7be0b93418494127c8cdc023b2f7a8776d1e9f8046f3b2e6103586f",
     "client/js/viewmodel/hands.js": "31462951651583f7abc6f3411da1a19bad0b6184fc0cafe8707daa43fd4e0d41",
     "client/js/reloadrig.js": "f66ac83692181781e5205b40bf7dcd1e61936aad8da0182f65110e1353bb794a",
     "client/js/charanim/tp.js": "8ac50e98a62202b7b2055d68a5a91ebbe5c969b80b9864ed3fb69d8bd44bc671",
     "client/js/viewmodel.js": "566663b1f1ee902a79ba5ed8df1a99fa3a372cca5f8b7ac05b9a8fa5483dbe08",
-    "tests/revolverstance.browser.test.mjs": "c5332d5d25d35444d0845f93cf7024bed127132088320bdbf1fc211b7800ae17",
+    "tests/revolverstance.browser.test.mjs": "282f22bc5007086da2a1acb322e35235624fad22b0a86f0918819c273094f1fa",
     "tools/blender/author_revolver_stance.py": "5fc0ca36ed4cb3276719061e77273b486f68ec450a3cf6378a3424d7a6dbd165",
-    "tools/blender/export_weapon_stances.py": "2873939f7b68288ad78d232f52655b15aee1b14dcc0a864c2905844d4ccda8c9",
-    "tests/revolverfire.test.mjs": "fc5d8b3e8e405474583a7eaf0fbe531160ce8a53229e6a87f553e21dbe63268d",
+    "tools/blender/export_weapon_stances.py": "eef7d9d66b9e205a89398917f3c2902a8a60285cdd12092bc470c3381e567067",
+    "tests/revolverfire.test.mjs": "ec3b85593c42bf5bdd57c701b6f3a082e90e5934018a643216648ad95fc4652d",
     "tests/weaponstance.test.mjs": "6ebb613af8ff58c2b30c30dcc1cb5bfc15695d7a2ad20a9e8c56a70bb08416f5",
     "tests/combatfx.browser.test.mjs": "20d0061a0ef2f09e052f4c5badee48f90eafe030ef5796bd769341fbbf774019",
-    "tools/blender/author_revolver_fire.py": "9cd6a14386820db0b579e703fad8d54d8a1c9aab411696579537b39513c0e459",
+    "tools/blender/author_revolver_fire.py": "a176ba73af7eaff158ca1854ab34ea1b0b2443bb51033f55ce554a546e81b368",
     "tools/export-weapon-stance-review.mjs": "244b4b954d527c780ef8b8377ecc860a867bcc0d6b7f3d2f4764c075a2e4d12e",
-    "tools/review-weapon-stances.mjs": "e29dc69ca404ebcbae83b95ba1aad75f36547e4b2450e67d2318cb3ac87dff67"
+    "tools/review-weapon-stances.mjs": "a36226edec3ba1d8e2f8b0cf9236f52c74648b529c6010fdff32e30c6f918ffa"
   },
   "metrics": {
     "akimbo": {
@@ -119,28 +119,34 @@
         "fire": [
           {
             "ads": 0,
-            "peak": 0.9357898100136451,
-            "peakTime": 0.1,
-            "contact": 0.000786826942398806,
-            "leftDrift": 7.563455056916917e-09,
-            "surface": 2.372497760462332,
-            "handScreenX": 0.7543051476481039,
-            "bend": 0.27999955705880075,
+            "peak": 0.9383120525754944,
+            "peakTime": 0.16666666666666666,
+            "lowered": 0.038483201628196774,
+            "lowerTime": 0.1,
+            "maxTurnRate": 15.192963401953708,
+            "contact": 0.0009711445012407843,
+            "leftDrift": 9.460175725059127e-09,
+            "surface": 2.372497768385601,
+            "handScreenX": 0.7529197814786811,
+            "bend": 0.2799995570587976,
             "twist": 1.1500000000000004,
-            "discharge": -2.2378151542885138e-10,
+            "startJump": 0,
             "recovery": 0
           },
           {
             "ads": 1,
             "peak": 0.18601598951635953,
             "peakTime": 0.1,
+            "lowered": 0,
+            "lowerTime": 0,
+            "maxTurnRate": 3.470079081692588,
             "contact": 0.0005815582872805383,
             "leftDrift": 0.020974917837973155,
             "surface": 2.372497677653588,
             "handScreenX": 0,
             "bend": 0.2799996402380316,
             "twist": 1.1500000000000006,
-            "discharge": 0,
+            "startJump": 0,
             "recovery": 0
           }
         ],
@@ -187,28 +193,34 @@
         "fire": [
           {
             "ads": 0,
-            "peak": 0.9410066204193545,
-            "peakTime": 0.08333333333333333,
-            "contact": 0.0009253124343653322,
-            "leftDrift": 7.563455056916917e-09,
-            "surface": 2.3724976236297963,
-            "handScreenX": 0.7543051476481039,
+            "peak": 0.9383120525754944,
+            "peakTime": 0.16666666666666666,
+            "lowered": 0.007895527923313455,
+            "lowerTime": 0.08333333333333333,
+            "maxTurnRate": 17.9281934529702,
+            "contact": 0.0009508078826520416,
+            "leftDrift": 1.0618799960188148e-08,
+            "surface": 2.3724977683855966,
+            "handScreenX": 0.7529197814786811,
             "bend": 0.27999955705880075,
             "twist": 1.1500000000000006,
-            "discharge": -2.2378151542885138e-10,
+            "startJump": 0,
             "recovery": 0
           },
           {
             "ads": 1,
             "peak": 0.18992825104162883,
             "peakTime": 0.08333333333333333,
+            "lowered": 0,
+            "lowerTime": 0,
+            "maxTurnRate": 3.5520341703761935,
             "contact": 0.000581901026593775,
             "leftDrift": 0.021265380002947722,
             "surface": 2.372497677653567,
             "handScreenX": 0,
             "bend": 0.2799996402380284,
             "twist": 1.1500000000000008,
-            "discharge": 0,
+            "startJump": 0,
             "recovery": 0
           }
         ],
@@ -255,28 +267,34 @@
         "fire": [
           {
             "ads": 0,
-            "peak": 0.9410066204193545,
-            "peakTime": 0.08333333333333333,
-            "contact": 0.0009253124343653322,
-            "leftDrift": 7.563455056916917e-09,
-            "surface": 2.3724977252894175,
-            "handScreenX": 0.7543051476481039,
-            "bend": 0.27999955705880236,
-            "twist": 1.1500000000000006,
-            "discharge": -2.2378151542885138e-10,
+            "peak": 0.9383120525754944,
+            "peakTime": 0.16666666666666666,
+            "lowered": 0.007895527923313455,
+            "lowerTime": 0.08333333333333333,
+            "maxTurnRate": 17.928193573239838,
+            "contact": 0.0009651609525305275,
+            "leftDrift": 1.0618799960188148e-08,
+            "surface": 2.372497768385601,
+            "handScreenX": 0.7530357003246192,
+            "bend": 0.2799995570587992,
+            "twist": 1.1500000000000004,
+            "startJump": 0,
             "recovery": 0
           },
           {
             "ads": 1,
             "peak": 0.18992825104162883,
             "peakTime": 0.08333333333333333,
+            "lowered": 0,
+            "lowerTime": 0,
+            "maxTurnRate": 3.55203419630155,
             "contact": 0.0005820603513291453,
             "leftDrift": 0.02126538000508274,
             "surface": 2.372497677653588,
             "handScreenX": 0,
             "bend": 0.27999964021468987,
             "twist": 1.1500000000000006,
-            "discharge": 0,
+            "startJump": 0,
             "recovery": 0
           }
         ],
@@ -303,7 +321,7 @@
   "blenderWeaponValidation": {
     "revolver": {
       "weaponSamples": 410,
-      "maxMatrixError": 5.364418029785156e-07,
+      "maxMatrixError": 4.76837158203125e-07,
       "maxSceneSkinDifferenceMetres": 1.1068125239439629e-06
     },
     "akimbo": {
@@ -319,35 +337,17 @@
   },
   "checks": [
     "npm run lint",
-    "node tests/run.mjs revolverfire weaponstance animation compactreload",
-    "node tests/run.mjs revolverstance.browser",
-    "node tests/run.mjs knife knife-combo reload weaponmodels weapon-audio combatfx",
-    "node tests/run.mjs animation.browser knife.browser combatfx.browser"
+    "node tests/run.mjs revolverfire weaponstance compactreload animation knife knife-combo",
+    "node tests/run.mjs revolverstance.browser animation.browser"
   ],
   "logs": {
-    "node3.log": {
-      "artifact": "checks/node3.log",
-      "sha256": "ced29711319f198a72064a8a934f6b834afa4d5514714b2c08536db01aa7e428"
+    "node2.log": {
+      "artifact": "checks/node2.log",
+      "sha256": "ae392cbebe13f0b25ffa3e63f05820438afdd0c681853a9060026d4c1d10b33b"
     },
-    "fire-browser3.log": {
-      "artifact": "checks/fire-browser3.log",
-      "sha256": "bdb982ec27a242dc2a4935ab2e58f0778e8906b32364a7d71ad6b36c92b5123d"
-    },
-    "regression-node.log": {
-      "artifact": "checks/regression-node.log",
-      "sha256": "e807b99f1a504e3c18b5ac0c39c5d05bb5c6f651a377644146751ddde0f8d387"
-    },
-    "regression-browser.log": {
-      "artifact": "checks/regression-browser.log",
-      "sha256": "15dda32f9c3c77b75c7fb880569cd68cf4e7f05f8724cd4664842397de430bde"
-    },
-    "combatfx-final.log": {
-      "artifact": "checks/combatfx-final.log",
-      "sha256": "16cc1f3ea4ba85f7054a1db896bd0d6ff20cab4de9ff06009e0c21cca89e9d66"
-    },
-    "diagnose-combat.log": {
-      "artifact": "checks/diagnose-combat.log",
-      "sha256": "24ccdec42ddeabe5f8acf595a9c84c0b8b51fb77e3805d5f80294d818ddbe2df"
+    "browser2.log": {
+      "artifact": "checks/browser2.log",
+      "sha256": "066989da793c4a168b1c2b5d0fb4a785d49e41fdfc1be02cc74f6ec639d5f1df"
     },
     "lint-final.log": {
       "artifact": "checks/lint-final.log",
@@ -355,23 +355,27 @@
     },
     "video-playback.log": {
       "artifact": "checks/video-playback.log",
-      "sha256": "cce2e6e7baed5c91d8fff381d69309089ee74411da194c8a777a77478d5105e1"
+      "sha256": "92799bb83e9ce7d4f462133526099d9a6bfdc0758131f7d22e18f2681f354753"
     },
     "preservation.json": {
       "artifact": "checks/preservation.json",
-      "sha256": "554b3eb04271e338c3d29b2b5dc7c5ea57790077b5b5081136a3559d298b7c45"
+      "sha256": "83c3d9fb045856338247998c2a2e05e4668e70c5560e93011ebd451911d50acd"
     },
     "fire-fp.json": {
       "artifact": "checks/fire-fp.json",
-      "sha256": "1e62eb7d68eb9cddab73c874b1540fabca6b8fcaa3939efb51b938a883426c41"
+      "sha256": "0941291967ba8e11f4a7f2e7ba4816599c8267edb1e8b6fd08ebbb8c669a2feb"
     },
     "fire-tp.json": {
       "artifact": "checks/fire-tp.json",
-      "sha256": "48ba419045198d10f275306de4ec988b79418b5a77a5eedbdff8b2c38b86e3ed"
+      "sha256": "9224bc1db38c3430bc2d31796f64050aedd3d637438934bc48fb7e62fc474bd1"
+    },
+    "animation-fp.json": {
+      "artifact": "checks/animation-fp.json",
+      "sha256": "b2e89fb4fd6f6935fa62451f03b8a2b52ced5c058a274effdfc8302d4ebc11a4"
     },
     "close-final.log": {
       "artifact": "checks/close-final.log",
-      "sha256": "84848c4e10580a17963a77a0961339d3ad8a0339c1664372243f9338d7388e0e"
+      "sha256": "5ec35cbbfa25c86178a83c0b33ddb9cc5a40805556963fb855ca41154a2960b4"
     }
   },
   "preserved": {
@@ -383,13 +387,13 @@
     "rpm": 120,
     "wristBendRadians": 0.28,
     "wristTwistRadians": 1.15,
-    "allApprovedHoldFields": "Deep equality of every existing field against approved 7fa2ae7 JSON; only revolver.shot appended",
+    "allApprovedHoldFields": "Exact equality with 3e9b9d2 for existing hold fields and fp_ads/tp_ads/fp_ads_arm shot channels",
     "cameraRecoilAndShotTiming": "Unchanged; authored reaction starts on accepted shot, without prefire delay"
   },
   "visualReview": {
-    "actualRuntime": "9s / 30fps FP + TP front/side: ready, repeated hip fire, ADS fire, walk, reload cancellation, recovery. Discharge, peak and recovery stills inspected.",
-    "playback": "Eight actual presented video frames captured via requestVideoFrameCallback; timestamps in checks/video-playback.log.",
-    "comparison": "Same v9 model/camera, approved previous JSON vs new shot profile. Animation-only render; no audio/background/weapon VFX.",
+    "actualRuntime": "9s / 30fps FP + TP front/side. Ready, lowering intermediate, low point, kick and recovery stills inspected.",
+    "playback": "Eight actual presented frames around the lowering/kick captured with requestVideoFrameCallback and inspected; timestamps in checks/video-playback.log.",
+    "comparison": "3e9b9d2 abrupt start vs new eased start; same model and camera; animation-only rendering.",
     "artifacts": {
       "preview": "preview.html",
       "video": "after/revolver.webm",
@@ -398,7 +402,7 @@
     }
   },
   "blenderSession": {
-    "dedicatedPID": 56700,
+    "dedicatedPID": 58426,
     "savedAndExited": true,
     "userProcessesNotModified": true,
     "scenes": [
@@ -417,50 +421,84 @@
     {
       "hz": 30,
       "readyPitch": 0.3455533309571921,
-      "peak": 0.6361980995991072,
-      "peakTime": 0.1,
-      "contact": 0.0009410930495169973,
-      "leftDrift": 0.0033726836638867342,
+      "peak": 0.6381080039863973,
+      "peakTime": 0.16666666666666666,
+      "lowered": 0.027276062886135825,
+      "lowerTime": 0.1,
+      "maxTurnRate": 10.26971801188504,
+      "contact": 0.0009416848070708087,
+      "leftDrift": 0.0033726829408377815,
       "surface": 2.5466906096872517,
-      "lengthError": 1.4604506740067968e-07,
+      "lengthError": 1.4594520830746305e-07,
       "bend": 0.27999969611797754,
-      "twist": 1.0606932901276096,
-      "dischargePitch": -2.572178853801765e-10,
+      "twist": 1.0606932907621474,
+      "startJump": 2.9802322387695312e-08,
       "recovery": 2.9802322387695312e-08,
       "aimPeak": 0.18601598952023413
     },
     {
       "hz": 60,
       "readyPitch": 0.3455533309571921,
-      "peak": 0.6399751799548765,
-      "peakTime": 0.08333333333333333,
-      "contact": 0.0009966268985885786,
-      "leftDrift": 0.0033726788642307118,
+      "peak": 0.6381080039863973,
+      "peakTime": 0.16666666666666666,
+      "lowered": 0.00548882091378205,
+      "lowerTime": 0.08333333333333333,
+      "maxTurnRate": 12.050515080389301,
+      "contact": 0.000989888701372832,
+      "leftDrift": 0.003372678976352531,
       "surface": 2.546687201133675,
-      "lengthError": 1.458312508251236e-07,
-      "bend": 0.2799996961183738,
-      "twist": 1.0606920269898807,
-      "dischargePitch": -2.572178853801765e-10,
+      "lengthError": 1.4595410419149246e-07,
+      "bend": 0.27999969611837533,
+      "twist": 1.060692026989851,
+      "startJump": 2.9802322387695312e-08,
       "recovery": 2.9802322387695312e-08,
       "aimPeak": 0.1899282510431976
     },
     {
       "hz": 120,
       "readyPitch": 0.3455533309571921,
-      "peak": 0.6399751799548765,
-      "peakTime": 0.08333333333333333,
-      "contact": 0.0009966781470879952,
-      "leftDrift": 0.0033726727926187555,
+      "peak": 0.6381080039863973,
+      "peakTime": 0.16666666666666666,
+      "lowered": 0.00548882091378205,
+      "lowerTime": 0.08333333333333333,
+      "maxTurnRate": 12.050516027374789,
+      "contact": 0.0009899387148972092,
+      "leftDrift": 0.003372673069237422,
       "surface": 2.5466906096869693,
-      "lengthError": 1.4530709438465017e-07,
+      "lengthError": 1.4595430747332827e-07,
       "bend": 0.2799996961203755,
-      "twist": 1.060685756613054,
-      "dischargePitch": -2.572178853801765e-10,
+      "twist": 1.0606857566130539,
+      "startJump": 2.9802322387695312e-08,
       "recovery": 2.9802322387695312e-08,
       "aimPeak": 0.1899282510431976
     }
   ],
-  "priorStanceReloadFP": {
+  "fireAnimation": {
+    "durationSeconds": 0.5,
+    "peakKeySeconds": 0.17,
+    "readyReturnSeconds": 0.46,
+    "blenderFrames": [
+      121,
+      136
+    ],
+    "blenderFPS": 30,
+    "exportFPS": 60,
+    "channels": [
+      "fp",
+      "fp_ads",
+      "tp",
+      "tp_ads",
+      "fp_arm",
+      "fp_ads_arm"
+    ],
+    "cancellation": "reload/sprint/stun/death fade; equip and counter rollback reset",
+    "freeHand": "inverse shot transform blended out in ADS",
+    "loweringSeconds": 0.09,
+    "retrigger": "Blend from last visible shot/arm transform over the lowering interval; no ready-pose snap",
+    "ADS": "Original shot curves/timing unchanged",
+    "continuityChecks": "30/60/120Hz: zero FP start rotation jump; 0.5/0.12/0.07s shot intervals continuous; down-before-up order and angular-speed bound verified"
+  },
+  "revolverReloadFP": {
     "id": "revolver",
     "arms": 2,
     "elbow": 0.04759166335328768,
@@ -521,30 +559,8 @@
     "elbowSide": 1,
     "guns": 1
   },
-  "priorStanceReloadFPNote": "Detailed reload measurements retained from 7fa2ae7. Current animation.browser revalidated every weapon; see regression-browser.log.",
-  "resolvedCheckFailures": {
-    "combatfx.browser": "Initial second-room pump wait timed out; diagnostic showed zero shots with held trigger. Test now waits for new server acknowledgements, ready primary and released input before semiauto firing. Final rerun is combatfx-final.log.",
-    "revolverstance.browser": "CSP-safe test helper installed before navigation; recovery compared to actual approved quaternion rather than approximate Euler pitch."
-  },
-  "fireAnimation": {
-    "durationSeconds": 0.5,
-    "peakKeySeconds": 0.085,
-    "readyReturnSeconds": 0.46,
-    "blenderFrames": [
-      121,
-      136
-    ],
-    "blenderFPS": 30,
-    "exportFPS": 60,
-    "channels": [
-      "fp",
-      "fp_ads",
-      "tp",
-      "tp_ads",
-      "fp_arm",
-      "fp_ads_arm"
-    ],
-    "cancellation": "reload/sprint/stun/death fade; equip and counter rollback reset",
-    "freeHand": "inverse shot transform blended out in ADS"
+  "result": {
+    "testFilesPassed": 8,
+    "lintPassed": true
   }
 }

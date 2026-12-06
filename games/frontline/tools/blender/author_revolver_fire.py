@@ -7,24 +7,28 @@ from mathutils import Matrix,Vector,Quaternion,Euler
 from bpy_extras import anim_utils
 ROOT=Path(__file__).resolve().parents[2]
 scene=bpy.data.scenes['WeaponStances'];bpy.context.window.scene=scene;scene.frame_set(1)
+# A file reopened on a diagnostic scene can retain stale control matrices until
+# the newly selected view layer is evaluated. Always derive deltas from ready.
+bpy.context.view_layer.update()
 C=Matrix.Rotation(math.pi/2,4,'X');CI=C.inverted()
 base={view:(CI@bpy.data.objects['revolver_'+view].matrix_basis@C).to_quaternion() for view in ['fp','tp']}
 grip=Vector((0,-.078,.04))*.9 # unchanged v9 right-hand control, runtime weapon scale
-times=[0,.025,.085,.14,.23,.35,.46,.5]
-fp_angles=[(0,0,0),(.035,0,0),(.96,-.025,-.14),(.88,-.02,-.12),(.66,.025,-.10),(.48,.065,-.085),None,None]
-tp_angles=[(0,0,0),(.025,0,0),(.65,-.10,-.07),(.60,-.10,-.07),(.47,-.09,-.06),(.37,-.08,-.05),None,None]
-fp_pull=[(0,-.015,-.012),(0,-.012,-.008),(-.009,.014,.026),(-.006,.018,.032),(-.002,.010,.018),(0,.003,.004),(0,0,0),(0,0,0)]
-tp_pull=[(0,-.008,-.006),(0,-.005,0),(.003,.015,.027),(.003,.014,.023),(0,.007,.012),(0,.002,.003),(0,0,0),(0,0,0)]
+times=[0,.045,.09,.17,.22,.30,.38,.46,.5]
+fp_angles=[None,(.225,.04,-.04),(0,0,0),(.96,-.025,-.14),(.88,-.02,-.12),(.66,.025,-.10),(.48,.065,-.085),None,None]
+tp_angles=[None,(.175,-.04,-.025),(0,0,0),(.65,-.10,-.07),(.60,-.10,-.07),(.47,-.09,-.06),(.37,-.08,-.05),None,None]
+fp_pull=[(0,0,0),(0,-.007,-.006),(0,-.015,-.012),(-.009,.014,.026),(-.006,.018,.032),(-.002,.010,.018),(0,.003,.004),(0,0,0),(0,0,0)]
+tp_pull=[(0,0,0),(0,-.004,-.003),(0,-.008,-.006),(.003,.015,.027),(.003,.014,.023),(0,.007,.012),(0,.002,.003),(0,0,0),(0,0,0)]
+ads_times=[0,.025,.085,.14,.23,.35,.46,.5]
 ads_angles=[(0,0,0),(.025,0,0),(.19,.012,-.02),(.15,.01,-.015),(.07,.005,-.005),(.015,0,0),(0,0,0),(0,0,0)]
 ads_pull=[(0,0,0),(0,.002,.009),(0,.006,.021),(0,.005,.018),(0,.002,.009),(0,0,.002),(0,0,0),(0,0,0)]
 
-def action(role,rows):
+def action(role,rows,keytimes=times):
  name='revolver_shot_'+role;ob=bpy.data.objects.get(name)
  if ob is None:ob=bpy.data.objects.new(name,None);scene.collection.objects.link(ob)
  ob.animation_data_clear();ob.rotation_mode='QUATERNION';ob.empty_display_type='ARROWS';ob.empty_display_size=.07
  ob['weapon']='revolver';ob['role']='shot_'+role;ob['shot_channel']=role
  previous=None
- for t,(p,q) in zip(times,rows):
+ for t,(p,q) in zip(keytimes,rows):
   ob.location,q,ob.scale=(C@Matrix.LocRotScale(Vector(p),q,Vector((1,1,1)))@CI).decompose()
   if previous is not None and q.dot(previous)<0:q.negate()
   ob.rotation_quaternion=q;previous=q.copy()
@@ -33,6 +37,8 @@ def action(role,rows):
  cb=anim_utils.action_get_channelbag_for_slot(ob.animation_data.action,ob.animation_data.action_slot)
  for fc in cb.fcurves:
   for key in fc.keyframe_points:key.interpolation='BEZIER';key.handle_left_type=key.handle_right_type='AUTO_CLAMPED'
+  if keytimes is times:
+   first=fc.keyframe_points[0];first.handle_right_type='FREE';first.handle_right.y=first.co.y
 
 for view,angles,pulls in [('fp',fp_angles,fp_pull),('tp',tp_angles,tp_pull)]:
  for ads in [False,True]:
@@ -42,14 +48,15 @@ for view,angles,pulls in [('fp',fp_angles,fp_pull),('tp',tp_angles,tp_pull)]:
   for q,pull in zip(qs,ads_pull if ads else pulls):
    delta=rest.inverted()@q
    rows.append((grip-delta@grip+Vector(pull),delta))
-  action(view+('_ads' if ads else ''),rows)
+  action(view+('_ads' if ads else ''),rows,ads_times if ads else times)
 
 # Small shoulder translations let the forearm accompany the large visual kick;
 # wrist bend/twist limits and all bone lengths remain unchanged.
-action('fp_arm',[(p,Quaternion())for p in [(0,.03,.04),(0,.03,.04),(0,-.015,-.10),(0,-.01,-.085),(0,-.005,-.04),(0,0,-.008),(0,0,0),(0,0,0)]])
-action('fp_ads_arm',[(p,Quaternion())for p in [(0,0,0),(0,0,0),(0,-.005,-.025),(0,-.004,-.018),(0,-.002,-.008),(0,0,0),(0,0,0),(0,0,0)]])
+action('fp_arm',[(p,Quaternion())for p in [(0,0,0),(0,.015,.02),(0,.03,.04),(0,-.015,-.10),(0,-.01,-.085),(0,-.005,-.04),(0,0,-.008),(0,0,0),(0,0,0)]])
+action('fp_ads_arm',[(p,Quaternion())for p in [(0,0,0),(0,0,0),(0,-.005,-.025),(0,-.004,-.018),(0,-.002,-.008),(0,0,0),(0,0,0),(0,0,0)]],ads_times)
 scene['revolver_shot_duration']=.5
-scene['revolver_shot_reference']='Blizzard Cassidy Peacekeeper ability video: level discharge near 0.60s, sharp upward kick near 0.77s, slower settling. Adapted to the user-approved raised ready pose. Firing pose at frame 121; kick/settle through 136 at 30fps. Gameplay firing remains immediate.'
+scene['revolver_shot_lowering']=.09
+scene['revolver_shot_reference']='Blizzard Cassidy Peacekeeper reference, adapted to approved raised idle. Start at ready on frame 121, ease down over 90ms, kick at 170ms, recover by 460ms. ADS retains its shorter kick. Gameplay firing remains immediate; the visual lowering adds no gameplay delay.'
 scene['revolver_shot_reference_url']='https://overwatch.blizzard.com/en-us/heroes/cassidy/'
 scene.frame_end=max(scene.frame_end,136)
 p=ROOT/'tools/blender/export_weapon_stances.py';exec(compile(p.read_text(),str(p),'exec'),{'__file__':str(p)})

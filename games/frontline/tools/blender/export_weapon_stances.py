@@ -37,6 +37,7 @@ for wid in sorted({ob['weapon'] for ob in scene.objects if ob.get('role')=='tp'}
     sampled[ob['shot_channel']]={'p':list(p),'q':[q.x,q.y,q.z,q.w]}
    frames.append(sampled)
   row['shot']={'duration':duration,'frames':frames}
+  if wid+'_shot_lowering' in scene:row['shot']['lowering']=scene[wid+'_shot_lowering']
  profiles[wid]=row
 out={'character':scene['character'],'characterSHA256':scene['character_sha256'],'neutralShoulders':json.loads(scene['neutral_shoulders']),'neutralTorso':json.loads(scene['neutral_torso']),'profiles':profiles}
 p=ROOT/'content/animations/weapon_stances_v1.json';p.write_text(json.dumps(out,separators=(',',':'))+'\n');scene.frame_set(1)

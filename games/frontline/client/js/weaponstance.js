@@ -56,13 +56,15 @@ export function holdRecoil(g, time) {
 
 // A shot counter, rather than vmKick, starts one authored reaction per real shot.
 // Interrupted reactions fade out and cannot resume on reload cancellation.
-export function newHoldFire(shots = null) { return { shots, time: Infinity, weight: 0, interrupted: false }; }
+export function newHoldFire(shots = null) { return { shots, time: Infinity, weight: 0, interrupted: false, last: null, start: null }; }
 export function stepHoldFire(state, shots, dt, blocked) {
   state.time += dt;
   if (state.shots !== null && shots > state.shots && !blocked) {
+    state.start = state.last;
     state.time = 0; state.weight = 1; state.interrupted = false;
   } else if (state.shots !== null && shots < state.shots) {
     state.time = Infinity; state.weight = 0;
+    state.last = state.start = null;
   }
   state.shots = shots;
   if (blocked) state.interrupted = true;
@@ -72,15 +74,22 @@ export function stepHoldFire(state, shots, dt, blocked) {
 export function applyHoldFire(g, pose, state, ads, view) {
   const spec = data.profiles[g?.weaponId]?.shot;
   if (!spec || !pose) return false;
-  if (state.time >= spec.duration || state.weight < 1e-5) return true;
+  if (state.time >= spec.duration || state.weight < 1e-5) { state.last = state.start = null; return true; }
   const t = state.time / spec.duration, k = THREE.MathUtils.clamp(ads, 0, 1);
   const blend = (hip, aim) => {
     const a = at(spec.frames, t, hip), b = at(spec.frames, t, aim);
-    a.p.lerp(b.p, k).multiplyScalar(state.weight);
-    a.q.slerp(b.q, k).slerp(new THREE.Quaternion(), 1 - state.weight);
+    a.p.lerp(b.p, k); a.q.slerp(b.q, k);
+    // A shot during recovery starts at the visible pose, not at the ready key.
+    const from = state.start?.[hip];
+    if (from && spec.lowering) {
+      const f = THREE.MathUtils.smoothstep(state.time, 0, spec.lowering);
+      a.p.lerp(from.p, 1 - f); a.q.slerp(from.q, 1 - f);
+    }
+    a.p.multiplyScalar(state.weight); a.q.slerp(new THREE.Quaternion(), 1 - state.weight);
     return a;
   };
   const shot = blend(view, view + '_ads');
+  state.last = { [view]: shot };
   pose.position.add(shot.p.clone().applyQuaternion(pose.quaternion));
   pose.quaternion.multiply(shot.q);
   // The relaxed off hand stays at the body while the firing hand kicks upward.
@@ -89,9 +98,9 @@ export function applyHoldFire(g, pose, state, ads, view) {
   const ip = new THREE.Vector3(), iq = new THREE.Quaternion(); inv.decompose(ip, iq, new THREE.Vector3());
   pose.leftStabilizer = { p: ip.multiplyScalar(1 - k), q: iq.slerp(new THREE.Quaternion(), k) };
   if (view === 'fp') {
-    const arm = blend('fp_arm', 'fp_ads_arm').p;
-    pose.armOrigins.Right?.add(arm);
-    pose.armOrigins.Left?.addScaledVector(arm, k);
+    const arm = blend('fp_arm', 'fp_ads_arm'); state.last.fp_arm = arm;
+    pose.armOrigins.Right?.add(arm.p);
+    pose.armOrigins.Left?.addScaledVector(arm.p, k);
   }
   return true;
 }
