@@ -133,7 +133,8 @@ export function reachGrip(side, bones, gripName, gripWorld, pole, slide = null, 
       const oldAngle = Math.max(-maxTwist, Math.min(maxTwist, Math.atan2(Math.sin(oldRaw), Math.cos(oldRaw))));
       const nextAngle = Math.max(-maxTwist, Math.min(maxTwist, twistAngle));
       const distance = oldSwing.angleTo(swing) + Math.abs(nextAngle - oldAngle);
-      const k = Math.min(1, opt.dt * 8 / Math.max(1e-8, distance));
+      // Short authored cuts can rotate faster without changing bend/twist limits.
+      const k = Math.min(1, opt.dt * (opt.wristSpeed ?? 8) / Math.max(1e-8, distance));
       // Interpolate the bounded twist angle, not the shortest quaternion arc.
       // +100 -> -100 degrees must pass through neutral, never through +/-180.
       const local = rest.clone().multiply(oldSwing.slerp(swing, k))

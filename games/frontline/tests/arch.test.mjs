@@ -56,7 +56,7 @@ for (const r of RULES) {
 const WP_OWNERS = {
   cur: ['predict', 'loadout', 'state'], slot: ['predict', 'loadout'], adsT: ['predict'], drawT: ['predict'], cooldown: ['predict'], reload: ['predict'], sprintT: ['predict'], sprinting: ['predict'],
   kickP: ['recoil'], kickY: ['recoil'], burstN: ['recoil'], burstSeed: ['recoil'], sinceShot: ['recoil'],
-  shots: ['playerfx'], side: ['playerfx'], vmKick: ['playerfx'], flashT: ['playerfx'], swing: ['playerfx'], stepDist: ['playerfx'], bobPhase: ['playerfx'], kThrow: ['playerfx', 'kunai'],
+  shots: ['playerfx'], side: ['playerfx'], vmKick: ['playerfx'], flashT: ['playerfx'], swing: ['playerfx'], stepDist: ['playerfx'], bobPhase: ['playerfx'], kThrow: ['playerfx', 'kunai'], meleeCut: ['playerfx'],
   swayX: ['viewmodel'], swayY: ['viewmodel'],
 };
 {

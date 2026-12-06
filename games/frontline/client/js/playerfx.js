@@ -114,7 +114,7 @@ function onShot(shot) {
   const w = me.lo[shot.slot].w, targets = liveTargets();
   noteShot(); wp.shots++; wp.side = w.kind === 'akimbo' ? shot.n % 2 : 0;
   if (shot.melee) {
-    wp.swing = 1; swingSound(w);
+    wp.swing = 1; wp.meleeCut = shot.meleeCut ?? 0; swingSound(w);
     const h = castMelee(shot.o, me.ps.yaw, me.ps.pitch, shot.range, colliders, targets);
     if (h) { impact(_b.set(h.end.x, h.end.y, h.end.z), 6); sfx.impact(1, 0); }
     return;

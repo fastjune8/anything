@@ -1,4 +1,8 @@
 {
+  "revolver": {
+    "samples": 193,
+    "maxSkinDifferenceMetres": 6.167352821402215e-07
+  },
   "akimbo": {
     "samples": 192,
     "maxSkinDifferenceMetres": 6.258487701416016e-07

@@ -188,7 +188,8 @@ try {
     }
     if (['m870','revolver'].includes(r.id)) {
       assert(r.bend<.30 && r.twist<1.17,`${r.id}: neutral FP wrist limit (${r.bend}, ${r.twist})`);
-      assert(r.idleIndex>.80 && r.idleIndex<.96,`${r.id}: FP idle must use support fingers, not the loading pinch`);
+      if(r.id==='m870')assert(r.idleIndex>.80 && r.idleIndex<.96,'M870 FP idle must use support fingers, not the loading pinch');
+      else assert(r.idleIndex>.40 && r.idleIndex<.58,'revolver FP free hand must relax at hip');
     }
     if (r.id==='revolver') assert(r.loaderSamples>10 && r.loader<.004,`FP loader left the finger pads (${r.loaderSamples}, ${r.loader}m)`);
     if (r.id==='revolver') assert(r.braceSamples.every(n=>n>4) && r.brace<.004,`FP cylinder palm contact (${r.braceSamples}, ${r.brace}m)`);

@@ -5,7 +5,7 @@ import { holdPose, holdWorld, holdSource, holdRecoil } from '../weaponstance.js'
 import { reachGrip, socketWorld, elbowPole, setWorldQuaternion, twoBoneIK, curlHand, handCurl, driveTwist } from '../charik.js';
 import { poseClip, poseCycle, hasClip, resetClipPose } from '../gunanim.js';
 import { reloadHand, reloadPole, reloadFingers, reloadContact, supportSlide, placeGun, reloadLimits, RELOAD_LIMITS } from '../reloadrig.js';
-import {isFang,knifePose,knifeHand,knifeFingers,knifePole,knifeWorld,knifeLeft,knifeTorso,seatKnife} from '../knifeanim.js';
+import {isFang,knifePose,knifeHand,knifeFingers,knifePole,knifeWorld,seatKnife} from '../knifeanim.js';
 import { DIRS, _m, _m2, _one, _q, _q2, _q3, _v, _v2, action, attachGun, blendedLeftIK, dirWeights, ease, gunAnimated, magFollow, restoreMix, saveMix, setPhase, setT, setW, smooth } from './common.js';
 
 // ───────────────────────── 3인칭 ─────────────────────────
@@ -118,7 +118,7 @@ export class TPAnimator {
     if (this.gun === gun) return;
     if (this.gun) { this.gun.group.visible = false; if (this.gun.mag) this.gun.mag.visible = true; if (this.gun.twin) this.gun.twin.group.visible = false; }
     this.gun = gun; this.gunMag = {};
-    this.knifeShots=null;this.knifeTime=Infinity;
+    this.knifeShots=null;this.knifeTime=Infinity;this.knifeCut=0;
     if(isFang(gun)){
       this.root.updateMatrixWorld(true);
       const local=this.root.matrixWorld.clone().invert();
@@ -291,22 +291,22 @@ export class TPAnimator {
 
   followKnife(s,g){
     const B=this.bones,dt=this.frameDt;
-    if(this.knifeShots!==null&&s.shots>this.knifeShots&&s.alive!==false&&!s.stunned)this.knifeTime=0;
+    if(this.knifeShots!==null&&s.shots>this.knifeShots&&s.alive!==false&&!s.stunned){this.knifeTime=0;this.knifeCut=s.meleeCut===1?1:0;}
     else this.knifeTime+=dt;
     this.knifeShots=s.shots;
     if(s.alive===false||s.stunned)this.knifeTime=Infinity;
+    const pose=knifePose(g,this.knifeTime,this.holdSprint,'tp',this.knifeCut);
     const chest=B.get('Chest'),rootQ=this.root.getWorldQuaternion(new THREE.Quaternion());
-    setWorldQuaternion(chest,rootQ.clone().multiply(knifeTorso(this.knifeTime)).multiply(rootQ.invert()).multiply(chest.getWorldQuaternion(new THREE.Quaternion())));
+    setWorldQuaternion(chest,rootQ.clone().multiply(pose.torso).multiply(rootQ.invert()).multiply(chest.getWorldQuaternion(new THREE.Quaternion())));
     this.root.updateMatrixWorld(true);
-    const pose=knifePose(g,this.knifeTime,this.holdSprint,'tp');
     const world=knifeWorld(pose,this.root,B.get('Chest'),s.pitch);
-    const right=knifeHand(g,world),left=knifeWorld(knifeLeft(this.knifeTime),this.root,B.get('Chest'),s.pitch);
+    const right=knifeHand(g,world),left=knifeWorld(pose.left,this.root,B.get('Chest'),s.pitch);
     // Blend from the current hands when drawing the knife; the weapon stays seated
     // in the solved right hand instead of leaving the fingers behind at wrist limits.
     const entry=this.knifeEntry;entry.t+=dt;const k=smooth(0,.14,entry.t);
     for(const [side,target,start]of [['Right',right,entry.right],['Left',left,entry.left]]){
       if(k<1){const p=new THREE.Vector3(),q=new THREE.Quaternion(),p0=new THREE.Vector3(),q0=new THREE.Quaternion();target.decompose(p,q,_v);this.root.matrixWorld.clone().multiply(start).decompose(p0,q0,_v);target.compose(p0.lerp(p,k),q0.slerp(q,k),_one);}
-      reachGrip(side,B,side+'HandGrip',target,knifePole(B,this.root,side),null,{maxBend:.65,maxTwist:1.4,dt});
+      reachGrip(side,B,side+'HandGrip',target,knifePole(B,this.root,side,pose),null,{maxBend:.65,maxTwist:1.4,wristSpeed:side==='Right'?pose.wristSpeed:8,dt});
     }
     knifeFingers(g,B);curlHand(B,'Left',.5);
     this.root.updateMatrixWorld(true);this.root.add(g.group);seatKnife(g,B.get('RightHandGrip').matrixWorld);

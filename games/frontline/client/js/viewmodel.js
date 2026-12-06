@@ -85,10 +85,10 @@ let endT = -1, shellRl = false, endShots = 0;
 const shellHand = new V3(); // 마지막 장전 때 왼팔 자리 (마무리 동작으로 부드럽게 잇는다)
 
 // 현재 무기만 보이게
-let shownCur = -1,knifeAttackShots=0,knifeAttackAllowed=false;
+let shownCur = -1,knifeAttackShots=0,knifeAttackAllowed=false,knifeAttackTime=Infinity;
 export function showGun() {
   shownCur = wp.cur;
-  knifeAttackShots=wp.shots;knifeAttackAllowed=false;
+  knifeAttackShots=wp.shots;knifeAttackAllowed=false;knifeAttackTime=Infinity;
   if (hands) hands.reset();
   const useArms = armsFor(wp.cur);
   resetClipPose(useArms ? arms.guns[wp.cur] : guns[wp.cur]);
@@ -213,9 +213,10 @@ export function updateViewmodel(dt) {
   const p = vm.position.copy(_hip).lerp(_ads, k);
   const P = _pose; P.p = p; P.rx = P.ry = P.rz = 0;
   const held = holdPose(g, k, wp.sprintT, 'fp'); g.holdPose = held;
-  if(wp.shots!==knifeAttackShots){knifeAttackAllowed=wp.shots>knifeAttackShots;knifeAttackShots=wp.shots;}
-  if(wp.drawT>0||wp.swing<=0||!me.alive||me.stunT>0)knifeAttackAllowed=false;
-  const blade=knifePose(g,knifeAttackAllowed?(1-wp.swing)/3.2:Infinity,wp.sprintT,'fp');
+  if(wp.shots!==knifeAttackShots){knifeAttackAllowed=wp.shots>knifeAttackShots;knifeAttackShots=wp.shots;knifeAttackTime=0;}
+  knifeAttackTime=wp.swing>0?(1-wp.swing)/3.2:knifeAttackTime+dt;
+  if(wp.drawT>0||!me.alive||me.stunT>0){knifeAttackAllowed=false;knifeAttackTime=Infinity;}
+  const blade=knifePose(g,knifeAttackAllowed?knifeAttackTime:Infinity,wp.sprintT,'fp',wp.meleeCut);g.knifePose=blade;
   if(blade){
     g.group.position.set(0,0,0);g.group.quaternion.identity();g.group.scale.setScalar(1);
     p.add(blade.p);const e=new THREE.Euler().setFromQuaternion(blade.q);P.rx=e.x;P.ry=e.y;P.rz=e.z;

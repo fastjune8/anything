@@ -164,6 +164,13 @@ function softenPose(gun, dt, handWeight, spinning) {
     if (handWeight < 1 && v.node.userData.idlePosition) {
       v.node.position.lerp(new THREE.Vector3().fromArray(v.node.userData.idlePosition), 1-handWeight);
     }
+    // Optional Blender hold controls share the existing cancellation smoothing.
+    // Reload contacts and manipulation keys take over during the active phase.
+    const hold = gun.holdPose?.controls?.[v.node.name];
+    if (hold) {
+      v.node.position.lerp(hold.p, 1 - poleMix);
+      v.node.quaternion.slerp(hold.q, 1 - poleMix);
+    }
     v.node.position.copy(v.p.lerp(v.node.position, k)); v.node.quaternion.copy(v.q.slerp(v.node.quaternion, spinning && v.node === gun.spin?.node ? 1 : k));
   }
 }

@@ -11,6 +11,8 @@ import { mulberry32, shotSeed } from './rng.js';
 import { BTN, SPAWN, clamp, lerp } from './config.js';
 import { stepKunai, resetKunai, copyKunai, isKunai, KUNAI } from './kunai.js';
 
+import { nextKnifeCut } from '../knifecombo.js';
+
 const DEG = Math.PI / 180;
 
 // ───── 출전 무기 ─────
@@ -46,7 +48,7 @@ export function newPlayerSim(id, lo, x = 0, y = 0, z = 0, yaw = 0) {
 export function respawnSim(ps, lo, x, y, z, yaw) {
   Object.assign(ps, newMove(x, y, z, yaw));
   ps.alive = true; ps.cur = 0; ps.drawT = lo[0].w.draw; ps.adsT = 0; ps.bloom = 0; ps.fireN = ps.fireN | 0; ps.btn = 0; ps.qsk = -1;
-  ps.w = lo.map(l => ({ ammo: l.w.mag, rl: 0, rlT: 0, cd: 0, heat: 0, over: false, heatT: 9, idle: 99, burst: 0, burstCd: 0,
+  ps.w = lo.map(l => ({ ammo: l.w.mag, rl: 0, rlT: 0, cd: 0, heat: 0, over: false, heatT: 9, idle: 99, knifeNext: 0, burst: 0, burstCd: 0,
     mode: false, rou: 0, rouOn: false, rouLoad: false, brg: 0, brgT: 0, brgGap: 0 })); // mode = 켜고 끄는 사격 방식, rou = 룰렛 실탄 칸, brg = 난사 남은 파동
   ps.st = { protect: SPAWN.protect, intro: SPAWN.intro, invuln: 0, stealth: 0, dr: 0, adren: 0, shove: 0, bs: 0, slow: 0, // slow = 쿠나이 와이어에 걸려 느려짐
     phase: 0, slug: 0, flame: 0, rail: 0, nade: 0, noKnife: 0 };
@@ -110,6 +112,7 @@ function fire(ps, lo, ev, extraSpread = 0) {
   const n = ps.fireN++;
   // kind: slug | rail | flame | roulette (그림과 판정이 다른 사격), base: 무기 대신 쓰는 피해 수치, steady: 반동 없음, kick: 반동 배율
   const shot = { slot, wi: lo[slot].wi, n, o, dirs: [], mul: 1, headMul: 1, melee: isMelee(w), range: w.range, pierce: 0, knock: null, bleed: null, kind: null, base: null, steady: false, kick: 1 };
+  if (w.id === 'knife') { shot.meleeCut = nextKnifeCut(s.knifeNext, s.idle); s.knifeNext = 1 - shot.meleeCut; }
   // 피해 배율 스킬
   const ch = passive(lo, slot, 'charge');
   if (ch && s.idle >= ch.wait) { shot.mul *= 1 + ch.bonus; shot.charged = true; }
@@ -173,6 +176,7 @@ export function stepPlayer(ps, cmd, lo, cs, dt) {
   if (act && cmd.slot !== ps.cur && lo[cmd.slot]) {
     setBrace(ps, lo, ps.cur, false); // 자세고정: 무기를 바꾸면 풀린다
     ps.w[ps.cur].rl = 0; ps.w[ps.cur].burst = 0; ps.w[ps.cur].brg = 0; ps.w[ps.cur].rouLoad = false;
+    for (const ws of ps.w) ws.knifeNext = 0; // A new equip always starts with the horizontal cut.
     ps.cur = cmd.slot; ps.drawT = curW(ps, lo).draw; ps.adsT = 0; ps.bloom = 0;
     ps.st.stealth = 0; // 스텔스: 무기를 바꾸면 풀린다
     ev.swap = true;

@@ -11,7 +11,8 @@ const unit = new THREE.Vector3(1, 1, 1);
 function at(rows, t, key) {
   const f = THREE.MathUtils.clamp(t, 0, 1) * (rows.length - 1), i = Math.floor(f);
   const next = Math.min(i + 1, rows.length - 1);
-  const a = key ? rows[i][key] : rows[i], b = key ? rows[next][key] : rows[next];
+  const pick = row => typeof key === 'function' ? key(row) : key ? row[key] : row;
+  const a = pick(rows[i]), b = pick(rows[next]);
   return {
     p: new THREE.Vector3(...a.p).lerp(new THREE.Vector3(...b.p), f - i),
     q: new THREE.Quaternion(...a.q).slerp(new THREE.Quaternion(...b.q), f - i),
@@ -22,15 +23,22 @@ export function holdPose(g, ads, sprint, view) {
   sprint = THREE.MathUtils.clamp(sprint, 0, 1);
   const k = THREE.MathUtils.clamp(ads, 0, 1) * (1 - sprint);
   const control = key => {
-    const a = at(spec.aim, k, key), s = at(spec.sprint, sprint, key), idle = spec.aim[0][key];
+    const a = at(spec.aim, k, key), s = at(spec.sprint, sprint, key), idle = typeof key === 'function' ? key(spec.aim[0]) : spec.aim[0][key];
     a.p.add(s.p).sub(new THREE.Vector3(...idle.p));
     a.q.multiply(new THREE.Quaternion(...idle.q).invert()).multiply(s.q).normalize();
     return a;
   };
   const gun = control(view), upper = control('shoulders').p;
+  const controls = Object.fromEntries(Object.keys(spec.aim[0].controls?.[view] || {}).map(name =>
+    [name, control(row => row.controls[view][name]) ]));
+  const armOrigins = Object.fromEntries(['Right', 'Left'].flatMap(side => {
+    const key = `${view}_arm_${side === 'Right' ? 'r' : 'l'}`;
+    return spec.aim[0][key] ? [[side, control(key).p]] : [];
+  }));
   return {
     position: gun.p, quaternion: gun.q, shoulders: upper.x, torso: upper.y,
     poles: { Right: control('pole_r').p, Left: control('pole_l').p },
+    controls, armOrigins,
   };
 }
 export function holdWorld(pose, root, chest, pitch) {

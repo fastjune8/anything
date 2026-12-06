@@ -27,6 +27,7 @@ export function newCharState() {
     reloadF: null,        // 재장전 진행도 0~1 (아니면 null)
     shell: false,         // 지금 장전이 한 발씩(산탄총)인가
     endF: null,           // 한 발씩 장전이 끝난 뒤 마무리 동작 진행도 0~1
+    meleeCut: 0,         // 0 horizontal, 1 vertical; supplied by the melee simulation event
     shots: 0,             // 쏜 횟수 (늘어나면 반동을 재생)
     pitch: 0,             // 시선 위아래 (rad, 위 +)
     alive: true,

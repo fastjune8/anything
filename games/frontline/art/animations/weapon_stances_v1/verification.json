@@ -1,8 +1,14 @@
 {
-  "date": "2026-12-05",
+  "date": "2026-12-06",
   "branch": "release/mannequin-integration",
-  "baseCommit": "8acf13b",
-  "referenceURLs": [
+  "baseCommit": "1065eb1",
+  "modelIntegrationCommit": "db64477",
+  "model": "pt_viper_v_9",
+  "references": {
+    "ADS": "User-supplied two-hand revolver photo, codex-clipboard-3fad80ef-11a1-49ca-ae3e-26f736c903dd.png",
+    "ready": "User-supplied Cassidy screenshot, codex-clipboard-99fd1d78-cea3-4df5-a47e-226b5cfc5fc8.png"
+  },
+  "priorHoldReferences": [
     "https://www.ea.com/ea-studios/motive/news/shockwave-game-updates",
     "https://www.dvidshub.net/image/7309275/25th-dstb-m249-range"
   ],
@@ -11,18 +17,24 @@
   "assets": {
     "content/characters/mannequin_thirdperson_v_2.glb": "05f130a3768dd39cb024e8c5a01638c534bc4baece7439baa4192a95bbe549f9",
     "content/characters/mannequin_viewmodel_v_2.glb": "df33553fe05e5a3110035370b279789dd18d265af22ee5c03c4c67c8906cb722",
+    "content/guns/pt_viper_v_9.glb": "422646626d8c6c58eff44b3587e4692eccc450ca3d69e131d0f529cda65c98cf",
     "content/guns/pt_talon_v_6.glb": "8b225b826a4dbbe490fd798e0cf66fe28e28846d6910f9580438551de5845f9d",
     "content/guns/lmg_buffalo_v_2.glb": "7bc8304ba5798474371f24fc34472aba5dcc56487b06de78d6f24d5e77e23833",
-    "content/animations/weapon_stances_v1.json": "8b2c186246358fef2b21050cfc242214fe6494a3923943ff2a9e7de6e3160827",
-    "art/animations/weapon_stances_v1/weapon_stances.blend": "1e69a9fd1de708f3becdae6293816ac3144d940676e6253e557309ca33ceb720"
+    "content/guns/knife_fang_v_3.glb": "de0ecc64439d189f269f0361ecaf455340deb0355441f0d75f8c96d677e8a107",
+    "content/animations/weapon_stances_v1.json": "40f473f1ee88eb7ffc1a4678a84f3371e0107e413d89a136ac5a585394128e49",
+    "content/animations/fang_v1.json": "46ec860c8b8bedf86d01dae09cf6d54ac53b29c63e1407399532df0b245720e4",
+    "art/animations/weapon_stances_v1/weapon_stances.blend": "46282288f1a53d6e5b81ead0c55cbf45df8d88bac3698354ffe9ea99f71c03b5"
   },
   "testedCode": {
-    "client/js/weaponstance.js": "19e1bd802c9b04ee839957b1439c2330567f792c0f7e7a6ee3f501af50c2bc1d",
-    "client/js/charanim.js": "0b96c6693fcfd9c67228c961b3046a5942bc7a0731df4ee9199a6411cfcd6a64",
-    "client/js/gunanim.js": "6bbeb6408bc309cac1b2c43b04b668add49b4094eafd3b8a987a3a36a49bb84b",
+    "client/js/weaponstance.js": "31b733d6fa9f77bf5a03d12045aa72707626ea0eeba6899708872479275ce1cb",
+    "client/js/gunanim.js": "aee66f15f7be0b93418494127c8cdc023b2f7a8776d1e9f8046f3b2e6103586f",
+    "client/js/viewmodel/hands.js": "59b273e9a9a681b08f4d4465872c71185e0cd53de34e1ea97c69684e38af42d8",
     "client/js/reloadrig.js": "83e1e4e09493506ce5a11eb7bff174be4c0e3ca2af7bc21b65a879f9fbe9a88c",
-    "client/js/viewmodel.js": "51cba447658a2a0680d4f38df2dec6e63bc0bf662238e24451df79c57cde83d6",
-    "content/animations/weapon_stances_v1.json": "8b2c186246358fef2b21050cfc242214fe6494a3923943ff2a9e7de6e3160827"
+    "client/js/charanim/tp.js": "26bdb11ae6b6962a2c22eceeb58a79888f4f3ee37c151475d09ca7ad9cc89a90",
+    "client/js/viewmodel.js": "cfe213cb8d7872a59f3ed37f1fbcc2700c0e60d11a81ba5015a73822c05f418c",
+    "tests/revolverstance.browser.test.mjs": "fe7281de3428c71f3048c7bf015fbd832d1d60f2f375d39e8b32b00f70882685",
+    "tools/blender/author_revolver_stance.py": "5fc0ca36ed4cb3276719061e77273b486f68ec450a3cf6378a3424d7a6dbd165",
+    "tools/blender/export_weapon_stances.py": "347db1904318fd278a3bb1c94902edb5e0ae8f0f31092c71614bcafafe556c7f"
   },
   "metrics": {
     "akimbo": {
@@ -40,9 +52,206 @@
       "maxContact": 0.000494465141235699,
       "aimGunY": 1.2474640400474777,
       "shotDisplacement": 0.020244606430564947
+    },
+    "revolver": {
+      "idleGunY": 1.0981522763821154,
+      "maxGripStep": 0.04488984625698732,
+      "maxLengthError": 1.504607080593523e-07,
+      "maxContact": 0.0006069974236005258,
+      "idleHandGap": 0.384047077102047,
+      "aimGunY": 1.253152281646366,
+      "aimHandGap": 0.04951083783971562,
+      "shotDisplacement": 0.018300214079809467
     }
   },
+  "revolverFP": {
+    "weapon": {
+      "model": "pt_viper_v_9",
+      "reload": 1.8,
+      "mag": 6,
+      "rpm": 120,
+      "scale": 0.9
+    },
+    "samples": [
+      {
+        "hz": 30,
+        "idleRightScreen": [
+          0.66941632488761,
+          -0.7228395520844819,
+          0.9370281820000326
+        ],
+        "idleLeftScreen": [
+          -0.36436040949961607,
+          -1.853344204927592,
+          0.9471041432760514
+        ],
+        "idleGap": 0.3721787582665653,
+        "maxLengthError": 3.559712935530257e-08,
+        "maxContact": 0.0005472901882828267,
+        "maxBend": 0.27999976038612695,
+        "maxTwist": 1.1500000000000006,
+        "maxSpeed": 6.165649672240589,
+        "aimGap": 0.038723975461425454,
+        "fingerRow": [
+          -0.055234090951122174,
+          -0.9310026757871092,
+          -0.36080910863508686
+        ],
+        "sight": [
+          0,
+          -3.3593485118375e-17,
+          0.9547292270573015
+        ],
+        "aimAxis": [
+          0,
+          0,
+          -1
+        ],
+        "recovery": 5.3497298709911935e-09,
+        "reequip": 7.980174178954192e-11
+      },
+      {
+        "hz": 60,
+        "idleRightScreen": [
+          0.6694163248876102,
+          -0.7228395520844819,
+          0.9370281820000326
+        ],
+        "idleLeftScreen": [
+          -0.3643604096862333,
+          -1.8533442051863276,
+          0.9471041432769299
+        ],
+        "idleGap": 0.37217875834599334,
+        "maxLengthError": 3.559712941081372e-08,
+        "maxContact": 0.000547290188223235,
+        "maxBend": 0.27999978589688007,
+        "maxTwist": 1.1500000000000006,
+        "maxSpeed": 6.258008795045143,
+        "aimGap": 0.03872397546387683,
+        "fingerRow": [
+          -0.055234090950922826,
+          -0.9310026757857677,
+          -0.36080910863857885
+        ],
+        "sight": [
+          0,
+          -3.3593485118375e-17,
+          0.9547292270573015
+        ],
+        "aimAxis": [
+          0,
+          0,
+          -1
+        ],
+        "recovery": 1.6309719972913288e-08,
+        "reequip": 0
+      },
+      {
+        "hz": 120,
+        "idleRightScreen": [
+          0.6694163248876102,
+          -0.7228395520844819,
+          0.9370281820000326
+        ],
+        "idleLeftScreen": [
+          -0.3643604096862333,
+          -1.8533442051863276,
+          0.9471041432769299
+        ],
+        "idleGap": 0.37217875834599334,
+        "maxLengthError": 3.588130220721908e-08,
+        "maxContact": 0.000547290188223235,
+        "maxBend": 0.27999980156762383,
+        "maxTwist": 1.1500000000000008,
+        "maxSpeed": 6.271513936403457,
+        "aimGap": 0.0387239754697645,
+        "fingerRow": [
+          -0.055234090950922826,
+          -0.9310026757857677,
+          -0.36080910863857885
+        ],
+        "sight": [
+          0,
+          -3.3593485118375e-17,
+          0.9547292270573015
+        ],
+        "aimAxis": [
+          0,
+          0,
+          -1
+        ],
+        "recovery": 4.8462894812905546e-11,
+        "reequip": 0
+      }
+    ]
+  },
+  "revolverReloadFP": {
+    "id": "revolver",
+    "arms": 2,
+    "elbow": 0.04759166335328768,
+    "wrist": 0.06405044098952437,
+    "cancel": 0.11789635738061124,
+    "bend": 0.2799996770042235,
+    "twist": 1.1500000000000006,
+    "hinge": 0.0011264665864572467,
+    "skin": 0.7333832616284351,
+    "thumb": 0.49973517881176194,
+    "shell": 0,
+    "shellSamples": 0,
+    "magazine": 0,
+    "magazineAngle": 0,
+    "magazineSamples": 0,
+    "magazinePip": null,
+    "idleIndex": 0.4840113510119448,
+    "loader": 0.0007741875811752545,
+    "loaderSamples": 22,
+    "brace": 0.001215355957782728,
+    "braceSamples": [
+      9,
+      6
+    ],
+    "finite": true,
+    "surface": 2.3724973913362164,
+    "skinDetail": {
+      "mesh": "Viewmodel_Mesh",
+      "vertex": 4270,
+      "side": "Right",
+      "weights": [
+        [
+          "RightMiddle1",
+          0.5197029709815979
+        ],
+        [
+          "RightIndex1Support",
+          0.4785211682319641
+        ],
+        [
+          "RightRing1",
+          0.0017026232089847326
+        ],
+        [
+          "RightIndex1",
+          7.322589226532727e-05
+        ]
+      ],
+      "position": [
+        0.17496981049596508,
+        -0.0653370162205419,
+        -0.34200545166827057
+      ],
+      "frame": 84,
+      "phase": 0
+    },
+    "elbowFrame": 7,
+    "elbowSide": 1,
+    "guns": 1
+  },
   "blenderPoseValidation": {
+    "revolver": {
+      "samples": 193,
+      "maxSkinDifferenceMetres": 6.167352821402215e-07
+    },
     "akimbo": {
       "samples": 192,
       "maxSkinDifferenceMetres": 6.258487701416016e-07
@@ -53,6 +262,11 @@
     }
   },
   "blenderWeaponValidation": {
+    "revolver": {
+      "weaponSamples": 591,
+      "maxMatrixError": 4.470348358154297e-07,
+      "maxSceneSkinDifferenceMetres": 1.1073076846098482e-06
+    },
     "akimbo": {
       "weaponSamples": 1152,
       "maxMatrixError": 4.172325134277344e-07,
@@ -64,103 +278,70 @@
       "maxSceneSkinDifferenceMetres": 1.0798973400588892e-06
     }
   },
-  "tests": {
-    "check": {
-      "command": "npm run check",
-      "passedFiles": 44,
-      "failures": 0,
-      "existingLintWarnings": 4,
-      "seconds": 247
-    },
-    "browser": {
-      "command": "npm run test:browser",
-      "passedFiles": 14,
-      "failures": 0,
-      "seconds": 695
-    },
-    "targeted": "weaponstance, animation, reload passed after pole cancellation fix"
-  },
-  "resolvedDuringReview": [
-    {
-      "issue": "M249 FP reload cancellation elbow step 0.120818m exceeded existing 0.12m regression limit",
-      "fix": "Blend hold/reload pole weight once per pose sample using the same 45ms time constant as hands; keep existing cancellation threshold",
-      "retest": "animation.browser passed for all nine weapons",
-      "afterCancelStepMetres": 0.10314338251313679
-    }
+  "checks": [
+    "npm run lint",
+    "node tests/run.mjs weaponstance compactreload reload animation weaponmodels",
+    "node tests/run.mjs animation.browser",
+    "node tests/run.mjs revolverstance.browser",
+    "node tests/run.mjs knife knife-combo knife.browser"
   ],
-  "preserved": [
-    "Official mannequin v2 meshes, weights and limb lengths",
-    "All weapon GLBs and skins",
-    "Akimbo 1.75-turn reload, mirrored timing and centered dual aim",
-    "LMG optic alignment, gameplay reload times and server rules"
-  ],
-  "visualReview": {
-    "directory": "/Users/ggrim/Documents/Codex/2026-12-03/fps-1-git-https-github-com/outputs/weapon-stance-review",
-    "views": [
-      "FP",
-      "TP front",
-      "TP side"
-    ],
-    "stillsPerWeapon": 9,
-    "videoFPS": 15,
-    "runtimeIK": "per frame"
-  },
-  "limitations": [
-    "Art-directed poses rather than weapon-weight physics",
-    "No new terrain-specific stance or foot alignment",
-    "SwiftShader rendering; not a hardware GPU performance benchmark"
-  ],
-  "fpMetrics": {
-    "akimbo": {
-      "cancel": 0.06599180816969197,
-      "elbow": 0.033759014392740115,
-      "surface": 2.372498947161962,
-      "skin": 0.8156876320297232,
-      "dual": {
-        "center": 0,
-        "height": 0,
-        "gap": 0.24000000178813935,
-        "sight": "dual"
-      }
-    },
-    "m249": {
-      "cancel": 0.10314338251313679,
-      "elbow": 0.017601105751814415,
-      "surface": 2.3724995251355248,
-      "skin": 0.767874652463244
-    }
-  },
-  "sameCameraIdleComparison": {
-    "before": {
-      "akimbo": {
-        "gunY": 1.22676440916064,
-        "rightMinusLeftX": 0.5456838103155337
-      },
-      "m249": {
-        "gunY": 1.2529277532210517,
-        "rightMinusLeftX": 0.0009785122329440676
-      }
-    },
-    "after": {
-      "akimbo": {
-        "gunY": 1.179961644409809,
-        "rightMinusLeftX": 0.30776340118091694
-      },
-      "m249": {
-        "gunY": 1.0644159164871594,
-        "rightMinusLeftX": -0.0011165436762792802
-      }
-    }
-  },
   "logs": {
-    "check": {
-      "path": "/Users/ggrim/Documents/Codex/2026-12-03/fps-1-git-https-github-com/work/weapon-stance/check-final.log",
-      "sha256": "ff6772ee8e5e0c18ba021238cc0989714b204b2f7aab81d80d68b8a84f3ff563"
+    "node-final.log": {
+      "artifact": "checks/node-final.log",
+      "sha256": "8ebc3853fdbb45cefb948e1371509b1e0197de973a04f7d0802291873651f2dd"
     },
-    "browser": {
-      "path": "/Users/ggrim/Documents/Codex/2026-12-03/fps-1-git-https-github-com/work/weapon-stance/browser.log",
-      "sha256": "79436c704029281775e319f58b5cdb60539388422bfdb21a661b00781c427910"
+    "browser4.log": {
+      "artifact": "checks/browser4.log",
+      "sha256": "8d04e832010298fbdd6a1919a899c6a7cd1ec3a31565998669543230c7bfc676"
+    },
+    "stance-browser.log": {
+      "artifact": "checks/stance-browser.log",
+      "sha256": "4b5741b8422dbd2402f8fee136d4c934ef5df67a2978dabbea6be3ecd6f19fa7"
+    },
+    "knife-regression.log": {
+      "artifact": "checks/knife-regression.log",
+      "sha256": "196ae264ea0d37d3437122e6334583999a8e4cda9e2bd5550b74a1ba6a7cc739"
+    },
+    "lint-final.log": {
+      "artifact": "checks/lint-final.log",
+      "sha256": "fdc2c9e95567f11df2a6af430f7b9e75d41448feaf62f388e5e6001d2dffb2e8"
+    },
+    "video-playback.log": {
+      "artifact": "checks/video-playback.log",
+      "sha256": "eb0ec0d03ea469bc79dc37b6c67afb2d9be7601772406481da919495818d2767"
     }
   },
-  "blenderSession": "Private Blender MCP instance saved and exited; no private Blender instance left running."
+  "preserved": {
+    "akimboAndM249HoldProfiles": "Deep equality with pre-change stance JSON",
+    "mannequinAssets": "TP/FP v2 hashes unchanged",
+    "revolverScale": 0.9,
+    "reloadSeconds": 1.8,
+    "magazineCapacity": 6,
+    "rpm": 120,
+    "wristBendRadians": 0.28,
+    "wristTwistRadians": 1.15
+  },
+  "visualReview": {
+    "actualRuntime": "Final 16:9 FP plus TP front/side stills and 12.8s video; ready, ADS, fire, walk, sprint, crouch, reload, recovery inspected.",
+    "playback": "Browser requestVideoFrameCallback captured eight actual presented frames; timestamps in checks/video-playback.log.",
+    "comparison": "Same v9 model and camera, old hold JSON versus final hold JSON.",
+    "artifacts": {
+      "preview": "preview.html",
+      "video": "after/revolver.webm",
+      "frames": "video-frames.png"
+    }
+  },
+  "blenderSession": {
+    "dedicatedPID": 52815,
+    "savedAndExited": true,
+    "userPID51789Untouched": true,
+    "scenes": [
+      "JointSupport_fp",
+      "JointSupport_tp",
+      "Mannequin_akimbo",
+      "Mannequin_m249",
+      "Mannequin_revolver",
+      "WeaponStances"
+    ]
+  }
 }
