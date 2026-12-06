@@ -13,12 +13,13 @@ const account = (o = {}) => ({ xp: 0, level: 1, coins: 6000, owned: [], stats: {
 const match = { sec: 600, kills: 10, assists: 2, caps: 1, deaths: 3, result: 'win', weapons: {} };
 
 console.log('[배틀패스 규칙]');
-check(MAX_LEVEL === 30 && passLevel(0) === 1 && passLevel(XP_PER_LEVEL - 1) === 1 && passLevel(XP_PER_LEVEL) === 2 && passLevel(1e9) === MAX_LEVEL && passBar(XP_PER_LEVEL + 40)[0] === 40 && passBar(0)[1] === 2000, '30단계 (최대 단계에서 멈춤)');
-check(Array.from({ length: MAX_LEVEL - 1 }, (_, i) => i + 1).every(l => passLevel(levelStart(l + 1) - 1) === l && passLevel(levelStart(l + 1)) === l + 1) && TOTAL_XP === 2000 * 29 && PREMIUM_PRICE === 5000, '단계마다 2000 XP · 프리미엄 5000 코인');
+check(MAX_LEVEL === 100 && passLevel(0) === 1 && passLevel(XP_PER_LEVEL - 1) === 1 && passLevel(XP_PER_LEVEL) === 2 && passLevel(1e9) === MAX_LEVEL && passBar(XP_PER_LEVEL + 40)[0] === 40 && passBar(0)[1] === 2000, '100단계 (최대 단계에서 멈춤)');
+check(Array.from({ length: MAX_LEVEL - 1 }, (_, i) => i + 1).every(l => passLevel(levelStart(l + 1) - 1) === l && passLevel(levelStart(l + 1)) === l + 1) && TOTAL_XP === 2000 * 29 + 3000 * 20 + 4000 * 20 + 5000 * 20 + 6000 * 10 && PREMIUM_PRICE === 5000, '구간마다 필요한 XP가 다르다 (30단계까지 2000, 31~50 3000, 이후 20단계마다 +1000) · 프리미엄 5000 코인');
+check(passBar(levelStart(30))[1] === 3000 && passBar(levelStart(29))[1] === 2000 && passLevel(levelStart(31) - 1) === 30 && passBar(levelStart(51))[1] === 4000 && passBar(levelStart(71))[1] === 5000 && passBar(levelStart(91))[1] === 6000 && passBar(TOTAL_XP)[1] === 6000, '31단계부터 3000, 51단계부터 4000, 71단계부터 5000, 91단계부터 6000');
 check(Array.from({ length: 111 }, (_, i) => i * 100).every(xp => { const p = { xp }, was = Math.min(12, 1 + Math.floor(xp / 1000)); return migratePass(p) && passLevel(p.xp) === was && !migratePass(p); }), '예전 진행(단계당 1000)은 단계를 지킨 채 한 번만 옮긴다');
 check(Array.from({ length: 400 }, (_, d) => dailyOffer(d)).every(o => [o.featured, ...o.list].every(id => !SHOP_SKINS.get(id).season)), '시즌 전용 스킨은 상점에 나오지 않는다');
 const p = newPass();
-check(rewardState(p, 1, 'free') === 'ready' && rewardState(p, 1, 'premium') === 'premium' && rewardState(p, 2, 'free') === 'locked' && rewardState(p, 4, 'free') === 'none' && rewardState(p, 99, 'free') === 'none', '보상 상태');
+check(rewardState(p, 1, 'free') === 'ready' && rewardState(p, 1, 'premium') === 'premium' && rewardState(p, 2, 'free') === 'locked' && rewardState(p, 4, 'free') === 'none' && rewardState(p, 101, 'free') === 'none', '보상 상태');
 
 console.log('[지급]');
 const a = account();
@@ -59,11 +60,24 @@ try {
   c.send({ t: 'passbuy' });
   await c.waitFor('note', n => /해금했습니다/.test(n.text));
   check(last().coins === 6000 - PREMIUM_PRICE && last().pass.premium, '해금: 코인이 줄고 프리미엄');
-  c.send({ t: 'claim', level: MAX_LEVEL, track: 'premium' });
+  const SKIN_LV = TIERS.findLastIndex(t => t.premium?.type === 'skin') + 1, SKIN = TIERS[SKIN_LV - 1].premium.id;
+  c.send({ t: 'claim', level: SKIN_LV, track: 'premium' });
   await c.waitFor('claimed');
-  check(last().owned.includes(TIERS[MAX_LEVEL - 1].premium.id), '마지막 단계 시즌 스킨을 받는다');
-  c.send({ t: 'lo', skins: { ar: TIERS[MAX_LEVEL - 1].premium.id } });
-  check((await c.waitFor('lo', x => x.skins)).skins.ar === TIERS[MAX_LEVEL - 1].premium.id, '받은 시즌 스킨을 입을 수 있다');
+  check(last().owned.includes(SKIN), '마지막 시즌 스킨 단계의 보상을 받는다');
+  c.send({ t: 'lo', skins: { ar: SKIN } });
+  check((await c.waitFor('lo', x => x.skins)).skins.ar === SKIN, '받은 시즌 스킨을 입을 수 있다');
+  // 100단계 프리미엄 = 신화 스킨 교환권
+  check(TIERS[MAX_LEVEL - 1].premium.type === 'voucher', '마지막 보상은 신화 스킨 교환권');
+  c.send({ t: 'redeem', id: 'desperado' });
+  check(!!await c.waitFor('note', n => /교환권이 없/.test(n.text)), '교환권이 없으면 바꿀 수 없다');
+  c.send({ t: 'claim', level: MAX_LEVEL, track: 'premium' });
+  await c.waitFor('claimed', x => x.level === MAX_LEVEL);
+  check(last().vouchers === 1, '교환권을 받는다');
+  c.send({ t: 'redeem', id: 's1_aurora' });
+  check(!!await c.waitFor('note', n => /바꿀 수 없/.test(n.text)) && last().vouchers === 1, '신화가 아닌 스킨(시즌 스킨)으로는 못 바꾼다');
+  c.send({ t: 'redeem', id: 'desperado' });
+  await c.waitFor('note', n => /신화 스킨을 받았/.test(n.text));
+  check(last().owned.includes('desperado') && last().vouchers === 0, '교환권으로 신화 스킨을 받고 교환권은 줄어든다');
   c.send({ t: 'claimall' });
   const got = await c.waitFor('claimedall');
   check(got.list.length > 20 && last().pass.claimed.free.length > 1 && last().owned.includes('s1_steel'), '서버: 전체 수령');

@@ -1,6 +1,6 @@
 // 로비의 배틀패스 화면: 시즌·단계·경험치, 단계별 무료/프리미엄 보상 받기, 프리미엄 해금.
 //   진행과 지급은 서버가 정한다 (shared/pass.js, server/lobby/accounts.js). 여기서는 보여 주고 요청만 한다.
-import { SEASON, TIERS, MAX_LEVEL, PREMIUM_PRICE, passLevel, passBar, rewardState, readyCount, rewardName } from '/shared/pass.js';
+import { SEASON, TIERS, MAX_LEVEL, PREMIUM_PRICE, voucherSkins, passLevel, passBar, rewardState, readyCount, rewardName } from '/shared/pass.js';
 import { SHOP_SKINS } from '/shared/shop.js';
 import { lobby, net } from './state.js';
 import { $ } from './util.js';
@@ -10,7 +10,7 @@ let armed = false, armTimer = null;
 const disarm = () => { armed = false; clearTimeout(armTimer); };
 const num = n => Number(n || 0).toLocaleString('ko-KR');
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-const ICON = { coins: '#ffd24a', boost: '#6b79a3' };
+const ICON = { coins: '#ffd24a', boost: '#6b79a3', voucher: '#ff5a4d' };
 // 보상 칸의 그림: 스킨은 상점과 같은 견본(무늬까지), 나머지는 단색
 function iconOf(r) {
   const i = el('i');
@@ -35,6 +35,23 @@ function tile(pass, level, track, ended) {
   return box;
 }
 
+// 신화 스킨 교환권: 있으면 패스 화면에 바꿀 스킨을 고르는 줄을 보인다 (교환은 서버가 확인한다)
+function renderVoucher(n) {
+  let box = $('passVoucher');
+  if (!box) {
+    box = el('div', 'pvoucher'); box.id = 'passVoucher';
+    $('passHint').after(box);
+  }
+  box.hidden = !n;
+  if (!n) return;
+  const owned = new Set(lobby.me.owned || []), choices = voucherSkins().filter(k => !owned.has(k.id));
+  const pick = el('select'); pick.setAttribute('aria-label', '교환할 신화 스킨');
+  for (const k of choices) pick.append(Object.assign(el('option'), { value: k.id, textContent: k.name }));
+  const go = el('button', 'btn pri', '교환'); go.type = 'button'; go.disabled = !choices.length;
+  go.onclick = () => { go.disabled = true; net.send({ t: 'redeem', id: pick.value }); };
+  box.replaceChildren(el('span', '', `신화 스킨 교환권 ${n}장`), choices.length ? pick : el('span', 'dim', '교환할 수 있는 스킨이 없습니다'), go);
+}
+
 export function renderPass() {
   const me = lobby.me;
   if (!me || !me.pass) return;
@@ -50,6 +67,8 @@ export function renderPass() {
   $('pcLv').textContent = String(level); $('pcMax').textContent = `/ ${MAX_LEVEL}`;
   $('pcBar').style.width = `${xp / need * 100}%`;
   $('passHint').textContent = [pass.boost > 0 ? `경험치 부스트 ${pass.boost}경기 남음` : '', ready ? `받을 보상 ${ready}개` : ''].filter(Boolean).join(' · ');
+
+  renderVoucher(me.vouchers || 0);
 
   const all = $('passAll');
   all.disabled = !ready;

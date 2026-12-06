@@ -4,8 +4,9 @@ import common from './common.js';
 import nature from './nature.js';
 import sky from './sky.js';
 import craft from './craft.js';
+import season from './season.js';
 
-export const TYPES = { petals: 1, grid: 2, shards: 3, waves: 4, magma: 5, aurora: 6, royal: 7, frost: 8, embers: 9, nightbloom: 10, polar: 11, circuit: 12, ink: 13, galaxy: 14, expedition: 15 };
-const BODIES = { ...nature, ...sky, ...craft };
+export const TYPES = { petals: 1, grid: 2, shards: 3, waves: 4, magma: 5, aurora: 6, royal: 7, frost: 8, embers: 9, nightbloom: 10, polar: 11, circuit: 12, ink: 13, galaxy: 14, expedition: 15, sunset: 16, storm: 17 };
+const BODIES = { ...nature, ...sky, ...craft, ...season };
 const branches = Object.entries(TYPES).map(([name, n], i) => `${i ? '\n    } else if' : '    if'} (uSkType == ${n}) {${BODIES[name]}`).join('');
 export const GLSL = `${common}${branches}\n    }\n  }`;

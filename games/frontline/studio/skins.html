@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FRONTIER · 스킨 도감 (개발용)</title>
+<link rel="stylesheet" href="/css/shop.css">
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/", "three.quarks": "/vendor/three.quarks/dist/three.quarks.esm.js", "quarks.core": "/vendor/quarks.core/dist/quarks.core.esm.js" } }
+</script>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #1d2233; color: #e9ecf5; font: 14px/1.5 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 18px; background: #151927; border-bottom: 1px solid #2c3550; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  header button, header select { background: #2a3350; color: #e9ecf5; border: 1px solid #3b466a; border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer; }
+  header button.on { background: #ffb199; color: #1d2233; border-color: #ffb199; font-weight: 700; }
+  header .n { color: #9aa6c6; margin-left: auto; }
+  #wrap { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 0; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; padding: 16px; align-content: start; }
+  #viewer { position: sticky; top: 52px; height: calc(100vh - 52px); padding: 16px; background: #151927; border-left: 1px solid #2c3550; display: flex; flex-direction: column; gap: 10px; }
+  #viewer .stage { flex: 1; min-height: 240px; border-radius: 12px; background: radial-gradient(ellipse at 50% 40%, #3a4468, #1a2033); overflow: hidden; }
+  #viewer canvas { width: 100%; height: 100%; display: block; }
+  #viewer h2 { margin: 0; font-size: 18px; } #viewer p { margin: 0; color: #aab4d0; font-size: 13px; }
+  .card { cursor: pointer; } .card.on { outline: 2px solid #ffb199; }
+  .card img { display: block; width: 100%; aspect-ratio: 9 / 5; border-radius: 10px; background: radial-gradient(ellipse at 50% 40%, #3a4468, #1a2033); object-fit: cover; }
+  .card { background: #313a52; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .card .swatch { display: block; width: 100%; height: 90px; border-radius: 10px; }
+  .card .art { background: #20263a; border-radius: 10px; padding: 6px; } .card .art svg { display: block; width: 100%; height: 86px; }
+  .card b { font-size: 15px; } .card small { color: #aab4d0; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; color: #151927; }
+  .src { color: #cdd5ee; font-size: 12px; }
+  .cols { display: flex; gap: 4px; } .cols i { flex: 1; height: 10px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>스킨 도감</h1>
+  <span id="filters"></span>
+  <label>무기 <select id="weapon"></select></label>
+  <span class="n" id="count"></span>
+</header>
+<div id="wrap"><div id="menu"><main id="grid"></main></div><aside id="viewer"><div class="stage" id="stage"><canvas id="gv"></canvas></div><h2 id="vname">스킨을 고르세요</h2><p id="vinfo">끌어서 돌려 보고, 두 번 클릭하면 제자리로 돌아옵니다.</p></aside></div>
+<script type="module" src="/studio/skins.js"></script>
+</body>
+</html>

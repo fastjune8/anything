@@ -26,6 +26,7 @@ try {
     await page.goto(`http://localhost:${srv.port}/__compactreview`);
     const characters=await page.evaluate(async()=>{
       const THREE=await import('three'),{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+    await (await import('/js/mapassets.js')).loadAllAssets(); // 모델은 로비를 막지 않으려 늦게 받는다 → 전부 받은 뒤 그린다
       const {buildWorld}=await import('/js/world.js'),{getMap}=await import('/shared/maps/index.js'),{getLook}=await import('/shared/looks.js');
       const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,preserveDrawingBuffer:true});
       renderer.setSize(1280,720);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;

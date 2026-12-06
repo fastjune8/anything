@@ -18,6 +18,7 @@ try {
   if (baseline) await page.route('**/baseline/*.json', r => r.fulfill({ contentType: 'application/json', body: fs.readFileSync(path.join(baseline, path.basename(new URL(r.request().url()).pathname)), 'utf8') }));
   await page.goto(`http://localhost:${srv.port}/__mapreview`);
   await page.evaluate(async () => {
+    await (await import('/js/mapassets.js')).loadAllAssets(); // 모델은 로비를 막지 않으려 늦게 받는다 → 전부 받은 뒤 그린다
     const THREE = await import('three'), { buildWorld } = await import('/js/world.js');
     const { getMap } = await import('/shared/maps/index.js'), { buildLayout } = await import('/shared/maps/build.js');
     const { getLook } = await import('/shared/looks.js');

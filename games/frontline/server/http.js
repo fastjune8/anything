@@ -36,6 +36,7 @@ const MOUNTS = [
 ];
 
 const gzip = promisify(zlib.gzip);
+const BINARY = new Set(['.glb', '.png', '.jpg', '.jpeg', '.webp']);
 const COMPRESS = new Set(['.html', '.js', '.css', '.json', '.svg', '.glb', '.wav']); // wav 는 압축하지 않은 소리라 약 30% 줄어든다
 const cache = new Map(); // 파일 경로 → { tag, data, gz } (있는 파일만 담는다)
 
@@ -109,7 +110,9 @@ async function handle(req, res) {
   let f;
   try { f = await load(file); } catch { res.writeHead(404).end('Not found'); return; }
   if (mount.dir === CLIENT_DIR && path.extname(file) === '.html') protect(res, true); // 게임 화면에만 콘텐츠 보안 정책 (개발용 스튜디오 제외)
-  const headers = { 'Cache-Control': mount.cache, ETag: f.tag, Vary: 'Accept-Encoding' };
+  // 라이브에서 무거운 그림·모델(glb·png·jpg·webp)은 10분 동안 다시 묻지 않는다 (재방문 때 요청 수백 개의 확인 왕복이 사라진다). 설정(json)·코드는 그대로 매번 확인
+  const cacheControl = APP_ENV === 'prod' && mount.dir === CONTENT_DIR && BINARY.has(path.extname(file)) ? 'max-age=600' : mount.cache;
+  const headers = { 'Cache-Control': cacheControl, ETag: f.tag, Vary: 'Accept-Encoding' };
   if (req.headers['if-none-match'] === f.tag) { res.writeHead(304, headers).end(); return; } // 브라우저에 있는 것이 그대로
   const packed = f.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
   const body = packed ? f.gz : f.data;

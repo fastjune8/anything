@@ -26,19 +26,21 @@ export const presetOf = (name, d) => MAT_PRESETS[(d && d.preset) || PRESET_OF[na
 // 색 캔버스 → { normal, orm } (orm: G = 거칠기, B = 금속성. glTF 와 같은 묶음이라 roughnessMap·metalnessMap 이 같이 쓴다)
 export function derivedMaps(src, d, P, maxAniso) {
   const S = src.width, px = src.getContext('2d').getImageData(0, 0, S, S).data;
-  let H = new Float32Array(S * S), T = new Float32Array(S * S);
+  const H = new Float32Array(S * S), T = new Float32Array(S * S);
   let mean = 0;
   for (let i = 0; i < S * S; i++) { H[i] = (0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2]) / 255; mean += H[i]; }
   mean /= S * S;
   const lum = Float32Array.from(H);
   const m = S - 1;
-  for (let k = 0; k < (P.blur || 0); k++) { // 3×3 상자 흐림 (이어 붙는 가장자리)
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-      let a = 0;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) a += H[((y + dy) & m) * S + ((x + dx) & m)];
-      T[y * S + x] = a / 9;
+  for (let k = 0; k < (P.blur || 0); k++) { // 3×3 상자 흐림 (이어 붙는 가장자리). 가로 3 → 세로 3 으로 나눠 하면 같은 결과를 읽기 6번(원래 9번)으로 얻는다
+    for (let y = 0; y < S; y++) {
+      const r = y * S;
+      for (let x = 0; x < S; x++) T[r + x] = H[r + ((x - 1) & m)] + H[r + x] + H[r + ((x + 1) & m)];
     }
-    [H, T] = [T, H];
+    for (let y = 0; y < S; y++) {
+      const up = ((y - 1) & m) * S, mid = y * S, dn = ((y + 1) & m) * S;
+      for (let x = 0; x < S; x++) H[mid + x] = (T[up + x] + T[mid + x] + T[dn + x]) / 9;
+    }
   }
   const mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
   const nc = mk(), oc = mk(), ng = nc.getContext('2d'), og = oc.getContext('2d');

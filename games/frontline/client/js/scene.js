@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildWorld } from './world.js';
+import { assetIdsOf, assetsMissing, ensureAssets } from './mapassets.js';
 import { getMap } from '/shared/maps/index.js';
 import { getLook } from '/shared/looks.js';
 import { removeWindow } from '/shared/maps/windows.js';
@@ -70,6 +71,9 @@ export function loadMap(id) {
   const map = getMap(id), look = getLook(map.look);
   if (world.look !== look) world.setLook(look);
   world.setMap(map.layout);
+  // 이 맵의 시각 모델이 아직 안 왔으면(로비를 막지 않으려 늦게 받는다) 오는 대로 한 번 더 그린다
+  const missing = assetsMissing(assetIdsOf(map.layout));
+  if (missing.length) ensureAssets(missing).then(n => { if (n && currentMap === id) { world.setMap(map.layout); precompile(); } });
   lightViewmodel(look, !!map.presentation?.enclosed);
   colliders.length = 0;
   colliders.push(...map.layout.colliders);

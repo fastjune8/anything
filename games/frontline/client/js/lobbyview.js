@@ -26,7 +26,7 @@ export function createGunView(canvas, host) {
   const FOV = 26, camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 20);
   const pivot = new THREE.Group(); scene.add(pivot);
   const cache = new Map(); // 무기 id → { holder, size } (한 번 만든 총은 다시 쓴다)
-  let cur = null, userYaw = 0, dragging = false, lastX = 0, w = 0, h = 0;
+  let cur = null, curId = null, curSkin = null, userYaw = 0, dragging = false, lastX = 0, w = 0, h = 0;
 
   function make(id) {
     const holder = new THREE.Group(), n = PAIR[id] ? 2 : 1;
@@ -82,11 +82,24 @@ export function createGunView(canvas, host) {
   return {
     // 무기 id 와 스킨(gunskins.js)으로 보여 준다
     show(id, skin) {
+      curId = id; curSkin = skin;
       const e = cache.get(id) || make(id);
       if (cur && cur !== e) cur.holder.visible = false;
       cur = e; e.holder.visible = true;
       dressSkin(e.holder, skin);
       fit();
+    },
+    // 도감용: 무기 id·스킨의 옆모습을 작은 PNG 로 찍어 돌려준다 (보던 것은 그대로 되돌린다)
+    snapshot(id, skin, pw = 360, ph = 200) {
+      const was = [curId, curSkin, w, h];
+      renderer.setSize(pw, ph, false); w = pw; h = ph;
+      this.show(id, skin);
+      pivot.rotation.y = (cache.get(id)?.yaw || 0) - 0.12; pivot.position.y = 0;
+      renderer.render(scene, camera);
+      const url = canvas.toDataURL('image/png');
+      w = was[2]; h = was[3]; if (w && h) renderer.setSize(w, h, false);
+      if (was[0]) this.show(was[0], was[1]);
+      return url;
     },
   };
 }

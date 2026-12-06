@@ -1,6 +1,6 @@
 // 코인 · 상점 · 배틀패스: 계정의 지갑을 바꾸는 규칙. 값과 보상은 서버의 목록에서만 읽는다 (브라우저가 보낸 가격은 없다)
 import { PASS_ENDS } from '../config.js';
-import { SEASON, PREMIUM_PRICE, BOOST_RATE, TIERS, MAX_LEVEL, TOTAL_XP, newPass, migratePass, passLevel, rewardState, readyList } from '../../shared/pass.js';
+import { SEASON, voucherSkins, PREMIUM_PRICE, BOOST_RATE, TIERS, MAX_LEVEL, TOTAL_XP, newPass, migratePass, passLevel, rewardState, readyList } from '../../shared/pass.js';
 import { START_COINS, SHOP_SKINS, shopDay, dailyOffer } from '../../shared/shop.js';
 import { touch } from '../store/repo.js';
 import { ownedForever } from './billing.js';
@@ -52,8 +52,17 @@ export function claimReward(a, level, track, now = Date.now()) {
   const r = TIERS[level - 1][track];
   if (r.type === 'coins') a.coins += r.amount;
   else if (r.type === 'boost') p.boost += r.matches;
+  else if (r.type === 'voucher') a.vouchers = { ...a.vouchers, mythic: (a.vouchers?.mythic || 0) + 1 };
   else if (!a.owned.includes(r.id)) a.owned.push(r.id);
   p.claimed[track].push(level); touch(a);
+  return null;
+}
+// 신화 스킨 교환권 한 장으로 신화 스킨 하나를 받는다. 반환: null = 받음, 아니면 못 받은 이유
+export function redeemVoucher(a, id) {
+  if (!(a.vouchers?.mythic > 0)) return 'novoucher';
+  if (typeof id !== 'string' || !voucherSkins().some(k => k.id === id)) return 'unknown';
+  if (ownedForever(a).includes(id)) return 'owned';
+  a.vouchers = { ...a.vouchers, mythic: a.vouchers.mythic - 1 }; a.owned.push(id); touch(a);
   return null;
 }
 // 받을 수 있는 보상을 한 번에. 반환: { got: [{ level, track }] } 또는 { fail: 못 받은 이유 }
