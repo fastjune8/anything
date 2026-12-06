@@ -17,7 +17,9 @@
 /* 지속 상태: 화면은 가장자리만 살짝. 위상 질주(차가운 그늘) · 자세고정(어두워지는 아래) · 화상(구석에서 타오름) · 다음 사격 강화(아래 가는 선) · 단검에 끌려감 */
 #fx-state, #fx-state i { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
 #fx-state i { opacity: 0; transition: opacity .18s ease; }
-#fx-state .p { background: radial-gradient(ellipse at center, transparent 55%, rgba(30,110,170,.2) 82%, rgba(8,40,75,.55)); }
+#fx-state .p { background: radial-gradient(ellipse at center, transparent 50%, rgba(40,150,255,.22) 80%, rgba(10,30,90,.6)), repeating-conic-gradient(from 2deg, transparent 0 11deg, rgba(120,225,255,.16) 11.2deg 11.6deg, transparent 12deg 19deg); mask-image: radial-gradient(ellipse, transparent 42%, #000 92%); }
+#fx-state.phase .p { animation: fx-sande .22s steps(2, end) infinite; box-shadow: inset 14px 0 60px -10px rgba(255,63,208,.35), inset -14px 0 60px -10px rgba(63,230,255,.4); } /* 푸른 가장자리에 분홍·청록이 좌우로 어긋나며 깜빡인다 */
+@keyframes fx-sande { 0% { filter: hue-rotate(0deg) brightness(1); } 50% { filter: hue-rotate(-18deg) brightness(1.25); transform: translateX(2px); } 100% { filter: hue-rotate(12deg) brightness(.9); transform: translateX(-2px); } }
 #fx-state .b { background: radial-gradient(ellipse 85% 75% at 50% 42%, transparent 68%, rgba(6,9,14,.38)); }
 #fx-state .f { background: radial-gradient(ellipse 34% 40% at 0 106%, rgba(255,110,10,.8), transparent 70%), radial-gradient(ellipse 28% 52% at 103% 100%, rgba(255,80,0,.7), transparent 70%), radial-gradient(ellipse 18% 20% at 31% 108%, rgba(255,170,40,.65), transparent 70%), radial-gradient(ellipse at center, transparent 58%, rgba(150,30,0,.38)); animation: fx-flicker .31s steps(3) infinite; }
 #fx-state .a { background: linear-gradient(90deg, transparent 22%, var(--armed, transparent) 50%, transparent 78%) bottom / 100% 3px no-repeat, radial-gradient(ellipse 46% 9% at 50% 101%, var(--armed, transparent), transparent 100%); }
@@ -35,4 +37,4 @@
 #cyl b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; color: #ffd678; text-shadow: 0 0 8px rgba(255,150,20,.9); }
 #cyl.spin b { visibility: hidden; }
 @keyframes cyl-spin { to { rotate: 360deg; } }
-@media (prefers-reduced-motion: reduce) { #fx-state .f, #fx-state.yank, #cyl.spin { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #fx-state .f, #fx-state.yank, #fx-state.phase .p, #cyl.spin { animation: none; } }
