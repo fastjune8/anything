@@ -68,5 +68,12 @@ export function createQuarksLayer(scene, opts = {}) {
     for (const p of pools.values()) p.list.forEach(fx => QuarksUtil.stop(fx));
     batch.update(0);
   }
-  return { prepare, play, update, clear };
+  // 화면(장면)을 떠날 때: 재생을 멈추고 장면에서 뗀다. 원본(protos)은 장면끼리 같이 쓰므로 남긴다
+  function dispose() {
+    clear();
+    for (const p of pools.values()) p.list.forEach(fx => scene.remove(fx));
+    pools.clear(); scene.remove(batch);
+  }
+  const stats = () => ({ active: following.size, pools: pools.size }); // 진단용 (client/js/diagnostics.js)
+  return { prepare, play, update, clear, dispose, stats };
 }

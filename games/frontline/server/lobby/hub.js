@@ -17,6 +17,7 @@ import { sessions, send, sessionOf, note } from './sessions.js';
 import { SOCIAL, pushFriends, notifyFriends, refreshParty, leaveParty, forgetFriend, forgetChat } from './social.js';
 import { MATCH, rooms } from './matchmaking.js';
 import { STORE } from './store.js';
+import { SIM } from '../diag.js';
 
 export { sessions, rooms };
 export const BANNED_CLOSE = 4005;
@@ -40,7 +41,7 @@ export function hello(ws, m, ip) {
   s.outfit = sanitizeOutfit(acc.outfit);
   s.skins = gunSkinsOf(acc, acc.skins);
   sessions.set(acc.id, s);
-  send(s, { t: 'hi', build: BUILD, token, me: profile(acc), loadout: s.loadout, outfit: s.outfit, skins: s.skins, modes: Object.keys(MODES), maps: MAP_IDS, auth: { enabled: AUTH_ENABLED, google: GOOGLE_CLIENT_ID || null, nonce: s.nonce } });
+  send(s, { t: 'hi', build: BUILD, sim: SIM, token, me: profile(acc), loadout: s.loadout, outfit: s.outfit, skins: s.skins, modes: Object.keys(MODES), maps: MAP_IDS, auth: { enabled: AUTH_ENABLED, google: GOOGLE_CLIENT_ID || null, nonce: s.nonce } });
   pushFriends(s); notifyFriends(acc.id);
   return s;
 }

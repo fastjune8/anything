@@ -1,4 +1,5 @@
 // 서버 진입점: HTTP + WebSocket 을 묶어서 시작한다
+import './diag.js'; // 맨 처음: 이후의 모든 경고·오류 로그를 모은다 (GET /diag)
 import { MODES } from '../shared/modes.js';
 import { PORT, BIND_HOST, MOVE_TO, MOVE_HOST, MOVE_PORT, lanAddresses } from './config.js';
 import { createMoveServer } from './move/page.js';

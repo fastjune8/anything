@@ -14,6 +14,7 @@ import { loadMap } from './scene.js';
 import { clock } from './clock.js';
 import { apply as applyDelta } from '/shared/delta.js';
 import { diag } from './netdiag.js';
+import { checkSim, installDiagUi } from './diagnostics.js';
 import { takeCmds, reconcile, resetSession, bindSend } from './predict.js';
 import { lobbyUpdate, lobbyNote, showLobby } from './lobby.js';
 import { $, NOLOCK, setMode, esc } from './util.js';
@@ -87,6 +88,7 @@ function onMessage(m) {
     case 'hi':
       if (serverBuild && m.build !== serverBuild) { location.reload(); return; } // 그 사이 배포됨: 새 화면 코드를 받는다
       serverBuild = m.build;
+      checkSim(m.sim); installDiagUi(); // 서버 메모리의 규칙 값과 이 화면의 값이 같은지 (다르면 콘솔·?diag 에 알린다)
       localStorage.setItem('fd_token', m.token);
       takeMe(m.me); lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; fromServer(m.loadout, m.skins); net.send({ t: 'shop' });
       lobby.auth = m.auth; lobbyUpdate('me'); lobbyNote(''); accountChanged(); moveOnHi();

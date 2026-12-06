@@ -30,6 +30,7 @@ npm run dev          # http://localhost:3002
 - [서버 운영·보호](docs/SERVER.md) — 접속 제한, 전송량, 계정 DB·백업, 로그인, 운영 도구, HTTPS
 - [라이브 서비스 준비 상황](docs/LIVE_SERVICE.md) — 끝난 것과 남은 것
 - [개발 가이드](docs/DEV.md) — 실행, 협업 방식(브랜치·PR·자동 테스트), 테스트, 라이브 배포
+- [원인 찾기](docs/DEBUGGING.md) — 증상별 확인 순서, `?diag` 진단 화면, `/diag`
 - [구조](docs/ARCHITECTURE.md) — 폴더·모듈 설명, 어디를 고치면 되는지
 - [통신 규약](docs/PROTOCOL.md) — 서버와 브라우저가 주고받는 메시지
 

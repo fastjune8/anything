@@ -13,6 +13,7 @@ import { customRooms } from './lobby/matchmaking.js';
 import { DEV_TOOLS, handleDevApi } from './devtools.js';
 import { clientIp, isLocalIp } from './clientip.js';
 import { last as perfLast, history as perfHistory } from './perf.js';
+import { diagReport, contentState } from './diag.js';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -76,7 +77,9 @@ async function handle(req, res) {
   const inside = APP_ENV !== 'prod' || isLocalIp(clientIp(req));
 
   // 상태 확인 (배포 전에 접속 중인 유저가 있는지 보는 용도)
-  if (url === '/status') { json(res, { env: APP_ENV, version: VERSION, editor: DEV_TOOLS, uptime: Math.round((Date.now() - STARTED_AT) / 1000), ...hubStats(), ...(inside ? { perf: perfLast } : {}) }); return; }
+  if (url === '/status') { json(res, { env: APP_ENV, version: VERSION, editor: DEV_TOOLS, uptime: Math.round((Date.now() - STARTED_AT) / 1000), contentStale: contentState().stale, ...hubStats(), ...(inside ? { perf: perfLast } : {}) }); return; }
+  // 서버 진단: 지금 서버가 쓰는 설정·규칙 지문, 서버를 켠 뒤 바뀐 설정 파일, 최근 경고·오류 (라이브는 서버 컴퓨터 안에서만). 증상별 확인 순서는 docs/DEBUGGING.md
+  if (url === '/diag') { if (inside) json(res, { ...diagReport(), ...hubStats(), perf: perfLast }); else res.writeHead(404).end('Not found'); return; }
   // 서버 성능 (최근 2분, 1초 단위) — 계측용
   if (url === '/perf') { if (inside) json(res, { last: perfLast, history: perfHistory }); else res.writeHead(404).end('Not found'); return; }
   // 이용 통계 설정 (client/js/analytics.js). 꺼져 있으면 빈 값

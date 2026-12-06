@@ -29,6 +29,7 @@ games/frontline/
 │   └── maps/               맵 목록·조립 (build.js, parts.js)
 ├── server/
 │   ├── index.js · config.js · http.js · headers.js(보호 헤더·CSP) · net.js(연결 = 세션, hello 뒤 hub 로)
+│   ├── diag.js             진단: 설정 파일 변경 감지(stale)·규칙 지문·최근 로그 → GET /diag (docs/DEBUGGING.md)
 │   ├── lobby/
 │   │   ├── hub.js          접속·종료, 메시지 나누기   sessions.js  접속한 사람과 보내기
 │   │   ├── social.js       친구·파티·채팅·신고       matchmaking.js  빠른 매칭·커스텀 방
