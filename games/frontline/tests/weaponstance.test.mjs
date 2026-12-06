@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {THREE as T,TPAnimator,newCharState,buildGun,root} from './animation-fixture.mjs';
+import {measureRevolverGrip,assertRevolverGrip} from './revolver-grip.mjs';
 const {holdPose,holdSource}=await import('../client/js/weaponstance.js');
 const {reloadHand}=await import('../client/js/reloadrig.js');
 assert.equal(holdSource.characterSHA256,createHash('sha256').update(readFileSync(root+'content/characters/'+holdSource.character+'.glb')).digest('hex'));
@@ -29,7 +30,7 @@ for(const id of ['akimbo','m249','revolver']){
    if(ads)r.aimGunY=g.group.getWorldPosition(new T.Vector3()).y;
    if(id==='revolver'){
     r[ads?'aimHandGap':'idleHandGap']=left.distanceTo(right);
-    if(ads)assert(left.distanceTo(right)<.08,'Viper support hand must join the firing hand');
+    if(ads){assert(left.distanceTo(right)<.08,'Viper support hand must join the firing hand');r.grip=measureRevolverGrip(T,a.bones,g);assertRevolverGrip(assert,r.grip);}
     else assert(left.y<right.y-.13&&left.distanceTo(right)>.28,'Viper free hand must rest below the one-hand ready hold');
    }
   }
