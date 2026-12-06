@@ -145,7 +145,10 @@ function softenPose(gun, dt, handWeight, spinning) {
   // Save the unmodified mixer result even for static/reset samples. Three's
   // constant-track optimization otherwise keeps a contact weight at zero after
   // the first idle blend, because it does not rewrite an unchanged track.
-  const k = dt > 0 ? 1 - Math.exp(-dt / 0.045) : 1;
+  // The lower Viper ready pose needs a slightly softer return from reload.
+  // Active manipulation/contact timing keeps the original blend.
+  const tau = gun.weaponId === 'revolver' && !spinning ? .055 : .045;
+  const k = dt > 0 ? 1 - Math.exp(-dt / tau) : 1;
   // Hold/reload elbow directions need the same cancellation blend as the hand.
   // Update once per pose sample so solving two arms cannot double the speed.
   const f = gun.reloadPhase || 0;

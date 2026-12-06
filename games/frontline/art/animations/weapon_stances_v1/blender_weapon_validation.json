@@ -1,8 +1,8 @@
 {
   "revolver": {
-    "weaponSamples": 410,
-    "maxMatrixError": 4.76837158203125e-07,
-    "maxSceneSkinDifferenceMetres": 1.1068125239439629e-06
+    "weaponSamples": 411,
+    "maxMatrixError": 4.172325134277344e-07,
+    "maxSceneSkinDifferenceMetres": 9.896599547826595e-07
   },
   "akimbo": {
     "weaponSamples": 1152,

@@ -38,7 +38,7 @@ try {
  const stats=[];
  for(const id of ids){
   await page.evaluate(id=>{
-   const r=window.r,{state,view}=r,wi=r.WEAPONS.findIndex(w=>w.id===id);r.w=r.WEAPONS[wi];
+   const r=window.r,{state,view}=r,wi=r.WEAPONS.findIndex(w=>w.id===id);r.wi=wi;r.w=r.WEAPONS[wi];
    if(r.a)r.scene.remove(r.a.root);r.a=r.TPAnimator.create();const gun=r.buildGun(id,false,{},false);if(id==='akimbo')gun.twin=r.buildGun(id,false,{},false);
    r.a.setGun(gun);r.scene.add(r.a.root);r.s=r.newCharState();r.s.rifle=true;
    Object.assign(state.wp,{cur:wi,adsT:0,reload:null,drawT:0,sprintT:0,vmKick:0,swayX:0,swayY:0});state.me.yaw=state.me.pitch=0;state.me.onGround=true;state.me.vel.set(0,0,0);
@@ -46,9 +46,10 @@ try {
   },id);
   for(const pose of [{name:'idle',ads:0},{name:'ads',ads:1},{name:'reload33',ads:0,f:.33},{name:'reload55',ads:0,f:.55},{name:'reload80',ads:0,f:.8}]){
    const result=await page.evaluate(pose=>{
-    const r=window.r,{T,sc,state,view,w}=r;const ads=w.id==='awm'&&pose.ads ? .85 : pose.ads;r.s.ads=ads;state.wp.adsT=ads;
+    const r=window.r,{T,sc,state,view,w}=r;state.wp.cur=r.wi;const ads=w.id==='awm'&&pose.ads ? .85 : pose.ads;r.s.ads=ads;state.wp.adsT=ads;
     r.s.reloadF=pose.f??null;r.s.shell=w.id==='m870';state.wp.reload=pose.f==null?null:{t:pose.f*w.reload,total:w.reload,shell:w.id==='m870',first:true};
     for(let i=0;i<90;i++){r.a.update(1/60,r.s);view.updateViewmodel(1/60);}
+    if(!view.guns[r.wi].group.visible)throw Error('Wrong FP weapon in hand review');
     const ren=sc.renderer;ren.setScissorTest(true);
     const render=(col,scene,camera)=>{ren.setViewport(col*520,0,520,440);ren.setScissor(col*520,0,520,440);ren.clear();ren.render(scene,camera);};
     render(0,sc.vmScene,sc.vmCam);render(1,r.scene,r.camera);

@@ -5,6 +5,7 @@ import {writeFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 import {startServer} from './helpers.mjs';
 import {makeHandSurfaceProbe} from './hand-surface.mjs';
+import {measureRevolverGrip,assertRevolverGrip} from './revolver-grip.mjs';
 const server=await startServer({BOT_FILL:'0'});let browser;
 try{
  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -12,6 +13,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{globalThis.requestAnimationFrame=()=>0;});
  await page.addInitScript({content:`globalThis.makeHandSurfaceProbe = ${makeHandSurfaceProbe.toString()};`});
+ await page.addInitScript({content:`globalThis.measureRevolverGrip = ${measureRevolverGrip.toString()};`});
  await page.goto(`http://localhost:${server.port}/?nolock`);await page.waitForFunction(()=>globalThis.__g,null,{polling:100,timeout:60000});
  const report=await page.evaluate(async()=>{
   const T=await import('three'),{WEAPONS}=await import('/shared/weapons.js'),{wp,me}=await import('/js/state.js');
@@ -44,7 +46,7 @@ try{
    Object.assign(wp,{cur:wi,adsT:0,sprintT:0,sprinting:false,drawT:0,vmKick:0,reload:null,swayX:0,swayY:0,shots:0});
    Object.assign(me,{alive:true,onGround:true,yaw:0,pitch:0,crouch:false});me.vel.set(0,0,0);settle();
    const idle=sample(),r={hz,idleRightScreen:idle.Right.screen.toArray(),idleLeftScreen:idle.Left.screen.toArray(),idleGap:idle.Left.p.distanceTo(idle.Right.p),maxLengthError:0,maxContact:idle.Right.contact,maxBend:0,maxTwist:0,maxSpeed:0};
-   wp.adsT=1;settle();const aim=sample();r.aimGap=aim.Left.p.distanceTo(aim.Right.p);r.fingerRow=aim.Right.row;
+   wp.adsT=1;settle();const aim=sample();const bones=new Map();vmScene.traverseVisible(b=>{if(b.isBone&&b.getWorldScale(new T.Vector3()).length()>.5)bones.set(b.name,b);});r.grip=globalThis.measureRevolverGrip(T,bones,g);r.aimGap=aim.Left.p.distanceTo(aim.Right.p);r.fingerRow=aim.Right.row;
    r.sight=new T.Vector3(0,g.sightY,-.1).applyMatrix4(g.group.matrixWorld).project(vmCam).toArray();
    r.maxContact=Math.max(r.maxContact,aim.Right.contact,aim.Left.contact);
    const forward=new T.Vector3(0,0,-1).applyQuaternion(g.group.getWorldQuaternion(new T.Quaternion()));r.aimAxis=forward.toArray();
@@ -107,6 +109,7 @@ try{
  for(const r of report.samples){
   assert(r.idleRightScreen[0]>.2&&r.idleRightScreen[0]<.95&&r.idleRightScreen[1]>-.95&&r.idleRightScreen[1]<0,'one-hand ready grip must be visible on the right');
   assert(r.idleLeftScreen[1]<-1&&r.idleGap>.25,'free hand must stay below the FP frame');
+  assertRevolverGrip(assert,r.grip);
   assert(r.aimGap<.06,'support hand must join the firing hand in ADS');
   assert(r.fingerRow[1]<-.85,'knuckle row must wrap down the pistol grip, not along its barrel');
   assert(Math.hypot(...r.sight.slice(0,2))<.001&&Math.hypot(...r.aimAxis.slice(0,2))<.001,'ADS iron sight/bore must remain centered');
