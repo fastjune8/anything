@@ -9,7 +9,10 @@ export const MECH_FILES = {
 };
 // 총기별 단계음. 기존 스킨의 reloadSounds 타이밍도 같은 무기 id로 선택한다.
 const bank = (id, kinds) => Object.fromEntries(kinds.split(' ').map(k => [k, `sounds/arsenal_v3/${id}_${k}.wav`]));
-export const WEAPON_MECH_FILES = {
+// 합성으로 만든 새 뱅크(tools/synth_weapon_bank.py). 녹음 소리보다 '장난감 같다'는 평이 있어 기본은 끈다 → 이전의 녹음 기반 소리(MECH_FILES, weapons.json 의 *_shot_v_2)를 쓴다.
+// 켜려면 true 로 하고 content/weapons.json 의 snd.file 도 sounds/arsenal_v3/무기_shot_{n}.wav 로 바꾼다 (tests/weapon-audio.test.mjs 는 켠 상태를 시험한다)
+export const USE_ARSENAL_V3 = false;
+const ARSENAL_V3 = {
   ar: bank('ar', 'magout magin boltback boltfwd'),
   mp5: bank('mp5', 'magout magin boltback boltfwd'),
   m870: bank('m870', 'shell pump'),
@@ -18,6 +21,7 @@ export const WEAPON_MECH_FILES = {
   akimbo: bank('akimbo', 'magout magin slide'),
   m249: bank('m249', 'coveropen magout magin beltin coverclose boltback boltfwd'),
 };
+export const WEAPON_MECH_FILES = USE_ARSENAL_V3 ? ARSENAL_V3 : {};
 // 장전 소리 순서가 없는 무기의 기본값
 export const RELOAD_SOUNDS = [{ t: 0.15, k: 'magout' }, { t: 0.62, k: 'magin' }, { t: 0.88, k: 'bolt' }];
 

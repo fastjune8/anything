@@ -23,6 +23,8 @@ const MIME = {
 // URL 앞부분 → 제공할 폴더. 위에서부터 먼저 맞는 것을 쓴다.
 const MOUNTS = [
   { prefix: '/shared/', dir: SHARED_DIR, cache: 'no-cache' },
+  // 효과음: 접속할 때마다 75개를 다시 확인하지 않게 라이브에서는 10분 동안 그대로 쓴다 (파일을 바꾸면 이름의 _v_ 번호를 올린다). 개발 서버는 늘 확인
+  { prefix: '/content/sounds/', dir: path.join(CONTENT_DIR, 'sounds'), cache: APP_ENV === 'prod' ? 'max-age=600' : 'no-cache' },
   { prefix: '/content/', dir: CONTENT_DIR, cache: 'no-cache' },
   ...(DEV_TOOLS ? [{ prefix: '/studio/', dir: STUDIO_DIR, cache: 'no-cache' }] : []), // 스튜디오 (라이브에서는 없음)
   { prefix: '/vendor/three/', dir: THREE_DIR, cache: 'max-age=86400' },
@@ -32,7 +34,7 @@ const MOUNTS = [
 ];
 
 const gzip = promisify(zlib.gzip);
-const COMPRESS = new Set(['.html', '.js', '.css', '.json', '.svg', '.glb']);
+const COMPRESS = new Set(['.html', '.js', '.css', '.json', '.svg', '.glb', '.wav']); // wav 는 압축하지 않은 소리라 약 30% 줄어든다
 const cache = new Map(); // 파일 경로 → { tag, data, gz } (있는 파일만 담는다)
 
 // 파일을 메모리에 두고, 바뀌었으면 다시 읽는다. 글자 파일은 압축해 둔다 (전송량을 줄인다)

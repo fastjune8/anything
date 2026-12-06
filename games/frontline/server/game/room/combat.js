@@ -9,6 +9,7 @@ import { createNav } from '../../bots/nav.js';
 import { ASSIST_WINDOW } from '../../../shared/sim/config.js';
 import { poseAt } from '../lagcomp.js';
 import { r2 } from './common.js';
+import { noteKill } from '../cheatwatch.js';
 
 export const combatMethods = {
   // ───── 사격 판정 ─────
@@ -141,7 +142,7 @@ export const combatMethods = {
     vic.alive = false; vic.ps.alive = false; vic.hp = 0; vic.deaths++;
     vic.respawnAt = this.time + this.respawnS; vic.meDirty = true; vic.bleed = null; vic.burn = null;
     const self = !att || att === vic;
-    if (!self) att.kills++;
+    if (!self) { att.kills++; noteKill(att, this.tickN); }
     // 어시스트 (기획 6.2: 표시는 나중, 기록은 지금부터): 최근 피해를 준 다른 적
     const assists = [];
     for (const [id, c] of vic.contrib) if (id !== (att && att.id) && this.time - c.t <= ASSIST_WINDOW) { const A = this.players.get(id); if (A) { A.assists++; assists.push(id); } }

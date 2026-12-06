@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import weapons from '../content/weapons.json' with { type: 'json' };
 import { Sfx } from '../client/js/audio.js';
-import { WEAPON_MECH_FILES, MECH_FILES } from '../client/js/audioAssets.js';
+import { WEAPON_MECH_FILES, MECH_FILES, USE_ARSENAL_V3 } from '../client/js/audioAssets.js';
+if (!USE_ARSENAL_V3) { console.log('arsenal_v3 합성 뱅크가 꺼져 있어(audioAssets.js USE_ARSENAL_V3) 이 시험은 건너뜁니다'); process.exit(0); }
 
 const files = new Set(), hashes = new Set();
 function check(file, shot = false) {

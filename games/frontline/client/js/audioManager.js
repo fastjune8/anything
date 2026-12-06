@@ -1,5 +1,6 @@
 // Web Audio 공통 수명: AudioBuffer 캐시, one-shot 노드 정리, 취소 그룹, 실제 3D 공간 음향.
 // AudioBufferSourceNode는 API상 재사용 불가. 버퍼는 공유하고 노드는 종료 때 즉시 disconnect한다.
+const LOAD_MS = 20000, RETRY_MS = 4000, RETRY_MAX = 4; // 음원 한 번 불러오는 제한 시간 · 실패 뒤 다시 시도까지 · 최대 시도 횟수
 export class AudioManager {
   constructor() {
     this.ctx = null; this.volume = .6; this.samples = new Map(); this.voices = new Set();
@@ -25,22 +26,28 @@ export class AudioManager {
     target.addEventListener('pointerdown', unlock, true); target.addEventListener('keydown', unlock, true);
     this.unbind = () => { target.removeEventListener('pointerdown', unlock, true); target.removeEventListener('keydown', unlock, true); };
   }
+  // 녹음 소리를 돌려준다 (아직 못 불러왔으면 null → 합성 폴백). 불러오기에 실패해도(시간 초과·일시적 오류) 영구히 합성음에 머물지 않게
+  // RETRY_MS 뒤 다음 재생 때 다시 시도한다 (최대 RETRY_MAX 번). 첫 입력에 음원 수십 개를 한꺼번에 요청하므로 느린 접속에서는 일부가 시간 초과된다
   sample(file) {
     if (!this.ctx || !file || this.disposed) return null;
     let entry = this.samples.get(file);
+    if (entry && !entry.buf && entry.failedAt && entry.tries < RETRY_MAX && performance.now() - entry.failedAt > RETRY_MS) { entry.failedAt = 0; entry.ready = this._load(file, entry); }
     if (!entry) {
-      const ctx = this.ctx;
-      entry = { buf: null, ready: null }; this.samples.set(file, entry);
-      const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 8000);
-      const request = { controller, timer }; this.loads.add(request);
-      entry.ready = fetch(`/content/${file}`, { signal: controller.signal }).then(r => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.arrayBuffer();
-      }).then(b => ctx.decodeAudioData(b)).then(buf => { if (!this.disposed && this.ctx === ctx) entry.buf = buf; })
-        .catch(() => { /* 없는/깨진 음원은 아래 합성 폴백, 다시 요청하지 않는다 */ })
-        .finally(() => { clearTimeout(timer); this.loads.delete(request); });
+      entry = { buf: null, ready: null, failedAt: 0, tries: 0 }; this.samples.set(file, entry);
+      entry.ready = this._load(file, entry);
     }
     return entry.buf;
+  }
+  _load(file, entry) {
+    const ctx = this.ctx; entry.tries++;
+    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), LOAD_MS);
+    const request = { controller, timer }; this.loads.add(request);
+    return fetch(`/content/${file}`, { signal: controller.signal }).then(r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.arrayBuffer();
+    }).then(b => ctx.decodeAudioData(b)).then(buf => { if (!this.disposed && this.ctx === ctx) entry.buf = buf; })
+      .catch(() => { entry.failedAt = performance.now(); }) // 없는/깨진 음원은 합성 폴백. 몇 번 더 시도하고 그래도 안 되면 포기
+      .finally(() => { clearTimeout(timer); this.loads.delete(request); });
   }
   preload(file, vars = 1) {
     if (!file) return;

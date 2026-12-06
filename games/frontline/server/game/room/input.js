@@ -7,6 +7,7 @@ import { launch, throwKnife } from '../projectiles.js';
 import { kunaiSlot } from '../../../shared/sim/kunai.js';
 import { INPUT_QUEUE } from '../../config.js';
 import { BURST, r3, r2 } from './common.js';
+import { noteAim } from '../cheatwatch.js';
 
 const MAX_PER_MSG = 120;
 // 입력 큐: 한 tick 에 1개, 쌓인 게 CATCHUP_AT 를 넘으면 2개씩 따라잡는다 (남에게는 최대 2배속으로 보일 뿐 순간이동하지 않는다). MAX_QUEUE 를 넘으면 오래된 것부터 버린다 (0.6초)
@@ -72,6 +73,7 @@ export const inputMethods = {
     if (this.state !== 'playing') { P.ps.yaw = cmd.yaw; P.ps.pitch = cmd.pitch; return; }
     const reloadSlot = P.ps.cur, wasReloading = P.ps.w[reloadSlot].rl > 0;
     const wasStealth = P.ps.st.stealth > 0;
+    noteAim(P, cmd, this.tickN);
     const ev = stepPlayer(P.ps, cmd, P.lo, this.map.layout.colliders, DT);
     if (!P.alive) return;
     const vt = P.bot ? this.tickN : clampVt(cmd.vt, arrived, this.tickN);
