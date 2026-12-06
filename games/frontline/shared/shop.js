@@ -10,7 +10,7 @@ import { WEAPONS } from './weapons.js';
 
 export const RARITY = { rare: { name: '희귀', color: '#8fb8ff' }, epic: { name: '영웅', color: '#d4adff' }, legendary: { name: '전설', color: '#ffd24a' }, mythic: { name: '신화', color: '#ff5a4d' } };
 // 영웅·전설 스킨의 무늬 종류 (그리는 법은 client/js/gunpattern.js)
-export const PATTERNS = ['petals', 'grid', 'shards', 'waves', 'magma', 'aurora', 'royal', 'frost', 'embers', 'nightbloom', 'polar', 'circuit', 'ink', 'galaxy', 'expedition', 'sunset', 'storm'];
+export const PATTERNS = ['petals', 'grid', 'shards', 'waves', 'magma', 'aurora', 'royal', 'frost', 'embers', 'nightbloom', 'polar', 'circuit', 'ink', 'galaxy', 'expedition', 'sunset', 'storm', 'banana'];
 export const START_COINS = data.startCoins;
 export const FREE_SKINS = data.freeSkins;
 export const DEFAULT_SKIN = data.freeSkins[0]; // 모델 원래 색
