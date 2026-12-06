@@ -4,7 +4,7 @@ import { combatMethods } from '../server/game/room/combat.js';
 import { inputMethods } from '../server/game/room/input.js';
 import { makeLoadout, newPlayerSim } from '../shared/sim/player.js';
 import { BTN } from '../shared/sim/config.js';
-const events = [], lo = makeLoadout([{ id: 'ar', skill: 'dash' }, { id: 'revolver', skill: 'roll' }]);
+const events = [], lo = makeLoadout([{ id: 'ar', skill: 'dash' }, { id: 'revolver', skill: 'bang' }]);
 const player = { id: 7, alive: true, bot: true, team: 1, lo, ps: newPlayerSim(7, lo), stepAcc: 0 };
 const room = { state: 'playing', tickN: 0, map: { layout: { colliders: [] } }, resolveShot() {}, noise() {}, emit(e, predicate) { if (predicate) assert.equal(predicate(player), false); events.push(e); } };
 const run = (btn = 0, slot = 0) => { inputMethods.runCmd.call(room, player, { fwd: 0, side: 0, yaw: 0, pitch: 0, btn, slot, vt: 0 }); room.tickN++; };

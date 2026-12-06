@@ -14,7 +14,7 @@ export function newMove(x = 0, y = 0, z = 0, yaw = 0) {
     airT: 0, coyote: 0, jumpBuf: 0, landT: 0, landVy: 0, airY0: y, // 막 착지한 뒤 남은 시간 / 떨어진 높이만큼의 속도 (착지 슬라이딩) / 땅을 떠난 높이
     kb: 0, stun: 0,                    // 밀려나는 중 / 넘어짐 남은 시간
     vault: null, vaultLock: false,
-    mo: null,                          // 스킬 이동 { k: 'dash'|'roll'|'slash'|'grapple'|'kpull'|'ledge', t, dur, ... }
+    mo: null,                          // 스킬 이동 { k: 'dash'|'slash'|'pulled'(단검에 끌려옴)|'grapple'|'kpull'|'ledge', t, dur, ... }
     sprinting: false, sprintOut: 1,    // 지금 달리는 중인가 / 달리기를 멈춘 뒤 지난 시간 (달리기 → 사격 전환)
   };
 }

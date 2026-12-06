@@ -74,7 +74,7 @@ try {
   check(wc && wc.room && wc.room.locked && wc.players.length === 1, '비밀번호 방 만들기 (봇 없음)');
   D.send({ t: 'rjoin', code: wc.room.code, pass: '0000' });
   check(!!await D.waitFor('denied', m => m.reason === 'password'), '비밀번호가 틀리면 못 들어간다');
-  D.send({ t: 'lo', loadout: [{ id: 'awm', skill: 'caliber' }, { id: 'ar', skill: 'dash' }] });
+  D.send({ t: 'lo', loadout: [{ id: 'awm', skill: 'railgun' }, { id: 'ar', skill: 'dash' }] });
   await D.waitFor('lo');
   D.send({ t: 'rjoin', code: wc.room.code, pass: '1234' });
   const wd = await D.waitFor('welcome');

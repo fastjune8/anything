@@ -5,6 +5,7 @@ import { WEAPONS } from '../../shared/weapons.js';
 import { skillsFor } from '../../shared/skills.js';
 import { eyeY, hSpeed } from '../../shared/sim/movement.js';
 import { skillReady } from '../../shared/sim/abilities.js';
+import { magOf, modeOn } from '../../shared/sim/firemodes.js';
 import { rayWorld } from '../../shared/collision.js';
 import { BTN, HEALTH } from '../../shared/sim/config.js';
 import { perf } from '../perf.js';
@@ -108,7 +109,7 @@ export class Brain {
       this.goal = null; this.path = null;
     } else {
       // 목표가 없음: 거점 → 들은 소리 → 아무 곳
-      if (ps.w[ps.cur].ammo < P.lo[ps.cur].w.mag * 0.4 && ps.w[ps.cur].rl <= 0 && P.lo[ps.cur].w.kind !== 'melee') cmd.btn |= BTN.reload;
+      if (ps.w[ps.cur].ammo < magOf(ps, P.lo, ps.cur) * 0.4 && ps.w[ps.cur].rl <= 0 && P.lo[ps.cur].w.kind !== 'melee') cmd.btn |= BTN.reload;
       this.repath -= dt;
       if (!this.goal || this.repath <= 0 || this.reached()) this.pickGoal();
       const wp = this.path && this.path[0];
@@ -159,20 +160,30 @@ export class Brain {
     for (let slot = 0; slot < 2; slot++) {
       const sk = P.lo[slot].skill;
       if (!sk || sk.type !== 'active' || !skillReady(ps, P.lo, slot)) continue;
-      const hurt = P.hp < HEALTH.max * 0.55, e = sk.effect;
+      const mine = ps.cur === slot, hurt = P.hp < HEALTH.max * 0.55, e = sk.effect;
       let use = false;
       if (T) {
-        if (e === 'adrenaline' || e === 'fanning') use = dist < 25 && ps.cur === slot;
+        if (e === 'adrenaline' || e === 'fanning') use = dist < 25 && mine;
         else if (e === 'dash') use = dist > 8 && dist < 22;
-        else if (e === 'roll') use = hurt;
+        else if (e === 'phase') use = hurt;
         else if (e === 'backstep') use = dist < 10;
         else if (e === 'slash') use = dist < 6.5;
-        else if (e === 'shove') use = dist < 7 && ps.cur === slot;
-        else if (e === 'grenade') use = dist > 8 && dist < 30 && ps.cur === slot;
+        else if (e === 'shove') use = dist < 7 && mine;
         else if (e === 'stealth') use = hurt;
+        else if (e === 'burst') use = mine && !!modeOn(ps, P.lo, slot, e) !== dist > 14;   // 멀면 점사
+        else if (e === 'binary') use = mine && !!modeOn(ps, P.lo, slot, e) !== dist < 12;  // 가까우면 두 발씩
+        else if (e === 'brace') use = mine && !!modeOn(ps, P.lo, slot, e) !== (dist > 12 && !hurt);
+        else if (e === 'slug') use = mine && dist > 10;
+        else if (e === 'incendiary') use = mine && dist < sk.range - 2;
+        else if (e === 'railgun') use = mine;
+        else if (e === 'hookknife') use = mine && dist > 4 && dist < sk.range - 3;
+        else if (e === 'launcher') use = mine && dist > 7 && dist < 30;
+        else if (e === 'roulette') use = mine && ps.w[slot].ammo <= 2;
+        else if (e === 'barrage') use = mine && dist < sk.radius - 1.5 && ps.w[slot].ammo >= 10;
       } else {
         if (e === 'stealth') use = Math.random() < 0.3;
         else if (e === 'dash') use = Math.random() < 0.2 && cmd.fwd > 0;
+        else if (e === 'brace') use = !!modeOn(ps, P.lo, slot, e); // 적이 없으면 자세를 푼다
       }
       if (use) { cmd.btn |= slot ? BTN.sk2 : BTN.sk1; this.skT = 1.2 + Math.random() * 2; return; }
     }

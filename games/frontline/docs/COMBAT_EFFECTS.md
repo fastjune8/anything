@@ -6,7 +6,7 @@
 
 - 실제 실행 대상은 `games/frontline/`. 루트 `src/`는 Roblox Coin Clicker, `archive/`는 구버전이다.
 - 클라이언트는 빌드 없는 ES 모듈과 Three.js 0.170.0. 월드 `scene`과 1인칭 `vmScene`을 별도로 렌더링하며 HUD는 HTML/CSS다. 기존 three.quarks 의존성도 있으나 이번 구현은 추가 패키지가 없다.
-- 무기 9종은 `content/weapons.json`, 스킬 20종(액티브 11, 패시브 9)은 `content/skills.json`. `shared/weapons.js`, `shared/skills.js`가 읽고 검사한다.
+- 무기 9종은 `content/weapons.json`, 스킬은 `content/skills.json`. `shared/weapons.js`, `shared/skills.js`가 읽고 검사한다.
 - `main.js`의 requestAnimationFrame → `predict.js`의 고정 tick 예측 → `playerfx.js`의 사건 연출 → 카메라/무기/원격 모델/효과/HUD → 렌더링 순서를 유지했다.
 - 현재 서버는 **Python이 아닌 Node.js + ws**다. Python은 `tools/`의 Blender·음원 제작 도구다. 기존 Node WebSocket 프로토콜을 최소 확장했으며 서버 교체는 하지 않았다.
 - 서버는 60Hz 판정, 30Hz 스냅샷, `ev.l` 사건 묶음을 전송한다. `shot`은 원격 사격, `dmg`는 확정 피해, `sk/gl/boom`은 스킬/유탄 트리거다. 자신의 사격·스킬은 예측으로 그리고 히트마커는 확정 `dmg`에서만 낸다.
@@ -37,20 +37,26 @@
 
 | 스킬 id | 실제 트리거/표현 |
 |---|---|
-| dash, roll, slash, backstep | Q/E 시전 → 이동 방향 잔광/부채꼴 베기, 속도선·시전 플래시 |
-| adrenaline, stealth | Q/E 시전 → 짧은 에너지 외피. 지속 상태·투명화는 기존 모델/HUD가 계속 담당 |
-| grenade | Q/E 시전, 서버 gl/boom → 발사 섬광·유탄 꼬리·폭발 고리/입자 |
-| grapple | Q/E 시전 + hook → 광선/실제 걸린 지점까지 줄 연출 |
-| shove, fanning | Q/E 시전 → 충격 고리. shove 피격은 맞은 위치에 추가 연출 |
-| thread (effect=kunai) | 스킬 시전 잔광. 기존 kunai.js의 앵커·와이어·영역 렌더링/판정 유지 |
-| sprint | 장착한 상태로 달리기를 시작할 때 잔광/화면 피드백 |
-| overheat, caliber, bang, kickback | 해당 패시브를 장착하고 발사할 때 외피/광선/충격/잔광 |
-| charge | 실제 shot.charged 및 원격 shot.c에서 광선과 시전 플래시 |
-| quickdraw | 강화 사격 조건을 만족한 발에서 외피. 원격은 기존 장비/발사 간격으로 시각 효과만 재구성 |
-| fastreload | 해당 패시브로 장전 시작할 때 외피/화면 피드백. 서버 rl.t로 짧아진 장전 시간을 전달 |
-| bleed | 서버 출혈 발동 사건에서 피격 위치 입자/기존 출혈 HUD. 색은 시전자 팀 기준 |
+| dash, slash, backstep, shove, fanning, grapple | Q/E 시전 → 이동 잔광·베기·충격 고리·줄. shove 피격은 맞은 위치에 추가 연출 |
+| adrenaline, stealth | Q/E 시전 → 짧은 에너지 외피. 지속 상태·투명화는 모델/HUD 가 담당 |
+| sprint, overheat, momentum, charge, kickback, bang, fastreload | 패시브 발동 조건(달리기·발사·강화탄·장전)에서 잔광/광선/충격. momentum 은 빠를수록 잔상 |
+| bleed | 서버 출혈 발동 사건에서 피격 위치 입자/출혈 HUD |
+| burst, binary, brace | 켜고 끄기(`sk.on`). brace 는 바닥 고리와 방벽, binary 는 총의 발광 |
+| phase | 지나간 궤적에 잔상(상대에게도 보임), 화면 가장자리 색, 보호막 없음 |
+| slug, incendiary, railgun | 장전해 두면 총이 빛나고, 쏜 순간 굵은 탄도 / 부채꼴 화염과 몸의 불길 / 나선·고리·관통 자국 |
+| hookknife | `kt`/`kte` → 사슬 달린 단검, 맞으면 끌어당김, 돌아올 때까지 손의 칼을 숨김 |
+| roulette | 화면의 실린더(실탄 칸), 실탄은 금색 탄도, 빈 칸은 딸깍 소리 |
+| barrage | `brg` 파동마다 360° 탄도와 충격 고리 |
+| launcher | 유탄 모드 동안 발사 = 유탄(`gl`/`boom`), 큰 폭발 |
+| thread (effect=kunai) | 스킬 시전 잔광. 기존 kunai.js 의 앵커·와이어·영역 렌더링/판정 유지 |
 
-피아색은 `skillVfx.js`의 `SKILL_COLORS.ally/enemy`에 분리했다. 팀 모드에서는 내 팀이 청록, 상대 팀이 빨강이다. 개인전에서는 자신의 효과만 청록이다. 새 공격 판정이나 지속 장판 스킬을 만들지는 않았다.
+피아색은 `skillVfx.js`의 `SKILL_COLORS.ally/enemy`, 특수 연출의 색은 `powerfx.js`의 `POWER_COLORS`에 있다. barrage·hookknife·brace·phase·slug·railgun·incendiary·roulette 는 `powerfx.js` 만 그리고 공용 시전 효과를 겹치지 않는다(`vfx.js`의 `OWN_LOOK`). 판정은 서버(`server/game/room/combat.js`·`projectiles.js`)가 하고 연출 모듈은 판정에 관여하지 않는다. 특수 연출의 소리는 `audio.js`의 합성음이다.
+
+특수 연출을 만들거나 고칠 때의 원칙:
+
+- 매끈한 고리, 둥근 빛 덩어리, 화면 전체를 덮는 색 필터를 쓰지 않는다.
+- 짧고 센 첫 순간(섬광·심) → 날아가는 방향으로 늘어나는 불티와 파편 → 오래 남는 연기·그을음·금.
+- 모양은 `fxkit.js`의 노이즈 셰이더로 불규칙하게 만들고, 잔상은 실제 몸(`rig.soldier.root`)을 복제해 쓴다.
 
 ## 실제 음원 교체
 
@@ -80,7 +86,7 @@ npm run dev
 1. **발사:** AR을 들고 좌클릭/길게 누르기. 벽에 주황 스파크와 탄흔, 빠른 궤적, 짧은 총구 빛과 반동을 확인한다. 다른 무기·조준·아킴보 양손에서도 확인한다.
 2. **장전:** 몇 발 쏘고 R. 탄창 분리→장착→노리쇠(무기에 맞춘 순서)를 듣는다. 중간에 2/휠로 무기를 바꾸면 뒤 단계가 없어야 한다. 산탄총은 장전 중 사격, 넘어가기/사망으로도 취소를 확인한다.
 3. **확정 명중/피격:** 봇을 맞히면 X 히트마커·짧은 톤, 헤드샷은 강조. 봇에게 맞으면 붉은 비네팅·방향 표시가 나온다. 부활 보호에 막힌 탄은 명중 X를 띄우지 않는다.
-4. **스킬:** AR 대쉬 Q, 보조 리볼버 구르기 E로 속도선·시전 플래시. 로비로 돌아가 유탄·그래플·슬래시·스텔스 등으로 바꾸어 위 표의 연출을 확인한다. 패시브는 Q/E가 아니라 표의 발동 조건으로 시험한다.
+4. **스킬:** AR 대쉬 Q, 보조 저격총 레일건 E 로 시험한다. 로비로 돌아가 다른 스킬로 바꾸어 위 표의 연출을 확인한다. 패시브는 Q/E가 아니라 표의 발동 조건으로 시험한다.
 5. **멀티플레이/피아색:** 일반 창과 시크릿 창(다른 손님 계정)에서 같은 커스텀 방 코드로 입장한다. 팀전에서 아군/적군 색을 확인하고, 상대를 좌우·앞뒤·멀리 두어 사격 방향/거리에 따른 소리를 확인한다. 상대 장전 중 교체·사망 시 원격 단계음도 끊겨야 한다.
 6. **폴백:** DevTools Network request blocking에 `*/content/sounds/*`를 넣고 새로고침한다. 클릭 후 발사/장전/명중/Q를 수행한다. 차단 상태에서도 소리가 나야 한다. 차단 해제 후 새로고침하면 실제 음원으로 돌아온다.
 7. **정리:** 연사·스킬 후 로비 복귀, 재입장/재매치 반복, 창 숨김/복귀를 확인한다. 잔여 총성·장전·속도선이 남으면 안 된다. F3의 렌더 통계와 아래 stats를 비교한다.
@@ -101,7 +107,7 @@ console.log(sfx.stats(), weaponVfx.stats(), skillVfx.stats(), muzzleStats());
 
 ```sh
 # games/frontline 안에서
-node tests/run.mjs combatfx combat-events arch engine reload
+node tests/run.mjs combatfx combat-events arch engine skills reload
 node tests/server.test.mjs
 node tests/browser.test.mjs
 node tests/combatfx.browser.test.mjs

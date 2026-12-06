@@ -3,7 +3,8 @@
 import { renderer, scene, camera, vm, vmScene, vmCam, colliders, currentMap, world, precompile } from './scene.js';
 import { updateTracers, updateParts, updateGrenades } from './fx.js';
 import { updateKunai } from './kunai.js';
-import { skillVfx, vfx } from './vfx.js';
+import { skillVfx, vfx, powerVfx } from './vfx.js';
+import { updatePowers } from './powers.js';
 import { updateMuzzleFx } from './muzzlefx.js';
 import { updateDashFx } from './dashfx.js';
 import { updateRemotes, remotes, liveTargets, cullRemoteShadows } from './remotes.js';
@@ -62,6 +63,8 @@ function frame(now) {
   if (remotes.size !== remoteCount) { remoteCount = remotes.size; setTimeout(precompile, 300); } // 새 플레이어 모델(재질)이 장면에 들어오면 처음 보이기 전에 셰이더를 미리 컴파일한다 (scene.js precompile)
   updateTracers(dt); updateParts(dt); updateGrenades(dt); updateKunai(dt);
   vfx.update(dt, camera); skillVfx.update(dt);
+  if (game.joined) updatePowers(dt);
+  powerVfx.update(dt);
   cam.getWorldDirection(audioForward); audioUp.set(0, 1, 0).applyQuaternion(cam.quaternion);
   sfx.updateListener(cam.position, audioForward, audioUp);
   updateMuzzleFx(dt); // 총 장면 자세(updateViewmodel)가 정해진 뒤에

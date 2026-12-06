@@ -112,15 +112,18 @@ onLoadoutChange(() => { applyGunSkins(); showGun(); });
 applyGunSkins();
 showGun();
 
+const knifeThrown = () => me.ps.st.noKnife > 0 && me.lo[me.ps.cur].skill?.effect === 'hookknife';
 const _hip = new V3(), _ads = new V3(), _q = new THREE.Quaternion(), _pose = { p: null, rx: 0, ry: 0, rz: 0 };
 // 총 재질 효과: 과열 → 총열(metal 칸)이 달아오름, 차지 샷 충전·아드레날린·밀어내기 준비 → core 가 밝아짐
 let fxT = 0;
 function updateGunFx(dt, g) {
   fxT += dt;
   const ps = me.ps, slot = ps.cur, ws = ps.w[slot];
-  const oh = passive(me.lo, slot, 'overheat'), ch = passive(me.lo, slot, 'charge') || passive(me.lo, slot, 'quickdraw');
+  const oh = passive(me.lo, slot, 'overheat'), ch = passive(me.lo, slot, 'charge');
   const pulse = 0.65 + 0.35 * Math.sin(fxT * 6);
-  const charge = ps.st.adren > 0 || ps.st.shove > 0 || ps.st.bs > 0 ? pulse : ch && ws.idle >= ch.wait ? 0.5 + 0.2 * Math.sin(fxT * 3) : 0;
+  const st = ps.st, effect = me.lo[slot].skill?.effect;
+  const armed = (effect === 'railgun' && st.rail > 0) || (effect === 'slug' && st.slug > 0) || (effect === 'incendiary' && st.flame > 0) || (effect === 'launcher' && st.nade > 0) || ws.mode || ws.rouOn || ws.brg > 0;
+  const charge = st.adren > 0 || st.shove > 0 || st.bs > 0 || armed ? pulse : ch && ws.idle >= ch.wait ? 0.5 + 0.2 * Math.sin(fxT * 3) : 0;
   setGunFx(g, { heat: oh ? ws.heat : 0, charge });
 }
 
@@ -155,6 +158,7 @@ function updateArms(dt, w) {
   // 총구 불빛: weapon.js 가 예전 총(guns)의 불빛을 켜고 돌린다 → 팔이 든 총에 그대로 옮긴다
   const src = guns[wp.cur].flash;
   g.flash.visible = src.visible; g.flash.rotation.z = src.rotation.z; g.flash.scale.copy(src.scale);
+  g.group.visible = !knifeThrown(); // 던진 단검은 돌아올 때까지 손에 없다
 }
 
 // 지금 쏜 총의 총구 (화염이 따라갈 물체): 아킴보 왼손 총 · 팔이 든 총 · 그 밖의 총
@@ -202,6 +206,7 @@ export function updateViewmodel(dt) {
   }
   if (arms.anim && arms.anim.root.visible) showGun();
   updateGunFx(dt, g);
+  g.group.visible = !knifeThrown(); // 던진 단검은 돌아올 때까지 손에 없다
   const k = smooth(0, 1, wp.adsT);
   const ads = viewOf(wp.cur).ads;
   _hip.fromArray(g.hip); _ads.set(ads.offsetX || 0, -g.sightY + (ads.offsetY || 0), g.adsZ);

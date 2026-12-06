@@ -77,7 +77,7 @@ export function updateMotion(s, i, dt, ev) {
   }
   const k = Math.min(1, (m.dur - (m.t - dt)) / dt); // 마지막 tick 은 남은 시간만큼
   s.vx = m.vx * Math.max(0, k); s.vz = m.vz * Math.max(0, k);
-  if (m.k !== 'roll') s.vy = 0;
+  s.vy = 0;
   if (m.t >= m.dur) {
     const l = Math.hypot(m.vx, m.vz) || 1;
     s.vx = m.vx / l * m.end; s.vz = m.vz / l * m.end;

@@ -48,7 +48,7 @@ export function startMotion(s, k, p) {
   }
   const sp = p.dist / p.dur;
   s.mo = { k, t: 0, dur: p.dur, vx: p.dir.x * sp, vz: p.dir.z * sp, end: p.end ?? MOVE.walk };
-  if (k !== 'roll') { s.vy = 0; }
+  s.vy = 0;
 }
 // 이동 방향: 누른 방향(없으면 바라보는 앞)
 export function wishDir(s, fwd, side) {

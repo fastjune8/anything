@@ -6,7 +6,6 @@ import { MODES } from '../shared/modes.js';
 import { getMap, MAP_IDS } from '../shared/maps/index.js';
 import { makeLoadout, newPlayerSim, stepPlayer, copySim, spreadOf } from '../shared/sim/player.js';
 import { newMove, stepMove, applyImpulse, NO_MOVE } from '../shared/sim/movement.js';
-import { castRay } from '../shared/sim/hitscan.js';
 import { newPoint, stepPoint, scoreTick, judge } from '../shared/sim/domination.js';
 import { pickDynamic, scoreSpawn } from '../shared/sim/spawn.js';
 import { BTN, DT, MOVE, HEALTH } from '../shared/sim/config.js';
@@ -26,7 +25,7 @@ const sf = k => WEAPONS.find(w => w.kind === k);
 check(['smg', 'shotgun'].every(k => sf(k).sprintFire && sf(k).slideFire) && ['ar', 'sniper', 'lmg'].every(k => !sf(k).sprintFire && !sf(k).slideFire), '이동 중 사격 표 (기획 2.4)');
 const draws = ['smg', 'shotgun', 'ar', 'sniper'].map(k => sf(k).draw);
 check(draws.every((d, i) => i === 0 || d > draws[i - 1]) && sf('lmg').draw > sf('ar').draw, '무기 교체 속도: SMG < 산탄 < AR < 저격·LMG', draws.join(','));
-check(SKILLS.length >= 19 && MODES.dom.rules === 'domination' && MODES.dom.goal === 100 && MODES.dom.minutes === 10, '스킬 · 점령전 모드(100점, 10분)');
+check(SKILLS.length >= 28 && MODES.dom.rules === 'domination' && MODES.dom.goal === 100 && MODES.dom.minutes === 10, '스킬 · 점령전 모드(100점, 10분)');
 check(MAP_IDS.includes('outpost') && getMap('outpost').zones.length === 3, '보관 맵: 전초기지 거점 3개');
 check(MAP_IDS[0] === 'courtyard' && Object.values(MODES).every(m => m.map === 'courtyard'), '대표 맵: 골목극장 (맵 목록 첫 번째 · 모든 모드 기본 맵)');
 check(['courtyard', 'aster', 'shiftcore'].every(id => MAP_IDS.includes(id) && getMap(id).zones.map(z => z.id).join('') === 'ABC'), '레벨 디자인 v2.0 세 맵: 거점 A·B·C');
@@ -41,7 +40,7 @@ check(['courtyard', 'aster', 'shiftcore'].every(id => MAP_IDS.includes(id) && ge
 
 console.log('[이동]');
 {
-  const lo = LO('ar', 'dash', 'revolver', 'roll');
+  const lo = LO('ar', 'dash', 'revolver', 'bang');
   const ps = newPlayerSim(1, lo);
   run(ps, lo, 120, { fwd: 1 });
   const v = Math.hypot(ps.vx, ps.vz);
@@ -95,7 +94,7 @@ console.log('[이동]');
   for (let i = 0; i < 300; i++) { const e = stepPlayer(p5, { fwd: 1, side: i % 20 < 10 ? 1 : -1, btn: BTN.jump, yaw: Math.sin(i / 10), pitch: 0, slot: 0 }, lo, open, DT); if (!p5.ground) maxAir = Math.max(maxAir, Math.hypot(p5.vx, p5.vz)); void e; }
   check(maxAir <= MOVE.walk * 1.03, `점프·좌우 흔들기를 반복해도 빨라지지 않는다 (공중 최고 ${maxAir.toFixed(2)})`);
   // 질주 스킬: 점프해도 달리는 속도
-  const sl = LO('ar', 'sprint', 'revolver', 'roll'), p6 = newPlayerSim(6, sl);
+  const sl = LO('ar', 'sprint', 'revolver', 'bang'), p6 = newPlayerSim(6, sl);
   run(p6, sl, 60, { fwd: 1, btn: BTN.sprint }); run(p6, sl, 1, { fwd: 1, btn: BTN.sprint | BTN.jump });
   check(Math.hypot(p6.vx, p6.vz) > MOVE.sprint - 0.1, '질주 스킬: 점프해도 달리기 속도 유지');
   // 벽 충돌 · 빠른 이동도 뚫지 않는다
@@ -158,16 +157,13 @@ console.log('[스킬]');
 {
   const step = (ps, lo, btn, n = 1, extra = {}) => run(ps, lo, n, { btn, ...extra });
   // 대쉬
-  let lo = LO('ar', 'dash', 'revolver', 'roll'), ps = newPlayerSim(20, lo);
+  let lo = LO('ar', 'dash', 'revolver', 'bang'), ps = newPlayerSim(20, lo);
   let ev = step(ps, lo, BTN.sk1); const x0 = ps.z;
   run(ps, lo, 12, {});
   check(ev[0].skills && Math.abs(ps.z - x0) > 5, `대쉬: 앞으로 ${Math.abs(ps.z - x0).toFixed(1)}m`);
   check(ps.sk[0].cd > 5, '대쉬 쿨타임');
-  // 구르기 = 무적
-  step(ps, lo, BTN.sk2);
-  check(ps.st.invuln > 0 && ps.mo && ps.mo.k === 'roll', '구르기: 무적');
   // 아드레날린 = 공격 속도 +40%
-  lo = LO('ar', 'adrenaline', 'revolver', 'roll'); ps = newPlayerSim(21, lo); run(ps, lo, 40, {});
+  lo = LO('ar', 'adrenaline', 'revolver', 'bang'); ps = newPlayerSim(21, lo); run(ps, lo, 40, {});
   step(ps, lo, BTN.sk1);
   ev = run(ps, lo, 60, { btn: BTN.fire });
   check(shots(ev) >= Math.floor(650 * 1.4 / 60) - 1, `아드레날린: 1초 ${shots(ev)}발`);
@@ -175,10 +171,6 @@ console.log('[스킬]');
   lo = LO('revolver', 'fanning', 'ar', 'dash'); ps = newPlayerSim(22, lo); run(ps, lo, 30, {});
   ev = run(ps, lo, 40, i => ({ btn: i === 0 ? BTN.sk1 : 0 }));
   check(shots(ev) === 6 && ps.w[0].ammo === 0, '패닝: 6발을 빠르게');
-  // 퀵드로우: 3초 쉬면 피해 +30%
-  lo = LO('revolver', 'quickdraw', 'ar', 'dash'); ps = newPlayerSim(23, lo); run(ps, lo, 200, {});
-  ev = run(ps, lo, 2, i => ({ btn: i === 0 ? BTN.fire : 0 }));
-  check(ev[0].shots[0].mul > 1.29 && ev[0].shots[0].close === 8, '퀵드로우: 다음 사격 +30%, 가까우면 추가');
   // 백스텝 → 다음 사격 2배
   lo = LO('awm', 'backstep', 'ar', 'dash'); ps = newPlayerSim(24, lo); run(ps, lo, 60, {});
   step(ps, lo, BTN.sk1); const zb = ps.z; run(ps, lo, 30, {});
@@ -191,11 +183,6 @@ console.log('[스킬]');
   check(ev[0].grapple && ps.z < -12, `그래플: 끌려갔다 (z=${ps.z.toFixed(1)})`);
   const p2 = newPlayerSim(26, lo); ev = run(p2, lo, 1, { btn: BTN.sk1, pitch: 1 }, wall);
   check(!ev[0].skills && p2.sk[0].cd === 0, '그래플: 닿는 곳이 없으면 쿨타임을 쓰지 않는다');
-  // 대구경: 관통
-  lo = LO('awm', 'caliber', 'ar', 'dash'); ps = newPlayerSim(27, lo); run(ps, lo, 60, { btn: BTN.ads });
-  ev = run(ps, lo, 1, { btn: BTN.fire | BTN.ads });
-  const sh = ev[0].shots[0], r = castRay(sh.o, sh.dirs[0], 100, [], [{ id: 1, x: 0, y: 0, z: -5, crouch: 0 }, { id: 2, x: 0, y: 0, z: -9, crouch: 0 }], sh.pierce);
-  check(r.hits.length === 2, '대구경: 두 명을 뚫고 맞힌다');
   // 슬래시: 칼을 꺼내고 돌진 + 피해 감소
   lo = LO('ar', 'dash', 'knife', 'slash'); ps = newPlayerSim(28, lo); run(ps, lo, 40, {});
   ev = run(ps, lo, 30, i => ({ btn: i === 0 ? BTN.sk2 : 0, slot: 1 }));
@@ -215,13 +202,13 @@ console.log('[스킬]');
   step(ps, lo, BTN.sk1); ev = run(ps, lo, 2, i => ({ btn: i === 0 ? BTN.fire : 0 }));
   check(ev[0].shots[0].knock && ev[0].shots[0].knock.stun === 0.5, '넉백: 다음 사격이 넘어뜨린다(0.5초)');
   // 보조무기 자리 값 (기획 3.3: 같은 스킬이라도 자리에 따라 다르다)
-  const l2 = makeLoadout([{ id: 'revolver', skill: 'roll' }, { id: 'ar', skill: 'dash' }]);
+  const l2 = makeLoadout([{ id: 'revolver', skill: 'bang' }, { id: 'ar', skill: 'dash' }]);
   check(l2[1].skill.cd === 5 && l2[1].skill.dist === 5, '대쉬를 보조무기 자리에 두면 값이 다르다');
   // 같은 무기 두 번 금지
   const dup = makeLoadout([{ id: 'ar' }, { id: 'ar' }]);
   check(dup[0].w.id !== dup[1].w.id, '같은 무기를 두 자리에 넣을 수 없다');
   // 부활 보호: 공격하면 풀린다
-  lo = LO('ar', 'dash', 'revolver', 'roll'); ps = newPlayerSim(32, lo);
+  lo = LO('ar', 'dash', 'revolver', 'bang'); ps = newPlayerSim(32, lo);
   check(ps.st.protect > 2.9, '부활하면 보호 상태');
   run(ps, lo, 40, {}); run(ps, lo, 1, { btn: BTN.fire });
   check(ps.st.protect === 0, '쏘면 보호가 풀린다');

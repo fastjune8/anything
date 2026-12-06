@@ -5,6 +5,7 @@
 import { canvas, camera } from './scene.js';
 import { closeChat, openChat } from './chat.js';
 import { sfx } from './sfx.js';
+import { NEEDS_HELD, skillReady } from '/shared/sim/abilities.js';
 import { me, wp, inp, game, PITCH_MAX } from './state.js';
 import { $, DEG, BASE_FOV, NOLOCK, clamp, lerp, params } from './util.js';
 import { setDisplay } from './dom.js';
@@ -28,6 +29,12 @@ function lock() {
   else if (!p) plain();
 }
 
+// 손에 들어야 쓰는 스킬은 그 무기를 꺼낸다 (다 꺼내면 시뮬레이션이 바로 발동한다)
+function pressSkill(slot) {
+  inp.skillPress[slot] = true;
+  const sk = me.lo[slot] && me.lo[slot].skill;
+  if (sk && NEEDS_HELD.has(sk.effect) && me.alive && skillReady(me.ps, me.lo, slot)) inp.wantSlot = slot;
+}
 const mouseFilter = createMouseFilter();
 let frameAt = 0; // 마지막 화면 프레임 시각 (화면이 멈췄었는지 필터가 본다)
 const noteFrame = t => { frameAt = t; requestAnimationFrame(noteFrame); };
@@ -56,8 +63,8 @@ addEventListener('keydown', e => {
   if (code === 'KeyR') inp.reloadPress = true;
   else if (code === 'Digit1') inp.wantSlot = 0;
   else if (code === 'Digit2') inp.wantSlot = 1;
-  else if (code === 'KeyQ') inp.skillPress[0] = true;
-  else if (code === 'KeyE') inp.skillPress[1] = true;
+  else if (code === 'KeyQ') pressSkill(0);
+  else if (code === 'KeyE') pressSkill(1);
   else if (code === 'KeyX') inp.modePress = true; // 쿠나이 모드 전환
   else if (code === 'KeyF') inp.nodePress = true; // 쿠나이 핀 노드
   else if (code === 'KeyM') inp.tactical = !inp.tactical; // 전술 지도 (게임은 멈추지 않는다)

@@ -112,7 +112,7 @@ export class Room {
     const P = {
       id, name, team, lo, outfit, bot: null, sess: null, hp: HEALTH.max, alive: false, kills: 0, deaths: 0, assists: 0, caps: 0,
       respawnAt: 0, lastHurt: -99, contrib: new Map(), hitBy: null, hist: [], out: [], meDirty: true, rematch: null,
-      budget: BURST, budgetAt: Date.now(), lastSeq: -1, doneSeq: -1, inq: [], starve: 0, tpn: 0, bleed: null, bleedHits: new Map(), slashHit: null, stepAcc: 0, sndKey: 0,
+      budget: BURST, budgetAt: Date.now(), lastSeq: -1, doneSeq: -1, inq: [], starve: 0, tpn: 0, bleed: null, burn: null, bleedHits: new Map(), slashHit: null, stepAcc: 0, sndKey: 0,
       m: { weapons: {} }, joinedAt: this.time, killedBy: null,
     };
     P.ps = newPlayerSim(id, lo, 0, -500, 0, 0); P.ps.alive = false;

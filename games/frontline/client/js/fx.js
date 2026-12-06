@@ -4,7 +4,8 @@ import { createWeaponVfx } from './weaponVfx.js';
 import { normalOf, allowsImpact } from '/shared/collision.js';
 import { scene, colliders } from './scene.js';
 import { stepGrenade } from '/shared/skills.js';
-import { playSkillFx, skillVfx } from './vfx.js';
+import { rayWorld } from '/shared/collision.js';
+import { skillVfx, powerVfx } from './vfx.js';
 import { softTex } from './textures.js';
 import { SKILL_COLORS } from './skillVfx.js';
 import { isAlly } from './state.js';
@@ -77,7 +78,7 @@ export function impact(point, n) {
   }
 }
 
-// ───── 유탄 (스킬) ─────
+// ───── 유탄 (유탄 모드) ─────
 // 서버가 알려 준 시작점·속도로 같은 계산(shared/skills.js)을 해서 그린다. 터지는 순간은 서버의 boom 이 정한다
 const grenades = new Map();
 const glGeo = new THREE.SphereGeometry(0.07, 10, 8), glMat = new THREE.MeshStandardMaterial({ color: 0x2b2f2a, roughness: 0.6, metalness: 0.4 });
@@ -101,7 +102,8 @@ export function explode(id, p, r = 4, team = -1, self = false) {
   const gr = grenades.get(id);
   if (gr) { gr.m.visible = false; gr.id = null; grenades.delete(id); }
   _n.fromArray(p); _v.set(0, 1, 0);
-  playSkillFx('grenade', _n, _v, gr?.team ?? team, gr?.self ?? self, r / 2);
+  const below = rayWorld({ x: p[0], y: p[1] + .2, z: p[2] }, { x: 0, y: -1, z: 0 }, colliders, 8).t; // 바닥 높이 (먼지·그을음)
+  powerVfx.blast(_n, r, (gr?.self ?? self) || isAlly(gr?.team ?? team), Math.max(0, p[1] + .2 - below));
   boomLight.position.copy(_n); boomLight.intensity = 400;
 }
 export function updateGrenades(dt) {

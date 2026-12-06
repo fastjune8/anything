@@ -1,6 +1,7 @@
 // 아래쪽 스킬 바(자리별 스킬·쿨타임·상태)와 무기 자리 표시, 듀얼 쿠나이 상태 상자.
 import { SKILL_KEYS } from '/shared/skills.js';
-import { CHARGED } from '/shared/sim/abilities.js';
+import { ARMED, TOGGLES } from '/shared/sim/abilities.js';
+import { momentumOf } from '/shared/sim/player.js';
 import { KS, kunaiSlot, wireOn, wireTime, anchored, activeNodes, planThread, pinCount, areaValid, THREAD, KIND_NAME } from '/shared/sim/kunai.js';
 import { colliders } from '../scene.js';
 import { me } from '../state.js';
@@ -31,13 +32,19 @@ function updateSkills() {
     setText(ui.name, sk ? (sk.effect === 'kunai' ? (ps.kmode ? '와이어 설치' : '앵커 기동') : sk.name) : '스킬 없음');
     let text = '', fill = 0, wait = false, on = false, hot = false, big = '';
     if (sk && sk.type === 'active') {
-      if (CHARGED.has(sk.effect)) { text = `${s.ch}/${sk.charges}`; fill = s.ch >= sk.charges ? 1 : s.rech / sk.cd; wait = s.ch <= 0; if (wait) big = String(Math.ceil(sk.cd - s.rech)); }
-      else { wait = s.cd > 0; if (wait) big = String(Math.ceil(s.cd)); fill = wait ? 1 - s.cd / sk.cd : 1; }
-      const st = ps.st;
+      wait = s.cd > 0; if (wait) big = String(Math.ceil(s.cd)); fill = wait ? 1 - s.cd / sk.cd : 1;
+      const st = ps.st, ws = ps.w[n], arm = ARMED[sk.effect];
       if (sk.effect === 'adrenaline' && st.adren > 0) { on = true; text = `사용 중 ${st.adren.toFixed(1)}`; }
       if (sk.effect === 'stealth' && st.stealth > 0) { on = true; text = `투명 ${st.stealth.toFixed(1)}`; }
       if (sk.effect === 'shove' && st.shove > 0) { on = true; text = '다음 사격에 넉백'; }
       if (sk.effect === 'backstep' && st.bs > 0) { on = true; text = '다음 사격 2배'; }
+      if (sk.effect === 'phase' && st.phase > 0) { on = true; text = `무적 질주 ${st.phase.toFixed(1)}`; }
+      if (arm && st[arm] > 0) { on = true; text = `다음 사격 · ${st[arm].toFixed(1)}`; }
+      if (TOGGLES.has(sk.effect)) { on = ws.mode; text = ws.mode ? '켜짐' : '꺼짐'; }
+      if (sk.effect === 'launcher' && st.nade > 0) { on = true; text = `유탄 ${st.nade.toFixed(1)}`; }
+      if (sk.effect === 'barrage' && ws.brg > 0) { on = true; text = '난사!'; }
+      if (sk.effect === 'roulette' && (ws.rouLoad || ws.rouOn)) { on = true; text = ws.rouLoad ? '탄창 돌리는 중' : `남은 칸 ${ws.ammo}`; }
+      if (sk.effect === 'hookknife' && st.noKnife > 0) { wait = true; text = `단검 회수 ${st.noKnife.toFixed(1)}`; }
       if (sk.effect === 'kunai') {
         const a = anchored(ps).length, nodes = activeNodes(ps).length, plan = ps.kmode ? threadPlan() : null;
         on = (ps.mo && ps.mo.k === 'kpull') || (ps.kmode === 1 && wireOn(ps));
@@ -49,7 +56,8 @@ function updateSkills() {
       const ws = ps.w[n], held = ps.cur === n;
       on = held;
       if (sk.effect === 'overheat') { hot = ws.over; text = ws.over ? '과열 — 식는 중' : held ? `열 ${Math.round(ws.heat * 100)}%` : ''; fill = ws.heat; }
-      else if (sk.effect === 'charge' || sk.effect === 'quickdraw') { const ready = ws.idle >= sk.wait; if (!ready) big = String(Math.ceil(sk.wait - ws.idle)); fill = ready ? 1 : ws.idle / sk.wait; wait = !ready; }
+      else if (sk.effect === 'momentum') { const k = held ? momentumOf(ps, sk) : 0; text = held ? `연사 +${Math.round(sk.bonus * k * 100)}%` : ''; fill = k; hot = k > .8; }
+      else if (sk.effect === 'charge') { const ready = ws.idle >= sk.wait; if (!ready) big = String(Math.ceil(sk.wait - ws.idle)); fill = ready ? 1 : ws.idle / sk.wait; wait = !ready; }
       else fill = held ? 1 : 0;
     }
     if (skillFlashT > 0 && n === ps.cur) text = skillFlash;
@@ -94,8 +102,29 @@ function updateKunaiBox() {
 }
 
 
+// 러시안 룰렛의 탄창: 지나간 칸은 실탄(주황)·빈 칸, 남은 칸은 알 수 없다. 가운데 숫자 = 남은 실탄
+const cyl = $('cyl'), chambers = cyl ? [...cyl.querySelectorAll('i')] : [];
+function updateCylinder() {
+  const ps = me.ps, sk = me.lo[ps.cur].skill, ws = ps.w[ps.cur];
+  const show = !!cyl && me.alive && sk?.effect === 'roulette' && (ws.rouLoad || ws.rouOn);
+  if (!cyl) return;
+  setClass(cyl, 'on', show);
+  if (!show) return;
+  setClass(cyl, 'spin', ws.rouLoad);
+  const used = ws.rouOn ? chambers.length - ws.ammo : 0;
+  let live = ws.rouOn ? sk.live : 0;
+  chambers.forEach((el, i) => {
+    el.style.setProperty('--n', i - used); // 다음 칸이 늘 위에 오게 돌아간다
+    const spent = i < used, hit = spent && !!(ws.rou >> i & 1);
+    if (hit) live--;
+    setClass(el, 'hit', hit); setClass(el, 'blank', spent && !hit); setClass(el, 'next', ws.rouOn && i === used);
+  });
+  setText(cyl.lastElementChild, ws.rouOn ? String(live) : '');
+}
+
 // 매 프레임
 export function updateSkillBar(dt) {
+  updateCylinder();
   updateKunaiBox();
   updateSkills();
   skillFlashT -= dt;

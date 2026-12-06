@@ -16,7 +16,7 @@ export const matchMethods = {
     this.matchStart = this.time;
     this.endsAt = this.time + this.matchMs / 1000;
     this.overtime = false; this.overtimeAt = 0;
-    this.scores = [0, 0]; this.grenades = [];
+    this.scores = [0, 0]; this.grenades = []; this.knives = [];
     if (!first && this.rotates) { this.setMap(pickMap(this.pool, this.mapId)); this.rules = createRules(this); } // 재매치: 다른 맵으로 (거점은 맵에서 오므로 규칙 객체도 새로)
     this.brokenConsoles.clear();
     this.brokenWindows.clear(); this.map.layout.colliders.splice(0, this.map.layout.colliders.length, ...this.baseColliders); this.nav = navFor(this.mapId);
@@ -99,6 +99,14 @@ export const matchMethods = {
         b.t -= DT; b.acc += b.dps * DT;
         if (b.acc >= 1) { const d = Math.floor(b.acc); b.acc -= d; this.damage(A || null, P, d, { wi: b.wi, how: 'bleed', part: 'body' }); }
         if (b.t <= 0) P.bleed = null;
+        if (!P.alive) continue;
+      }
+      // 화상 (지속 피해)
+      if (P.burn) {
+        const b = P.burn, A = this.players.get(b.by);
+        b.t -= DT; b.acc += b.dps * DT;
+        if (b.acc >= 3) { const d = Math.floor(b.acc); b.acc -= d; this.damage(A || null, P, d, { wi: b.wi, how: 'burn', part: 'body' }); }
+        if (b.t <= 0) P.burn = null;
         if (!P.alive) continue;
       }
       // 쿠나이: 와이어 감지 · 기동 중 부딪힘 공격

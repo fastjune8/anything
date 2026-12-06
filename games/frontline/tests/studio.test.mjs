@@ -613,7 +613,7 @@ try {
   console.log('\n[스킬 데이터]');
   await page.evaluate(() => window.__dd.select(0)); // 기본 돌격소총
   const skillOpts = await page.evaluate(() => [...document.querySelectorAll('#inspector > div:not([hidden]) .list select')].map(s => [...s.options].map(o => o.value).join(',')));
-  check(skillOpts.length === 8 && skillOpts.every(o => o.includes('dash') && o.includes('grenade')), '무기의 "스킬" 칸은 스킬 목록에서 고른다 (돌격소총: 주무기 4 + 보조무기 4)', JSON.stringify(skillOpts.length));
+  check(skillOpts.length === 8 && skillOpts.every(o => o.includes('dash') && o.includes('burst')), '무기의 "스킬" 칸은 스킬 목록에서 고른다 (돌격소총: 주무기 4 + 보조무기 4)', JSON.stringify(skillOpts.length));
   await page.click('.tab.home'); await page.click('[data-cat="skills"]');
   check(await page.locator('#homeCards [data-asset="skill:dash"]').count() === 1, '홈에 스킬 카드가 보인다');
   await page.dblclick('#homeCards [data-asset="skill:dash"]');

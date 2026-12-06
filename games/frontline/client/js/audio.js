@@ -119,9 +119,38 @@ export class Sfx extends AudioManager {
     this._burst({ dur: 0.9, f: 900, f2: 60, vol: 0.9 * k, pan });
     this._tone({ f: 70, f2: 30, dur: 0.6, vol: 0.7 * k, pan });
   }
+  // 큰 스킬의 합성음 (녹음 파일이 생기면 SKILL_FILES 에 넣으면 그쪽을 쓴다)
+  power(kind, pan = 0, vol = 1) {
+    if (this.play(SKILL_FILES[kind], .6 * vol, pan)) return;
+    const t = (f, f2, dur, v, type = 'sine', when = 0) => this._tone({ f, f2, dur, vol: v * vol, type, pan, when });
+    const n = (f, f2, dur, v, type = 'bandpass', q = 1, when = 0) => this._burst({ f, f2, dur, vol: v * vol, type, q, pan, when });
+    switch (kind) {
+      case 'rail': t(2600, 90, .6, .3, 'sawtooth'); t(120, 32, .7, .8); n(7000, 900, .35, .5, 'highpass'); n(1800, 120, .9, .45, 'lowpass'); t(3400, 3000, .45, .1, 'square', .04); break;
+      case 'slug': t(110, 34, .35, .85); n(1500, 90, .4, .75, 'lowpass'); n(4200, 1500, .08, .4); break;
+      case 'flame': n(500, 2600, .22, .65, 'bandpass', .7); n(1700, 240, .85, .6, 'lowpass', .7, .08); t(90, 45, .5, .45); for (let i = 0; i < 6; i++) n(3200 + i * 240, 1500, .04, .2, 'bandpass', 4, .2 + i * .09); break;
+      case 'burn': n(1300, 400, .45, .35, 'bandpass', .8); for (let i = 0; i < 4; i++) n(3000, 1700, .03, .22, 'bandpass', 5, .08 + i * .11); break;
+      case 'lucky': t(140, 40, .3, .7); t(1800, 900, .25, .2, 'triangle'); t(2700, 2700, .35, .12, 'sine', .03); break;
+      case 'spin': for (let i = 0; i < 12; i++) n(2600, 2000, .02, .3, 'bandpass', 6, i * i * .0062); break;
+      case 'launch': t(180, 55, .18, .65); n(900, 150, .2, .55, 'lowpass'); n(2800, 900, .09, .25); break;
+      case 'arm': t(300, 1300, .22, .2, 'sawtooth'); t(900, 1900, .16, .14, 'triangle', .14); break;
+      case 'on': t(620, 620, .07, .2, 'square'); t(990, 990, .1, .2, 'square', .07); break;
+      case 'off': t(880, 880, .07, .16, 'square'); t(520, 520, .1, .16, 'square', .07); break;
+      case 'phase': t(220, 1500, .45, .25, 'triangle'); t(330, 2250, .45, .14, 'sine', .03); n(600, 6000, .5, .35, 'bandpass', 2); break;
+      case 'knife': n(1200, 5200, .16, .45, 'bandpass', 2); t(2900, 2300, .18, .12, 'triangle'); for (let i = 0; i < 5; i++) n(3800, 3000, .02, .16, 'bandpass', 9, .06 + i * .05); break;
+      case 'hooked': t(1500, 600, .12, .35, 'square'); t(90, 45, .28, .7, 'sine', .02); for (let i = 0; i < 7; i++) n(3300 - i * 220, 2000, .025, .3, 'bandpass', 9, .08 + i * .035); break;
+      case 'knifemiss': t(2200, 1700, .09, .2, 'triangle'); n(4200, 2000, .08, .25, 'bandpass', 5); break;
+      case 'brace': t(80, 40, .35, .7); n(700, 130, .25, .55, 'lowpass'); t(400, 800, .25, .12, 'sawtooth', .08); break;
+      case 'unbrace': t(800, 300, .2, .12, 'sawtooth'); n(1100, 300, .14, .35, 'lowpass'); break;
+      case 'barrage': t(180, 900, .35, .3, 'sawtooth'); n(900, 5000, .4, .35, 'bandpass', 2); break;
+      default: t(850, 1500, .14, .14, 'triangle');
+    }
+  }
   skill(effect, pan = 0, vol = 1) {
+    const big = { phase: 'phase', barrage: 'barrage', roulette: 'spin', slug: 'arm', incendiary: 'arm', railgun: 'arm', launcher: 'arm', brace: 'brace', burst: 'on', binary: 'on' }[effect];
+    if (big) { this.power(big, pan, vol); return; }
+    if (effect === 'hookknife') return; // 던지는 소리는 단검 사건이 낸다
     if (this.play(SKILL_FILES[effect] || FEEDBACK_FILES.skill, .5 * vol, pan)) return;
-    const f = effect === 'stealth' ? 420 : effect === 'grenade' ? 180 : 850;
+    const f = effect === 'stealth' ? 420 : 850;
     this._tone({ f, f2: f * 1.8, dur: .14, vol: .14 * vol, type: 'triangle', pan });
     this.whoosh(pan, vol);
   }

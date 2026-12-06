@@ -3,10 +3,11 @@ import { getSkill } from '/shared/skills.js';
 import { WEAPONS } from '/shared/weapons.js';
 import { reloadSoundSpec } from '../gunanim.js';
 import { HEALTH } from '/shared/sim/config.js';
-import { me, game, roster } from '../state.js';
+import { me, game, roster, isAlly } from '../state.js';
 import { impact, addTracer, spawnGrenade, explode } from '../fx.js';
 import { onKunaiEvent } from '../kunai.js';
-import { playSkillFx } from '../vfx.js';
+import { playSkillFx, powerVfx } from '../vfx.js';
+import { onPowerEvent, railShot } from '../powers.js';
 import { nameOf, killFeed, feedNote, hurt, showHit, damageNumber, rosterSet, applyKD, showDeath, banner } from '../hud.js';
 import { remotes, addRemote, removeRemote, remoteFired, remoteMuzzle, remoteReload, remoteSpawn, remoteDied, remoteHook } from '../remotes.js';
 import { onSound } from '../minimap.js';
@@ -17,7 +18,8 @@ import { flinch } from '../recoil.js';
 import { V3, START_AT, esc } from '../util.js';
 
 const _v = new V3(), _w = new V3();
-const SHOT_SKILLS = new Set(['caliber', 'overheat', 'bang', 'kickback']);
+const CAST = { burst: 0x8dffb0, binary: 0xff62e0, slug: 0xffd27a, incendiary: 0xff7a1a, railgun: 0xff4a6a, roulette: 0xffc22e, launcher: 0x8dff5a, barrage: 0xff9a30, phase: 0x7a6aff };
+const SHOT_SKILLS = new Set(['overheat', 'bang', 'kickback']);
 
 export function onEvent(e) {
   switch (e.e) {
@@ -42,6 +44,7 @@ export function onEvent(e) {
       const w = WEAPONS[e.w]; if (!w) break;
       _v.fromArray(e.o); const a = otherAt(_v);
       sfx.withVoice(null, _v, () => {
+        if (e.k === 'rail' || e.k === 'slug' || e.k === 'flame') sfx.power(e.k, 0, a.k); else if (e.k === 'roulette') sfx.power('lucky', 0, a.k);
         sfx.shot(w, a.dist, 0, a.k);
         if (w.bolt) sfx.mech('bolt', a.k, 0, 0.5, w.id);
         if (w.shell && !w.snd.pump) sfx.mech('pump', a.k, 0, 0.28, w.id);
@@ -49,10 +52,19 @@ export function onEvent(e) {
       sfx.stopGroup(`reload:${e.id}`);
       const r = remotes.get(e.id);
       const sk = getSkill(r?.lo?.find(l => l.id === w.id)?.skill);
-      if (e.l[0] && (SHOT_SKILLS.has(sk?.effect) || (sk?.effect === 'quickdraw' && performance.now() - r.shotAt >= sk.wait * 1000))) playSkillFx(sk.effect, _v, _w.fromArray(e.l[0]).sub(_v).normalize(), r.team);
+      if (e.l[0] && SHOT_SKILLS.has(sk?.effect)) playSkillFx(sk.effect, _v, _w.fromArray(e.l[0]).sub(_v).normalize(), r.team);
       if (e.c && e.l[0]) playSkillFx('charge', _v, _w.fromArray(e.l[0]).sub(_v).normalize(), r?.team);
       if (r) { remoteMuzzle(r, e); remoteFired(r); }
-      for (const l of e.l) { _w.set(l[0], l[1], l[2]); addTracer(_v, _w); impact(_w, l[3]); }
+      const ally = isAlly(r?.team);
+      if (e.k === 'flame') powerVfx.flame(_v, _w.fromArray(e.d), e.r, e.a);
+      for (const l of e.l) {
+        _w.set(l[0], l[1], l[2]);
+        if (e.k === 'rail') railShot(_v, _w.clone(), ally);
+        else if (e.k === 'slug') powerVfx.slug(_v, _w);
+        else if (e.k === 'roulette') powerVfx.lucky(_v, _w);
+        else addTracer(_v, _w);
+        _w.set(l[0], l[1], l[2]); impact(_w, l[3]);
+      }
       break;
     }
     case 'mel': { const r = remotes.get(e.id); if (r) { remoteFired(r); const a = otherAt(r.pos); swingSound(WEAPONS[r.weapon], a.att, a.pan, a.k); } break; }
@@ -63,7 +75,8 @@ export function onEvent(e) {
       if (e.p) _v.fromArray(e.p); else _v.copy(r.pos).setY(r.pos.y + 1);
       if (e.d) _w.fromArray(e.d); else _w.set(-Math.sin(r.yaw), 0, -Math.cos(r.yaw));
       playSkillFx(e.k, _v, _w, e.team ?? r?.team);
-      const a = otherAt(_v); sfx.withVoice(null, _v, () => sfx.skill(e.k, 0, a.k)); break;
+      if (CAST[e.k] && e.on !== 0 && e.k !== 'brace') powerVfx.charge(_v, CAST[e.k]);
+      const a = otherAt(_v); sfx.withVoice(null, _v, () => (e.on === 0 ? sfx.power(e.k === 'brace' ? 'unbrace' : 'off', 0, a.k) : sfx.skill(e.k, 0, a.k))); break;
     }
     case 'sw': { sfx.stopGroup(`reload:${e.id}`); const r = remotes.get(e.id); if (r) { r.weapon = e.w; r.reload = null; } break; }
     case 'hook': { remoteHook(e.id, e.p); const r = remotes.get(e.id); if (r) { _v.copy(r.pos).setY(r.pos.y + 1.3); _w.fromArray(e.p).sub(_v); const len = _w.length(); playSkillFx('grapple', _v, _w.normalize(), r.team, false, 1, len); } break; }
@@ -72,14 +85,14 @@ export function onEvent(e) {
     case 'dmg': {
       if (e.to === me.id) {
         const src = remotes.get(e.from);
-        me.hp = e.hp; hurt(e.d, src ? src.pos : null); sfx.hurt();
-        flinch((Math.random() - 0.3) * 0.02, (Math.random() - 0.5) * 0.02);
+        me.hp = e.hp; hurt(e.d, src ? src.pos : null);
+        if (e.k !== 'burn') { sfx.hurt(); flinch((Math.random() - 0.3) * 0.02, (Math.random() - 0.5) * 0.02); }
       } else {
         const r = remotes.get(e.to);
-        if (r) { r.hp = e.hp; if (e.k !== 'bleed') { _v.copy(r.pos); _v.y += 1.1; impact(_v, 6); } }
+        if (r) { r.hp = e.hp; if (e.k !== 'bleed' && e.k !== 'burn') { _v.copy(r.pos); _v.y += 1.1; impact(_v, 6); } }
       }
       // 맞힘 표시는 서버가 피해를 확정했을 때만 낸다 (화면에서 먼저 내면 서버 판정과 어긋날 때 "맞았는데 피해가 없다"가 된다). 출혈의 지속 피해는 처치 때만
-      if (e.from === me.id && e.to !== me.id) { damageNumber(e.d, !!e.h); if (e.k !== 'bleed' || e.hp <= 0) showHit(!!e.h, e.hp <= 0); }
+      if (e.from === me.id && e.to !== me.id) { damageNumber(e.d, !!e.h); if ((e.k !== 'bleed' && e.k !== 'burn') || e.hp <= 0) showHit(!!e.h, e.hp <= 0); }
       break;
     }
     case 'blk': damageNumber('보호', false); break;
@@ -91,6 +104,7 @@ export function onEvent(e) {
       if (e.k === me.id && e.v !== me.id) sfx.kill();
       if (e.v === me.id) { me.alive = false; me.hp = 0; game.respawnAt = performance.now() + (e.rs || game.respawn) * 1000; showDeath(e); }
       else remoteDied(e.v);
+      powerVfx.stopBurn(e.v);
       break;
     }
     case 'shove':
@@ -98,6 +112,7 @@ export function onEvent(e) {
       else { const r = remotes.get(e.id); if (r) { const a = otherAt(r.pos); sfx.land(a.k / (1 + a.dist / 10), a.pan); playSkillFx('shove', _v.copy(r.pos).setY(r.pos.y + 1.2), _w.set(0, 1, 0), roster.get(e.by)?.team, e.by === me.id); } }
       break;
     case 'bleed': { if (e.id === me.id) banner('출혈!', 'e'); else { const r = remotes.get(e.id); if (r) playSkillFx('bleed', _v.copy(r.pos).setY(r.pos.y + 1), _w.set(0, 1, 0), e.team ?? r.team, e.by === me.id); } break; }
+    case 'brg': case 'burn': case 'kt': case 'kte': onPowerEvent(e); break; // 난사 · 화상 · 던진 단검 (powers.js)
     case 'dom': game.dom = { pts: e.pts }; game.teamScores = e.sc; break;
     case 'cap': {
       const z = game.zones[e.z], ours = e.team === me.team;

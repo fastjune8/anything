@@ -73,9 +73,11 @@ function finish(e, dt) {
   const key = `${e.name}|${e.hp}|${isAlly(e.team)}`;
   if (rig.tagKey !== key) { drawTag(rig, e.name, e.hp, isAlly(e.team)); rig.tagKey = key; }
   rig.flashT -= dt; rig.flash.visible = rig.flashT > 0;
+  const held = rig.guns[e.weapon]; // 던진 단검은 돌아올 때까지 손에 없다
+  if (held && e.knifeGone && WEAPONS[e.weapon].kind === 'melee') { held.group.visible = performance.now() >= e.knifeGone; if (held.group.visible) e.knifeGone = 0; }
   // 부활 보호 막 (기획 5.3: 외형으로 보호 상태를 알 수 있게)
   const prot = e.alive && !!(e.flags & PF.protect);
-  rig.bubble.visible = prot || (e.alive && !!(e.flags & PF.invuln));
+  rig.bubble.visible = prot || (e.alive && !!(e.flags & PF.invuln) && !(e.flags & PF.phase)); // 위상 질주는 막 대신 잔상 (powers.js)
   if (rig.bubble.visible) { rig.bubble.position.set(e.pos.x, e.pos.y + 0.95, e.pos.z); bubbleMat.opacity = 0.12 + 0.06 * Math.sin(performance.now() / 120); }
   // 그래플 줄
   rig.rope.visible = e.alive && !!(e.flags & PF.grapple) && !!e.hook;

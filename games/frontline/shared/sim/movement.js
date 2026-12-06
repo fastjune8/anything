@@ -1,7 +1,7 @@
 // 캐릭터 컨트롤러 (순수 함수, THREE·DOM 의존 없음). 서버 판정과 브라우저 예측이 같은 코드·같은 입력·같은 1/60초로 계산한다.
 //   가속/마찰 모델 (지상 가속 + 마찰, 공중 가속은 방향만 바꾸고 속도는 늘지 않음), 점프 버퍼·코요테 타임,
 //   슬라이딩 (달리던 속도 + 가속, 내리막 가속, 슬라이딩 점프는 속도 유지), 넘어가기/오르기 (shared/vault.js),
-//   외부 힘 (밀려남: 마찰·조작이 줄어 미끄러짐), 넘어짐(조작 불가), 스킬 이동 (대쉬·구르기·돌진·갈고리) 을 한 상태 기계로 처리한다.
+//   외부 힘 (밀려남: 마찰·조작이 줄어 미끄러짐), 넘어짐(조작 불가), 스킬 이동 (대쉬·돌진·갈고리) 을 한 상태 기계로 처리한다.
 //   충돌은 축별 이동 + 턱 오르기 + 경사로, 빠른 이동은 잘게 나눠 벽을 뚫지 않는다.
 import { MOVE, lerp, clamp } from './config.js';
 import { STAND_H, STEP, bodyH, hSpeed } from './movement/state.js';
@@ -123,7 +123,7 @@ export function stepMove(s, i, cs, dt) {
   for (let k = 0; k < n; k++) {
     moveAxis(s, cs, 'x', s.vx * sub, h);
     moveAxis(s, cs, 'z', s.vz * sub, h);
-    if (!(s.mo && s.mo.k !== 'roll' && s.mo.k !== 'grapple' && s.mo.k !== 'kpull' && s.mo.k !== 'ledge')) s.vy -= MOVE.gravity * sub; // 대쉬·돌진 중에는 떨어지지 않는다 (줄 이동은 위에서 약한 중력, 턱 넘기는 보통 중력)
+    if (!(s.mo && s.mo.k !== 'grapple' && s.mo.k !== 'kpull' && s.mo.k !== 'ledge')) s.vy -= MOVE.gravity * sub; // 대쉬·돌진 중에는 떨어지지 않는다 (줄 이동은 위에서 약한 중력, 턱 넘기는 보통 중력)
     const ny = s.y + s.vy * sub;
     if (s.vy <= 0) {
       const sup = supportBelow(cs, s.x, s.y, s.z);

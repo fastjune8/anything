@@ -50,7 +50,7 @@ export const BTN = { jump: 1, crouch: 2, sprint: 4, fire: 8, ads: 16, reload: 32
 // ───── 다른 사람에게 보이는 상태 비트 (스냅샷의 f) ─────
 export const PF = {
   ads: 1, sprint: 2, air: 4, slide: 8, crouch: 16, stun: 32, stealth: 64, protect: 128,
-  invuln: 256, reload: 512, grapple: 1024, dash: 2048, intro: 4096, dr: 8192,
+  invuln: 256, reload: 512, grapple: 1024, dash: 2048, intro: 4096, dr: 8192, phase: 16384, brace: 32768,
 };
 
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);

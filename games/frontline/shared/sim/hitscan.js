@@ -1,12 +1,12 @@
 // 히트스캔 판정 (서버 권한 판정 + 브라우저 연출이 같이 쓴다). 벽(rayWorld) → 사람 판정 모양(shared/hitbox.js).
-//   pierce > 0 이면 사람을 뚫고 지나가 뒤의 사람까지 맞힌다 (대구경 스킬). 벽은 뚫지 않는다.
+//   pierce > 0 이면 사람을 뚫고 지나가 뒤의 사람까지 맞힌다. through = 벽도 뚫는다 (레일건 — 바닥에서만 끝난다).
 //   targets = [{ id, x, y, z, crouch }]  (서버는 되감은 자세, 브라우저는 화면에 보이는 자세)
 import { rayWorld } from '../collision.js';
 import { hitPose } from '../hitbox.js';
 
 // 반환: { end: {x,y,z}, n: 벽 면 번호(-1 = 충돌 효과 생략, 6 = 사람), hits: [{ id, part, t }] }
-export function castRay(o, d, range, cs, targets, pierce = 0, skipId = -1) {
-  const wall = rayWorld(o, d, cs, range);
+export function castRay(o, d, range, cs, targets, pierce = 0, skipId = -1, through = false) {
+  const wall = through ? { t: d.y < -1e-3 ? Math.min(range, Math.max(0, o.y / -d.y)) : range, n: -1, noImpact: true } : rayWorld(o, d, cs, range);
   const found = [];
   for (const tg of targets) {
     if (tg.id === skipId) continue;

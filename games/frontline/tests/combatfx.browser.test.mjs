@@ -23,7 +23,7 @@ try {
     window.__combat = { sfx, fx, muzzle, vfx, lifecycle, events, three, WEAPONS, mech: [] };
     const original = sfx.mech.bind(sfx);
     sfx.mech = (...args) => { if (sfx.route?.group === 'reload:self') window.__combat.mech.push(args[0]); return original(...args); };
-    window.__g.net.send({ t: 'lo', loadout: [{ id: 'ar', skill: 'dash' }, { id: 'revolver', skill: 'roll' }] });
+    window.__g.net.send({ t: 'lo', loadout: [{ id: 'ar', skill: 'dash' }, { id: 'revolver', skill: 'bang' }] });
     window.__g.net.send({ t: 'rcreate', name: 'FX test', mode: 'ffa', map: 'courtyard', bots: false, minutes: 10 });
   });
   await page.waitForFunction(() => window.__g.joined && window.__g.me.alive && window.__g.me.ps.drawT <= 0, null, { timeout: 30000 });
@@ -120,7 +120,7 @@ try {
     c.events.onEvent({ e: 'dmg', to: window.__g.me.id, from: 20, hp: 120, d: 30, k: 'normal' });
     await new Promise(requestAnimationFrame);
     const hurt = Number(document.querySelector('#vig').style.opacity) > 0;
-    for (const effect of ['dash', 'slash', 'stealth', 'grenade', 'grapple', 'adrenaline', 'charge']) { vfx.skillVfx.play(effect, pos, dir, true); vfx.skillVfx.play(effect, pos, dir, false); }
+    for (const effect of ['dash', 'slash', 'stealth', 'launcher', 'grapple', 'adrenaline', 'charge']) { vfx.skillVfx.play(effect, pos, dir, true); vfx.skillVfx.play(effect, pos, dir, false); }
     fx.spawnGrenade(101, [2, 2, -4], [0, 2, -4], 1); fx.explode(101, [2, 2, -4], 3);
     // 실제 WebGL 셰이더 컴파일/그리기를 거친 뒤 정리한다.
     await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame);

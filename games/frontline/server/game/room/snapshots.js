@@ -2,6 +2,7 @@
 import { hSpeed, snapshotVelocity, ROPE_MOTIONS } from '../../../shared/sim/movement.js';
 import { PF } from '../../../shared/sim/config.js';
 import { crouchOf } from '../lagcomp.js';
+import { bracing } from '../../../shared/sim/firemodes.js';
 import { snapshot, diff } from '../../../shared/delta.js';
 import { r3, r2 } from './common.js';
 
@@ -12,7 +13,7 @@ export const snapshotsMethods = {
     return ((ps.adsT > 0.5 ? PF.ads : 0) | (ps.sprinting && hSpeed(ps) > 1 ? PF.sprint : 0) | (!ps.ground && !ps.vault ? PF.air : 0) | (ps.slide > 0 ? PF.slide : 0)
       | (ps.crouch && ps.slide <= 0 ? PF.crouch : 0) | (ps.stun > 0 ? PF.stun : 0) | (st.stealth > 0 ? PF.stealth : 0) | (st.protect > 0 ? PF.protect : 0)
       | (st.invuln > 0 ? PF.invuln : 0) | (ps.w[ps.cur].rl > 0 ? PF.reload : 0) | (ps.mo && ROPE_MOTIONS.has(ps.mo.k) ? PF.grapple : 0)
-      | (ps.mo && !ROPE_MOTIONS.has(ps.mo.k) ? PF.dash : 0) | (st.intro > 0 ? PF.intro : 0) | (st.dr > 0 ? PF.dr : 0));
+      | (ps.mo && !ROPE_MOTIONS.has(ps.mo.k) ? PF.dash : 0) | (st.intro > 0 ? PF.intro : 0) | (st.dr > 0 ? PF.dr : 0) | (st.phase > 0 ? PF.phase : 0) | (bracing(ps, P.lo) ? PF.brace : 0));
   },
   sendSnapshots() {
     const rows = [];

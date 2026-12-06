@@ -8,13 +8,16 @@ import { colliders, camera } from './scene.js';
 import { sfx, swingSound, reloadSound } from './sfx.js';
 import { impact, addTracer, muzzleLight } from './fx.js';
 import { skillFeedback } from './feedback.js';
-import { playSkillFx } from './vfx.js';
+import { playSkillFx, powerVfx } from './vfx.js';
+import { railShot, barrageWave } from './powers.js';
+import { skillAt, modeOn } from '/shared/sim/firemodes.js';
 import { myMuzzle } from './muzzlefx.js';
 import { startDashFx } from './dashfx.js';
 import { flashSkill } from './hud.js';
 import { liveTargets } from './remotes.js';
 import { guns, muzzleAnchor } from './viewmodel.js';
 import { onSimEvents } from './predict.js';
+import { momentumOf } from '/shared/sim/player.js';
 import { noteShot, applyRecoil, updateRecoil } from './recoil.js';
 import { viewOf } from './weaponview.js';
 import { me, wp } from './state.js';
@@ -22,11 +25,13 @@ import { lerp } from './util.js';
 import { WEAPONS } from '/shared/weapons.js';
 import { reloadSoundSpec } from './gunanim.js';
 
-const SHOT_SKILLS = new Set(['caliber', 'overheat', 'bang', 'kickback', 'quickdraw']);
-const MOVEMENT_SKILLS = new Set(['dash', 'roll', 'slash', 'backstep']);
+const SHOT_SKILLS = new Set(['overheat', 'bang', 'kickback']);
+const MOVEMENT_SKILLS = new Set(['dash', 'slash', 'backstep', 'phase']);
+// 켜고 끄기·다음 사격 강화의 안내와 몸 주위 빛
+const CAST = { burst: ['점사', 0x8dffb0], binary: ['바이너리 트리거', 0xff62e0], brace: ['자세고정', 0x38d6ff], slug: ['슬러그 장전', 0xffd27a], incendiary: ['소이탄 장전', 0xff7a1a], railgun: ['레일건 충전', 0x38d6ff], roulette: ['러시안 룰렛', 0xffc22e], launcher: ['유탄 모드', 0x8dff5a], barrage: ['난사!', 0xff9a30], phase: ['위상 질주', 0x7a6aff], adrenaline: [null, 0xff4a4a] };
 const KUNAI = WEAPONS.find(w => w.kind === 'kunai');
 
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _mz = new THREE.Vector3();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _mz = new THREE.Vector3();
 
 let reloadEv = 0, reloading = false, sprinting = false;
 // 시뮬레이션 사건 → 소리·궤적·반동·화면 표시 (predict.js 의 onSimEvents 로 받는다)
@@ -57,7 +62,15 @@ function onEvents(ev) {
   if (ws.rl > 0) reloadEv = reloadSound(reloadSoundSpec(guns[wp.cur],me.lo[me.ps.cur].w), 1 - ws.rl / ws.rlT, reloadEv, ws.rlT);
   if (me.ps.sprinting && !sprinting && me.lo[me.ps.cur].skill?.effect === 'sprint') onSkill('sprint');
   sprinting = me.ps.sprinting;
-  if (ev.skills) for (const s of ev.skills) onSkill(s.effect);
+  if (ev.skills) for (const s of ev.skills) onSkill(s.effect, s.on);
+  if (ev.grenade) { // 유탄 모드의 한 발
+    muzzleWorld(_mz); noteShot(); wp.shots++; wp.vmKick = 1.7; wp.flashT = .06; sfx.power('launch');
+    powerVfx.slug(_mz, _b.copy(_mz).addScaledVector(camera.getWorldDirection(_a), 1.4)); applyRecoil({ ...me.lo[ev.grenade.slot].w, recoilV: 1.6, recoilH: .4 });
+  }
+  if (ev.barrage) for (const w of ev.barrage) { barrageWave(_b.set(me.ps.x, me.ps.y, me.ps.z), me.lo[w.slot].skill.radius, true, me.lo[w.slot].wi, 0, 0, 1); wp.vmKick = 1.3; wp.flashT = .05; wp.shots++; wp.side = w.wave % 2; }
+  if (ev.knife) { sfx.power('knife'); wp.swing = 1; }
+  if (ev.click) { sfx.mech('dry', 1); sfx.mech('hammer', .7, 0, .05, 'revolver'); wp.vmKick = .35; flashSkill('찰칵 — 빈 칸'); }
+  if (ev.rouReady) { sfx.mech('cylclose', 1, 0, 0, 'revolver'); powerVfx.charge(_b.set(me.ps.x, me.ps.y + 1, me.ps.z), 0xffc22e); }
   if (ev.grappleMiss) flashSkill('닿는 곳이 없다');
   // 쿠나이 (shared/sim/kunai.js 의 사건)
   if (ev.kuThrow) for (const h of ev.kuThrow) { swingSound(KUNAI, 1, h ? 0.3 : -0.3); wp.kThrow[h] = 1; }
@@ -71,16 +84,22 @@ function onEvents(ev) {
   if (ev.areaEnd) flashSkill('영역이 풀렸다');
   for (const shot of ev.shots) onShot(shot);
 }
-function onSkill(effect) {
+function onSkill(effect, on) {
   const ps = me.ps;
   _a.set(-Math.sin(ps.yaw) * Math.cos(ps.pitch), Math.sin(ps.pitch), -Math.cos(ps.yaw) * Math.cos(ps.pitch));
   if (ps.mo && MOVEMENT_SKILLS.has(effect)) _a.set(ps.mo.vx, 0, ps.mo.vz).normalize();
   if (effect === 'backstep') _a.negate();
   _b.set(ps.x, ps.y + 1, ps.z);
-  playSkillFx(effect, _b, _a, me.team, true); skillFeedback(effect); sfx.skill(effect);
+  playSkillFx(effect, _b, _a, me.team, true); skillFeedback(effect);
+  if (on === false) sfx.power(effect === 'brace' ? 'unbrace' : 'off'); else sfx.skill(effect);
+  const cast = CAST[effect];
+  if (cast) {
+    if (effect === 'brace') powerVfx.brace(_c.set(ps.x, ps.y, ps.z), true, on);
+    else if (on !== false) powerVfx.charge(_c.set(ps.x, ps.y + 1, ps.z), cast[1]);
+    if (cast[0]) flashSkill(on === undefined ? cast[0] : `${cast[0]} ${on ? '켜짐' : '꺼짐'}`);
+  }
   if (MOVEMENT_SKILLS.has(effect)) startDashFx();
   else if (effect === 'grapple') sfx.mech('bolt', 1);
-  else if (effect === 'grenade') { sfx.mech('pump', 1, 0, .3); wp.vmKick = 1.4; }
   else if (effect === 'kunai' && me.ps.mo?.k === 'kpull') startDashFx();
 }
 function muzzleWorld(out) {
@@ -101,14 +120,27 @@ function onShot(shot) {
     return;
   }
   muzzleWorld(_mz);
+  const heavy = shot.kind === 'slug' || shot.kind === 'rail' || shot.kind === 'flame';
+  let first = true;
   for (const d of shot.dirs) {
-    const r = castRay(shot.o, d, shot.range, colliders, targets, shot.pierce);
+    const r = castRay(shot.o, d, shot.range, colliders, targets, shot.pierce, -1, shot.kind === 'rail');
     _b.set(r.end.x, r.end.y, r.end.z);
-    impact(_b, r.hits.length ? 6 : r.n);
-    addTracer(_mz, _b);
+    if (shot.kind !== 'rail') impact(_b, r.hits.length ? 6 : r.n);
+    if (shot.kind === 'rail') railShot(_mz, _b, true);
+    else if (shot.kind === 'slug') powerVfx.slug(_mz, _b);
+    else if (shot.kind === 'roulette') powerVfx.lucky(_mz, _b);
+    else {
+      // 바이너리 트리거: 두 번째 탄은 옆 총열에서
+      _c.copy(_mz); if (!first && modeOn(me.ps, me.lo, shot.slot, 'binary')) _c.addScaledVector(_a.set(1, 0, 0).applyQuaternion(camera.quaternion), -.09);
+      addTracer(_c, _b);
+    }
+    first = false;
   }
-  applyRecoil(w); // 시선·화면 반동 (recoil.js)
-  wp.vmKick = shot.charged ? 1.6 : 1; wp.flashT = 0.045;
+  if (shot.cone) powerVfx.flame(_mz, _a.set(shot.aim.x, shot.aim.y, shot.aim.z), shot.cone.range, shot.cone.angle);
+  const kick = shot.kick * (heavy ? 1.5 : 1);
+  if (!shot.steady) applyRecoil(kick === 1 ? w : { ...w, recoilV: w.recoilV * kick, recoilH: w.recoilH * kick }); // 시선·화면 반동 (recoil.js). 점사는 반동이 없다
+  wp.vmKick = shot.charged || heavy ? 1.8 : shot.steady ? .45 : 1; wp.flashT = 0.045;
+  if (heavy) sfx.power(shot.kind); else if (shot.kind === 'roulette') { sfx.power('lucky'); flashSkill('실탄!'); }
   const ads = viewOf(wp.cur).ads, g = guns[wp.cur]; // 조준 방식별 화염 배율 (weaponview.js)
   const flashScale = (w.pellets > 1 || w.scope ? 1.5 : 1) * (1 - ads.flash * wp.adsT) * (shot.charged ? 1.6 : 1);
   if (g) { g.flash.rotation.z = Math.random() * Math.PI; g.flash.scale.setScalar(flashScale * (0.8 + Math.random() * 0.5)); }
@@ -117,8 +149,11 @@ function onShot(shot) {
   muzzleLight.position.copy(_mz); muzzleLight.intensity = 60 * (1 - ads.light * wp.adsT);
   sfx.shot(w);
   if (shot.charged) { sfx.mech('bolt', 1); playSkillFx('charge', _mz, camera.getWorldDirection(_a), me.team, true); skillFeedback('charge'); }
+  if (heavy) skillFeedback('charge');
   const skill = me.lo[shot.slot].skill?.effect;
-  if (SHOT_SKILLS.has(skill) && (skill !== 'quickdraw' || shot.close > 0)) playSkillFx(skill, _mz, camera.getWorldDirection(_a), me.team, true);
+  if (SHOT_SKILLS.has(skill)) playSkillFx(skill, _mz, camera.getWorldDirection(_a), me.team, true);
+  const mom = skillAt(me.lo, shot.slot, 'momentum');
+  if (mom && momentumOf(me.ps, mom) > .45) playSkillFx('momentum', _mz, camera.getWorldDirection(_a), me.team, true, .6, 1.2);
   if (w.bolt) sfx.mech('bolt', 1, 0, 0.5, w.id);
   if (w.shell && !w.snd.pump) sfx.mech('pump', 1, 0, 0.28, w.id); // 펌프를 별도 단계음으로 재생
 }

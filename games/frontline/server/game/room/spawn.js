@@ -29,7 +29,7 @@ export const spawnMethods = {
     this.spawnUse.set(s, (this.spawnUse.get(s) || 0) + 1);
     const yaw = Math.atan2(s[0], s[1]); // 맵 가운데를 본다
     respawnSim(P.ps, P.lo, s[0], 0, s[1], yaw);
-    P.hp = HEALTH.max; P.alive = true; P.lastHurt = -99; P.contrib.clear(); P.hitBy = null; P.bleed = null; P.killedBy = null;
+    P.hp = HEALTH.max; P.alive = true; P.lastHurt = -99; P.contrib.clear(); P.hitBy = null; P.bleed = null; P.burn = null; P.killedBy = null;
     P.sndKey = (Math.random() * 1e9) | 0; P.meDirty = true; P.hist = [];
     if (P.bot) P.bot.reset();
     this.emit({ e: 'spawn', id: P.id, p: [s[0], 0, s[1]], y: r3(yaw) });

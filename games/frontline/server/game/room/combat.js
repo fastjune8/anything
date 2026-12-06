@@ -3,6 +3,7 @@ import { consoleAtHit } from '../../../shared/maps/consoles.js';
 import { WEAPONS, calcDamage, isMelee } from '../../../shared/weapons.js';
 import { applyImpulse, knockDown } from '../../../shared/sim/movement.js';
 import { castRay, castMelee } from '../../../shared/sim/hitscan.js';
+import { rayWorld } from '../../../shared/collision.js';
 import { removeWindow } from '../../../shared/maps/windows.js';
 import { createNav } from '../../bots/nav.js';
 import { ASSIST_WINDOW } from '../../../shared/sim/config.js';
@@ -27,6 +28,8 @@ export const combatMethods = {
     const st = this.wstat(P, w.id); st.shots++;
     if (!(w.snd && w.snd.vol === 0)) this.noise(P, isMelee(w) ? 'walk' : 'fire');
     const byVictim = new Map(), ends = [];
+    const wc = shot.base ? { ...w, ...shot.base } : w; // 슬러그·레일건: 무기와 다른 피해·거리 감쇠
+    if (shot.cone) { this.flameCone(P, shot, targets); return; }
     if (shot.melee) {
       const h = castMelee(shot.o, P.ps.yaw, P.ps.pitch, shot.range, cs, targets);
       if (h) byVictim.set(h.id, { dmg: w.dmg * shot.mul, head: false, dist: h.t });
@@ -35,7 +38,7 @@ export const combatMethods = {
       this.cutWires(P, shot.o, { x: shot.o.x + f.x * shot.range, y: shot.o.y + f.y * shot.range, z: shot.o.z + f.z * shot.range });
     } else {
       for (const d of shot.dirs) {
-        const r = castRay(shot.o, d, shot.range, cs, targets, shot.pierce);
+        const r = castRay(shot.o, d, shot.range, cs, targets, shot.pierce, -1, shot.kind === 'rail');
         if(r.windowId!==undefined&&removeWindow(cs,r.windowId)) {
           this.brokenWindows.add(r.windowId);
           this.emit({e:'glass',id:r.windowId,p:[r2(r.end.x),r2(r.end.y),r2(r.end.z)],d:[d.x,d.y,d.z]});
@@ -48,15 +51,14 @@ export const combatMethods = {
         }
         ends.push([r2(r.end.x), r2(r.end.y), r2(r.end.z), r.n]);
         this.cutWires(P, shot.o, r.end);
-        r.hits.forEach((h, k) => {
-          let dmg = calcDamage(w, h.part, h.t, { headMul: shot.headMul }) * shot.mul * Math.pow(shot.pierceMul, k);
-          if (shot.close && h.t <= shot.close) dmg *= shot.closeMul;
+        r.hits.forEach(h => {
+          const dmg = calcDamage(wc, h.part, h.t, { headMul: shot.headMul }) * shot.mul;
           const a = byVictim.get(h.id) || { dmg: 0, head: false, dist: h.t };
           a.dmg += dmg; if (h.part === 'head') a.head = true;
           byVictim.set(h.id, a);
         });
       }
-      this.emit({ e: 'shot', id: P.id, w: shot.wi, o: [r2(shot.o.x), r2(shot.o.y), r2(shot.o.z)], l: ends, c: shot.charged ? 1 : 0 }, Q => Q !== P);
+      this.emit({ e: 'shot', id: P.id, w: shot.wi, o: [r2(shot.o.x), r2(shot.o.y), r2(shot.o.z)], l: ends, c: shot.charged ? 1 : 0, ...(shot.kind ? { k: shot.kind } : {}) }, Q => Q !== P);
     }
     for (const [id, a] of byVictim) {
       const V = this.players.get(id);
@@ -74,6 +76,38 @@ export const combatMethods = {
       if (shot.bleed && V.alive) this.bleedHit(P, V, shot);
     }
   },
+  // 소이탄: 총구 앞 부채꼴 안의 보이는 적에게 바로 피해 + 화상
+  flameCone(P, shot, targets) {
+    const c = shot.cone, a = shot.aim, cs = this.map.layout.colliders;
+    this.emit({ e: 'shot', id: P.id, w: shot.wi, o: [r2(shot.o.x), r2(shot.o.y), r2(shot.o.z)], l: [], c: 0, k: 'flame', d: [r2(a.x), r2(a.y), r2(a.z)], r: c.range, a: c.angle }, Q => Q !== P);
+    for (const t of targets) {
+      const dx = t.x - shot.o.x, dy = t.y + 0.95 - 0.35 * t.crouch - shot.o.y, dz = t.z - shot.o.z, dist = Math.hypot(dx, dy, dz) || 1;
+      if (dist > c.range) continue;
+      const off = Math.acos(Math.max(-1, Math.min(1, (dx * a.x + dy * a.y + dz * a.z) / dist)));
+      if (off > c.angle * Math.PI / 180 + Math.atan(0.4 / dist)) continue;
+      if (rayWorld(shot.o, { x: dx / dist, y: dy / dist, z: dz / dist }, cs, dist).t < dist - 0.4) continue;
+      const V = this.players.get(t.id);
+      if (!V || !V.alive) continue;
+      this.wstat(P, WEAPONS[shot.wi].id).hits++;
+      const dealt = this.damage(P, V, c.dmg * (1 - 0.5 * dist / c.range), { wi: shot.wi, how: 'blast', part: 'body' });
+      if (dealt > 0 && V.alive) { V.burn = { by: P.id, wi: shot.wi, t: c.burn, dps: c.dps, acc: 0 }; this.emit({ e: 'burn', id: V.id, by: P.id, team: P.team, t: c.burn }); }
+    }
+  },
+  // 난사의 한 파동: 주위의 보이는 적마다 이번에 쓴 탄 수만큼의 피해
+  barrageWave(P, wave, vt) {
+    const sk = P.lo[wave.slot].skill, wi = P.lo[wave.slot].wi, cs = this.map.layout.colliders, ps = P.ps;
+    const o = { x: ps.x, y: ps.y + ps.h * 0.65, z: ps.z }, st = this.wstat(P, WEAPONS[wi].id);
+    st.shots += wave.n; this.noise(P, 'fire');
+    this.emit({ e: 'brg', id: P.id, p: [r2(ps.x), r2(ps.y), r2(ps.z)], r: sk.radius, team: P.team, w: wi, last: wave.last ? 1 : 0 }, Q => Q !== P);
+    for (const t of this.targetsAt(P, vt)) {
+      const V = this.players.get(t.id);
+      if (!V || !V.alive || !this.isEnemy(P, V)) continue;
+      const dx = t.x - o.x, dy = t.y + 0.95 - 0.35 * t.crouch - o.y, dz = t.z - o.z, dist = Math.hypot(dx, dy, dz) || 1;
+      if (dist > sk.radius || rayWorld(o, { x: dx / dist, y: dy / dist, z: dz / dist }, cs, dist).t < dist - 0.3) continue;
+      st.hits++;
+      this.damage(P, V, sk.dmg * wave.n, { wi, how: 'normal', part: 'body' });
+    }
+  },
   bleedHit(P, V, shot) {
     const b = shot.bleed, list = (P.bleedHits.get(V.id) || []).filter(t => this.time - t < b.wait);
     list.push(this.time);
@@ -83,12 +117,12 @@ export const combatMethods = {
   wstat(P, wid) { return P.m.weapons[wid] || (P.m.weapons[wid] = { kills: 0, deaths: 0, dmg: 0, shots: 0, hits: 0, heads: 0 }); },
 
   // ───── 피해 → 처치 (기획 6장) ─────
-  // info = { wi, how: head|normal|melee|blast|bleed|fall, part }. 반환: 실제로 준 피해
+  // info = { wi, how: head|normal|melee|blast|bleed|burn|fall, part }. 반환: 실제로 준 피해
   damage(att, vic, amount, info) {
     if (this.state !== 'playing' || !vic.alive || amount <= 0) return 0;
     if (att && att !== vic && !this.isEnemy(att, vic)) return 0;
     const st = vic.ps.st;
-    if (st.protect > 0 || st.invuln > 0) { if (att && !att.bot) att.out.push({ e: 'blk', id: vic.id }); return 0; } // 부활 보호·구르기 무적
+    if (st.protect > 0 || st.invuln > 0) { if (att && !att.bot) att.out.push({ e: 'blk', id: vic.id }); return 0; } // 부활 보호·위상 질주 무적
     if (st.dr > 0) amount *= vic.ps.drMul;
     const dmg = Math.min(vic.hp, amount);
     vic.hp -= amount; vic.lastHurt = this.time; vic.meDirty = true;
@@ -105,7 +139,7 @@ export const combatMethods = {
   },
   kill(att, vic, info) {
     vic.alive = false; vic.ps.alive = false; vic.hp = 0; vic.deaths++;
-    vic.respawnAt = this.time + this.respawnS; vic.meDirty = true; vic.bleed = null;
+    vic.respawnAt = this.time + this.respawnS; vic.meDirty = true; vic.bleed = null; vic.burn = null;
     const self = !att || att === vic;
     if (!self) att.kills++;
     // 어시스트 (기획 6.2: 표시는 나중, 기록은 지금부터): 최근 피해를 준 다른 적

@@ -13,7 +13,8 @@ games/frontline/
 │   │   ├── config.js       tick·몸·이동·체력·부활·버튼/상태 비트 (미확정 수치는 여기)
 │   │   ├── movement.js     캐릭터 컨트롤러 (가속/마찰·점프·슬라이딩·넘어가기·넉백·넘어짐·스킬 이동·충돌)
 │   │   ├── player.js       stepPlayer: cmd → 이동 + 무기 + 스킬 → 사건. 출전 무기 정리(makeLoadout)
-│   │   ├── abilities.js    스킬 19종 동작
+│   │   ├── abilities.js    스킬 동작 (발동·켜고 끄기·장전해 두는 특수탄)
+│   │   ├── firemodes.js    사격 방식을 바꾸는 스킬: 점사·바이너리·자세고정·유탄 모드·러시안 룰렛·난사
 │   │   ├── kunai.js        듀얼 쿠나이: 비행·앵커·회수·끌려가기 (docs/weapons/DUAL_KUNAI.md)
 │   │   ├── thread.js       쿠나이 와이어 네트워크 (W9): 노드·핀·선분·교차·영역, 설치 검사
 │   │   ├── hitscan.js      광선·관통·근접 판정
@@ -39,7 +40,7 @@ games/frontline/
 │   ├── game/
 │   │   ├── room.js         방의 수명·입장/퇴장·메시지 → room/ (match 경기 진행·tick, input 입력, combat 사격·피해, kunai 쿠나이, spawn, bots, snapshots 전송). Room 에 합쳐지므로 this = 방
 │   │   ├── lagcomp.js      자세 기록·되감기
-│   │   ├── projectiles.js  유탄
+│   │   ├── projectiles.js  유탄·던진 단검
 │   │   └── modes/          domination.js · deathmatch.js
 │   ├── bots/               brain.js(봇 = cmd 를 만드는 AI) · nav.js(A*) · names.js
 │   ├── chat.js             채팅 글자 정리·도배 방지
@@ -173,5 +174,7 @@ games/frontline/
 `weaponVfx.js`와 `skillVfx.js`는 Three.js만 받는 고정 풀 팩토리다. 기존 `fx.js`·`muzzlefx.js`·`vfx.js`가 장면별 인스턴스를 보유하고 `playerfx.js`·`net/events.js`가 트리거한다. `main.js`가 update와 오디오 청취자 자세를 갱신한다.
 
 `audioManager.js`는 AudioContext·버퍼 캐시·노드 수명·취소 그룹, `audio.js`는 실제/합성 소리, `audioAssets.js`는 경로를 담당한다. `combatLifecycle.js`는 방 시작/종료·재매치·연결 종료 때 clear, 페이지 종료 때 dispose를 모은다. 예측 코드와 shared 규칙은 연출 모듈에 의존하지 않는다.
+
+총기 스킬의 큰 연출(레일건·화염·난사·위상 잔상·자세고정·단검 사슬)은 `powerfx.js`(`vfx.js` 의 `powerVfx`)가 `fxkit.js` 의 부품(연기·불꽃, 불티, 파편, 자국, 광선 — 고정 풀)으로 그리고, `powers.js` 가 서버 사건과 지속 상태를 잇는다.
 
 자세한 목록과 검증: [COMBAT_EFFECTS.md](COMBAT_EFFECTS.md).

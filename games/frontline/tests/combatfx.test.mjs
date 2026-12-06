@@ -24,7 +24,7 @@ assert.equal(weapon.stats().tracers + weapon.stats().sparks.active + muzzle.stat
 muzzle.play(a, dir); muzzle.update(.039); assert.equal(muzzle.stats().active, 1); muzzle.update(.022); assert.equal(muzzle.stats().active, 0);
 assert.ok(scene.children.filter(o => o.isPointLight).every(o => o.intensity === 0));
 for (const s of skills) assert.ok(SKILL_PROFILES[s.effect], s.id);
-skill.play('grenade', a, dir, false); assert.ok(scene.children.some(o => o.material?.uniforms?.tint?.value.getHex() === SKILL_COLORS.enemy));
+skill.play('launcher', a, dir, false); assert.ok(scene.children.some(o => o.material?.uniforms?.tint?.value.getHex() === SKILL_COLORS.enemy));
 weapon.clear(); muzzle.clear(); skill.clear();
 let disposed = 0; for (const o of scene.children) { o.geometry?.addEventListener('dispose', () => disposed++); o.material?.addEventListener('dispose', () => disposed++); }
 weapon.dispose(); muzzle.dispose(); skill.dispose(); weapon.dispose(); assert.equal(scene.children.length, 0); assert.ok(disposed > 0);

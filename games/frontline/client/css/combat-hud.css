@@ -10,7 +10,7 @@
 #feed .kf.out { opacity: 0; }
 #feed .kf .wi { max-width: 56px; max-height: 18px; }
 #feed .kf .how { font-size: 15px; line-height: 1; color: #fff; }
-#feed .kf .how.head { color: var(--accent); } #feed .kf .how.fall { color: #b9a6ff; } #feed .kf .how.blast { color: #ff9a3a; } #feed .kf .how.bleed { color: #ff5a6a; }
+#feed .kf .how.head { color: var(--accent); } #feed .kf .how.fall { color: #b9a6ff; } #feed .kf .how.blast { color: #ff9a3a; } #feed .kf .how.bleed { color: #ff5a6a; } #feed .kf .how.burn { color: #ffb02e; }
 #feed .kf.note { color: var(--dim); }
 #feed .kf .a { color: var(--ally); } #feed .kf .e { color: #ff8a7d; } #feed .kf .me { color: var(--accent); } #feed .me { color: var(--accent); }
 #feed .kf .as { font-size: 11px; opacity: .85; }

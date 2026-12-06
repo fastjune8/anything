@@ -24,4 +24,4 @@ export const RELOAD_SOUNDS = [{ t: 0.15, k: 'magout' }, { t: 0.62, k: 'magin' },
 // 총성은 content/weapons.json의 snd.file / snd.vars에서 선택한다.
 // 추가 파일을 사용하려면 아래 null을 sounds/파일명.ogg 등으로 바꾼다.
 export const FEEDBACK_FILES = { hit: null, headshot: null, skill: null };
-export const SKILL_FILES = { dash: null, roll: null, slash: null, backstep: null, adrenaline: null, grapple: null, grenade: null, stealth: null, shove: null, fanning: null, kunai: null };
+export const SKILL_FILES = { dash: null, phase: null, rail: null, flame: null, slash: null, backstep: null, adrenaline: null, grapple: null, stealth: null, shove: null, fanning: null, kunai: null };

@@ -3,7 +3,7 @@ import { stepPlayer, decodeCmd } from '../../../shared/sim/player.js';
 import { NOISE, quantBearing } from '../../../shared/sim/noise.js';
 import { TICK_HZ, DT } from '../../../shared/sim/config.js';
 import { clampVt } from '../lagcomp.js';
-import { launch } from '../projectiles.js';
+import { launch, throwKnife } from '../projectiles.js';
 import { kunaiSlot } from '../../../shared/sim/kunai.js';
 import { INPUT_QUEUE } from '../../config.js';
 import { BURST, r3, r2 } from './common.js';
@@ -86,11 +86,13 @@ export const inputMethods = {
       let dx = -Math.sin(ps.yaw) * Math.cos(ps.pitch), dy = Math.sin(ps.pitch), dz = -Math.cos(ps.yaw) * Math.cos(ps.pitch);
       if (mo && Number.isFinite(mo.vx)) { const len = Math.hypot(mo.vx, mo.vz) || 1; dx = mo.vx / len; dy = 0; dz = mo.vz / len; }
       else if (s.effect === 'backstep') { dx = Math.sin(ps.yaw); dy = 0; dz = Math.cos(ps.yaw); }
-      this.emit({ e: 'sk', id: P.id, k: s.effect, skill: P.lo[s.slot].skill.id, p: [r2(ps.x), r2(ps.y + 1), r2(ps.z)], d: [r3(dx), r3(dy), r3(dz)], team: P.team }, Q => Q !== P);
+      this.emit({ e: 'sk', id: P.id, k: s.effect, skill: P.lo[s.slot].skill.id, p: [r2(ps.x), r2(ps.y + 1), r2(ps.z)], d: [r3(dx), r3(dy), r3(dz)], team: P.team, ...(s.on === undefined ? {} : { on: s.on ? 1 : 0 }) }, Q => Q !== P);
       this.noise(P, 'skill');
     }
     if (ev.slash) P.slashHit = { dmg: ev.slash.dmg, wi: P.lo[ev.slash.slot].wi, ids: new Set() };
     if (ev.grenade) launch(this, P, ev.grenade, P.lo[ev.grenade.slot].skill, P.lo[ev.grenade.slot].wi);
+    if (ev.knife) throwKnife(this, P, ev.knife, P.lo[ev.knife.slot].skill, P.lo[ev.knife.slot].wi);
+    if (ev.barrage) for (const wave of ev.barrage) this.barrageWave(P, wave, vt);
     if (ev.grapple) this.emit({ e: 'hook', id: P.id, p: [r2(ev.grapple.x), r2(ev.grapple.y), r2(ev.grapple.z)] }, Q => Q !== P);
     if (ev.swap) this.emit({ e: 'sw', id: P.id, w: P.lo[P.ps.cur].wi }, Q => Q !== P);
     if (wasStealth && P.ps.st.stealth <= 0) P.meDirty = true;

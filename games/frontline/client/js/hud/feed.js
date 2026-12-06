@@ -3,8 +3,8 @@ import { WEAPONS } from '/shared/weapons.js';
 import { $, esc } from '../util.js';
 import { nameOf, sideOf, gunImage } from './common.js';
 
-const HOW_ICON = { head: '◎', normal: '✕', fall: '⤓', melee: '⚔', blast: '✸', bleed: '♦', env: '☢' };
-const HOW_NAME = { head: '헤드샷', normal: '처치', fall: '낙사', melee: '근접', blast: '폭발', bleed: '출혈', env: '환경' };
+const HOW_ICON = { head: '◎', normal: '✕', fall: '⤓', melee: '⚔', blast: '✸', bleed: '♦', burn: '♨', env: '☢' };
+const HOW_NAME = { head: '헤드샷', normal: '처치', fall: '낙사', melee: '근접', blast: '폭발', bleed: '출혈', burn: '화상', env: '환경' };
 const feedEl = $('feed');
 export function killFeed(k, v, wi, how, assists = []) {
   const row = document.createElement('div'); row.className = 'kf';

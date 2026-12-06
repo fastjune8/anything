@@ -2,17 +2,18 @@
 import { clearWeaponFx, clearGrenades, disposeFx } from './fx.js';
 import { clearMuzzleFx, disposeMuzzleFx } from './muzzlefx.js';
 import { clearDashFx, disposeDashFx } from './dashfx.js';
-import { skillVfx, vfx } from './vfx.js';
+import { skillVfx, vfx, powerVfx } from './vfx.js';
+import { clearPowers } from './powers.js';
 import { clearCombatFeedback } from './hud.js';
 import { clearFeedback } from './feedback.js';
 import { sfx } from './sfx.js';
 export function clearCombatFx() {
   clearWeaponFx(); clearGrenades(); clearMuzzleFx(); clearDashFx();
-  skillVfx.clear(); vfx.clear(); clearFeedback(); clearCombatFeedback(); sfx.stopAll();
+  skillVfx.clear(); powerVfx.clear(); clearPowers(); vfx.clear(); clearFeedback(); clearCombatFeedback(); sfx.stopAll();
 }
 let disposed = false;
 export function disposeCombatFx() {
   if (disposed) return;
   disposed = true; clearCombatFx(); disposeFx(); disposeMuzzleFx(); disposeDashFx();
-  skillVfx.dispose(); vfx.dispose(); sfx.dispose();
+  skillVfx.dispose(); powerVfx.dispose(); vfx.dispose(); sfx.dispose();
 }
