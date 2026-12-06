@@ -14,7 +14,14 @@ export function reloadHand(g, side, gunWorld = g.group.matrixWorld) {
     side === 'Left' ? g.supportZ ?? -0.2 : g.gripZ ?? 0);
   // Decompose only proper (non-reflected) transforms. Mirrored guns pass a proper matrix.
   const q = new THREE.Quaternion(); gunWorld.decompose(new THREE.Vector3(), q, new THREE.Vector3());
-  if (g.reloadRig && control) q.multiply(control.quaternion);
+  if (g.reloadRig && control) {
+    const stabilizer = side === 'Left' && g.holdPose?.leftStabilizer;
+    if (stabilizer) {
+      const weight = 1 - (g.holdPoleMix ?? 0), sq = new THREE.Quaternion().slerp(stabilizer.q, weight);
+      p.applyQuaternion(sq).addScaledVector(stabilizer.p, weight); q.multiply(sq);
+    }
+    q.multiply(control.quaternion);
+  }
   else if (side === 'Left') palmToBore(q, p, g.barrelY ?? 0, q);
   return new THREE.Matrix4().compose(p.applyMatrix4(gunWorld), q, new THREE.Vector3(1, 1, 1));
 }

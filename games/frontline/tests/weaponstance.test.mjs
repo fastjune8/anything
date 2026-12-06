@@ -56,7 +56,11 @@ for(const id of ['akimbo','m249','revolver']){
  // New hold anchors must still react to the existing shot counter, once.
  Object.assign(s,{ads:1,pitch:0,fwd:0,sprint:false,crouch:false});a.root.rotation.y=0;settle();
  const before=g.group.position.clone();s.shots++;a.update(1/60,s);a.update(1/60,s);
- r.shotDisplacement=g.group.position.distanceTo(before);assert(r.shotDisplacement>.012&&r.shotDisplacement<.025,'missing or doubled TP recoil');
+ r.shotDisplacement=g.group.position.distanceTo(before);
+ if(id!=='revolver')assert(r.shotDisplacement>.012&&r.shotDisplacement<.025,'missing or doubled TP recoil');
+ // Viper now has a lowered discharge frame and a later recoil peak; the full
+ // angular trajectory/contact/retrigger checks live in revolverfire.test.mjs.
+ else {for(let i=0;i<5;i++)a.update(1/60,s);r.shotDisplacement=g.group.position.distanceTo(before);assert(r.shotDisplacement>.015&&r.shotDisplacement<.045,'missing Viper ADS kick');}
  settle();assert(g.group.position.distanceTo(before)<.004,'recoil did not settle');
  console.log('✓',id,JSON.stringify(r));
 }

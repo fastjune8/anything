@@ -76,6 +76,11 @@ export function createHands(parent) {
       if (off) { off.group.updateWorldMatrix(true, true); left.root.visible = false; twin.reach(grip(off), quatOf(off.group), dt, 0.45, p, off, 'Right'); return; }
       twin.root.visible = false;
       if (gun.oneHand) { left.root.visible = false; return; } // 한 손 근접 무기
+      if (gun.holdPose?.leftStabilizer) {
+        const lp = new THREE.Vector3(), lq = new THREE.Quaternion();
+        reloadHand(gun, 'Left').decompose(lp, lq, new THREE.Vector3());
+        left.reach(lp, lq, dt, null, lp, gun); return;
+      }
       // 왼손 목표: 클립의 anim_hand_l (총 모양을 돌려도 손은 같이 돌지 않게 총 그룹 좌표로), 없으면 socket_hand_l
       if (gun.handTarget) p.copy(gun.handRest).multiplyScalar(gun.modelScale || 1).add(moved);
       else p.set(0, gun.supportY ?? -0.05, gun.supportZ ?? -0.2);

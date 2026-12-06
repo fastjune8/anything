@@ -4,12 +4,14 @@ import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 import {startServer} from './helpers.mjs';
+import {makeHandSurfaceProbe} from './hand-surface.mjs';
 const server=await startServer({BOT_FILL:'0'});let browser;
 try{
  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const page=await browser.newPage({viewport:{width:960,height:540}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{globalThis.requestAnimationFrame=()=>0;});
+ await page.addInitScript({content:`globalThis.makeHandSurfaceProbe = ${makeHandSurfaceProbe.toString()};`});
  await page.goto(`http://localhost:${server.port}/?nolock`);await page.waitForFunction(()=>globalThis.__g,null,{polling:100,timeout:60000});
  const report=await page.evaluate(async()=>{
   const T=await import('three'),{WEAPONS}=await import('/shared/weapons.js'),{wp,me}=await import('/js/state.js');
@@ -17,6 +19,10 @@ try{
   const wi=WEAPONS.findIndex(w=>w.id==='revolver'),w=WEAPONS[wi],g=view.guns[wi],result=[];
   vmCam.aspect=16/9;vmCam.updateProjectionMatrix();
   const pos=o=>o.getWorldPosition(new T.Vector3());
+  const probes=new WeakMap(),surface=()=>{
+   let ratio=1;vmScene.traverseVisible(mesh=>{if(!mesh.isSkinnedMesh)return;let probe=probes.get(mesh);if(!probe){probe=globalThis.makeHandSurfaceProbe(T,mesh);probes.set(mesh,probe);}ratio=Math.max(ratio,probe().ratio);});return ratio;
+  };
+  const pitch=()=>Math.asin(new T.Vector3(0,0,-1).applyQuaternion(g.group.getWorldQuaternion(new T.Quaternion())).y);
   const sample=()=>{
    vmScene.updateMatrixWorld(true);const arms={};
    vmScene.traverseVisible(upper=>{
@@ -62,6 +68,32 @@ try{
    // Re-equipping must discard the previous gun's hand blend history.
    wp.cur=WEAPONS.findIndex(w=>w.id==='knife');view.updateViewmodel(dt);wp.cur=wi;settle();
    r.reequip=Math.max(...['Left','Right'].map(side=>sample()[side].p.distanceTo(idle[side].p)));
+   r.fire=[];
+   for(const ads of [0,1]){
+    wp.adsT=ads;settle();const base=sample(),q0=g.group.getWorldQuaternion(new T.Quaternion());
+    const fire={ads,peak:0,peakTime:0,contact:0,leftDrift:0,surface:1,handScreenX:0,bend:0,twist:0};
+    wp.shots++;wp.vmKick=1;
+    for(let frame=0;frame<=Math.ceil(hz*.6);frame++){
+     view.updateViewmodel(dt);const now=sample(),angle=pitch();if(frame===0)fire.discharge=angle;
+     if(angle>fire.peak){fire.peak=angle;fire.peakTime=frame/hz;}
+     fire.contact=Math.max(fire.contact,now.Right.contact,ads?now.Left.contact:0);
+     fire.leftDrift=Math.max(fire.leftDrift,now.Left.p.distanceTo(base.Left.p));
+     fire.handScreenX=Math.max(fire.handScreenX,now.Right.screen.x);
+     fire.bend=Math.max(fire.bend,now.Right.bend,now.Left.bend);fire.twist=Math.max(fire.twist,now.Right.twist,now.Left.twist);
+     if(frame%3===0)fire.surface=Math.max(fire.surface,surface());
+    }
+    fire.recovery=g.group.getWorldQuaternion(new T.Quaternion()).angleTo(q0);r.fire.push(fire);
+   }
+   // Repeated accepted shots, followed by interruption and re-equip.
+   wp.adsT=0;settle();const readyQ=g.group.getWorldQuaternion(new T.Quaternion()),readyError=()=>g.group.getWorldQuaternion(new T.Quaternion()).angleTo(readyQ);
+   for(const interval of [.5,.12])for(let shot=0;shot<4;shot++){
+    wp.shots++;view.updateViewmodel(dt);if(Math.abs(pitch())>.015)throw Error('FP firing counter failed to retrigger');
+    for(let i=1;i<Math.round(hz*interval);i++)view.updateViewmodel(dt);
+   }
+   wp.reload={t:.3,total:w.reload,shell:false};for(let i=0;i<Math.ceil(hz*.12);i++)view.updateViewmodel(dt);wp.reload=null;settle();
+   r.fireCancel=readyError();
+   wp.cur=WEAPONS.findIndex(w=>w.id==='knife');view.updateViewmodel(dt);wp.cur=wi;view.updateViewmodel(dt);r.fireReequip=readyError();
+   wp.shots=0;view.updateViewmodel(dt);r.fireRollback=readyError();
    result.push(r);
   }
   return{weapon:{model:w.model,reload:w.reload,mag:w.mag,rpm:w.rpm,scale:g.modelScale},samples:result};
@@ -78,6 +110,15 @@ try{
   assert(r.maxBend<.30&&r.maxTwist<1.17,'revolver wrist limits changed');
   assert(r.maxSpeed<10,`${r.hz}Hz: discontinuous hand transition ${r.maxSpeed}m/s`);
   assert(r.recovery<.004&&r.reequip<.004,'ready pose did not recover after cancel/equip');
+  for(const f of r.fire){
+   assert(Math.abs(f.discharge)<.015,'FP firing must start with the bore lowered');
+   assert(f.peak>(f.ads?.16:.85)&&f.peak<(f.ads?.23:1.05),'missing or doubled authored FP kick');
+   assert(f.peakTime>=.06&&f.peakTime<=.17,'FP recoil peak timing');
+   assert(f.recovery<.004&&f.contact<.004,'FP shot failed to settle or palm detached');
+   if(!f.ads)assert(f.leftDrift<.004&&f.handScreenX<.95,'free hand swung or firing grip left the screen');
+   assert(f.surface<4&&f.bend<.30&&f.twist<1.17,'FP recoil distorted hand/wrist');
+  }
+  assert(r.fireCancel<.004&&r.fireReequip<.004&&r.fireRollback<.004,'interrupted/stale shot replayed');
   console.log('✓ Viper FP stance',JSON.stringify(r));
  }
  assert.deepEqual(errors,[]);

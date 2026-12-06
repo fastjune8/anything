@@ -1,7 +1,7 @@
 // 3인칭 캐릭터 애니메이션
 import * as THREE from 'three';
 import { tpAsset, makeInstance, REF_SPEED } from '../charassets.js';
-import { holdPose, holdWorld, holdSource, holdRecoil } from '../weaponstance.js';
+import { holdPose, holdWorld, holdSource, holdRecoil, newHoldFire, stepHoldFire, applyHoldFire } from '../weaponstance.js';
 import { reachGrip, socketWorld, elbowPole, setWorldQuaternion, twoBoneIK, curlHand, handCurl, driveTwist } from '../charik.js';
 import { poseClip, poseCycle, hasClip, resetClipPose } from '../gunanim.js';
 import { reloadHand, reloadPole, reloadFingers, reloadContact, supportSlide, placeGun, reloadLimits, RELOAD_LIMITS } from '../reloadrig.js';
@@ -116,6 +116,7 @@ export class TPAnimator {
   // 들고 있는 총 (guns.js buildGun 결과, 없으면 null)
   setGun(gun) {
     if (this.gun === gun) return;
+    this.holdFire = newHoldFire();
     if (this.gun) { this.gun.group.visible = false; if (this.gun.mag) this.gun.mag.visible = true; if (this.gun.twin) this.gun.twin.group.visible = false; }
     this.gun = gun; this.gunMag = {};
     this.knifeShots=null;this.knifeTime=Infinity;this.knifeCut=0;
@@ -235,6 +236,10 @@ export class TPAnimator {
     const B = this.bones, rw = this.rifleW;
     this.holdSprint = ease(this.holdSprint || 0, s.sprint ? 1 : 0, this.frameDt, .12);
     const held = this.gun && holdSource.character === tpAsset.id ? holdPose(this.gun, smooth(0, 1, s.ads), this.holdSprint, 'tp') : null;
+    if (this.holdFire) {
+      stepHoldFire(this.holdFire, s.shots, this.frameDt, s.reloadF !== null || s.alive === false || !!s.stunned || !!s.sprint);
+      applyHoldFire(this.gun, held, this.holdFire, smooth(0, 1, s.ads), 'tp');
+    }
     if (this.gun) this.gun.holdPose = held;
     if (held) {
       for (const [name, q] of Object.entries(holdSource.neutralShoulders)) B.get(name)?.quaternion.slerp(new THREE.Quaternion(...q), held.shoulders);

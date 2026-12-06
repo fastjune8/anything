@@ -451,3 +451,17 @@ AR, SMG, 산탄총(반복/마무리), AWM, 리볼버, 아킴보, LMG의 손 경�
 `review-weapon-stances.mjs <폴더> --weapons=revolver --fp-wide --video`는 16:9 FP와 TP 정면·측면, 대기/조준/보행/질주/앉기/장전/복귀를 기록한다. `--stance-data=<이전 JSON>`으로 같은 v9 모델에서 이전 자세만 비교할 수 있다. 리볼버 검수 영상의 발사 간격은 0.5초다.
 
 `revolverstance.browser.test.mjs`는 30/60/120Hz에서 화면 안의 오른손·화면 아래의 자유 손, ADS 손 간격과 손가락 배열, 조준 축, 팔 길이, 손목 제한, 장전 취소·무기 교체 후 복귀를 검사한다. `weaponstance.test.mjs`는 TP의 낮은 자유 손·양손 조준·전환·접촉·반동을 검사한다. 기존 `animation.browser`, `compactreload`, `reload`, `animation`, `weaponmodels` 및 나이프 회귀 검사도 함께 실행한다. 수치 검사와 외관 검토를 구분하며 최종 정지 화면과 재생 영상도 확인한다. 수치·자산 해시는 같은 폴더의 `verification.json`에 기록한다.
+
+## 24. 바이퍼 발사·상승 반동·대기 복귀 (2026-12-06)
+
+사용자가 승인한 23절의 대기·조준 자세를 보존하고, 리볼버에 전용 발사 동작을 추가했다. [Blizzard 공식 캐서디 페이지](https://overwatch.blizzard.com/en-us/heroes/cassidy/)의 Peacekeeper 영상을 직접 재생해 낮은 발사 자세(약 0.60초), 빠른 총열 상승(약 0.77초), 이후 느린 정착을 참고했다. 현재 v9 모델과 마네킹에 맞춰 새 키를 작성했으며 외부 모션 자산을 가져오지 않았다.
+
+- 발사 프레임에 총열을 수평으로 낮추고, 약 0.085초에 위로 크게 반동을 준 뒤 약 0.46초에 기존 한손 대기로 복귀한다. 총의 중심이 아닌 손바닥 그립을 회전 기준으로 사용한다. FP 팔 시작 위치도 함께 이동해 손목만 꺾이는 동작을 피한다. ADS는 더 작은 상승 반동 후 조준 축으로 돌아온다.
+- 실제 발사 횟수 증가가 FP/TP의 0.5초 동작을 한 번씩 시작한다. 리볼버에는 이전의 작은 `vmKick` 이동과 TP `HoldRecoil`을 중복 적용하지 않는다. 카메라 반동, 발사 판정·효과음·총구 효과 시점, 분당 120발, 6발/1.8초 장전은 그대로다. 발사 전 지연을 추가하지 않는다.
+- 자유로운 왼손에는 발사 변환의 역변환을 적용해 몸 옆에 유지하고, 조준할수록 총과 함께 움직이는 양손 그립으로 혼합한다. 장전 접촉은 기존 가중치가 우선한다. 장전·질주·기절·사망으로 중단한 반동은 감쇠하며, 취소 후 오래된 발사를 다시 재생하지 않는다. 무기 교체와 발사 카운터 초기화도 별도로 처리한다.
+- `WeaponStances`의 프레임 121–136(30fps)에 `revolver_shot_fp`, `fp_ads`, `tp`, `tp_ads`, `fp_arm`, `fp_ads_arm` 컨트롤과 `Fire_revolver_*` 액션이 있다. `export_weapon_stances.py`는 이를 60Hz의 `profiles.revolver.shot`으로 내보낸다. 기존 준비·조준·질주·손가락 컨트롤과 세 무기의 기존 프로필 값은 이전 JSON과 정확히 동일하다. `author_revolver_fire.py`는 이 여섯 발사 컨트롤만 다시 작성하는 제작 도구이므로 수동 키 수정 뒤에는 exporter만 실행한다.
+- `export-weapon-stance-review.mjs`와 Blender MCP로 TP 진단 베이크를 갱신한다. `Mannequin_revolver`의 9초 구간은 한손 연속 사격, ADS 사격, 보행, 장전 취소와 복귀를 포함한다. 원격 main의 최신 아킴보 모델도 현재 런타임에서 가져오며 해당 무기의 준비 자세는 변경하지 않는다.
+
+`review-weapon-stances.mjs <폴더> --weapons=revolver --fp-wide --fire --video`는 같은 구간을 실제 FP/TP 렌더와 30fps 영상으로 기록한다. `--stance-data=<이전 JSON>`은 같은 모델·카메라에서 기존 반동과 비교한다. `revolverfire.test.mjs`와 확장한 `revolverstance.browser.test.mjs`는 30/60/120Hz에서 발사 방향·반동 정점·복귀, 연속 사격·재장전 취소·교체·카운터 초기화, 손 접촉·표면 변형·관절 길이·손목 제한을 검사한다. 4mm 접촉, 손 표면 4배 미만, 기존 손목 굽힘/비틀림 제한을 유지한다. 검사 수치는 `verification.json`에 기록하며 최종 렌더와 연속 영상도 별도로 확인한다.
+
+추가 오디오 회귀 검사의 두 번째 경기에서 이전 플레이어 상태를 준비 완료로 판단해 반자동 산탄총의 사격 입력이 꺼내기 중 소비되는 경우를 확인했다. `combatfx.browser`는 새 서버 상태를 받은 뒤 주무기·꺼내기 완료·버튼 해제를 확인하고 발사한다. 단계음 성공 조건과 게임 입력 처리는 변경하지 않는다.
