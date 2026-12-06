@@ -1,6 +1,8 @@
 // 바뀐 값만 보내기: 규칙(shared/delta.js)과 실제 서버에서 전체 상태와의 일치·전송량
 import { snapshot, diff, apply } from '../shared/delta.js';
-import { BTN } from '../shared/sim/config.js';
+import { BTN, DT } from '../shared/sim/config.js';
+import { WEAPONS } from '../shared/weapons.js';
+import { makeLoadout, newPlayerSim, copySim, stepPlayer } from '../shared/sim/player.js';
 import { startServer, connect, check, failed, sleep } from './helpers.mjs';
 
 const wire = v => JSON.parse(JSON.stringify(v));
@@ -20,7 +22,25 @@ for (const s of states.slice(1)) {
 }
 check(ok, '객체가 생기고 사라지고 배열 길이가 바뀌어도 같아진다');
 check(diff(prev, snapshot(states[3])) === null, '같으면 보낼 것이 없다');
-check(snapshot({ a: 0.123456789 }).a === 0.123457, '소수 6자리');
+const cut = snapshot({ x: 0.123456789, w: [{ cd: 1 / 15 }] });
+check(cut.x === 0.123457 && cut.w[0].cd === 1 / 15, '위치는 소수 6자리, 타이머는 그대로');
+
+console.log('[보정 계산 = 원래 계산]'); // 보낸 상태에서 이어 계산해도 같은 tick 에 쏜다 (어긋나면 연사가 점사처럼 끊긴다)
+const cmd = btn => ({ fwd: 0, side: 0, btn, yaw: 0, pitch: 0, slot: 0 });
+const off = [];
+for (const w of WEAPONS) {
+  const lo = makeLoadout([{ id: w.id }, { id: w.id === 'revolver' ? 'ar' : 'revolver' }]);
+  const ps = newPlayerSim(1, lo);
+  for (let i = 0; i < 120; i++) stepPlayer(ps, cmd(0), lo, [], DT);
+  let bad = 0;
+  for (let i = 0; i < 600; i++) {
+    const copy = copySim(newPlayerSim(1, lo), wire(snapshot(ps)));
+    const btn = w.auto || i % 40 < 3 ? BTN.fire : 0;
+    if (stepPlayer(ps, cmd(btn), lo, [], DT).shots.length !== stepPlayer(copy, cmd(btn), lo, [], DT).shots.length) bad++;
+  }
+  if (bad) off.push(`${w.id} ${bad}`);
+}
+check(!off.length, '모든 무기: 어긋난 발사 0', off.join(', '));
 
 console.log('[실제 서버]');
 const srv = await startServer({ BOT_FILL: '0' });
