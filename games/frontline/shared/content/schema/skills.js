@@ -44,7 +44,7 @@ export const SKILL_NEEDS = {
   charge: ['wait', 'bonus'], shove: ['cd', 'dur', 'force', 'stun'], kickback: ['force'], slug: ['cd', 'dur', 'dmg', 'range', 'spread'],
   incendiary: ['cd', 'dur', 'dmg', 'range', 'angle', 'dps', 'burn'], backstep: ['cd', 'dur', 'force', 'mul'], grapple: ['cd', 'range', 'dur', 'speed'],
   railgun: ['cd', 'dur', 'range'], stealth: ['cd', 'dur', 'range'], slash: ['cd', 'dist', 'dur', 'dmg', 'mul'],
-  hookknife: ['cd', 'dmg', 'speed', 'range', 'pull', 'wait', 'stun'], fanning: ['cd', 'shots', 'gap', 'spread'], bang: ['mul'], roulette: ['cd', 'live', 'bonus'],
+  hookknife: ['cd', 'dmg', 'speed', 'range', 'pull', 'stun'], fanning: ['cd', 'shots', 'gap', 'spread'], bang: ['mul'], roulette: ['cd', 'live', 'bonus'],
   fastreload: ['mul'], bleed: ['hits', 'wait', 'dur', 'dps'], barrage: ['cd', 'dur', 'radius', 'dmg', 'shots'], brace: ['cd', 'mul', 'steady', 'recoil'],
   launcher: ['cd', 'dur', 'dmg', 'radius', 'speed', 'gap'], kunai: ['cd'],
 };

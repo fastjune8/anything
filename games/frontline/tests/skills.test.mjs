@@ -170,11 +170,19 @@ console.log('[서버 판정]');
   for (let i = 0; i < 60; i++) { tickProjectiles(room, DT); stepMove(B.ps, NO_MOVE, [], DT); }
   const longGap = Math.hypot(B.ps.x - A.ps.x, B.ps.z - A.ps.z), pulled = 18 - longGap;
   check(pulled > 8.5 && pulled < 11.5 && longGap > 6, `단검: 먼 적은 최대 10m만 끌어온다 (18m → ${longGap.toFixed(1)}m)`);
-  const hitCd = A.ps.sk[0].cd;
   room = makeRoom(); A = join(room, LO('knife', 'hookknife'), 0, 0);
   use(room, A, BTN.sk1);
+  const missCd = A.ps.sk[0].cd;
   for (let i = 0; i < 60; i++) tickProjectiles(room, DT);
-  check(A.ps.st.noKnife > 3 && A.ps.sk[0].cd > hitCd + 3, '빗나가면 회수가 오래 걸리고 쿨타임이 길어진다');
+  check(A.ps.st.noKnife === 0 && A.ps.sk[0].cd === missCd, '허공에서 최대 사거리에 닿으면 즉시 돌아오고 추가 대기·쿨타임이 없다');
+
+  const pane = { minX: -1, maxX: 1, minY: 0, maxY: 3, minZ: -1.7, maxZ: -1.6, windowId: 7, noImpact: true };
+  room = makeRoom([pane]); A = join(room, LO('knife', 'stealth'), 0, 0);
+  let n = emitted.length; use(room, A, BTN.fire);
+  check(!room.map.layout.colliders.some(c => c.windowId === 7) && emitted.slice(n).some(e => e.e === 'glass'), '일반 단검 베기도 창문을 깨뜨린다');
+  room = makeRoom([{ ...pane }]); A = join(room, LO('knife', 'hookknife'), 0, 0);
+  n = emitted.length; use(room, A, BTN.sk1); for (let i = 0; i < 3; i++) tickProjectiles(room, DT);
+  check(!room.map.layout.colliders.some(c => c.windowId === 7) && emitted.slice(n).some(e => e.e === 'glass') && A.ps.st.noKnife === 0, '단검 투척도 창문을 깨고 즉시 돌아온다');
 }
 
 process.exit(failed() ? 1 : 0);

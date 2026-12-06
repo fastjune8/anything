@@ -4,6 +4,8 @@ import { stepGrenade, splashDamage, blastReaches } from '../../shared/skills.js'
 import { applyImpulse, knockDown, startMotion } from '../../shared/sim/movement.js';
 import { segSegDist } from '../../shared/sim/kunai.js';
 import { rayWorld } from '../../shared/collision.js';
+import { removeWindow } from '../../shared/maps/windows.js';
+import { createNav } from '../bots/nav.js';
 import { r2 } from './room/common.js';
 
 const SUB = 3;
@@ -68,9 +70,19 @@ function tickKnives(room, dt, cs) {
     }
     k.p = b; k.flown += step;
     if (hit) { k.done = true; knifeHit(room, k, hit); }
-    else if (wall.t < len || k.flown >= k.sk.range - 1e-6) { k.done = true; knifeEnd(room, k, null); }
+    else if (wall.t < len || k.flown >= k.sk.range - 1e-6) {
+      if (wall.t < len && wall.windowId !== undefined) breakWindow(room, wall.windowId, b, k.d);
+      k.done = true; knifeEnd(room, k, null);
+    }
   }
   room.knives = room.knives.filter(k => !k.done);
+}
+function breakWindow(room, id, p, d) {
+  if (!removeWindow(room.map.layout.colliders, id)) return false;
+  room.brokenWindows.add(id);
+  if (room.map.half && room.map.spawns) room.nav = createNav(room.map);
+  room.emit({ e: 'glass', id, p: [r2(p.x), r2(p.y), r2(p.z)], d: [d.x, d.y, d.z] });
+  return true;
 }
 function knifeHit(room, k, V) {
   const P = k.by, owner = P.alive && room.players.get(P.id) === P;
@@ -85,12 +97,11 @@ function knifeHit(room, k, V) {
   }
   knifeEnd(room, k, V);
 }
-// 맞혔으면 단검이 바로 돌아오고, 빗나갔으면 되찾는 데 시간이 걸린다 (그동안 벨 수 없고 쿨타임이 그만큼 길다)
+// 사람을 맞히면 짧은 회수 연출, 벽·창문·최대 사거리에 닿으면 즉시 회수한다.
 function knifeEnd(room, k, V) {
-  const P = k.by, back = V ? 0.3 : k.sk.wait;
+  const P = k.by, back = V ? 0.3 : 0;
   if (P.alive && room.players.get(P.id) === P) {
     P.ps.st.noKnife = back;
-    if (!V) P.ps.sk[k.slot].cd += k.sk.wait;
     P.meDirty = true;
   }
   room.emit({ e: 'kte', id: k.id, by: P.id, p: [r2(k.p.x), r2(k.p.y), r2(k.p.z)], hit: V ? V.id : -1, back });

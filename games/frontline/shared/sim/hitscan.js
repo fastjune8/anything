@@ -28,6 +28,10 @@ export function castMelee(o, yaw, pitch, range, cs, targets, skipId = -1) {
     const y = yaw + a, d = { x: -Math.sin(y) * Math.cos(pitch), y: Math.sin(pitch), z: -Math.cos(y) * Math.cos(pitch) };
     const r = castRay(o, d, range, cs, targets, 0, skipId);
     if (r.hits.length && (!best || r.hits[0].t < best.t)) best = { ...r.hits[0], part: 'body', end: r.end };
+    else if (!r.hits.length && r.windowId !== undefined) {
+      const t = Math.hypot(r.end.x - o.x, r.end.y - o.y, r.end.z - o.z);
+      if (!best || t < best.t) best = { t, windowId: r.windowId, end: r.end };
+    }
   }
   return best;
 }

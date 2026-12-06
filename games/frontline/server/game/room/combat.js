@@ -31,10 +31,14 @@ export const combatMethods = {
     const wc = shot.base ? { ...w, ...shot.base } : w; // 슬러그·레일건: 무기와 다른 피해·거리 감쇠
     if (shot.cone) { this.flameCone(P, shot, targets); return; }
     if (shot.melee) {
-      const h = castMelee(shot.o, P.ps.yaw, P.ps.pitch, shot.range, cs, targets);
-      if (h) byVictim.set(h.id, { dmg: w.dmg * shot.mul, head: false, dist: h.t });
-      this.emit({ e: 'mel', id: P.id, cut: shot.meleeCut ?? 0 }, Q => Q !== P);
       const f = { x: -Math.sin(P.ps.yaw) * Math.cos(P.ps.pitch), y: Math.sin(P.ps.pitch), z: -Math.cos(P.ps.yaw) * Math.cos(P.ps.pitch) };
+      const h = castMelee(shot.o, P.ps.yaw, P.ps.pitch, shot.range, cs, targets);
+      if (h?.windowId !== undefined && removeWindow(cs, h.windowId)) {
+        this.brokenWindows.add(h.windowId);
+        this.emit({ e: 'glass', id: h.windowId, p: [r2(h.end.x), r2(h.end.y), r2(h.end.z)], d: [f.x, f.y, f.z] });
+        if (this.map.half && this.map.spawns) this.nav = createNav(this.map);
+      } else if (h?.id !== undefined) byVictim.set(h.id, { dmg: w.dmg * shot.mul, head: false, dist: h.t });
+      this.emit({ e: 'mel', id: P.id, cut: shot.meleeCut ?? 0 }, Q => Q !== P);
       this.cutWires(P, shot.o, { x: shot.o.x + f.x * shot.range, y: shot.o.y + f.y * shot.range, z: shot.o.z + f.z * shot.range });
     } else {
       for (const d of shot.dirs) {
