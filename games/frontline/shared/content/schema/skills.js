@@ -25,6 +25,7 @@ export const SKILL_NUMS = {
   pause: num('점사 사이 쉬는 시간 (초)', opt({ min: 0.05, max: 2, step: 0.01 })), burn: num('불타는 시간 (초)', opt({ min: 0.1, max: 10, step: 0.1 })),
   steady: num('탄퍼짐 배율', opt({ min: 0.05, max: 1, step: 0.05 })), recoil: num('반동 배율', opt({ min: 0, max: 1, step: 0.05 })),
   force: num('세기 (m/s)', opt({ min: 0.5, max: 40, step: 0.5 })), stun: num('넘어지는 시간 (초)', opt({ min: 0.05, max: 5, step: 0.05 })),
+  pull: num('끌어오는 최대 거리 (m)', opt({ min: 1, max: 30, step: 0.5 })),
   shots: int('발사 수', opt({ min: 1, max: 20 })), gap: num('발사 간격 (초)', opt({ min: 0.02, max: 1, step: 0.01 })),
   spread: num('추가 탄퍼짐 (도)', opt({ min: 0, max: 20, step: 0.1 })), hits: int('명중 횟수', opt({ min: 1, max: 20 })), dps: num('초당 피해', opt({ min: 1, max: 100, step: 1 })),
 };
@@ -43,7 +44,7 @@ export const SKILL_NEEDS = {
   charge: ['wait', 'bonus'], shove: ['cd', 'dur', 'force', 'stun'], kickback: ['force'], slug: ['cd', 'dur', 'dmg', 'range', 'spread'],
   incendiary: ['cd', 'dur', 'dmg', 'range', 'angle', 'dps', 'burn'], backstep: ['cd', 'dur', 'force', 'mul'], grapple: ['cd', 'range', 'dur', 'speed'],
   railgun: ['cd', 'dur', 'range'], stealth: ['cd', 'dur', 'range'], slash: ['cd', 'dist', 'dur', 'dmg', 'mul'],
-  hookknife: ['cd', 'dmg', 'speed', 'range', 'wait', 'stun'], fanning: ['cd', 'shots', 'gap', 'spread'], bang: ['mul'], roulette: ['cd', 'live', 'bonus'],
+  hookknife: ['cd', 'dmg', 'speed', 'range', 'pull', 'stun'], fanning: ['cd', 'shots', 'gap', 'spread'], bang: ['mul'], roulette: ['cd', 'live', 'bonus'],
   fastreload: ['mul'], bleed: ['hits', 'wait', 'dur', 'dps'], barrage: ['cd', 'dur', 'radius', 'dmg', 'shots'], brace: ['cd', 'mul', 'steady', 'recoil'],
   launcher: ['cd', 'dur', 'dmg', 'radius', 'speed', 'gap'], kunai: ['cd'],
 };

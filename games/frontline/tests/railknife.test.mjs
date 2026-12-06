@@ -1,4 +1,4 @@
-// 레일건은 맞으면 한 방, 단검은 맞은 적을 던진 사람 바로 앞으로 끌어온다
+// 레일건은 맞으면 한 방, 단검은 맞은 적을 던진 사람 바로 앞(1.7m)으로 끌어온다
 import { check, failed } from './helpers.mjs';
 import { combatMethods } from '../server/game/room/combat.js';
 import { throwKnife, tickProjectiles } from '../server/game/projectiles.js';
@@ -43,7 +43,7 @@ for (const yaw of [0, Math.PI / 2, 2.4]) {
   if (mo) {
     const ex = B.ps.x + mo.vx * mo.dur, ez = B.ps.z + mo.vz * mo.dur;
     const dist = Math.hypot(ex - A.ps.x, ez - A.ps.z), along = (ex - A.ps.x) * f.x + (ez - A.ps.z) * f.z;
-    check(Math.abs(dist - 0.95) < 0.05 && along > 0.9, `도착 자리 = 던진 사람 바로 앞 ${dist.toFixed(2)}m`, `dist=${dist} along=${along}`);
+    check(Math.abs(dist - 1.7) < 0.05 && along > 1.6, `도착 자리 = 던진 사람 바로 앞 ${dist.toFixed(2)}m`, `dist=${dist} along=${along}`);
   }
 }
 process.exit(failed() ? 1 : 0);

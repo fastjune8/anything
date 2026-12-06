@@ -86,7 +86,7 @@
 | `mel` `{ id, cut }` · `rl` `{ id, w, t, s? }` · `sw` `{ id, w }` · `sk` `{ id, k, skill, p, d, team, on? }` · `hook` `{ id, p }` | 근접 공격 · 재장전 · 무기 교체 · 스킬 · 그래플 지점 |
 | `rc` `{ id }` | 재장전 종료/취소 (원격 단계음 즉시 중단) |
 | `gl` `{ id, by, team, o, v }` · `boom` `{ id, by, team, p, r }` | 유탄 발사 · 폭발 |
-| `kt` `{ id, by, team, o, d, v }` · `kte` `{ id, by, p, hit, back }` | 단검 투척 · 끝남 (`hit` = 맞은 사람 id, 빗나가면 -1 · `back` = 손에 돌아오기까지 초). 전원에게 |
+| `kt` `{ id, by, team, o, d, v }` · `kte` `{ id, by, p, hit, back }` | 단검 투척 · 끝남 (`hit` = 맞은 사람 id, 빗나가면 -1 · `back` = 손에 돌아오기까지 초; 벽·창문·최대 사거리는 0). 전원에게 |
 | `brg` `{ id, p, r, team, w, last }` | 난사 파동 (다른 사람에게만. 자신은 예측으로 그림) |
 | `dmg` `{ to, from, hp, d, h, k }` | 피해 (k = head·normal·melee·blast·bleed·burn·fall) |
 | `blk` `{ id }` | 부활 보호·무적에 막힘 (쏜 사람에게만) |

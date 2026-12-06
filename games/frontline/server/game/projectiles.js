@@ -1,9 +1,11 @@
 // 투사체 (유탄·던진 단검). 서버가 날리고 맞힘을 정한다. 유탄의 폭발은 반경 안 적에게 피해(벽 너머는 안 됨), 모두를 밀어낸다(자기 자신 포함 — 유탄 점프).
-//   단검은 곧게 날아가 맞은 적에게 피해를 주고 던진 사람 앞으로 끌어온다
+//   단검은 곧게 날아가 맞은 적에게 피해를 주고, 정커퀸 톱니칼처럼 고정된 거리만큼 던진 사람 쪽으로 끌어온다
 import { stepGrenade, splashDamage, blastReaches } from '../../shared/skills.js';
 import { applyImpulse, knockDown, startMotion } from '../../shared/sim/movement.js';
 import { segSegDist } from '../../shared/sim/kunai.js';
 import { rayWorld } from '../../shared/collision.js';
+import { removeWindow } from '../../shared/maps/windows.js';
+import { createNav } from '../bots/nav.js';
 import { r2 } from './room/common.js';
 
 const SUB = 3;
@@ -50,7 +52,7 @@ function explode(room, g, cs) {
 }
 
 // ───── 단검 투척 ─────
-const KNIFE_REACH = 0.55, PULL_FRONT = 0.95; // 끌려온 적이 서는 자리: 던진 사람이 보는 방향으로 이만큼 앞 (몸이 겹치지 않을 만큼 — 반지름 0.35 의 둘)
+const KNIFE_REACH = 0.55, PULL_MIN_GAP = 1.7;
 export function throwKnife(room, P, k, sk, wi) {
   const knife = { id: nextId++, by: P, wi, sk, slot: k.slot, p: { ...k.o }, d: { ...k.d }, flown: 0, done: false };
   room.knives.push(knife); room.noise(P, 'skill');
@@ -68,29 +70,38 @@ function tickKnives(room, dt, cs) {
     }
     k.p = b; k.flown += step;
     if (hit) { k.done = true; knifeHit(room, k, hit); }
-    else if (wall.t < len || k.flown >= k.sk.range - 1e-6) { k.done = true; knifeEnd(room, k, null); }
+    else if (wall.t < len || k.flown >= k.sk.range - 1e-6) {
+      if (wall.t < len && wall.windowId !== undefined) breakWindow(room, wall.windowId, b, k.d);
+      k.done = true; knifeEnd(room, k, null);
+    }
   }
   room.knives = room.knives.filter(k => !k.done);
+}
+function breakWindow(room, id, p, d) {
+  if (!removeWindow(room.map.layout.colliders, id)) return false;
+  room.brokenWindows.add(id);
+  if (room.map.half && room.map.spawns) room.nav = createNav(room.map);
+  room.emit({ e: 'glass', id, p: [r2(p.x), r2(p.y), r2(p.z)], d: [d.x, d.y, d.z] });
+  return true;
 }
 function knifeHit(room, k, V) {
   const P = k.by, owner = P.alive && room.players.get(P.id) === P;
   const dealt = room.damage(owner ? P : null, V, k.sk.dmg, { wi: k.wi, how: 'melee', part: 'body' });
-  if (dealt > 0 && V.alive && owner) { // 내 앞까지 끌어온다 (끌려오는 동안 움직이거나 쏠 수 없다)
-    // 목표 = 던진 사람 바로 앞 (시선 방향). 어디서 맞았든 그 자리로 끌려온다
-    const tx = P.ps.x - Math.sin(P.ps.yaw) * PULL_FRONT, tz = P.ps.z - Math.cos(P.ps.yaw) * PULL_FRONT;
-    const dx = tx - V.ps.x, dz = tz - V.ps.z, dist = Math.hypot(dx, dz);
+  if (dealt > 0 && V.alive && owner) { // 최대 pull 만큼만 끌어온다 (끌려오는 동안 움직이거나 쏠 수 없다)
+    const dx = P.ps.x - V.ps.x, dz = P.ps.z - V.ps.z, flat = Math.hypot(dx, dz) || 1;
+    // 톱니칼처럼 가까운 적은 시전자와 겹치지 않게 앞에서 멈추고, 먼 적은 일정 거리만 당긴다.
+    const maxPull = Number.isFinite(k.sk.pull) ? k.sk.pull : 10, dist = Math.min(maxPull, Math.max(0, flat - PULL_MIN_GAP));
     knockDown(V.ps, k.sk.stun);
-    if (dist > 0.3) startMotion(V.ps, 'pulled', { dir: { x: dx / dist, z: dz / dist }, dist, dur: Math.min(0.6, Math.max(0.15, dist / 34)), end: 1 });
+    if (dist > 0.3) startMotion(V.ps, 'pulled', { dir: { x: dx / flat, z: dz / flat }, dist, dur: Math.min(0.6, Math.max(0.15, dist / 34)), end: 1 });
     V.meDirty = true; V.hitBy = { id: P.id, t: room.time };
   }
   knifeEnd(room, k, V);
 }
-// 맞혔으면 단검이 바로 돌아오고, 빗나갔으면 되찾는 데 시간이 걸린다 (그동안 벨 수 없고 쿨타임이 그만큼 길다)
+// 사람을 맞히면 짧은 회수 연출, 벽·창문·최대 사거리에 닿으면 즉시 회수한다.
 function knifeEnd(room, k, V) {
-  const P = k.by, back = V ? 0.3 : k.sk.wait;
+  const P = k.by, back = V ? 0.3 : 0;
   if (P.alive && room.players.get(P.id) === P) {
     P.ps.st.noKnife = back;
-    if (!V) P.ps.sk[k.slot].cd += k.sk.wait;
     P.meDirty = true;
   }
   room.emit({ e: 'kte', id: k.id, by: P.id, p: [r2(k.p.x), r2(k.p.y), r2(k.p.z)], hit: V ? V.id : -1, back });
