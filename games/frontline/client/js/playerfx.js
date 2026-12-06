@@ -74,7 +74,7 @@ function onEvents(ev) {
     muzzleWorld(_mz); noteShot(); wp.shots++; wp.vmKick = 1.7; wp.flashT = .06; sfx.power('launch');
     powerVfx.slug(_mz, _b.copy(_mz).addScaledVector(camera.getWorldDirection(_a), 1.4)); applyRecoil({ ...me.lo[ev.grenade.slot].w, recoilV: 1.6, recoilH: .4 });
   }
-  if (ev.barrage) for (const w of ev.barrage) { barrageWave(_b.set(me.ps.x, me.ps.y, me.ps.z), me.lo[w.slot].skill.radius, true, me.lo[w.slot].wi, 0, 0, 1, me.id, w.last, () => (me.alive ? me.pos : null)); wp.vmKick = 1.3; wp.flashT = .05; wp.shots++; wp.side = w.wave % 2; }
+  if (ev.barrage) for (const w of ev.barrage) { barrageWave(_b.set(me.ps.x, me.ps.y, me.ps.z), me.lo[w.slot].skill.radius, true, me.lo[w.slot].wi, 0, 0, 1); wp.vmKick = 1.3; wp.flashT = .05; wp.shots++; wp.side = w.wave % 2; }
   if (ev.knife) { sfx.power('knife'); wp.swing = 1; }
   if (ev.click) { sfx.mech('dry', 1); sfx.mech('hammer', .7, 0, .05, 'revolver'); wp.vmKick = .35; flashSkill('찰칵 — 빈 칸'); }
   if (ev.rouReady) { sfx.mech('cylclose', 1, 0, 0, 'revolver'); powerVfx.charge(_b.set(me.ps.x, me.ps.y + 1, me.ps.z), 0xffc22e); }

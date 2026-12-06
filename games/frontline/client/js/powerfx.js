@@ -3,7 +3,6 @@
 //   만드는 원칙: 매끈한 고리·둥근 빛 덩어리를 쓰지 않는다. 짧고 센 첫 순간 → 불티·파편 → 오래 남는 연기와 자국.
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { spinAngle } from './barragespin.js';
 import { rand, rgb, PUFF, DECAL, puffPool, streakPool, chipPool, decalPool, beamPool } from './fxkit.js';
 
 const V = () => new THREE.Vector3();
@@ -128,54 +127,24 @@ export function createPowerVfx(scene) {
     }
   }
 
-  // ───── 난사 (사미라 궁 식): 몸이 빙글 돌며 쉬지 않고 쏜다 — 도는 방향으로 탄 줄기가 소용돌이 모양을 그리고, 총구에는 불꽃이 연달아 터지고, 탄피가 쏟아진다 ─────
-  //   파동(barrage)은 탄이 나가는 순간마다 터지는 한 번의 충격, 회전(barrageSpin)은 파동 사이사이를 이어 주는 연속된 연출
-  const spins = new Map(), OMEGA = 12.5, TAU = Math.PI * 2; // 초당 약 2바퀴
+  // ───── 난사: 양손에서 사방으로 날아가는 탄 + 총구 섬광 + 쏟아지는 탄피 + 발밑에서 밀려나는 먼지 ─────
+  let twirl = 0;
   function barrage(center, radius, ally) {
     const c = colors(ally), o = V().copy(center); o.y += 1.15;
+    twirl += .61;
     const p = V(), d = V();
-    for (let i = 0; i < 10; i++) { // 사방으로 한 번 퍼지는 충격 (회전 줄기 사이를 메운다)
-      const th = (i + rand(-.35, .35)) / 10 * TAU, cx = Math.cos(th), cz = Math.sin(th), speed = rand(48, 70);
+    for (let i = 0; i < 16; i++) {
+      const th = twirl + (i + rand(-.35, .35)) / 16 * Math.PI * 2, cx = Math.cos(th), cz = Math.sin(th), speed = rand(48, 70);
       d.set(cx, rand(-.1, .075), cz).normalize(); p.copy(o).addScaledVector(d, .7);
-      sparks.emit(p.x, p.y, p.z, d.x * speed, d.y * speed, d.z * speed, { color: i % 3 ? 0xffb545 : c.main, width: .04, tail: .05, life: radius / speed * 1.1, grav: 0, drag: 0, floor: center.y });
+      sparks.emit(p.x, p.y, p.z, d.x * speed, d.y * speed, d.z * speed, { color: i % 4 ? 0xffb545 : c.main, width: .055, tail: .06, life: radius / speed * 1.15, grav: 0, drag: 0, floor: center.y });
+      if (i % 2 === 0) beams.emit(p.copy(o).addScaledVector(d, 1.6), a.copy(o).addScaledVector(d, radius * rand(.7, 1)), { color: i % 4 ? 0xe8941c : c.main, width: .022, life: rand(.1, .18), erode: .8, white: .6, cover: .75, opacity: .75 });
+      p.copy(o).addScaledVector(d, .7);
+      if (i % 4 === 0) { flare(p, 0xff9a24, rand(.32, .5), .09); spray(p, d, 0xffd27a, 4, 9, .3, { life: .14 }); }
+      p.copy(o).addScaledVector(d, radius * rand(.7, 1)); if (i % 3 === 0 && p.y > center.y) spray(p, UP, 0xffd9a0, 3, 4, .9, { life: .25 });
     }
-    skirt(center, radius * .5, 5, DUST, .18);
-    light(o, 0xffaa48, 70, .14);
-  }
-  // id 의 난사 회전을 시작·이어 간다. getPos = 지금 발밑 자리, hold = 다음 파동까지 이어 갈 시간(초)
-  function barrageSpin(id, getPos, radius, ally, hold) {
-    let s = spins.get(id);
-    if (!s) { s = { ang: rand(0, TAU), acc: 0, n: 0, light: 0, dead: false }; spins.set(id, s); spinAngle.set(id, s.ang); }
-    Object.assign(s, { getPos, radius, ally, until: time + hold, dead: false });
-  }
-  function updateSpins(dt) {
-    for (const [id, s] of spins) {
-      const run = time < s.until && !s.dead, at = s.getPos();
-      if (!at) { spins.delete(id); spinAngle.delete(id); continue; }
-      if (run) s.ang += OMEGA * dt;
-      else { // 끝: 가장 가까운 한 바퀴 지점으로 부드럽게 멈춘다 (몸이 갑자기 돌아가지 않게)
-        const goal = Math.ceil(s.ang / TAU) * TAU, step = Math.max(OMEGA * dt * .8, 0);
-        s.ang = Math.min(goal, s.ang + step);
-        if (s.ang >= goal - 1e-4) { spins.delete(id); spinAngle.delete(id); continue; }
-      }
-      spinAngle.set(id, s.ang);
-      if (!run) continue;
-      const c = colors(s.ally), yawBase = s.ang, o = V().copy(at); o.y += 1.12;
-      s.acc += dt * 150;
-      for (; s.acc >= 1; s.acc--) {
-        const n = s.n++;
-        const th = yawBase - rand(0, OMEGA * dt), d = V().set(-Math.sin(th), rand(-.07, .05), -Math.cos(th)).normalize(), muzzle = V().copy(o).addScaledVector(d, .75), speed = rand(60, 84);
-        sparks.emit(muzzle.x, muzzle.y, muzzle.z, d.x * speed, d.y * speed, d.z * speed, { color: n % 3 ? 0xffc060 : c.main, width: .05, tail: .13, life: s.radius / speed * 1.15, grav: 0, drag: 0, floor: at.y });
-        if (n % 2 === 0) beams.emit(muzzle, V().copy(o).addScaledVector(d, s.radius * rand(.6, 1)), { color: c.main, width: .02, life: rand(.09, .16), erode: .8, white: .7, cover: .8, opacity: .7 });
-        if (n % 2 === 1) puffs.emit(muzzle.x, muzzle.y, muzzle.z, 0, 0, 0, { kind: PUFF.flare, color: 0xffa83a, size: rand(.3, .5), grow: .7, life: .06, drag: 0, spin: 0 });
-        if (n % 5 === 0) chips.emit(o.x + d.x * .4, o.y - .1, o.z + d.z * .4, -d.z * rand(2, 3.5) + rand(-.5, .5), rand(1.5, 3), d.x * rand(2, 3.5) + rand(-.5, .5), { color: BRASS, size: .014, long: 2.8, life: 1.1, floor: at.y });
-      }
-      // 발밑에서 도는 불꽃 고리: 시선이 가리키는 방향의 바닥을 쓸고 지나간다
-      const gx = -Math.sin(yawBase), gz = -Math.cos(yawBase);
-      sparks.emit(at.x + gx * s.radius * .55, at.y + .05, at.z + gz * s.radius * .55, gx * 3, rand(.6, 1.4), gz * 3, { color: c.main, width: .03, tail: .1, life: .3, grav: -4, drag: 1.2, floor: at.y });
-      puffs.emit(at.x + gx * 1.1, at.y + .1, at.z + gz * 1.1, -gz * 1.2, .3, gx * 1.2, { color: DUST, size: .12, grow: .6, life: .35, drag: 1.4, opacity: .12 });
-      s.light -= dt; if (s.light <= 0) { s.light = .07; light(V().set(o.x - Math.sin(yawBase) * 1.1, o.y, o.z - Math.cos(yawBase) * 1.1), 0xffaa44, 55, .1); }
-    }
+    for (let i = 0; i < 7; i++) { const th = rand(0, 6.283); chips.emit(o.x + Math.cos(th) * .65, o.y - .35, o.z + Math.sin(th) * .65, Math.cos(th) * rand(1.5, 3.5), rand(.8, 2.4), Math.sin(th) * rand(1.5, 3.5), { color: BRASS, size: .014, long: 2.8, life: 1.1, floor: center.y + .02 }); }
+    skirt(center, radius * .55, 7, DUST, .3);
+    light(o, 0xffaa48, 60, .12);
   }
 
   // ───── 폭발 (유탄): 섬광 → 불덩이 → 검은 연기 기둥, 파편·불티, 바닥 먼지와 그을음. floor = 바닥 높이 ─────
@@ -377,12 +346,12 @@ export function createPowerVfx(scene) {
 
   function update(dt) {
     time += dt;
-    updateBurns(dt); updateSpins(dt); updateDaggers(dt); updateAnchors(dt); updateGhosts(dt);
+    updateBurns(dt); updateDaggers(dt); updateAnchors(dt); updateGhosts(dt);
     puffs.update(dt); sparks.update(dt); chips.update(dt); decals.update(dt); beams.update(dt);
     for (const s of lights) { if (!s.life) continue; s.age += dt; const k = s.age / s.life; if (k >= 1) { s.life = 0; s.l.intensity = 0; } else s.l.intensity = s.peak * (1 - k) * (1 - k); }
   }
   function clear() {
-    puffs.clear(); sparks.clear(); chips.clear(); decals.clear(); beams.clear(); burns.clear(); trails.clear(); spins.clear(); spinAngle.clear();
+    puffs.clear(); sparks.clear(); chips.clear(); decals.clear(); beams.clear(); burns.clear(); trails.clear();
     for (const s of ghosts) { s.life = 0; s.g.visible = false; }
     for (const s of anchors.values()) { s.t = 0; s.g.visible = false; }
     for (const s of daggers) { s.id = null; s.g.visible = s.links.visible = false; }
@@ -399,5 +368,5 @@ export function createPowerVfx(scene) {
     for (const s of lights) { scene.remove(s.l); s.l.dispose(); }
   }
   const stats = () => ({ puffs: puffs.count(), sparks: sparks.count(), chips: chips.count(), decals: decals.count(), beams: beams.count(), ghosts: [...ghosts].filter(s => s.life > 0).length, burns: burns.size, daggers: daggers.filter(s => s.id !== null).length });
-  return { rail, slug, lucky, flame, burn, stopBurn, barrage, barrageSpin, blast, charge, brace, phaseTrail, braceAura, dagger, daggerEnd, update, clear, dispose, stats };
+  return { rail, slug, lucky, flame, burn, stopBurn, barrage, blast, charge, brace, phaseTrail, braceAura, dagger, daggerEnd, update, clear, dispose, stats };
 }
