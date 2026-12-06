@@ -18,15 +18,16 @@ function importmapHash() {
 
 export function gamePolicy() {
   const google = GOOGLE_CLIENT_ID ? 'https://accounts.google.com/gsi/' : '';
+  const ads = ['https://pagead2.googlesyndication.com', 'https://googleads.g.doubleclick.net', 'https://tpc.googlesyndication.com', 'https://*.adtrafficquality.google', 'https://www.google.com'];
   const list = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", importmapHash(), google && `${google}client`],
+    'script-src': ["'self'", importmapHash(), google && `${google}client`, ...ads],
     'style-src': ["'self'", "'unsafe-inline'", google && `${google}style`],
-    'img-src': ["'self'", 'data:', 'blob:'],
+    'img-src': ["'self'", 'data:', 'blob:', ...ads],
     'media-src': ["'self'", 'data:', 'blob:'],
-    'connect-src': ["'self'", 'data:', 'blob:', google, POSTHOG_KEY && POSTHOG_HOST, APP_ENV !== 'prod' && 'ws:'], // 개발: 네트워크 장애 재현 프록시(다른 포트)
+    'connect-src': ["'self'", 'data:', 'blob:', google, ...ads, POSTHOG_KEY && POSTHOG_HOST, APP_ENV !== 'prod' && 'ws:'], // 개발: 네트워크 장애 재현 프록시(다른 포트)
     'worker-src': ["'self'", 'blob:'],
-    'frame-src': [google || "'none'"],
+    'frame-src': [...ads, ...(google ? [google] : [])],
     'frame-ancestors': ["'self'"],
     'object-src': ["'none'"],
     'base-uri': ["'none'"],

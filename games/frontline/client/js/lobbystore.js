@@ -1,5 +1,5 @@
-// 상점의 "특별 상품" 탭(유료 상품 · 보상 광고) · 광고로 스킨 체험 · 시험 광고 창.
-//   서버의 방식(lobby.store.mode): off = 출시 예정 — 관심만 받는다 (라이브). test = 돈과 광고 없이 지급 흐름을 시험한다 (개발 서버)
+// 상점의 "특별 상품" 탭(유료 상품 · 보상 광고) · 광고로 스킨 체험 · 시험/H5 광고 창.
+//   서버의 방식(lobby.store.mode): off = 출시 예정, test = 시험 광고, ads = H5 보상형 광고
 //   값·지급·남은 횟수는 서버가 정한다 (server/lobby/billing.js). 여기서는 보여 주고 요청만 한다
 import { PRODUCTS, ADS, KINDS, BADGES, trialable, won } from '/shared/store.js';
 import { SHOP_SKINS, ownsSkin } from '/shared/shop.js';
@@ -8,9 +8,12 @@ import { lobby, net } from './state.js';
 import { weaponArt, skinColors } from './lobbyart.js';
 import { openSettings } from './menu/settingsmenu.js';
 import { track } from './analytics.js';
+import { loadAdSense, showRewardedAd } from './adManager.js';
+import { lobbyNote } from './lobby/ui.js';
 import { $, esc } from './util.js';
 
 const test = () => lobby.store?.mode === 'test';
+const adAvailable = () => test() || lobby.store?.mode === 'ads';
 const wanted = id => !!lobby.store?.interest.includes(id);
 export const trialUntil = id => lobby.trialEnds?.[id] || 0;
 export const onTrial = id => trialUntil(id) > Date.now();
@@ -31,7 +34,7 @@ function interestButton(id, cls = 'buy') {
   return b;
 }
 function startAd(kind, skin) {
-  track('ad_started', { kind, test: true });
+  track('ad_started', { kind, test: test() });
   net.send({ t: 'adstart', kind, ...(skin ? { skin } : {}) });
 }
 
@@ -39,7 +42,7 @@ function startAd(kind, skin) {
 export function trialButton(s) {
   if (!lobby.store || !trialable(s.id) || canUse(s.id)) return null;
   const hours = ADS.trial.hours;
-  if (!test()) {
+  if (!adAvailable()) {
     const b = button(wanted('ad_trial') ? '광고 체험 출시 예정 · 관심 기록됨 ✓' : `광고 ${hours}시간 체험 출시 예정 · 관심 있어요`, wanted('ad_trial') ? null : () => { track('store_interest', { product: 'ad_trial' }); net.send({ t: 'want', id: 'ad_trial' }); }, 'trial');
     b.dataset.want = 'ad_trial';
     return b;
@@ -89,7 +92,7 @@ export function renderStore(box, rerender) {
   if (!lobby.store || !lobby.me) { box.innerHTML = '<p class="dim">상품 목록을 불러오는 중…</p>'; return; }
   const note = document.createElement('p');
   note.className = 'snote';
-  note.textContent = test() ? '시험 방식 (개발 서버): 돈이 들지 않고 실제 광고도 나오지 않습니다.' : '결제와 광고는 아직 열리지 않았습니다. 관심 있는 것을 눌러 주시면 먼저 준비합니다. 가격과 구성은 바뀔 수 있습니다.';
+  note.textContent = test() ? '시험 방식 (개발 서버): 돈이 들지 않고 실제 광고도 나오지 않습니다.' : lobby.store.mode === 'ads' ? 'H5 보상형 광고가 연결되어 있습니다. 광고를 끝까지 시청하면 게임 내 보상을 받을 수 있습니다.' : '결제와 광고는 아직 열리지 않았습니다. 관심 있는 것을 눌러 주시면 먼저 준비합니다. 가격과 구성은 바뀔 수 있습니다.';
   note.append(Object.assign(document.createElement('a'), { href: '/privacy.html', target: '_blank', rel: 'noopener', textContent: '개인정보 안내' }));
   const paid = document.createElement('div'); paid.className = 'pcards';
   for (const p of PRODUCTS.values()) {
@@ -100,19 +103,47 @@ export function renderStore(box, rerender) {
   const ads = document.createElement('div'); ads.className = 'pcards';
   const { coins, trial } = ADS, left = lobby.store.ads;
   ads.append(card('ad_coins', test() ? '광고 보상' : '광고 보상 · 출시 예정', `<span class="teaser coin">◆ ${coins.amount}</span>`, '광고 보고 코인 받기', `원할 때만 봅니다 · 하루 ${coins.perDay}번`, `◆ ${coins.amount}`,
-    [test() ? button(left.coins ? `광고 보기 (오늘 ${left.coins}번 남음)` : '오늘은 모두 받았습니다', left.coins ? () => startAd('coins') : null) : interestButton('ad_coins')]));
+    [adAvailable() ? button(left.coins ? `광고 보기 (오늘 ${left.coins}번 남음)` : '오늘은 모두 받았습니다', left.coins ? () => startAd('coins') : null) : interestButton('ad_coins')]));
   ads.append(card('ad_trial', test() ? '광고 보상' : '광고 보상 · 출시 예정', `<span class="teaser coin">${trial.hours}h</span>`, '광고 보고 스킨 체험', `상점에서 스킨을 고르면 ${trial.hours}시간 써 볼 수 있습니다 · 하루 ${trial.perDay}번`, test() ? `오늘 ${left.trial}번 남음` : '무료',
-    [test() ? null : interestButton('ad_trial')]));
+    [adAvailable() ? null : interestButton('ad_trial')]));
   const h = t => Object.assign(document.createElement('h3'), { textContent: t });
   box.append(note, h('특별 상품'), paid, h('무료 보상'), ads);
   box.scrollTop = top;
 }
 
-// ───── 시험 광고 창 (실제 광고사를 붙이면 이 자리를 광고가 대신한다) ─────
+// ───── 시험 광고 창 / H5 보상형 광고 ─────
 let adTimer = null, adId = null;
 export function closeAd() { clearInterval(adTimer); adId = null; $('adBox').hidden = true; }
 export function showAd(m) {
-  closeAd(); adId = m.id; $('adBox').hidden = false;
+  closeAd(); adId = m.id;
+  if (lobby.store?.mode === 'ads') {
+    const id = m.id;
+    loadAdSense().then(loaded => {
+      if (adId !== id) return;
+      if (!loaded) {
+        adId = null;
+        lobbyNote('광고를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      let completed = false;
+      const finish = () => {
+        if (completed || adId !== id) return;
+        completed = true; adId = null;
+        net.send({ t: 'addone', id });
+      };
+      showRewardedAd({
+        name: `frontier_${m.kind}`,
+        onBeforeAd: () => { document.documentElement.dataset.adPlaying = 'true'; },
+        onAfterAd: () => { delete document.documentElement.dataset.adPlaying; },
+        onReward: finish,
+        onDismissed: () => { if (!completed) { adId = null; lobbyNote('광고를 끝까지 시청해야 보상을 받을 수 있습니다.'); } },
+        onBreakDone: () => { delete document.documentElement.dataset.adPlaying; },
+        autoShow: true,
+      });
+    });
+    return;
+  }
+  $('adBox').hidden = false;
   const done = performance.now() + m.seconds * 1000;
   const tick = () => {
     const left = Math.max(0, Math.ceil((done - performance.now()) / 1000));

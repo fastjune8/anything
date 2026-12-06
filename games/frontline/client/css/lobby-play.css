@@ -80,5 +80,6 @@
   #menu .partybar { height: auto; min-height: 46px; flex-wrap: wrap; padding: 6px 10px; }
   #menu #friendTab { position: fixed; top: 40%; }
   #menu .drawer { position: fixed; }
+  #menu .ad-slot-lobby { position: static; width: auto; min-height: 90px; margin: 24px 0 0; transform: none; }
   #menu .lockerpage, #menu .shoppage, #menu .passpage { width: calc(100% - 24px); }
 }
