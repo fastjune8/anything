@@ -8,7 +8,7 @@ import { PRODUCTS, ADS } from '../shared/store.js';
 import { SHOP_SKINS, START_COINS, dailyOffer } from '../shared/shop.js';
 
 console.log('[목록]');
-check([...PRODUCTS.values()].every(p => p.soon || p.skins.every(id => SHOP_SKINS.has(id))), '파는 상품은 있는 스킨을 준다');
+check([...PRODUCTS.values()].every(p => p.soon || p.passPremium || p.skins.every(id => SHOP_SKINS.has(id))), '파는 상품은 있는 스킨을 준다');
 check(Array.from({ length: 200 }, (_, d) => dailyOffer(d)).every(o => ![o.featured, ...o.list].includes('pioneer')), '유료 전용 스킨은 코인 상점에 진열하지 않는다');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fd-store-'));

@@ -14,6 +14,7 @@ import { DEV_TOOLS, handleDevApi } from './devtools.js';
 import { clientIp, isLocalIp } from './clientip.js';
 import { last as perfLast, history as perfHistory } from './perf.js';
 import { diagReport, contentState } from './diag.js';
+import { handleWebhook } from './payments/paddle.js';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -68,6 +69,19 @@ async function handle(req, res) {
   // 개발 서버: 주소 이전 시험. http://127.0.0.1:포트 로 놀다가 /move-preview 를 열면 http://localhost:포트 (브라우저에게는 다른 주소)로 옮겨 간다
   if (DEV_TOOLS && url === '/move-preview') { sendMovePage(req, res, MOVE_TO || `http://localhost:${PORT}`); return; }
   if (handleDevApi(req, res, url)) return; // 개발 서버: 에디터 저장 API
+  // 결제 알림 (Paddle). 서명은 받은 그대로의 본문으로 확인하므로 문자열로만 모은다 (JSON 으로 바꿨다 쓰면 서명이 깨진다)
+  if (url === '/payments/paddle' && req.method === 'POST') {
+    const chunks = []; let size = 0, dead = false;
+    req.on('data', c => { size += c.length; if (size > 64 * 1024) { dead = true; res.writeHead(413).end(); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => {
+      if (dead) return;
+      let r;
+      try { r = handleWebhook(Buffer.concat(chunks).toString('utf8'), req.headers['paddle-signature']); }
+      catch (e) { console.error('[결제] 알림 처리 실패', e); r = { status: 500, body: 'error' }; } // 500 이면 Paddle 이 다시 보낸다
+      res.writeHead(r.status, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end(r.body);
+    });
+    return;
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') { // 저장 API 는 라이브에 '없는 것'(404), 그 밖은 읽기만 된다(405)
     if (url.startsWith('/api/')) res.writeHead(404).end('Not found'); else res.writeHead(405, { Allow: 'GET, HEAD' }).end();
     return;

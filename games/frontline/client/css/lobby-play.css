@@ -7,6 +7,9 @@
 #menu .nav button { padding: 0 16px; font-size: 15px; font-weight: 700; color: #aab4bf; border-bottom: 3px solid transparent; }
 #menu .nav button.on { color: #fff; border-bottom-color: var(--amber); }
 #menu .hright { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
+#menu .support { height: 36px; display: flex; align-items: center; gap: 5px; padding: 0 12px; flex: none; background: rgba(255,177,153,.12); color: #ffb199; font-size: 13px; font-weight: 700; text-decoration: none; }
+#menu .support:hover, #menu .support:focus-visible { background: rgba(255,177,153,.24); }
+@media (max-width: 720px) { #menu .support { padding: 0 9px; } }
 #menu .coins { height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 13px; border-radius: 0; background: rgba(255,255,255,.07); color: var(--amber); }
 #menu .coins b { color: #fff; }
 #menu #meLogin { background: var(--amber); border-color: var(--amber); border-radius: 0; height: 36px; }

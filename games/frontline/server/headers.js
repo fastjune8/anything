@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { APP_ENV, CLIENT_DIR, GOOGLE_CLIENT_ID, POSTHOG_HOST, POSTHOG_KEY, TRUST_PROXY } from './config.js';
+import { APP_ENV, CLIENT_DIR, GOOGLE_CLIENT_ID, POSTHOG_HOST, POSTHOG_KEY, TRUST_PROXY, PADDLE } from './config.js';
 
 // index.html 의 importmap 만은 페이지 안에 있어야 한다 → 내용의 해시로 허용 (파일이 바뀌면 다시 계산)
 let importmap = { at: 0, hash: '' };
@@ -20,13 +20,13 @@ export function gamePolicy() {
   const google = GOOGLE_CLIENT_ID ? 'https://accounts.google.com/gsi/' : '';
   const list = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", importmapHash(), google && `${google}client`],
-    'style-src': ["'self'", "'unsafe-inline'", google && `${google}style`],
-    'img-src': ["'self'", 'data:', 'blob:'],
+    'script-src': ["'self'", importmapHash(), google && `${google}client`, PADDLE && 'https://cdn.paddle.com'],
+    'style-src': ["'self'", "'unsafe-inline'", google && `${google}style`, PADDLE && 'https://cdn.paddle.com'],
+    'img-src': ["'self'", 'data:', 'blob:', PADDLE && 'https://*.paddle.com'],
     'media-src': ["'self'", 'data:', 'blob:'],
-    'connect-src': ["'self'", 'data:', 'blob:', google, POSTHOG_KEY && POSTHOG_HOST, APP_ENV !== 'prod' && 'ws:'], // 개발: 네트워크 장애 재현 프록시(다른 포트)
+    'connect-src': ["'self'", 'data:', 'blob:', google, POSTHOG_KEY && POSTHOG_HOST, PADDLE && 'https://*.paddle.com', APP_ENV !== 'prod' && 'ws:'], // 개발: 네트워크 장애 재현 프록시(다른 포트)
     'worker-src': ["'self'", 'blob:'],
-    'frame-src': [google || "'none'"],
+    'frame-src': [google || (PADDLE ? '' : "'none'"), PADDLE && 'https://*.paddle.com'], // 결제창 (구성이 있을 때만). 샌드박스에서 실제 필요한 도메인을 확인할 것
     'frame-ancestors': ["'self'"],
     'object-src': ["'none'"],
     'base-uri': ["'none'"],

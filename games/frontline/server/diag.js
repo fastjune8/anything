@@ -5,7 +5,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { CONTENT_DIR, STARTED_AT, VERSION, APP_ENV } from './config.js';
+import { CONTENT_DIR, STARTED_AT, VERSION, APP_ENV, PADDLE } from './config.js';
+import { PRODUCTS } from '../shared/store.js';
 import { simFingerprint } from '../shared/fingerprint.js';
 
 // ───── 최근 로그 ─────
@@ -60,6 +61,7 @@ export function diagReport() {
   const c = contentState();
   return {
     env: APP_ENV, version: VERSION, node: process.version, startedAt: new Date(STARTED_AT).toISOString(), uptimeSec: Math.round((Date.now() - STARTED_AT) / 1000),
+    payments: PADDLE ? { env: PADDLE.env, allow: PADDLE.allow.length || 'all', missingPriceIds: [...PRODUCTS.values()].filter(p => p.paddle && !p.paddle[PADDLE.env === 'production' ? 'live' : 'sandbox']).map(p => p.id) } : 'off',
     sim: SIM, content: { hash: c.hash, stale: c.stale, files: c.files }, logs: recentLogs(),
   };
 }

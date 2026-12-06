@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FRONTIER 후원 안내</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #262d40; color: #e9ecf5; font: 15px/1.75 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 28px; margin: 8px 0; } h2 { font-size: 18px; margin: 36px 0 10px; }
+  a { color: #ffb199; } .dim { color: #b4bdd3; font-size: 13px; }
+  .sum { background: #313a52; border-radius: 14px; padding: 16px 20px 16px 36px; }
+  .card { background: #313a52; border-radius: 14px; padding: 16px 20px; margin: 12px 0; }
+  .card[hidden] { display: none; }
+  .btn { display: inline-block; border: 0; border-radius: 10px; padding: 10px 18px; background: #ffb199; color: #262d40; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .qr { margin: 10px 0 0; }
+  .qr img { display: block; width: 200px; height: 200px; border-radius: 8px; image-rendering: pixelated; }
+  .acct { font-size: 17px; font-weight: 700; letter-spacing: .02em; margin: 6px 0 12px; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="/">← 게임으로</a></p>
+<h1>FRONTIER 후원 안내</h1>
+<p>FRONTIER를 재미있게 즐기셨다면, 원하실 때만 운영을 응원해 주실 수 있습니다. 후원하지 않아도 게임의 모든 기능을 똑같이 쓸 수 있습니다.</p>
+
+<ul class="sum">
+  <li>후원은 <b>자발적</b>입니다. 후원한다고 게임 안의 아이템, 코인, 스킨, 우선권, 특별한 표시 같은 <b>혜택이 생기지 않습니다.</b></li>
+  <li>후원금은 <b>환불되지 않습니다.</b> 금액과 시점은 자유입니다.</li>
+  <li>게임은 후원 여부나 후원자 정보를 저장하지 않습니다. 송금은 카카오페이·은행 앱에서 이루어집니다.</li>
+</ul>
+
+<h2>후원하는 방법</h2>
+<!-- 운영자가 아래 data- 값을 채우면 해당 카드가 보입니다. 비워 두면 보이지 않습니다. 값은 support.js 가 읽습니다. -->
+<div id="supportConfig" data-kakao="https://qr.kakaopay.com/FbO42VNc9" data-bank="" data-account="" data-holder=""></div>
+
+<div class="card" id="kakaoCard" hidden>
+  <b>카카오페이로 송금</b>
+  <p class="dim">아래 QR을 휴대폰 카메라나 카카오페이 앱으로 스캔하면 송금 화면이 열립니다. 금액은 직접 정해서 입력하세요.</p>
+  <!-- 이 QR 은 data-kakao 의 링크를 그대로 담은 그림입니다. 링크를 바꾸면 img/support-qr.svg 도 다시 만드세요. -->
+  <div class="qr"><img src="/img/support-qr.svg" alt="카카오페이 송금 QR 코드" width="200" height="200"><p class="dim">휴대폰 카메라나 카카오페이 앱으로 스캔해 주세요.</p></div>
+</div>
+
+<div class="card" id="bankCard" hidden>
+  <b>계좌로 송금</b>
+  <div class="acct"><span id="bankName"></span> <span id="bankAccount"></span></div>
+  <div class="dim">예금주: <span id="bankHolder"></span></div>
+  <p><button type="button" class="btn" id="copyBtn">계좌번호 복사</button> <span class="dim" id="copyMsg" role="status"></span></p>
+</div>
+
+<p class="card" id="noneCard">후원 방법을 준비하고 있습니다.</p>
+
+<h2>알아 두세요</h2>
+<ul>
+  <li>송금 내역에 이름이나 계좌 정보가 상대방에게 보이는 것은 카카오페이·은행의 일반적인 송금 방식과 같습니다. 이 게임이 따로 수집하지 않습니다.</li>
+  <li>후원금은 서버 비용과 개발에 쓰입니다.</li>
+  <li>만 19세 미만이라면 보호자와 상의한 뒤 후원해 주세요.</li>
+  <li>잘못 보냈거나 문의가 있으면 <a href="/privacy.html#contact">개인정보 안내의 문의처</a>로 알려 주세요.</li>
+</ul>
+</main>
+<script src="/js/support.js"></script>
+</body>
+</html>

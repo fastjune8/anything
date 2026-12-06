@@ -40,6 +40,9 @@ export function buyPremium(a, now = Date.now()) {
   a.coins -= PREMIUM_PRICE; p.premium = true; touch(a);
   return null;
 }
+// 현금 구매(또는 시험 결제)로 프리미엄 해금. 이미 해금이면 그대로
+export const passEnded = (now = Date.now()) => now >= seasonEnds;
+export function grantPremium(a) { const p = passOf(a); if (!p.premium) { p.premium = true; touch(a); } }
 export function claimReward(a, level, track, now = Date.now()) {
   const p = passOf(a);
   if (now >= seasonEnds) return 'ended';

@@ -32,6 +32,10 @@ const q = {
   report: db.prepare('INSERT INTO reports (reporter, target, reason, context, created) VALUES (?, ?, ?, ?, ?)'),
   addOrder: db.prepare("INSERT OR IGNORE INTO orders (account, product, amount, provider, ref, granted, status, created) VALUES (?, ?, ?, ?, ?, ?, 'paid', ?)"),
   paidOrders: db.prepare("SELECT product, granted FROM orders WHERE account = ? AND status = 'paid' ORDER BY id"),
+  addEvent: db.prepare('INSERT OR IGNORE INTO payment_events (event_id, type, occurred, result, created) VALUES (?, ?, ?, ?, ?)'),
+  eventsRecent: db.prepare('SELECT type, result, created FROM payment_events ORDER BY created DESC LIMIT ?'),
+  orderByRef: db.prepare("SELECT id, account, product, status FROM orders WHERE provider = ? AND ref = ?"),
+  setOrderStatus: db.prepare('UPDATE orders SET status = ?, refunded = ? WHERE id = ?'),
   addInterest: db.prepare('INSERT OR IGNORE INTO interest (account, product, created) VALUES (?, ?, ?)'),
   interests: db.prepare('SELECT product FROM interest WHERE account = ?'),
 };
@@ -124,3 +128,17 @@ export const addOrder = (accountId, product, amount, provider, ref, granted) => 
 export const paidOrders = accountId => q.paidOrders.all(accountId).map(r => ({ product: r.product, granted: JSON.parse(r.granted) }));
 export const addInterest = (accountId, product) => { q.addInterest.run(accountId, product, Date.now()); };
 export const interestsOf = accountId => q.interests.all(accountId).map(r => r.product);
+
+// ───── 실제 결제 (server/payments/paddle.js) ─────
+// 알림 하나를 처리했다고 기록한다. 반환: 처음 보는 알림인가 (false = 이미 처리함)
+export const recordEvent = (id, type, occurred, result) => q.addEvent.run(id, type, occurred, result, Date.now()).changes === 1;
+export const seenEvent = id => !!db.prepare('SELECT 1 FROM payment_events WHERE event_id = ?').get(id);
+export const recentEvents = (n = 20) => q.eventsRecent.all(n);
+export const orderByRef = (provider, ref) => q.orderByRef.get(provider, ref) || null;
+export const setOrderStatus = (id, status) => { q.setOrderStatus.run(status, status === 'refunded' ? Date.now() : null, id); };
+export const addPaidOrder = (accountId, product, amount, provider, ref, granted, currency) => {
+  const fresh = addOrder(accountId, product, amount, provider, ref, granted);
+  if (fresh && currency) db.prepare('UPDATE orders SET currency = ? WHERE provider = ? AND ref = ?').run(currency, provider, ref);
+  return fresh;
+};
+export const withTransaction = fn => transaction(db, fn);

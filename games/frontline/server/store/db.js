@@ -29,6 +29,9 @@ const MIGRATIONS = [
   `CREATE TABLE orders (id INTEGER PRIMARY KEY AUTOINCREMENT, account INTEGER NOT NULL, product TEXT NOT NULL, amount INTEGER NOT NULL, provider TEXT NOT NULL, ref TEXT NOT NULL, granted TEXT NOT NULL, status TEXT NOT NULL, created INTEGER NOT NULL, refunded INTEGER, UNIQUE (provider, ref));
    CREATE INDEX orders_account ON orders (account);
    CREATE TABLE interest (account INTEGER NOT NULL REFERENCES accounts (id) ON DELETE CASCADE, product TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (account, product));`,
+  // 실제 결제: 결제사 알림의 처리 기록(같은 알림은 한 번만, 무슨 일이 있었는지 남김)과 주문의 통화
+  `CREATE TABLE payment_events (event_id TEXT PRIMARY KEY, type TEXT NOT NULL, occurred TEXT NOT NULL, result TEXT NOT NULL, created INTEGER NOT NULL);
+   ALTER TABLE orders ADD COLUMN currency TEXT;`,
 ];
 
 export function transaction(db, fn) {

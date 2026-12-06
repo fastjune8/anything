@@ -70,3 +70,13 @@ export const HTTP_BURST = count('HTTP_BURST', 3000); // 한꺼번에 (처음 접
 // 수익화 (server/lobby/billing.js): 아직 실제 결제사·광고사가 없다. MONETIZE=test 는 돈과 광고 없이 지급 흐름을 시험하는 방식이며 라이브(prod)에서는 어떤 값이어도 꺼진다
 export const MONETIZE_TEST = APP_ENV !== 'prod' && process.env.MONETIZE === 'test';
 export const AD_SECONDS = APP_ENV !== 'prod' ? count('AD_SECONDS', 0) : 0; // 시험 광고 길이 바꾸기 (0 = content/store.json)
+
+// 실제 결제 (Paddle, server/payments/paddle.js). 세 값이 모두 있어야 켜진다. 비밀 값은 /etc/frontier.env 에만 두고 git·채팅에 쓰지 않는다
+//   PADDLE_ENV = sandbox | production · PADDLE_CLIENT_TOKEN = 브라우저용 공개 토큰 · PADDLE_WEBHOOK_SECRET = 알림 서명 키(비밀)
+//   PADDLE_ALLOW = 쉼표로 나눈 계정 번호: 있으면 그 계정만 결제할 수 있다 (소프트 런치)
+const PADDLE_ENV = process.env.PADDLE_ENV === 'production' ? 'production' : 'sandbox';
+const PADDLE_TOKEN = String(process.env.PADDLE_CLIENT_TOKEN || '').trim();
+const PADDLE_SECRET = String(process.env.PADDLE_WEBHOOK_SECRET || '').trim();
+export const PADDLE = PADDLE_TOKEN && PADDLE_SECRET && /^[A-Za-z0-9_.-]+$/.test(PADDLE_TOKEN)
+  ? { env: PADDLE_ENV, token: PADDLE_TOKEN, secret: PADDLE_SECRET, allow: String(process.env.PADDLE_ALLOW || '').split(',').map(Number).filter(Number.isInteger) }
+  : null;

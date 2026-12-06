@@ -57,8 +57,9 @@ export function renderPass() {
 
   const prem = $('passPrem');
   prem.className = `buy prem${pass.premium ? ' have' : ''}${armed ? ' armed' : ''}`;
-  prem.disabled = pass.premium || ended || me.coins < PREMIUM_PRICE;
-  prem.textContent = pass.premium ? '프리미엄 이용 중' : ended ? '시즌 종료' : armed ? '한 번 더 눌러 해금' : `프리미엄 해금 · ◆ ${num(PREMIUM_PRICE)}`;
+  const mode = lobby.store?.mode, cash = mode === 'test' || mode === 'live'; // 결제가 열리면 프리미엄은 현금 구매만 (코인 구매 없음)
+  prem.disabled = pass.premium || ended || (cash ? false : me.coins < PREMIUM_PRICE);
+  prem.textContent = pass.premium ? '프리미엄 이용 중' : ended ? '시즌 종료' : cash ? (mode === 'live' ? '프리미엄 구매' : '프리미엄 시험 구매 (돈 안 듦)') : armed ? '한 번 더 눌러 해금' : `프리미엄 해금 · ◆ ${num(PREMIUM_PRICE)}`;
 
   const grid = $('passGrid'), left = grid.scrollLeft;
   grid.replaceChildren(el('div'), el('div', 'rl pr', '프리미엄'), el('div', 'rl', '무료'));
@@ -82,6 +83,8 @@ $('passGrid').addEventListener('wheel', e => {
 $('passAll').onclick = () => { $('passAll').disabled = true; net.send({ t: 'claimall' }); };
 
 $('passPrem').onclick = () => {
+  const cash = ['test', 'live'].includes(lobby.store?.mode);
+  if (cash) { net.send({ t: 'order', id: 'pass_premium' }); return; } // 결제창(live) 또는 시험 지급(test)
   if (armed) { disarm(); net.send({ t: 'passbuy' }); } else { armed = true; armTimer = setTimeout(() => { armed = false; renderPass(); }, 3000); }
   renderPass();
 };

@@ -1,7 +1,7 @@
 // 상점의 "특별 상품" 탭(유료 상품 · 보상 광고) · 광고로 스킨 체험 · 시험 광고 창.
 //   서버의 방식(lobby.store.mode): off = 출시 예정 — 관심만 받는다 (라이브). test = 돈과 광고 없이 지급 흐름을 시험한다 (개발 서버)
 //   값·지급·남은 횟수는 서버가 정한다 (server/lobby/billing.js). 여기서는 보여 주고 요청만 한다
-import { PRODUCTS, ADS, KINDS, BADGES, trialable, won } from '/shared/store.js';
+import { PRODUCTS, ADS, KINDS, BADGES, REGIONS, trialable, won } from '/shared/store.js';
 import { SHOP_SKINS, ownsSkin } from '/shared/shop.js';
 import { WEAPONS } from '/shared/weapons.js';
 import { lobby, net } from './state.js';
@@ -11,6 +11,8 @@ import { track } from './analytics.js';
 import { $, esc } from './util.js';
 
 const test = () => lobby.store?.mode === 'test';
+const live = () => lobby.store?.mode === 'live';
+const open = () => test() || live(); // 상품 구매가 열려 있는가 (광고는 실제 광고사가 붙기 전까지 test 만)
 const wanted = id => !!lobby.store?.interest.includes(id);
 export const trialUntil = id => lobby.trialEnds?.[id] || 0;
 export const onTrial = id => trialUntil(id) > Date.now();
@@ -55,12 +57,13 @@ let armed = null, armTimer = null, redraw = () => {};
 function buyButton(p) {
   const key = p.id;
   if (lobby.store.bought.includes(p.id) || p.skins?.every(id => ownsSkin(lobby.me.owned, id)) && !p.badge) return button('보유 중', null);
-  if (p.soon || !test()) return interestButton(p.id);
+  if (p.soon || !open()) return interestButton(p.id);
   const link = lobby.me.link;
   if (!link?.login && !link?.google) return button('로그인하고 구매', () => openSettings('account'));
-  const b = button(armed === key ? '한 번 더 (시험 결제 · 돈 안 듦)' : `${won(p.price)} 시험 구매`, () => {
+  if (live() && !lobby.store.region) return button('결제 지역을 먼저 고르세요', null);
+  const b = button(live() ? `${won(p.price)} 구매` : armed === key ? '한 번 더 (시험 결제 · 돈 안 듦)' : `${won(p.price)} 시험 구매`, () => {
     clearTimeout(armTimer);
-    if (armed === key) { armed = null; track('checkout_test', { product: p.id }); net.send({ t: 'order', id: p.id }); }
+    if (live() || armed === key) { armed = null; track(live() ? 'checkout_open' : 'checkout_test', { product: p.id }); net.send({ t: 'order', id: p.id }); }
     else { armed = key; armTimer = setTimeout(() => { armed = null; redraw(); }, 3000); }
     redraw();
   });
@@ -72,7 +75,7 @@ function art(p) {
   const s = SHOP_SKINS.get(p.skins?.[0]);
   if (s) return `<span class="teaser skin" style="--glow:${s.colors.core}33">${weaponArt(s.weapon || 'ar', s.colors)}</span>`;
   const w = WEAPONS.find(x => x.id === p.weapon);
-  return w ? `<span class="teaser">${weaponArt(w.id, skinColors('기본'))}</span>` : '<span class="teaser pass">S2</span>';
+  return w ? `<span class="teaser">${weaponArt(w.id, skinColors('기본'))}</span>` : '<span class="teaser pass">PASS</span>';
 }
 function card(id, head, pic, name, desc, price, controls) {
   const c = document.createElement('div');
@@ -89,13 +92,19 @@ export function renderStore(box, rerender) {
   if (!lobby.store || !lobby.me) { box.innerHTML = '<p class="dim">상품 목록을 불러오는 중…</p>'; return; }
   const note = document.createElement('p');
   note.className = 'snote';
-  note.textContent = test() ? '시험 방식 (개발 서버): 돈이 들지 않고 실제 광고도 나오지 않습니다.' : '결제와 광고는 아직 열리지 않았습니다. 관심 있는 것을 눌러 주시면 먼저 준비합니다. 가격과 구성은 바뀔 수 있습니다.';
+  note.textContent = live() ? '결제는 Paddle(판매 대행사)이 처리합니다. 가격은 결제창에서 고른 지역의 통화로 보입니다.' : test() ? '시험 방식 (개발 서버): 돈이 들지 않고 실제 광고도 나오지 않습니다.' : '결제와 광고는 아직 열리지 않았습니다. 관심 있는 것을 눌러 주시면 먼저 준비합니다. 가격과 구성은 바뀔 수 있습니다.';
   note.append(Object.assign(document.createElement('a'), { href: '/privacy.html', target: '_blank', rel: 'noopener', textContent: '개인정보 안내' }));
+  const region = document.createElement('label'); region.className = 'snote';
+  const pick = document.createElement('select'); pick.dataset.region = '1';
+  pick.append(Object.assign(document.createElement('option'), { value: '', textContent: '결제 지역 선택…' }), ...REGIONS.map(([c, n]) => Object.assign(document.createElement('option'), { value: c, textContent: n })));
+  pick.value = lobby.store.region || '';
+  pick.onchange = () => net.send({ t: 'region', code: pick.value });
+  region.append('결제 지역 ', pick);
   const paid = document.createElement('div'); paid.className = 'pcards';
   for (const p of PRODUCTS.values()) {
     const skin = p.kind === 'skin' && !p.soon ? SHOP_SKINS.get(p.skins[0]) : null;
     const badge = p.badge ? ` + 칭호 '${BADGES[p.badge]}'` : '';
-    paid.append(card(p.id, `${KINDS[p.kind]}${p.soon || !test() ? ' · 출시 예정' : ''}`, art(p), p.name, p.desc, `${won(p.price)}${badge}`, [buyButton(p), skin && trialButton(skin)]));
+    paid.append(card(p.id, `${KINDS[p.kind]}${p.soon || !open() ? ' · 출시 예정' : ''}`, art(p), p.name, p.desc, `${won(p.price)}${badge}`, [buyButton(p), skin && trialButton(skin)]));
   }
   const ads = document.createElement('div'); ads.className = 'pcards';
   const { coins, trial } = ADS, left = lobby.store.ads;
@@ -104,7 +113,7 @@ export function renderStore(box, rerender) {
   ads.append(card('ad_trial', test() ? '광고 보상' : '광고 보상 · 출시 예정', `<span class="teaser coin">${trial.hours}h</span>`, '광고 보고 스킨 체험', `상점에서 스킨을 고르면 ${trial.hours}시간 써 볼 수 있습니다 · 하루 ${trial.perDay}번`, test() ? `오늘 ${left.trial}번 남음` : '무료',
     [test() ? null : interestButton('ad_trial')]));
   const h = t => Object.assign(document.createElement('h3'), { textContent: t });
-  box.append(note, h('특별 상품'), paid, h('무료 보상'), ads);
+  box.append(note, ...(live() ? [region] : []), h('특별 상품'), paid, h('무료 보상'), ads);
   box.scrollTop = top;
 }
 

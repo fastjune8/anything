@@ -3,12 +3,14 @@
 //   - 실제 결제를 붙일 때: 결제사의 서버 알림을 검증한 뒤 completeOrder(계정, 상품, 결제사 이름, 결제 번호)를 부른다. 브라우저의 "결제했다"는 말은 믿지 않는다
 //   - 실제 광고를 붙일 때: finishAd 앞에 광고사의 서버 확인을 둔다. 지금의 시험 광고는 시간만 확인한다
 import crypto from 'node:crypto';
-import { MONETIZE_TEST, AD_SECONDS } from '../config.js';
-import { PRODUCTS, ADS, AD_KINDS, interestable, trialable } from '../../shared/store.js';
+import { MONETIZE_TEST, AD_SECONDS, PADDLE } from '../config.js';
+import { signCustom } from '../payments/paddle.js';
+import { PRODUCTS, regionOk, ADS, AD_KINDS, interestable, trialable } from '../../shared/store.js';
 import { shopDay } from '../../shared/shop.js';
 import { addOrder, paidOrders, addInterest, interestsOf, isRegistered, touch } from '../store/repo.js';
 
-export const MODE = MONETIZE_TEST ? 'test' : 'off';
+// off = 닫힘 · test = 돈 없이 지급 흐름만 (개발) · live = Paddle 실제 결제 (PADDLE_* 설정이 있을 때)
+export const MODE = PADDLE ? 'live' : MONETIZE_TEST ? 'test' : 'off';
 const adSeconds = AD_SECONDS || ADS.seconds;
 const HOUR = 3600000;
 
@@ -32,15 +34,20 @@ export const usableSkins = (a, now = Date.now()) => [...new Set([...ownedForever
 export function completeOrder(a, product, provider, ref) {
   return addOrder(a.id, product.id, product.price, provider, ref, { skins: product.skins || [], badge: product.badge || null });
 }
-// 반환: null = 지급함, 아니면 못 산 이유
+const priceOf = p => (PADDLE && p.paddle && p.paddle[PADDLE.env === 'production' ? 'live' : 'sandbox']) || '';
+// 결제창에 필요한 값. 가격·상품은 서버의 목록에서만 나온다 (live 에서 purchase 가 통과한 뒤에 부른다)
+export const checkoutOf = (a, p) => ({ env: PADDLE.env, token: PADDLE.token, priceId: priceOf(p), custom: signCustom(PADDLE.secret, a.id, p.id) });
+// 반환: null = 지급함(live 는 살 수 있음), 아니면 못 산 이유
 export function purchase(a, id) {
   const p = typeof id === 'string' ? PRODUCTS.get(id) : null;
   if (!p) return 'unknown';
   if (p.soon) return 'soon';
-  if (MODE === 'off') return 'closed';
+  if (MODE === 'off' || (MODE === 'live' && !priceOf(p))) return 'closed';
+  if (MODE === 'live' && PADDLE.allow.length && !PADDLE.allow.includes(a.id)) return 'closed'; // 소프트 런치: 허용한 계정만
   if (!isRegistered(a.id)) return 'login'; // 손님 계정은 브라우저를 지우면 사라진다 → 산 것을 잃지 않게 로그인한 계정만
   const have = entitlements(a);
-  if (have.products.has(p.id) || (p.skins.every(s => ownedForever(a).includes(s)) && (!p.badge || have.badges.has(p.badge)))) return 'owned';
+  if (!p.passPremium && (have.products.has(p.id) || ((p.skins || []).every(s => ownedForever(a).includes(s)) && (!p.badge || have.badges.has(p.badge))))) return 'owned';
+  if (MODE === 'live') return null; // 실제 결제는 결제창 → 알림으로 지급한다 (checkoutOf)
   completeOrder(a, p, 'test', crypto.randomUUID());
   return null;
 }
@@ -84,4 +91,5 @@ export function finishAd(a, ad, now = Date.now()) {
   return { reward: ad.kind === 'coins' ? { kind: 'coins', amount: ADS.coins.amount } : { kind: 'trial', skin: ad.skin, hours: ADS.trial.hours } };
 }
 
-export const storeState = (a, now = Date.now()) => ({ mode: MODE, interest: interestsOf(a.id), bought: [...entitlements(a).products], ads: adsLeft(a, now) });
+export const setRegion = (a, code) => { if (!regionOk(code)) return false; a.region = code; touch(a); return true; };
+export const storeState = (a, now = Date.now()) => ({ mode: MODE, region: a.region || null, interest: interestsOf(a.id), bought: [...entitlements(a).products], ads: adsLeft(a, now) });

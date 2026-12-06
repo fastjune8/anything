@@ -1,14 +1,82 @@
 {
   "products": [
-    { "id": "starter", "kind": "bundle", "name": "첫 구매 팩", "price": 5900, "desc": "전용 무기 스킨 '개척자'(시안)와 프로필 칭호 · 계정당 한 번", "skins": ["pioneer"], "badge": "pioneer" },
-    { "id": "skin_desperado", "kind": "skin", "name": "데스페라도", "price": 9900, "desc": "모델·재장전 동작까지 바뀌는 저격소총 전용 스킨", "skins": ["desperado"] },
-    { "id": "skin_next_ar", "kind": "skin", "name": "돌격소총 새 모델 스킨", "price": 6900, "desc": "제작 예정 · 관심이 많은 것부터 만듭니다", "weapon": "ar", "soon": true },
-    { "id": "skin_next_shotgun", "kind": "skin", "name": "산탄총 새 모델 스킨", "price": 6900, "desc": "제작 예정 · 관심이 많은 것부터 만듭니다", "weapon": "m870", "soon": true },
-    { "id": "pass_s2", "kind": "pass", "name": "시즌 2 프리미엄 패스", "price": 7900, "desc": "9주 시즌 · 구매 즉시 대표 보상", "soon": true }
+    {
+      "id": "starter",
+      "kind": "bundle",
+      "name": "첫 구매 팩",
+      "price": 5900,
+      "desc": "전용 무기 스킨 '개척자'(시안)와 프로필 칭호 · 계정당 한 번",
+      "skins": [
+        "pioneer"
+      ],
+      "badge": "pioneer",
+      "paddle": {
+        "sandbox": "",
+        "live": ""
+      }
+    },
+    {
+      "id": "skin_desperado",
+      "kind": "skin",
+      "name": "데스페라도",
+      "price": 9900,
+      "desc": "모델·재장전 동작까지 바뀌는 저격소총 전용 스킨",
+      "skins": [
+        "desperado"
+      ],
+      "paddle": {
+        "sandbox": "",
+        "live": ""
+      }
+    },
+    {
+      "id": "skin_next_ar",
+      "kind": "skin",
+      "name": "돌격소총 새 모델 스킨",
+      "price": 6900,
+      "desc": "제작 예정 · 관심이 많은 것부터 만듭니다",
+      "weapon": "ar",
+      "soon": true
+    },
+    {
+      "id": "skin_next_shotgun",
+      "kind": "skin",
+      "name": "산탄총 새 모델 스킨",
+      "price": 6900,
+      "desc": "제작 예정 · 관심이 많은 것부터 만듭니다",
+      "weapon": "m870",
+      "soon": true
+    },
+    {
+      "id": "pass_s2",
+      "kind": "pass",
+      "name": "시즌 2 프리미엄 패스",
+      "price": 7900,
+      "desc": "9주 시즌 · 구매 즉시 대표 보상",
+      "soon": true
+    },
+    {
+      "id": "pass_premium",
+      "kind": "pass",
+      "name": "배틀패스 프리미엄",
+      "price": 7900,
+      "desc": "이번 시즌 프리미엄 보상 트랙 해금 · 시즌 한정",
+      "passPremium": true,
+      "paddle": {
+        "sandbox": "",
+        "live": ""
+      }
+    }
   ],
   "ads": {
-    "coins": { "amount": 100, "perDay": 5 },
-    "trial": { "hours": 24, "perDay": 3 },
+    "coins": {
+      "amount": 100,
+      "perDay": 5
+    },
+    "trial": {
+      "hours": 24,
+      "perDay": 3
+    },
     "seconds": 15
   }
 }
