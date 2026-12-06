@@ -36,8 +36,9 @@ export function railShot(from, to, ally) {
   powerVfx.rail(from, to, ally, hits);
 }
 // 난사의 한 파동 (나·남 공통): 그림 + 총성 몇 발
-export function barrageWave(center, radius, ally, wi, dist, pan, vol) {
+export function barrageWave(center, radius, ally, wi, dist, pan, vol, id = null, last = false, getPos = null) {
   powerVfx.barrage(center, radius, ally);
+  if (id !== null && getPos) powerVfx.barrageSpin(id, getPos, radius, ally, last ? .1 : .24); // 파동 사이를 이어 주는 회전 연출
   const w = WEAPONS[wi];
   if (w) { sfx.shot(w, dist, pan, vol * .8); sfx.shot(w, dist + 4, -pan, vol * .5); }
 }
@@ -47,7 +48,7 @@ export function onPowerEvent(e) {
   switch (e.e) {
     case 'brg': {
       _v.fromArray(e.p); const a = otherAt(_v);
-      sfx.withVoice(null, _v, () => barrageWave(_v, e.r, isAlly(e.team), e.w, a.dist, 0, a.k));
+      sfx.withVoice(null, _v, () => barrageWave(_v, e.r, isAlly(e.team), e.w, a.dist, 0, a.k, e.id, !!e.last, () => feetOf(e.id)));
       break;
     }
     case 'burn': {

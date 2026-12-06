@@ -12,6 +12,7 @@ import { isAlly } from '../state.js';
 import { V3, lerp, smooth } from '../util.js';
 import { TAG_H, TAG_RANGE, TAG_W, bubbleMat, drawTag } from './rig.js';
 import { remotes } from './state.js';
+import { spinAngle } from '../barragespin.js';
 
 export const RIFLE_INDEX = new Set(WEAPONS.map((w, i) => (holdsGun(w) ? i : -1)).filter(i => i >= 0));
 
@@ -132,7 +133,7 @@ export function updateRemotes(dt) {
     s.root.visible = !(stealth && !ally) && !blink;
     const dist = e.pos.distanceTo(camera.position);
     rig.bar.visible = e.alive && dist < TAG_RANGE && !(stealth && !ally);
-    s.root.position.copy(e.pos); s.root.rotation.y = e.yaw;
+    s.root.position.copy(e.pos); s.root.rotation.y = e.yaw + (spinAngle.get(e.id) || 0); // 난사 중에는 몸이 빙글 돈다 (보이는 모습만)
     animateBody(e, dt);
     for (const effect of e.fireEffects || []) effect();
     if (e.fireEffects) e.fireEffects.length = 0;
