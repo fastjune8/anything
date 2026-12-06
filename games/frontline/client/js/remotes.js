@@ -75,11 +75,11 @@ export function remoteSpawn(id, p, yaw) {
   const r = remotes.get(id);
   if (!r) return;
   r.alive = true; r.hasPos = true; r.deadT = 0; r.hp = MAX_HP; r.buf.length = 0; r.pos.fromArray(p); r.yaw = yaw; r.reload = null; r.flags = PF.protect | PF.intro; r.introT = 0;
-  r.renderTick = null;
+  r.renderTick = null; r.firePrep = null; r.fireEffects = [];
   if(r.rig.anim)r.rig.anim.resetSlide();
 }
-export function remoteDied(id) { const r = remotes.get(id); if (r) { r.alive = false; r.hp = 0; r.reload = null; r.hook = null; } }
-export function remoteFired(r) { if (r.reload && r.reload.shell) r.reload = null; r.endAt = 0; r.shots++; r.shotAt = performance.now(); r.flags &= ~PF.protect; }
+export function remoteDied(id) { const r = remotes.get(id); if (r) { r.alive = false; r.hp = 0; r.reload = null; r.hook = null; r.firePrep = null; r.fireEffects = []; } }
+export function remoteFired(r) { r.firePrep = null; if (r.reload && r.reload.shell) r.reload = null; r.endAt = 0; r.shots++; r.shotAt = performance.now(); r.flags &= ~PF.protect; }
 // 다른 플레이어의 총구 화염: 보이는 총의 총구에서, 첫 탄이 날아가는 방향으로. 새 화염을 못 쓰면 예전 화염
 const _mo = new V3(), _md = new V3();
 export function remoteMuzzle(r, e) {
@@ -95,5 +95,5 @@ export function remoteMuzzle(r, e) {
   else r.rig.flash.position.fromArray(e.o);
   r.rig.flashT = 0.05;
 }
-export function remoteReload(r, wi, total) { const w = WEAPONS[wi]; if (!w) return; r.endAt = 0; r.reload = { start: performance.now(), total: total || w.reload, wi, shell: !!w.shell }; }
+export function remoteReload(r, wi, total) { r.firePrep = null; const w = WEAPONS[wi]; if (!w) return; r.endAt = 0; r.reload = { start: performance.now(), total: total || w.reload, wi, shell: !!w.shell }; }
 export function remoteHook(id, p) { const r = remotes.get(id); if (r) r.hook = new V3().fromArray(p); }

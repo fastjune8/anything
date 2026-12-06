@@ -143,6 +143,10 @@ try {
     window.__g.net.send({ t: 'rcreate', name: 'Weapon cycles', mode: 'ffa', map: 'courtyard', bots: false, minutes: 10 });
   });
   await page.waitForFunction(() => window.__g.joined && window.__g.me.alive && window.__g.me.lo[0].w.id === 'm870' && window.__g.me.ps.drawT <= 0, null, { timeout: 30000 });
+  // A second welcome can precede the new spawn/reconciliation. A semiauto
+  // trigger pressed against the old ready state is then consumed during draw.
+  const cycleAck = await page.evaluate(() => { window.__g.input({ fire: false, slot: 0 }); return window.__g.netStats.acks; });
+  await page.waitForFunction(ack => window.__g.netStats.acks > ack + 1 && window.__g.slot === 0 && window.__g.me.ps.drawT <= 0 && window.__g.me.ps.btn === 0, cycleAck);
   await page.evaluate(() => window.__g.input({ fire: true }));
   await page.waitForFunction(() => window.__combat.cycles.some(e => e.kind === 'pump' && e.weapon === 'm870'));
   await page.evaluate(() => window.__g.input({ fire: false, reload: true }));

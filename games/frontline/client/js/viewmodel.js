@@ -25,7 +25,7 @@ import { applyWeaponPose } from './viewmodel/poses.js';
 import { driveTwist, reachGrip } from './charik.js';
 import { reloadHand, reloadPole, reloadFingers, placeGun, RELOAD_LIMITS } from './reloadrig.js';
 import { FPAnimator, RIFLE_WEAPONS, newCharState } from './charanim.js';
-import { holdPose } from './weaponstance.js';
+import { holdPose, newHoldFire, stepHoldFire, applyHoldFire } from './weaponstance.js';
 import {knifePose} from './knifeanim.js';
 
 const scopeEl = $('scope');
@@ -86,8 +86,10 @@ const shellHand = new V3(); // 마지막 장전 때 왼팔 자리 (마무리 동
 
 // 현재 무기만 보이게
 let shownCur = -1,knifeAttackShots=0,knifeAttackAllowed=false,knifeAttackTime=Infinity;
+let holdFire = newHoldFire();
 export function showGun() {
   shownCur = wp.cur;
+  holdFire = newHoldFire(wp.shots);
   knifeAttackShots=wp.shots;knifeAttackAllowed=false;knifeAttackTime=Infinity;
   if (hands) hands.reset();
   const useArms = armsFor(wp.cur);
@@ -213,6 +215,8 @@ export function updateViewmodel(dt) {
   const p = vm.position.copy(_hip).lerp(_ads, k);
   const P = _pose; P.p = p; P.rx = P.ry = P.rz = 0;
   const held = holdPose(g, k, wp.sprintT, 'fp'); g.holdPose = held;
+  stepHoldFire(holdFire, wp.shots, dt, !!wp.reload || wp.drawT > 0 || !me.alive || me.stunT > 0 || !!wp.sprinting, wp.firePrep);
+  const authoredFire = applyHoldFire(g, held, holdFire, k, 'fp');
   if(wp.shots!==knifeAttackShots){knifeAttackAllowed=wp.shots>knifeAttackShots;knifeAttackShots=wp.shots;knifeAttackTime=0;}
   knifeAttackTime=wp.swing>0?(1-wp.swing)/3.2:knifeAttackTime+dt;
   if(wp.drawT>0||!me.alive||me.stunT>0){knifeAttackAllowed=false;knifeAttackTime=Infinity;}
@@ -236,7 +240,7 @@ export function updateViewmodel(dt) {
   P.ry += wp.swayX * sw; P.rx += wp.swayY * sw; p.x += wp.swayX * 0.12 * sw; p.y -= wp.swayY * 0.12 * sw;
 
   const kk = wp.vmKick * (1 - viewOf(wp.cur).ads.vmKick * k) * Math.min(2.2, 0.6 + w.recoilV * 0.45);
-  p.z += kk * 0.035; P.rx += kk * 0.045; p.y += kk * 0.004;
+  if (!authoredFire) { p.z += kk * 0.035; P.rx += kk * 0.045; p.y += kk * 0.004; }
 
   applyWeaponPose(w, P, k, hasClip(g, 'cycle'),!!blade); // Authored mechanisms/knife paths are applied once.
   offhands.pose(wp.cur, P, { kk, g });      // 왼손 무기 (viewmodel/offhand.js)

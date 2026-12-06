@@ -52,6 +52,7 @@ export function updateBody(dt) {
   else if (shellEnd) { shellEnd.t += dt; if (shellEnd.t >= 0.55 || shellEnd.wi !== wp.cur || shellEnd.shots !== wp.shots) shellEnd = null; }
   cs.endF = shellEnd && !cs.shell ? shellEnd.t / 0.55 : null;
   cs.shots = wp.shots; cs.meleeCut = wp.meleeCut; cs.pitch = me.pitch; cs.alive = me.alive;
+  cs.firePrep = wp.firePrep;
   const root = L.anim.root;
   root.position.copy(rpos); root.rotation.set(0, me.yaw, 0);
   root.scale.setScalar(1); // Crouch bends the skeleton; head/body proportions stay unchanged.
