@@ -133,45 +133,56 @@
       </div>
     </div>
     <div class="page lockerpage" id="pgLocker" hidden>
-      <section class="panel lk-left">
-        <div class="ktabs">
-          <button type="button" class="kt on" data-lt="loadout" data-slot="0"><small>주무기 · Q</small><b id="kt0"></b></button>
-          <button type="button" class="kt" data-lt="loadout" data-slot="1"><small>보조무기 · E</small><b id="kt1"></b></button>
-          <button type="button" class="kt out" data-lt="outfit"><small>캐릭터</small><b>외형</b></button>
-        </div>
-        <div id="wList" role="listbox" aria-label="무기 목록"></div>
-      </section>
-      <section class="panel lk-mid">
-        <div class="ostage" id="oStage" hidden><canvas id="pCanvas" aria-hidden="true"></canvas><div class="ohost"><div class="fwrap" id="oFig" data-real></div></div></div>
-          <div class="stage" id="stage">
+      <aside class="lk-rail" aria-label="장비 자리">
+        <button type="button" class="kt on" data-lt="loadout" data-slot="0"><span class="tx"><small>주무기 · Q</small><b id="kt0"></b><em id="ks0"></em></span><img id="kg0" alt=""></button>
+        <button type="button" class="kt" data-lt="loadout" data-slot="1"><span class="tx"><small>보조무기 · E</small><b id="kt1"></b><em id="ks1"></em></span><img id="kg1" alt=""></button>
+        <button type="button" class="kt out" data-lt="outfit"><span class="tx"><small>캐릭터</small><b>외형</b></span><em id="koText"></em></button>
+        <p class="tip">자리를 고른 뒤 아래 목록에서 무기를 고르면 바로 장착됩니다. 고른 값은 자동으로 저장됩니다.</p>
+      </aside>
+      <section class="lk-mid">
+        <div class="ostage" id="oStage" hidden><canvas id="pCanvas" aria-hidden="true"></canvas><div class="ohost"><div class="fwrap" id="oFig" data-real></div></div><div class="otitle"><small>캐릭터</small><b>외형</b></div></div>
+        <div class="stage" id="stage">
           <canvas id="wCanvas" role="img" aria-label="무기 3D 미리보기"></canvas>
           <div id="wArt"></div>
           <div class="wname"><b id="wName"></b><small id="wCls"></small></div>
-          <div id="wStats"></div>
           <span class="hint">끌어서 돌려 보기 · 더블클릭으로 되돌리기</span>
         </div>
+        <div id="wStats"></div>
+        <div class="lk-weapons" id="lkWeapons"><span class="lk-count" id="wCount"></span><div id="wList" role="listbox" aria-label="무기 목록"></div></div>
       </section>
-      <section class="panel lk-right">
+      <section class="lk-right">
         <div id="ltLoadout">
           <h3>스킨</h3>
           <div id="skinRow"></div>
-          <h3>스킬</h3>
+          <h3 id="skillHead">스킬</h3>
           <div id="skillBox"></div>
         </div>
-        <div id="ltOutfit" hidden><h3>캐릭터 외형</h3><div id="outfitBox"></div></div>
+        <div id="ltOutfit" hidden><div class="otabs" id="outfitTabs" role="tablist"></div><div id="outfitBox"></div><div class="obtns"><button type="button" class="btn" id="outfitRandom">무작위</button><button type="button" class="btn" id="outfitReset">기본으로</button></div></div>
       </section>
     </div>
     <div class="page shoppage" id="pgShop" hidden>
-      <div class="shophead"><h2>상점</h2><div class="filters" id="shopTabs"><button type="button" data-tab="today" class="on">오늘의 상품</button><button type="button" data-tab="store">특별 상품</button><button type="button" data-tab="paint">무기 도색</button><button type="button" data-tab="mine">내 스킨</button><button type="button" disabled>캐릭터 외형 · 준비 중</button><button type="button" disabled>킬 이펙트 · 준비 중</button></div><span class="note2" id="shopLeft"></span></div>
-      <div class="storebox" id="storeBox" hidden></div>
-      <div class="shopbody" id="shopBody">
-        <div class="panel feat" id="shopFeat" hidden><small id="featTag"></small><div class="shopstage" id="shopStage"><canvas id="shopCanvas" role="img" aria-label="스킨 3D 미리보기"></canvas><div id="shopArt"></div></div><div class="fn"><b id="featName"></b><span id="featRar"></span></div><div class="fk" id="featKind"></div><div id="featBuy"></div></div>
-        <div class="shopright"><div id="shopGuns" role="tablist" aria-label="도색할 무기" hidden></div><div class="scards" id="shopCards"></div></div>
+      <aside class="shoprail"><h2>상점</h2>
+        <div class="snav" id="shopTabs">
+          <button type="button" data-tab="today" class="on"><b>오늘의 상품</b><small id="shopLeft"></small></button>
+          <button type="button" data-tab="store"><b>특별 상품</b><small>상품 · 광고 보상</small></button>
+          <button type="button" data-tab="paint"><b>무기 도색</b><small>무기별 색 바꾸기</small></button>
+          <button type="button" data-tab="mine"><b>내 스킨</b><small id="shopMine"></small></button>
+          <button type="button" disabled><b>캐릭터 외형</b><small>준비 중</small></button>
+          <button type="button" disabled><b>킬 이펙트</b><small>준비 중</small></button>
+        </div>
+      </aside>
+      <div class="shopmain">
+        <div class="storebox" id="storeBox" hidden></div>
+        <div class="shopbody" id="shopBody">
+          <div class="feat" id="shopFeat" hidden><small id="featTag"></small><div class="fn"><b id="featName"></b><span id="featRar"></span></div><div class="shopstage" id="shopStage"><canvas id="shopCanvas" role="img" aria-label="스킨 3D 미리보기"></canvas><div id="shopArt"></div></div><div class="fk" id="featKind"></div><div id="featBuy"></div></div>
+          <div class="shopright"><div class="shelfhead" id="shelfHead"></div><div id="shopGuns" role="tablist" aria-label="도색할 무기" hidden></div><div class="scards" id="shopCards"></div></div>
+        </div>
       </div>
     </div>
     <div class="page passpage" id="pgPass" hidden>
-      <div class="panel pbanner"><div><small id="passSeason"></small><h2>배틀패스</h2></div><div class="plv"><span>단계</span><b class="mono" id="passLv"></b><span class="mono" id="passMax"></span></div><div class="pxp"><div class="pbar"><i id="passBar"></i></div><span class="mono" id="passXp"></span><span id="passHint"></span></div><div class="pbtns"><button type="button" class="buy all" id="passAll"></button><button type="button" class="buy prem" id="passPrem"></button></div></div>
-      <div class="panel pgrid" id="passGrid"></div>
+      <div class="pbanner"><div class="ptitle"><small id="passSeason"></small><h2>배틀패스</h2></div><div class="plv"><b class="mono" id="passLv"></b><span class="mono" id="passMax"></span><span>단계</span></div><div class="pxp"><div class="pbar"><i id="passBar"></i></div><span class="mono" id="passXp"></span><span id="passHint"></span></div><div class="pbtns"><button type="button" class="buy all" id="passAll"></button><button type="button" class="buy prem" id="passPrem"></button></div></div>
+      <aside class="pfeat" id="passFeat"></aside>
+      <div class="pgrid" id="passGrid"></div>
     </div>
     <div id="msg" role="status"></div>
     <footer class="site-footer" aria-label="사이트 안내">
@@ -185,18 +196,19 @@
       </nav>
     </footer>
   </div>
-  <div id="stats" class="modal" hidden><div class="mbox" role="dialog" aria-label="전적"><div class="mh"><h3>전적</h3><button type="button" id="statsClose" aria-label="닫기">✕</button></div><div id="statsBody"></div></div></div>
+  <div id="stats" class="modal" hidden><div class="mbox wide" role="dialog" aria-label="전적"><button type="button" id="statsClose" class="mclose" aria-label="닫기"><kbd>ESC</kbd> 닫기</button><div id="statsBody"></div></div></div>
 </div>
 
 <div class="overlay" id="pause">
-  <div class="card">
-    <h2>일시정지</h2>
-    <div class="sub" style="margin-bottom:0">화면을 클릭하면 전투로 돌아갑니다 (경기는 계속 진행 중)</div>
-    <div class="plist" id="pPlayers" aria-label="이 방의 사람들"></div>
-    <div class="pbtns"><button type="button" id="pauseSettings">설정</button><button type="button" id="leave">로비로 나가기</button></div>
+  <div class="pausebox">
+    <div class="pmenu">
+      <small>PAUSED</small><h2>일시정지</h2><p class="sub">경기는 계속 진행 중입니다</p>
+      <div class="pbtns"><div class="presume">전투로 돌아가기</div><button type="button" id="pauseSettings">설정</button><button type="button" id="leave">로비로 나가기</button></div>
+      <p class="phint"><kbd>ESC</kbd> 전투로 돌아가기</p>
+    </div>
+    <aside class="pinfo"><div class="pthead"><b id="pMode"></b><em id="pTime" class="mono"></em></div><div class="pscore mono" id="pScore"></div><div class="plist" id="pPlayers" aria-label="이 방의 사람들"></div></aside>
   </div>
 </div>
-
 <div id="stat" class="mono" aria-hidden="true"></div>
 
 <div id="adBox" class="modal" hidden>
@@ -208,12 +220,9 @@
   </div>
 </div>
 <div id="settings" class="modal" hidden>
-  <div class="mbox" role="dialog" aria-label="설정">
-    <div class="mh"><h3>설정</h3><button type="button" id="setClose" aria-label="닫기">✕</button></div>
-    <div class="stabs" id="setTabs"><button type="button" data-tab="control">조작</button><button type="button" data-tab="video">화면</button><button type="button" data-tab="audio">소리</button><button type="button" data-tab="account">계정</button></div>
-    <div id="setBody"></div>
-    <a class="privacy" href="/privacy.html" target="_blank" rel="noopener">개인정보 안내</a>
-    <a class="privacy" href="/support.html" target="_blank" rel="noopener">후원 안내</a>
+  <div class="mbox sheet" role="dialog" aria-label="설정">
+    <nav class="snavl"><h3>설정</h3><div class="stabs" id="setTabs"><button type="button" data-tab="control"><b>조작</b><small>감도 · 키 설정</small></button><button type="button" data-tab="video"><b>화면</b><small>화질 · 조준선</small></button><button type="button" data-tab="audio"><b>소리</b><small>음량</small></button><button type="button" data-tab="account"><b>계정</b><small>아이디 · 비밀번호</small></button></div><a class="privacy" href="/privacy.html" target="_blank" rel="noopener">개인정보 안내 ›</a></nav>
+    <div class="spane"><button type="button" id="setClose" class="mclose" aria-label="닫기"><kbd>ESC</kbd> 닫기</button><div id="setBody"></div></div>
   </div>
 </div>
 <div id="move" class="modal" hidden>

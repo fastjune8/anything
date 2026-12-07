@@ -76,7 +76,10 @@ function renderLeft() {
   const sh = lobby.shop;
   if (!sh) { $('shopLeft').textContent = ''; return; }
   const ms = Math.max(0, sh.until - Date.now()), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60;
-  $('shopLeft').textContent = `매일 오전 9시에 목록이 바뀝니다 · ${h}시간 ${m}분 남음`;
+  $('shopLeft').textContent = `${h}시간 ${m}분 뒤 갱신`;
+  $('shopLeft').title = '매일 오전 9시에 목록이 바뀝니다';
+  const mine = lobby.me ? [...lobby.me.owned, ...Object.keys(lobby.trialEnds || {}).filter(onTrial)].filter(id => SHOP_SKINS.has(id)).length : 0;
+  $('shopMine').textContent = `보유 ${mine}`;
 }
 
 // 도색 탭의 무기 고르기 줄
@@ -109,13 +112,14 @@ export function renderShop() {
   for (const b of $('shopTabs').querySelectorAll('[data-tab]')) b.classList.toggle('on', b.dataset.tab === tab);
   renderLeft();
   const store = tab === 'store';
-  $('shopBody').hidden = store; $('storeBox').hidden = !store; $('shopLeft').hidden = store;
+  $('shopBody').hidden = store; $('storeBox').hidden = !store;
   if (store) { renderStore($('storeBox'), renderShop); return; }
   const list = $('shopCards'), top = list.scrollTop; list.replaceChildren();
   list.classList.toggle('many', tab === 'paint');
-  if (!sh || !lobby.me) { renderGunPick(null); renderFeature(null); list.innerHTML = '<p class="dim">상점 목록을 불러오는 중…</p>'; return; }
+  if (!sh || !lobby.me) { $('shelfHead').textContent = ''; renderGunPick(null); renderFeature(null); list.innerHTML = '<p class="dim">상점 목록을 불러오는 중…</p>'; return; }
   const { gun, ids, first } = shelf(sh);
   renderGunPick(gun);
+  $('shelfHead').textContent = `${tab === 'paint' ? `무기 도색 · ${gunOf(gun).name}` : tab === 'mine' ? '내 스킨' : '오늘의 상품'} · ${ids.length}`;
   const shown = SHOP_SKINS.get(picked) || SHOP_SKINS.get(first) || SHOP_SKINS.get(sh.featured);
   renderFeature(shown, tab === 'today' && shown.id === sh.featured);
   for (const id of ids) {

@@ -52,6 +52,13 @@ function renderVoucher(n) {
   box.replaceChildren(el('span', '', `신화 스킨 교환권 ${n}장`), choices.length ? pick : el('span', 'dim', '교환할 수 있는 스킨이 없습니다'), go);
 }
 
+// 마지막 단계 프리미엄 보상을 크게 보여 준다
+function renderFeat() {
+  const r = TIERS[MAX_LEVEL - 1].premium || TIERS[MAX_LEVEL - 1].free, box = $('passFeat');
+  if (!r) { box.replaceChildren(); return; }
+  const pic = el('div', 'pf-pic'); pic.append(iconOf(r));
+  box.replaceChildren(el('small', '', `${MAX_LEVEL}단계 대표 보상`), pic, el('b', '', rewardName(r)), el('span', '', TIERS[MAX_LEVEL - 1].premium ? '프리미엄 패스 전용' : '무료 보상'));
+}
 export function renderPass() {
   const me = lobby.me;
   if (!me || !me.pass) return;
@@ -69,6 +76,7 @@ export function renderPass() {
   $('passHint').textContent = [pass.boost > 0 ? `경험치 부스트 ${pass.boost}경기 남음` : '', ready ? `받을 보상 ${ready}개` : ''].filter(Boolean).join(' · ');
 
   renderVoucher(me.vouchers || 0);
+  renderFeat();
 
   const all = $('passAll');
   all.disabled = !ready;
@@ -95,7 +103,7 @@ export function openPass() { disarm(); renderPass(); showCurrent(); }
 // 단계가 옆으로 길다: 보통 마우스 휠(위아래)로도 넘긴다
 $('passGrid').addEventListener('wheel', e => {
   const grid = $('passGrid');
-  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || grid.scrollHeight > grid.clientHeight + 1) return;
+  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || matchMedia('(max-width: 860px)').matches) return;
   grid.scrollLeft += e.deltaY; e.preventDefault();
 }, { passive: false });
 

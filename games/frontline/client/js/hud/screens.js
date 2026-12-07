@@ -50,14 +50,15 @@ export function showEnd(m) {
   const head = `<tr><th>이름</th><th>킬</th><th>데스</th><th>어시</th>${MODE_CFG.rules === 'domination' ? '<th>점령</th>' : ''}<th>무기</th></tr>`;
   const tables = MODE_CFG.teams ? [me.team, 1 - me.team].map(t => `<div class="rt ${t === me.team ? 'a' : 'e'}"><h4>${t === me.team ? '우리 팀' : '상대 팀'} <b>${m.sc[t]}</b></h4><table>${head}${rows(team(t))}</table></div>`).join('')
     : `<div class="rt"><table>${head}${rows([...m.board].sort((a, b) => b.k - a.k))}</table></div>`;
-  const xp = m.me && m.me.xp ? `<div class="xp">경험치 +${m.me.xp}${m.me.ups ? ` · <b>레벨 업!</b> Lv.${m.me.profile.level}` : ''}</div>` : '';
-  const coins = m.me && m.me.coins ? `<div class="xp">코인 +${m.me.coins}</div>` : '';
-  const pass = m.me && m.me.passXp ? `<div class="xp">배틀패스 +${m.me.passXp} XP${m.me.boosted ? ' (부스트)' : ''}${m.me.passUps ? ' · <b>단계 상승!</b> 보상을 받으세요' : ''}</div>` : '';
+  const rew = [m.me && m.me.xp ? ['경험치', `+ ${m.me.xp}${m.me.ups ? ` · 레벨 업 Lv.${m.me.profile.level}` : ''}`] : null, m.me && m.me.coins ? ['코인', `+ ${m.me.coins}`] : null,
+    m.me && m.me.passXp ? ['배틀패스', `+ ${m.me.passXp} XP${m.me.boosted ? ' (부스트)' : ''}${m.me.passUps ? ' · 단계 상승' : ''}`] : null].filter(Boolean);
+  const reward = `<div class="rrew"><h4>획득 보상</h4>${rew.map(([k, v]) => `<div class="rw"><span>${k}</span><b class="mono">${v}</b></div>`).join('') || '<p class="dim">이번 경기의 보상이 없습니다</p>'}
+    <p class="mine">내 기록 · 킬 <b>${mine.k}</b> · 데스 <b>${mine.d}</b> · 어시 <b>${mine.a}</b></p>
+    <div class="choose"><button type="button" id="btnLobby">로비로</button><button type="button" id="btnRematch">다시 매칭</button><span id="resT"></span></div></div>`;
+  const score = MODE_CFG.teams ? `<div class="rscore mono"><small>아군</small><span class="a">${m.sc[me.team]}</span><i>:</i><span class="e">${m.sc[1 - me.team]}</span><small>적군</small></div>` : '';
   endEl.innerHTML = `<div class="vic ${won}"><h1>${title}</h1>${MODE_CFG.teams ? `<div class="vs"><span class="a">${m.sc[me.team]}</span> : <span class="e">${m.sc[1 - me.team]}</span></div>` : ''}</div>
-    <div class="res" hidden><h2>${title} <small>${fmt(m.dur)} 경기</small></h2>
-    <div class="mine">내 기록 · 킬 <b>${mine.k}</b> · 데스 <b>${mine.d}</b> · 어시스트 <b>${mine.a}</b> · 사용 무기 ${mine.w.map(id => esc((WEAPONS.find(w => w.id === id) || {}).name || id)).join(', ')}</div>${xp}${coins}${pass}
-    <div class="tables">${tables}</div>
-    <div class="choose"><button type="button" id="btnRematch">재매치</button><button type="button" id="btnLobby">로비로</button><span id="resT"></span></div></div>`;
+    <div class="res ${won}" hidden><div class="rhead"><div><small>${esc(MODE_CFG.name || '')} · ${fmt(m.dur)}</small><h2>${title}</h2></div>${score}</div>
+    <div class="rbody"><div class="tables">${tables}</div>${reward}</div></div>`;
   $('btnRematch').onclick = () => { game.rematch = true; net.send({ t: 'rematch', v: true }); setClass($('btnRematch'), 'on', true); };
   $('btnLobby').onclick = () => { net.send({ t: 'leave' }); };
   if (won === 'win') sfx.kill();

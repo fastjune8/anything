@@ -51,7 +51,12 @@ function renderStage() {
 }
 export function renderLoadout() {
   for (const b of document.querySelectorAll('.kt')) b.classList.toggle('on', b.dataset.lt === 'outfit' ? locker.kit === 'outfit' : locker.kit === 'loadout' && Number(b.dataset.slot) === locker.slot);
-  for (const slot of [0, 1]) { const n = (WEAPONS.find(x => x.id === loadout.wire[slot].id) || {}).name || ''; $(`kt${slot}`).textContent = n; $(`kt${slot}`).title = n; }
+  for (const slot of [0, 1]) {
+    const id = loadout.wire[slot].id, n = (WEAPONS.find(x => x.id === id) || {}).name || '', sk = skillChoices(slot).find(s => s.id === loadout.wire[slot].skill);
+    $(`kt${slot}`).textContent = n; $(`kt${slot}`).title = n;
+    $(`ks${slot}`).textContent = `스킬 · ${sk ? sk.name : '없음'}`; $(`kg${slot}`).src = `/img/guns/${id}.png`;
+  }
+  $('koText').textContent = outfit.choice.palette;
   $('ltLoadout').hidden = locker.kit !== 'loadout'; $('ltOutfit').hidden = locker.kit !== 'outfit';
   $('pgLocker').classList.toggle('outfit', locker.kit === 'outfit');
   renderOutfitStage();
@@ -59,62 +64,66 @@ export function renderLoadout() {
   renderStage(); renderWeaponList(); renderSkills();
 }
 
-// 무기 목록 (세로, 마우스 휠로 넘긴다). 다른 자리에서 쓰는 무기를 누르면 두 자리가 서로 바뀐다
+// 무기 목록 (가로, 마우스 휠로 넘긴다). 다른 자리에서 쓰는 무기를 누르면 두 자리가 서로 바뀐다
 function renderWeaponList() {
-  const list = $('wList'), top = list.scrollTop; list.replaceChildren();
+  const list = $('wList'), left = list.scrollLeft; list.replaceChildren();
   const cur = loadout.wire[locker.slot], other = loadout.wire[1 - locker.slot];
   let onBtn = null;
   for (const w of WEAPONS) {
     const k = skinColors(skinOf(w.id)), mine = w.id === cur.id, theirs = w.id === other.id;
-    const b = el('button', `w${mine ? ' on' : ''}${theirs ? ' other' : ''}`, `<i class="chip" style="background:linear-gradient(135deg, ${k.body} 0 50%, ${k.accent} 50% 100%)"></i><span class="wt"><b>${esc(w.name)}</b><small>${esc(w.cls)} · 이동 ${Math.round(w.move * 100)}%</small></span>${theirs ? `<em>${locker.slot ? '주무기' : '보조'}</em>` : ''}`);
+    const b = el('button', `w${mine ? ' on' : ''}${theirs ? ' other' : ''}`, `<i class="gico" style="--k1:${k.body};--k2:${k.accent}"><img src="/img/guns/${w.id}.png" alt=""></i><b>${esc(w.name)}</b>${theirs ? `<em>${locker.slot ? '주무기' : '보조'}</em>` : ''}`);
     b.type = 'button'; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(mine));
     b.title = `${w.name} — ${w.cls}: 피해 ${w.dmg}${w.pellets > 1 ? '×' + w.pellets : ''}, 분당 ${w.rpm}발, 탄창 ${w.kind === 'melee' ? '-' : w.mag}, 달리며 사격 ${w.sprintFire ? 'O' : 'X'}, 슬라이딩 중 사격 ${w.slideFire ? 'O' : 'X'}${theirs ? ' (누르면 주무기·보조무기를 맞바꿈)' : ''}`;
     b.onclick = () => equip(locker.slot, w.id);
     if (mine) onBtn = b;
     list.append(b);
   }
-  list.scrollTop = top;
-  if (onBtn && (onBtn.offsetTop < top || onBtn.offsetTop + onBtn.offsetHeight > top + list.clientHeight)) onBtn.scrollIntoView({ block: 'nearest' }); // 고른 무기가 안 보이면 보이게
+  $('wCount').textContent = `무기 선택 · ${WEAPONS.findIndex(w => w.id === cur.id) + 1} / ${WEAPONS.length}`;
+  list.scrollLeft = left;
+  if (onBtn && (onBtn.offsetLeft < left || onBtn.offsetLeft + onBtn.offsetWidth > left + list.clientWidth)) onBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // 고른 무기가 안 보이면 보이게
 }
 
-// 스킬: 칸에는 이름만 두고, 설명 전체는 아래 설명줄에 보여 준다 (칸에 올리거나 키로 이동하면 그 스킬 설명, 벗어나면 고른 스킬 설명)
+// 스킬: 칸마다 이름 · 종류 · 설명을 모두 보여 준다
 function renderSkills() {
   const box = $('skillBox'); box.replaceChildren();
   const slot = locker.slot, cur = loadout.wire[slot], sks = skillChoices(slot);
+  $('skillHead').textContent = `스킬 · ${slot ? 'E' : 'Q'}`;
   const kindOf = s => (s.type === 'active' ? `액티브${s.cd ? ` ${s.secondary && slot === 1 && s.secondary.cd ? s.secondary.cd : s.cd}초` : ''}` : '패시브');
-  const row = el('div', 'srow', '<span>스킬</span>'), list = el('div', 'sklist'), detail = el('p', 'skd');
-  const describe = s => { detail.innerHTML = s ? `<b>${esc(s.name)}</b><em>${kindOf(s)}</em>${esc(s.desc)}` : '이 무기는 아직 전용 스킬이 없습니다'; };
-  const picked = sks.find(s => s.id === cur.skill);
-  if (!sks.length) list.append(el('span', 'none', '전용 스킬 없음'));
+  if (!sks.length) { box.append(el('p', 'skd', '이 무기는 아직 전용 스킬이 없습니다')); return; }
   for (const s of sks) {
-    const b = el('button', `skc${s.id === cur.skill ? ' on' : ''}`, `<b>${esc(s.name)}</b><small>${kindOf(s)}</small>`);
+    const b = el('button', `skc${s.id === cur.skill ? ' on' : ''}`, `<span class="skh"><b>${esc(s.name)}</b><small>${kindOf(s)}</small></span><span class="skdesc">${esc(s.desc)}</span>`);
     b.type = 'button'; b.setAttribute('aria-pressed', String(s.id === cur.skill));
     b.onclick = () => setSkill(slot, s.id);
-    for (const ev of ['mouseenter', 'focus']) b.addEventListener(ev, () => describe(s));
-    for (const ev of ['mouseleave', 'blur']) b.addEventListener(ev, () => describe(picked));
-    list.append(b);
+    box.append(b);
   }
-  describe(picked);
-  row.append(list); box.append(row, detail);
 }
+// 외형: 위 탭(피부 · 의상 색 · 아이템이 있는 칸) + 고르는 타일
+const SLOT_NAMES = { hair: '헤어', upper: '상의', lower: '하의', head: '모자', acc1: '액세서리 1', acc2: '액세서리 2', back: '등', feet: '신발', hands: '장갑', waist: '허리' };
+let otab = 'skin';
+const paletteStyle = p => { const c = Object.values(PALETTES[p] || {}); return `linear-gradient(135deg, ${c[0] || '#444'} 0 34%, ${c[1] || c[0] || '#666'} 34% 67%, ${c[2] || c[0] || '#888'} 67%)`; };
 export function renderOutfit() {
-  const box = $('outfitBox'); box.replaceChildren();
+  const box = $('outfitBox'), tabs = $('outfitTabs'); box.replaceChildren(); tabs.replaceChildren();
   const c = outfit.choice;
-  const sel = (label, options, value, on) => {
-    const wrap = el('label', 'osel', `<span>${label}</span>`), s = el('select');
-    for (const [v, t] of options) { const o = el('option'); o.value = v; o.textContent = t; if (v === value) o.selected = true; s.append(o); }
-    s.onchange = () => on(s.value); wrap.append(s); box.append(wrap);
-  };
-  sel('의상 색', Object.keys(PALETTES).map(k => [k, k]), c.palette, v => setOutfitChoice({ ...c, palette: v }));
-  sel('피부', SKINS.map((s, i) => [String(i), `피부 ${i + 1}`]), String(c.skin), v => setOutfitChoice({ ...c, skin: Number(v) }));
-  const SLOT_NAMES = { hair: '헤어스타일', upper: '상의', lower: '하의', head: '모자', acc1: '액세서리 1', acc2: '액세서리 2', back: '등', feet: '신발', hands: '장갑', waist: '허리' };
-  let any = false;
-  for (const [slot, name] of Object.entries(SLOT_NAMES)) {
-    const items = [...ITEMS.values()].filter(it => it.slot === slot);
-    if (!items.length) continue;
-    any = true;
-    sel(name, [['', '기본'], ['-', '없음'], ...items.map(it => [it.id, it.name || it.id])], c.items[slot] === null ? '-' : c.items[slot] || '', v => equipOutfit(slot, v === '' ? undefined : v === '-' ? null : v));
+  const cats = [['skin', '피부'], ['palette', '의상 색'], ...Object.entries(SLOT_NAMES).filter(([slot]) => [...ITEMS.values()].some(it => it.slot === slot))];
+  if (!cats.some(([k]) => k === otab)) otab = 'skin';
+  for (const [k, name] of cats) {
+    const t = el('button', `otab${k === otab ? ' on' : ''}`, esc(name)); t.type = 'button'; t.dataset.cat = k; t.setAttribute('role', 'tab');
+    t.onclick = () => { otab = k; renderOutfit(); }; tabs.append(t);
   }
-  if (!any) box.append(el('p', 'dim', '헤어·의상·액세서리 아이템은 스튜디오 옷장에서 등록하면 여기에 나옵니다.'));
+  const tile = (name, bg, on, pick) => { const b = el('button', `otile${on ? ' on' : ''}`, `<i style="background:${bg}"></i><span>${esc(name)}</span>`); b.type = 'button'; b.onclick = pick; box.append(b); };
+  if (otab === 'skin') SKINS.forEach((col, i) => tile(`피부 ${i + 1}`, Array.isArray(col) ? col[0] : col, c.skin === i, () => setOutfitChoice({ ...c, skin: i })));
+  else if (otab === 'palette') for (const k of Object.keys(PALETTES)) tile(k, paletteStyle(k), c.palette === k, () => setOutfitChoice({ ...c, palette: k }));
+  else {
+    const items = [...ITEMS.values()].filter(it => it.slot === otab), cur = c.items[otab];
+    tile('기본', '#2b2f38', cur === undefined, () => equipOutfit(otab, undefined));
+    tile('없음', 'repeating-linear-gradient(45deg,#232733 0 6px,#1a1d26 6px 12px)', cur === null, () => equipOutfit(otab, null));
+    for (const it of items) tile(it.name || it.id, '#39424e', cur === it.id, () => equipOutfit(otab, it.id));
+  }
 }
+$('outfitReset').onclick = () => setOutfitChoice({ items: {} });
+$('outfitRandom').onclick = () => {
+  const pick = a => a[Math.floor(Math.random() * a.length)], items = {};
+  for (const slot of Object.keys(SLOT_NAMES)) { const list = [...ITEMS.values()].filter(it => it.slot === slot); if (list.length) items[slot] = pick([undefined, ...list.map(it => it.id)]); }
+  setOutfitChoice({ items, palette: pick(Object.keys(PALETTES)), skin: Math.floor(Math.random() * SKINS.length) });
+};
 for (const b of document.querySelectorAll('.kt')) b.onclick = () => { locker.kit = b.dataset.lt; if (b.dataset.slot !== undefined) locker.slot = Number(b.dataset.slot); renderLoadout(); };

@@ -52,7 +52,7 @@ try {
   check((await page.textContent('#stat')).includes('FPS'), '성능 표시');
   await page.evaluate(() => { document.getElementById('pause').style.display = 'flex'; });
   const [one, two] = await Promise.all(['#pauseSettings', '#leave'].map(id => page.locator(id).boundingBox()));
-  check(Math.abs(one.width - two.width) < 1 && Math.abs(one.height - two.height) < 1 && Math.abs(one.y - two.y) < 1, '일시정지의 설정·나가기 버튼은 같은 크기로 나란히', JSON.stringify([one, two]));
+  check(Math.abs(one.width - two.width) < 1 && Math.abs(one.height - two.height) < 1 && Math.abs(one.x - two.x) < 1, '일시정지의 설정·나가기 버튼은 같은 크기로 세로로 나란히', JSON.stringify([one, two]));
   await shot(page, 'pause');
   await page.evaluate(() => { document.getElementById('pause').style.display = 'flex'; });
   await page.waitForSelector('#pPlayers .pchip', { timeout: 5000 });

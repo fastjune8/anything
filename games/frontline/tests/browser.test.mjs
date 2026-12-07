@@ -31,7 +31,7 @@ try {
   await page.click('#skillBox .skc:has-text("대쉬")');
   check(await g(page, () => window.__g.loadout.wire[0].skill) === 'dash', '자리별 스킬을 고른다 (AR → 대쉬)');
   await page.click('[data-lt="outfit"]');
-  check(await page.isVisible('#outfitBox select'), '외형 패널 (의상 색·피부·헤어/의상/액세서리)');
+  check(await page.isVisible('#outfitBox .otile') && await page.isVisible('#outfitTabs'), '외형 패널 (탭·타일: 피부·의상 색·헤어/의상/액세서리)');
 
   console.log('[빠른 매칭 → 경기]');
   await page.click('#nav [data-pg="play"]');

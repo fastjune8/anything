@@ -45,7 +45,7 @@ document.addEventListener('pointerlockchange', () => {
   if (game.joined) setDisplay($('pause'), !on && game.matchState === 'playing', 'flex');
   if (!on) { inp.keys.clear(); inp.fireHeld = inp.adsHeld = false; if (inp.chatOpen) closeChat(); }
 });
-$('pause').addEventListener('click', e => { if (!e.target.closest('.plist, button')) lock(); });
+$('pause').addEventListener('click', e => { if (!e.target.closest('.pinfo, button')) lock(); });
 canvas.addEventListener('click', () => { if (game.joined && !isActive()) lock(); });
 
 // 아래의 키 이름은 '기본 배치의 코드'다. 설정에서 바꾼 키는 translate 가 이 이름으로 바꿔 준다

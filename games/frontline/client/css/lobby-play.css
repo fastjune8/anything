@@ -1,5 +1,5 @@
 /* ═════════ 로비 위 메뉴와 플레이 화면: 인게임 HUD 와 같은 반투명 검정 판 · 비스듬한 모서리 · 호박색 강조 ═════════ */
-#menu { --hb: rgba(10,12,15,.72); --amber: #ffb43a; --num: "Barlow Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif; padding: 0; background: #1b1c2b; }
+#menu { --hb: rgba(10,12,15,.72); padding: 0; background: linear-gradient(#151a25, #10121a); }
 #menu .lobby { width: 100%; gap: 0; }
 #menu header { height: 64px; display: flex; align-items: center; flex: none; gap: 0; padding: 0 24px; background: #0e1016; position: relative; z-index: 6; }
 #menu header h1 { font: italic 700 30px/1 var(--num); letter-spacing: .08em; margin-right: 26px; } #menu header h1 em { color: var(--amber); }
@@ -22,9 +22,9 @@
 #menu #meMenu { position: absolute; right: 0; top: calc(100% + 8px); width: 230px; display: flex; flex-direction: column; padding: 4px 0; background: #0e1016; border-top: 2px solid var(--amber); box-shadow: 0 16px 34px rgba(0,0,0,.5); }
 #menu #meMenu .sum { padding: 8px 16px; flex-direction: column; gap: 2px; } #menu #meMenu button { padding: 10px 16px; font-weight: 700; } #menu #meMenu button:hover { background: rgba(255,255,255,.08); }
 #menu #meSettings { width: 40px; height: 40px; display: grid; place-items: center; background: rgba(255,255,255,.07); }
-#menu .lockerpage, #menu .shoppage, #menu .passpage { width: min(1400px, calc(100% - 48px)); margin: 14px auto 18px; }
+#menu .lockerpage, #menu .shoppage, #menu .passpage { position: relative; width: 100%; margin: 0; overflow: hidden; background: radial-gradient(ellipse 55% 45% at 72% 28%, rgba(255,180,58,.08), transparent 70%), repeating-linear-gradient(115deg, rgba(255,255,255,.018) 0 2px, transparent 2px 26px), linear-gradient(#151a25, #0f1118); }
 
-#menu .playpage { --accent: var(--amber); position: relative; overflow: hidden; background: linear-gradient(#151a25, #10121a); }
+#menu .playpage { position: relative; overflow: hidden; }
 #menu .soon { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; font-size: clamp(24px, 3.6vw, 52px); font-weight: 800; color: rgba(243,245,251,.5); white-space: nowrap; pointer-events: none; }
 
 #menu .passcard { position: absolute; left: 24px; top: 18px; width: clamp(200px, 21vw, 300px); display: flex; flex-direction: column; gap: 4px; padding: 10px 22px 12px 14px; background: var(--hb); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
@@ -84,7 +84,6 @@
   #menu #friendTab { position: fixed; top: 40%; }
   #menu .drawer { position: fixed; }
   #menu .ad-slot-lobby { position: static; width: auto; min-height: 90px; margin: 24px 0 0; transform: none; }
-  #menu .lockerpage, #menu .shoppage, #menu .passpage { width: calc(100% - 24px); }
 }
 #menu .pvoucher { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 12px; background: rgba(255,90,77,.12); color: #ffb3ab; font-size: 13px; font-weight: 700; }
 #menu .pvoucher select { background: #1d2233; color: #fff; border: 1px solid rgba(255,255,255,.2); padding: 5px 8px; }

@@ -109,7 +109,7 @@ export function renderStore(box, rerender) {
     const badge = p.badge ? ` + 칭호 '${BADGES[p.badge]}'` : '';
     paid.append(card(p.id, `${KINDS[p.kind]}${p.soon || !open() ? ' · 출시 예정' : ''}`, art(p), p.name, p.desc, `${won(p.price)}${badge}`, [buyButton(p), skin && trialButton(skin)]));
   }
-  const ads = document.createElement('div'); ads.className = 'pcards';
+  const ads = document.createElement('div'); ads.className = 'pcards ads';
   const { coins, trial } = ADS, left = lobby.store.ads;
   ads.append(card('ad_coins', test() ? '광고 보상' : '광고 보상 · 출시 예정', `<span class="teaser coin">◆ ${coins.amount}</span>`, '광고 보고 코인 받기', `원할 때만 봅니다 · 하루 ${coins.perDay}번`, `◆ ${coins.amount}`,
     [adAvailable() ? button(left.coins ? `광고 보기 (오늘 ${left.coins}번 남음)` : '오늘은 모두 받았습니다', left.coins ? () => startAd('coins') : null) : interestButton('ad_coins')]));
