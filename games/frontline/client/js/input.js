@@ -29,6 +29,14 @@ function lock() {
   else if (!p) plain();
 }
 
+// 경기에 막 들어왔을 때: 방금 누른 "입장" 클릭의 권한이 남아 있으면 바로 마우스를 잡는다 (일시정지 창을 띄우지 않고 시작).
+//   브라우저가 거절하면(오래 기다린 매칭 등) false → 호출한 쪽이 "클릭해서 시작" 안내를 띄운다
+const ask = o => { try { return Promise.resolve(canvas.requestPointerLock?.(o)); } catch (e) { return Promise.reject(e); } };
+export function grabPointer() {
+  if (document.pointerLockElement === canvas) return Promise.resolve(true);
+  return (UNADJ ? ask({ unadjustedMovement: true }).catch(() => ask()) : ask()).then(() => true, () => false);
+}
+
 // 손에 들어야 쓰는 스킬은 그 무기를 꺼낸다 (다 꺼내면 시뮬레이션이 바로 발동한다)
 function pressSkill(slot) {
   inp.skillPress[slot] = true;

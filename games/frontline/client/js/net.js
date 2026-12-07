@@ -10,7 +10,8 @@ import { clearKunai } from './kunai.js';
 import { feedNote, rosterSet, showEnd, setHudOn } from './hud.js';
 import { addRemote, clearRemotes, onSnapshot } from './remotes.js';
 import { clearSounds } from './minimap.js';
-import { loadMap } from './scene.js';
+import { loadMap, canvas } from './scene.js';
+import { grabPointer } from './input.js';
 import { clock } from './clock.js';
 import { apply as applyDelta } from '/shared/delta.js';
 import { diag } from './netdiag.js';
@@ -137,7 +138,7 @@ function onMessage(m) {
       rosterSet({ id: m.id, acc: lobby.me?.id, name: me.name, team: me.team });
       setText('roomtag', game.room ? `커스텀 방 · ${game.room.name} · 코드 ${game.room.code}${game.room.locked ? ' 🔒' : ''}` : '');
       setDisplay($('menu'), false); setHudOn(true);
-      if (!NOLOCK) setDisplay($('pause'), true, 'flex');
+      if (!NOLOCK) grabPointer().then(ok => { if (!ok && game.joined && document.pointerLockElement !== canvas) setDisplay($('pause'), true, 'flex'); }); // 마우스를 바로 잡으면 일시정지 창 없이 시작, 거절되면 클릭 안내로
       if (m.state !== 'playing') { me.alive = false; }
       track('match_joined', { mode: m.mode, map: m.map, custom: !!m.room });
       break;
