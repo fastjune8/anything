@@ -18,7 +18,7 @@
 #menu .playpage { --sw: clamp(240px, 18.5vw, 267px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 52px; overflow: hidden; transition: grid-template-columns .22s ease; }
 #menu .playpage.sopen { grid-template-columns: minmax(0, 1fr) var(--sw); }
 /* 가운데: 모드 탭 · 파티 배너 5칸(안은 비워 둔다, 아래가 뾰족) · 게임 시작 */
-#menu .pmain { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 30px 22px; }
+#menu .pmain { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 16px 30px 22px; }
 /* 좌하단: 모드 카드(+모드 변경 목록) · 게임 시작 */
 #menu .mcard { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-left: 3px solid var(--amber); background: var(--hb); }
 #menu .minfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } #menu .minfo b { font-size: 15px; font-weight: 800; } #menu .minfo small { font-size: 11px; color: var(--dim); white-space: nowrap; }
@@ -27,16 +27,16 @@
 #menu .mtabs[hidden] { display: none; }
 #menu .mtabs .mode { padding: 0 16px; height: 38px; text-align: left; font-size: 13px; font-weight: 700; color: #e6e9ed; } #menu .mtabs .mode:hover { background: rgba(255,180,58,.14); } #menu .mtabs .mode.on { color: var(--amber); }
 #menu .pcount { margin: 10px 0 0; padding: 5px 16px; font-size: 12px; font-weight: 700; color: var(--dim); background: var(--hb); flex: none; }
-#menu .pbanners { width: min(794px, 100%); flex: 0 1 clamp(300px, 56vh, 470px); min-height: 0; display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
-#menu .pban { flex: 1 1 0; max-width: 146px; min-width: 0; display: flex; flex-direction: column; padding: 20px 0 0; }
-#menu .pban.me { flex: 1.17 1 0; max-width: 170px; padding-top: 0; }
+#menu .pbanners { width: min(62vw, 1180px, 100%); flex: 1 1 0; max-height: 640px; min-height: 0; display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+#menu .pban { flex: 1 1 0; max-width: 12vw; min-width: 0; display: flex; flex-direction: column; padding: 20px 0 0; }
+#menu .pban.me { flex: 1.17 1 0; max-width: 14vw; padding-top: 0; }
 #menu .pban .shape { position: relative; flex: 1; min-height: 120px; background: rgba(255,255,255,.22); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px), 50% 100%, 0 calc(100% - 46px)); }
 #menu .pban .shape::before { content: ""; position: absolute; inset: 2px; background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.02)), #0d0f15; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 45px), 50% calc(100% - 3px), 0 calc(100% - 45px)); }
 #menu .pban.me .shape { background: var(--amber); } #menu .pban.me .shape::before { background: linear-gradient(#1a2030, #10131b); }
 #menu .pban.mate .shape { background: rgba(255,255,255,.5); }
 #menu .pban small { flex: none; height: 24px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #menu .pban.me small { color: var(--amber); } #menu .pban.mate small { color: #d5dae0; }
-#menu .pacts { width: min(794px, 100%); flex: none; display: grid; grid-template-columns: 290px 1fr 290px; align-items: end; gap: 12px; margin-top: 14px; }
+#menu .pacts { width: 100%; flex: none; display: grid; grid-template-columns: clamp(260px, 21vw, 400px) 1fr clamp(260px, 21vw, 400px); align-items: end; gap: 12px; margin-top: 14px; }
 #menu .pstart { display: flex; flex-direction: column; gap: 4px; } #menu .pmid { display: flex; justify-content: center; }
 #menu .pacts .cta { width: 100%; height: 64px; padding: 0 22px 0 12px; border-radius: 0; box-shadow: none; background: var(--amber); color: #17130a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; letter-spacing: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); }
 #menu .pacts .cta b { font-size: 26px; font-weight: 800; line-height: 1.1; } #menu .pacts .cta small { font-size: 11px; font-weight: 700; opacity: .75; }
