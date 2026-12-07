@@ -98,6 +98,17 @@ export function showRewardedAd({
   });
 }
 
+// AdSense 스크립트는 광고(ins)의 모든 조상에 `height:auto !important` 같은 인라인 스타일을 찍어 로비 전체의 높이를 무너뜨린다.
+//   (라이브에서 로비가 300px 로 줄고 배너·버튼이 겹친 원인.) 조상의 !important 높이 스타일이 생기면 바로 지운다. 광고 자신(ins)은 건드리지 않는다
+const SIZE_PROPS = ['height', 'min-height', 'max-height'];
+function guardLayout(container) {
+  const chain = [];
+  for (let e = container; e && e.id !== 'menu' && e !== document.body; e = e.parentElement) chain.push(e);
+  const clean = el => { for (const p of SIZE_PROPS) if (el.style.getPropertyPriority(p) === 'important') el.style.removeProperty(p); };
+  const mo = new MutationObserver(list => { for (const m of list) clean(m.target); });
+  for (const el of chain) { clean(el); mo.observe(el, { attributes: true, attributeFilter: ['style'] }); }
+}
+
 export function mountBannerAds(root = document) {
   for (const container of root.querySelectorAll('[data-ad-slot-key]')) {
     if (container.querySelector('.adsbygoogle, .ad-slot-placeholder')) continue;
@@ -116,6 +127,7 @@ export function mountBannerAds(root = document) {
     ad.dataset.adSlot = slot;
     ad.dataset.adFormat = container.dataset.adFormat || 'auto'; // 로비처럼 높이가 정해진 자리는 가로형(horizontal)으로 요청해 광고가 자리를 키우지 못하게 한다
     ad.dataset.fullWidthResponsive = container.dataset.fullWidth || 'true';
+    guardLayout(container);
     container.append(ad);
     try { adQueue.push({}); } catch (error) { console.error('[FRONTIER banner ad]', error); }
   }
