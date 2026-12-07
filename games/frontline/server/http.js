@@ -15,6 +15,7 @@ import { clientIp, isLocalIp } from './clientip.js';
 import { last as perfLast, history as perfHistory } from './perf.js';
 import { diagReport, contentState } from './diag.js';
 import { handleWebhook } from './payments/paddle.js';
+import { earlyAssetUrls, preloadTags } from './preload.js';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -51,6 +52,18 @@ async function load(file) {
   const gz = COMPRESS.has(path.extname(file)) && data.length > 1024 ? await gzip(data) : null;
   const entry = { tag, data, gz };
   cache.set(file, entry);
+  return entry;
+}
+
+// 첫 화면(index.html)에는 모델 미리받기 목록을 넣는다 (server/preload.js). index.html 이나 content 가 바뀌면(tag·mtime) 다시 만든다
+let preloaded = null;
+async function withPreloads(f) {
+  const stamp = [f.tag, ...['models.json', 'weapons.json', 'shop.json', 'parts/index.json'].map(n => { try { return fs.statSync(path.join(CONTENT_DIR, n)).mtimeMs; } catch { return 0; } })].join('|');
+  if (preloaded && preloaded.stamp === stamp) return preloaded.entry;
+  const tags = preloadTags(earlyAssetUrls({ clientDir: CLIENT_DIR, contentDir: CONTENT_DIR }));
+  const data = Buffer.from(f.data.toString('utf8').replace('</head>', `${tags}\n</head>`), 'utf8');
+  const entry = { tag: f.tag.slice(0, -1) + 'p"', data, gz: await gzip(data) };
+  preloaded = { stamp, entry };
   return entry;
 }
 
@@ -109,6 +122,7 @@ async function handle(req, res) {
   if (file !== mount.dir && !file.startsWith(mount.dir + path.sep)) { res.writeHead(403).end(); return; } // 폴더 밖 접근 차단
   let f;
   try { f = await load(file); } catch { res.writeHead(404).end('Not found'); return; }
+  if (file === path.join(CLIENT_DIR, 'index.html')) f = await withPreloads(f);
   if (mount.dir === CLIENT_DIR && path.extname(file) === '.html') protect(res, true); // 게임 화면에만 콘텐츠 보안 정책 (개발용 스튜디오 제외)
   // 라이브에서 무거운 그림·모델(glb·png·jpg·webp)은 10분 동안 다시 묻지 않는다 (재방문 때 요청 수백 개의 확인 왕복이 사라진다). 설정(json)·코드는 그대로 매번 확인
   const cacheControl = APP_ENV === 'prod' && mount.dir === CONTENT_DIR && BINARY.has(path.extname(file)) ? 'max-age=600' : mount.cache;

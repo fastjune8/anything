@@ -108,3 +108,18 @@ kbd { font: 700 11px/1 var(--num); padding: 4px 8px; background: #232733; border
 .plist .pchip .pn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .plist .pchip b, .plist .pchip i { font: 700 17px var(--num); font-style: normal; width: 34px; text-align: right; } .plist .pchip i { color: var(--dim); }
 button.pchip:hover { background: rgba(255,255,255,.1); filter: none; }
 @media (max-width: 900px) { .pausebox { flex-direction: column; align-items: stretch; padding: 0; } .pmenu h2 { font-size: 44px; } #settings .mbox.sheet { flex-direction: column; } .snavl { width: auto; } .stabs { flex-direction: row; overflow-x: auto; } .stabs button { flex: none; height: 52px; } #stats .mbox.wide { flex-direction: column; overflow-y: auto; } #statsBody { flex-direction: column; } .sprofile { width: auto; } }
+
+/* 업데이트 소식 */
+#menu .hbtn { position: relative; height: 40px; padding: 0 14px; display: flex; align-items: center; background: rgba(255,255,255,.07); color: #d5dae0; font-size: 14px; font-weight: 700; }
+#menu .hbtn:hover { background: rgba(255,255,255,.14); color: #fff; }
+#menu .ndot { position: absolute; right: 6px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: #ff4b3a; }
+#notes .mbox.notes { width: min(640px, 94vw); height: min(620px, 88vh); max-height: none; display: flex; flex-direction: column; }
+#notes .nhead { margin: 0 0 14px; font-size: 22px; font-weight: 800; color: var(--ui); }
+#notesBody { flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px; }
+.note { padding: 14px 0 16px; border-top: 1px solid rgba(255,255,255,.1); } .note:first-child { border-top: 0; padding-top: 0; }
+.note h4 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: 16px; color: #fff; } .note h4 time { margin-left: auto; font-size: 12px; color: var(--dim); font-weight: 400; }
+.note ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.note li { display: flex; gap: 10px; align-items: baseline; font-size: 14px; line-height: 1.5; color: #d5dae0; }
+.ntag { flex: none; min-width: 46px; padding: 1px 6px; text-align: center; font-size: 11px; font-weight: 800; color: #17130a; background: var(--amber); }
+.ntag.fix { background: #5fe0a8; } .ntag.balance { background: #8fb8ff; }
+.nempty { color: var(--dim); }

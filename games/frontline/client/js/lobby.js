@@ -13,6 +13,7 @@ import { renderModes, renderRooms } from './lobby/play.js';
 import { renderLoadout, renderOutfit } from './lobby/locker.js';
 import { renderParty, renderPartyStage } from './lobby/party.js';
 import './lobby/pick.js';
+import './lobby/notes.js';
 import { renderFriends, renderChat } from './lobby/social.js';
 
 export { lobbyNote };
