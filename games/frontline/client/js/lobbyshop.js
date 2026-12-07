@@ -6,6 +6,7 @@ import { SHOP_SKINS, RARITY, ownsSkin, paintsFor, MODEL_SKINS } from '/shared/sh
 import { lobby, net } from './state.js';
 import { loadout, gunSkin, setGunSkin } from './loadout.js';
 import { weaponArt, skinColors } from './lobbyart.js';
+import { swatchOf } from './swatch.js';
 import { createGunView } from './lobbyview.js';
 import { renderStore, trialButton, canUse, onTrial, hoursLeft } from './lobbystore.js';
 import { track } from './analytics.js';
@@ -124,7 +125,7 @@ export function renderShop() {
     const r = RARITY[s.rarity], card = document.createElement('div');
     const kind = s.paint ? (tab === 'paint' ? '도색' : `${gunOf(s.weapon).name} 도색`) : s.weapon ? `${gunOf(s.weapon).name} 전용` : '무기 스킨';
     card.className = `scard r-${s.rarity}${shown && shown.id === id ? ' on' : ''}`; card.dataset.skin = id;
-    const art = weaponArt(targetOf(s).id, skinColors(id));
+    const sw = swatchOf(s), art = `<i class="${sw.cls}" style="${sw.style}"></i>`; // 목록은 간단한 색·무늬 배너 (총 그림은 큰 미리보기에서)
     card.innerHTML = `<button type="button" class="look" aria-label="${esc(s.name)} 미리보기">${art}</button><div><b>${esc(s.name)}</b><div class="sm"><span>${owned(id) ? '보유 중' : onTrial(id) ? '체험 중' : esc(kind)}</span><span style="color:${r.color}">${r.name}</span></div></div>`;
     card.querySelector('.look').onclick = () => { picked = id; disarm(); renderShop(); };
     card.append(actionButton(s, false));

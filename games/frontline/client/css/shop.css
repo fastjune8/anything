@@ -28,7 +28,7 @@
 #menu .scards.many { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 168px; gap: 10px; }
 #menu .scard { position: relative; background: var(--hb); border: 1px solid transparent; display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
 #menu .scard.on { border-color: var(--amber); }
-#menu .scard .look { flex: 1; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 8px 14px 0; background: radial-gradient(ellipse 60% 70% at 50% 55%, rgba(255,255,255,.09), transparent 72%); } #menu .scard .look svg { width: 86%; max-height: 100%; }
+#menu .scard .look { flex: 1; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 8px 14px 0; background: radial-gradient(ellipse 60% 70% at 50% 55%, rgba(255,255,255,.09), transparent 72%); } #menu .scard .look svg { width: 86%; max-height: 100%; } #menu .scard .look:has(.swatch) { padding: 0; background: none; } #menu .scard .look .swatch { flex: 1; align-self: stretch; border-radius: 0; }
 #menu .scard > div:not(.look) { padding: 10px 12px 0; } #menu .scard b { font-size: 15px; font-weight: 800; }
 #menu .scard .sm { display: flex; gap: 8px; margin-top: 3px; font-size: 11px; color: var(--dim); } #menu .scard .sm span + span { font-weight: 700; }
 #menu .scard .buy { margin: 10px 12px 12px; height: 36px; font-size: 14px; }
