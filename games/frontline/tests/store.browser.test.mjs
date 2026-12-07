@@ -56,7 +56,7 @@ try {
   check((await text(page, '#storeBox [data-order="starter"]')).includes('한 번 더'), '한 번 누르면 확인');
   await page.click('#storeBox [data-order="starter"]');
   await page.waitForFunction(() => window.__g.lobby.me.badge === 'pioneer', null, { timeout: 5000 });
-  check(await page.isVisible('#meBadge') && (await text(page, '#storeBox [data-product="starter"] .buy')).includes('보유 중'), '구매: 칭호가 보이고 보유 중');
+  check((await text(page, '#meBadge')).length > 0 && (await text(page, '#storeBox [data-product="starter"] .buy')).includes('보유 중'), '구매: 칭호가 붙고 보유 중');
   await page.click('#storeBox [data-product="ad_coins"] .buy');
   await page.waitForSelector('#adBox:not([hidden])', { timeout: 5000 });
   check(await page.isDisabled('#adClaim'), '광고가 끝나기 전에는 받을 수 없다');

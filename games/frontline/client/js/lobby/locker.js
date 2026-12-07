@@ -2,10 +2,11 @@
 import { WEAPONS } from '/shared/weapons.js';
 import { ITEMS, PALETTES, SKINS } from '/shared/cosmetics.js';
 import { lobby } from '../state.js';
-import { loadout, equip, setSkill, skillChoices, outfit, equipOutfit, setOutfitChoice, setGunSkin } from '../loadout.js';
+import { loadout, gunSkin, outfit, equipOutfit, setOutfitChoice, setGunSkin } from '../loadout.js';
 import { weaponArt, skinColors } from '../lobbyart.js';
 import { createGunView } from '../lobbyview.js';
-import { FREE_SKINS, SHOP_SKINS, skinName, ownsSkin, fitsWeapon } from '/shared/shop.js';
+import { FREE_SKINS, SHOP_SKINS, RARITY, skinName, ownsSkin, fitsWeapon } from '/shared/shop.js';
+import { skillsFor } from '/shared/skills.js';
 import { $, esc } from '../util.js';
 import { el, skinOf, setPage, locker } from './ui.js';
 import { renderOutfitStage } from './outfitstage.js';
@@ -26,8 +27,9 @@ const statRows = w => {
 // 3D 미리보기 (총 모델 .glb). WebGL 이 안 되거나 모델 생성에 실패하면 단순한 그림으로 대신한다
 let gunView = null, view3d = true;
 try { gunView = createGunView($('wCanvas'), $('stage')); } catch (e) { console.warn('로비 3D 미리보기를 쓸 수 없어 그림으로 대신합니다', e); view3d = false; }
+const slotOf = id => (loadout.wire[1].id === id ? 1 : 0); // 스킬 표시용: 보조무기로 낀 무기면 보조 기준
 function renderStage() {
-  const w = WEAPONS.find(x => x.id === loadout.wire[locker.slot].id);
+  const w = WEAPONS.find(x => x.id === locker.weapon);
   if (!w) return;
   const skin = skinOf(w.id), c = skinColors(skin);
   $('wName').textContent = w.name; $('wCls').textContent = w.cls;
@@ -49,52 +51,57 @@ function renderStage() {
   more.type = 'button'; more.onclick = () => setPage('shop'); row.append(more);
   row.scrollTop = rowTop;
 }
+// 보관함: 위 탭(무기 · 캐릭터 외형 · 내 스킨). 무기는 목록에서 카드를 누르면 상세로 넘어간다
 export function renderLoadout() {
-  for (const b of document.querySelectorAll('.kt')) b.classList.toggle('on', b.dataset.lt === 'outfit' ? locker.kit === 'outfit' : locker.kit === 'loadout' && Number(b.dataset.slot) === locker.slot);
-  for (const slot of [0, 1]) {
-    const id = loadout.wire[slot].id, n = (WEAPONS.find(x => x.id === id) || {}).name || '', sk = skillChoices(slot).find(s => s.id === loadout.wire[slot].skill);
-    $(`kt${slot}`).textContent = n; $(`kt${slot}`).title = n;
-    $(`ks${slot}`).textContent = `스킬 · ${sk ? sk.name : '없음'}`; $(`kg${slot}`).src = `/img/guns/${id}.png`;
-  }
-  $('koText').textContent = outfit.choice.palette;
-  $('ltLoadout').hidden = locker.kit !== 'loadout'; $('ltOutfit').hidden = locker.kit !== 'outfit';
-  $('pgLocker').classList.toggle('outfit', locker.kit === 'outfit');
+  for (const b of $('lkTabs').children) { const on = b.dataset.kit === locker.kit; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
+  const detail = locker.kit === 'weapons' && !!locker.weapon;
+  $('lkGrid').hidden = !(locker.kit === 'weapons' && !detail); $('lkDetail').hidden = !detail;
+  $('lkOutfit').hidden = locker.kit !== 'outfit'; $('lkSkins').hidden = locker.kit !== 'skins';
   renderOutfitStage();
-  if (locker.kit !== 'loadout') return;
-  renderStage(); renderWeaponList(); renderSkills();
+  if (locker.kit === 'weapons') { if (detail) { renderStage(); renderSkills(); } else renderWeaponGrid(); }
+  else if (locker.kit === 'skins') renderMySkins();
 }
 
-// 무기 목록 (가로, 마우스 휠로 넘긴다). 다른 자리에서 쓰는 무기를 누르면 두 자리가 서로 바뀐다
-function renderWeaponList() {
-  const list = $('wList'), left = list.scrollLeft; list.replaceChildren();
-  const cur = loadout.wire[locker.slot], other = loadout.wire[1 - locker.slot];
-  let onBtn = null;
+// 무기 목록 (카드). 여기서 장착하지 않는다 — 장착은 경기 전 선택 화면에서
+function renderWeaponGrid() {
+  const box = $('lkGrid'); box.replaceChildren();
   for (const w of WEAPONS) {
-    const k = skinColors(skinOf(w.id)), mine = w.id === cur.id, theirs = w.id === other.id;
-    const b = el('button', `w${mine ? ' on' : ''}${theirs ? ' other' : ''}`, `<i class="gico" style="--k1:${k.body};--k2:${k.accent}"><img src="/img/guns/${w.id}.png" alt=""></i><b>${esc(w.name)}</b>${theirs ? `<em>${locker.slot ? '주무기' : '보조'}</em>` : ''}`);
-    b.type = 'button'; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(mine));
-    b.title = `${w.name} — ${w.cls}: 피해 ${w.dmg}${w.pellets > 1 ? '×' + w.pellets : ''}, 분당 ${w.rpm}발, 탄창 ${w.kind === 'melee' ? '-' : w.mag}, 달리며 사격 ${w.sprintFire ? 'O' : 'X'}, 슬라이딩 중 사격 ${w.slideFire ? 'O' : 'X'}${theirs ? ' (누르면 주무기·보조무기를 맞바꿈)' : ''}`;
-    b.onclick = () => equip(locker.slot, w.id);
-    if (mine) onBtn = b;
-    list.append(b);
+    const k = skinColors(skinOf(w.id));
+    const b = el('button', 'wc', `<span class="wcl">${esc(w.cls)}</span><b>${esc(w.name)}</b><span class="wcm">스킨 ${mySkins(w.id).length} · 스킬 ${skillsFor(w, 0).length}</span><img src="/img/guns/${esc(w.id)}.png" alt="" style="--k1:${k.body};--k2:${k.accent}"><i aria-hidden="true">›</i>`);
+    b.type = 'button'; b.dataset.weapon = w.id;
+    b.title = `${w.name} — ${w.cls}: 피해 ${w.dmg}${w.pellets > 1 ? '×' + w.pellets : ''}, 분당 ${w.rpm}발, 탄창 ${w.kind === 'melee' ? '-' : w.mag}`;
+    b.onclick = () => { locker.weapon = w.id; renderLoadout(); };
+    box.append(b);
   }
-  $('wCount').textContent = `무기 선택 · ${WEAPONS.findIndex(w => w.id === cur.id) + 1} / ${WEAPONS.length}`;
-  list.scrollLeft = left;
-  if (onBtn && (onBtn.offsetLeft < left || onBtn.offsetLeft + onBtn.offsetWidth > left + list.clientWidth)) onBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // 고른 무기가 안 보이면 보이게
 }
 
-// 스킬: 칸마다 이름 · 종류 · 설명을 모두 보여 준다
+// 스킬: 상세에서는 읽기만 한다 (이름 · 종류 · 설명)
 function renderSkills() {
   const box = $('skillBox'); box.replaceChildren();
-  const slot = locker.slot, cur = loadout.wire[slot], sks = skillChoices(slot);
-  $('skillHead').textContent = `스킬 · ${slot ? 'E' : 'Q'}`;
+  const w = WEAPONS.find(x => x.id === locker.weapon), slot = slotOf(w.id), sks = skillsFor(w, slot);
   const kindOf = s => (s.type === 'active' ? `액티브${s.cd ? ` ${s.secondary && slot === 1 && s.secondary.cd ? s.secondary.cd : s.cd}초` : ''}` : '패시브');
   if (!sks.length) { box.append(el('p', 'skd', '이 무기는 아직 전용 스킬이 없습니다')); return; }
-  for (const s of sks) {
-    const b = el('button', `skc${s.id === cur.skill ? ' on' : ''}`, `<span class="skh"><b>${esc(s.name)}</b><small>${kindOf(s)}</small></span><span class="skdesc">${esc(s.desc)}</span>`);
-    b.type = 'button'; b.setAttribute('aria-pressed', String(s.id === cur.skill));
-    b.onclick = () => setSkill(slot, s.id);
-    box.append(b);
+  for (const s of sks) box.append(el('div', 'skc', `<span class="skh"><b>${esc(s.name)}</b><small>${kindOf(s)}</small></span><span class="skdesc">${esc(s.desc)}</span>`));
+}
+
+// 카드용 3D 사진: 총 모델에 스킨을 입혀 한 번 찍어 두고 다시 쓴다 (3D 를 못 쓰면 그림으로)
+const shots = new Map();
+const skinLook = (wid, skin) => {
+  const key = `${wid}|${skin}`;
+  if (!shots.has(key)) { let url = null; if (view3d && gunView) { try { url = gunView.snapshot(wid, skin, 480, 270); } catch (e) { console.warn('스킨 3D 사진 실패', e); } } shots.set(key, url); }
+  const url = shots.get(key);
+  return url ? `<img src="${url}" alt="">` : weaponArt(wid, skinColors(skin));
+};
+// 내 스킨: 산 것과 체험 중인 스킨. 누르면 그 총(전용·도색은 그 무기, 나머지는 주무기)에 장착한다
+function renderMySkins() {
+  const box = $('lkSkins'); box.replaceChildren();
+  const now = Date.now(), ids = lobby.me ? [...lobby.me.owned, ...Object.keys(lobby.trialEnds || {}).filter(id => (lobby.trialEnds[id] || 0) > now)].filter((id, i, a) => SHOP_SKINS.has(id) && a.indexOf(id) === i) : [];
+  if (!ids.length) { box.append(el('p', 'dim', '아직 산 스킨이 없습니다. 경기를 하면 코인을 받고, 상점에서 살 수 있습니다.')); return; }
+  for (const id of ids) {
+    const s = SHOP_SKINS.get(id), w = WEAPONS.find(x => x.id === (s.weapon || loadout.wire[0].id)), on = gunSkin.choice[w.id] === id, art = skinLook(w.id, id), r = RARITY[s.rarity];
+    const c = el('button', `mc${on ? ' on' : ''}`, `<span class="look">${art}</span><b>${esc(s.name)}</b><small>${esc(w.name)} · <span style="color:${r.color}">${r.name}</span></small><em>${on ? '장착 중' : '장착'}</em>`);
+    c.type = 'button'; c.dataset.skin = id; c.disabled = on; c.onclick = () => setGunSkin(w.id, id);
+    box.append(c);
   }
 }
 // 외형: 위 탭(피부 · 의상 색 · 아이템이 있는 칸) + 고르는 타일
@@ -126,4 +133,5 @@ $('outfitRandom').onclick = () => {
   for (const slot of Object.keys(SLOT_NAMES)) { const list = [...ITEMS.values()].filter(it => it.slot === slot); if (list.length) items[slot] = pick([undefined, ...list.map(it => it.id)]); }
   setOutfitChoice({ items, palette: pick(Object.keys(PALETTES)), skin: Math.floor(Math.random() * SKINS.length) });
 };
-for (const b of document.querySelectorAll('.kt')) b.onclick = () => { locker.kit = b.dataset.lt; if (b.dataset.slot !== undefined) locker.slot = Number(b.dataset.slot); renderLoadout(); };
+for (const b of $('lkTabs').children) b.onclick = () => { locker.kit = b.dataset.kit; locker.weapon = null; renderLoadout(); };
+$('lkBack').onclick = () => { locker.weapon = null; renderLoadout(); };

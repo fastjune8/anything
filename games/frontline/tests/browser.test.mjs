@@ -22,21 +22,34 @@ try {
   await page.goto(`http://localhost:${srv.port}/?nolock`);
   await page.waitForFunction(() => window.__g && window.__g.lobby.me, null, { timeout: 60000 });
   check(await page.isVisible('#menu') && (await page.textContent('#meTag')).startsWith('#'), '로비: 내 이름·친구 코드·레벨');
-  check(await page.locator('#modes .mode').count() === 3, '모드 3개 (점령전·팀 데스매치·개인전)');
-  check(await page.locator('#wList .w').count() === 9, '출전 무기 9종(8종 + 듀얼 쿠나이)에서 고른다');
-  await page.click('#nav [data-pg="locker"]');
-  await page.click('#wList .w:has-text("호넷 SMG")');
+  check(await page.locator('#modes .mode:not(.custom)').count() === 3, '모드 3개 (점령전·팀 데스매치·개인전) + 커스텀');
+  check(await page.locator('#pStage .pban').count() === 5, '파티 배너 5칸');
+  // 무기·스킬은 경기 전 선택 화면(픽창)에서 고른다
+  await page.click('#join');
+  check(await page.isVisible('#pick') && await page.locator('#pkList .w').count() === 9, '게임 시작 → 선택 화면: 출전 무기 9종(8종 + 듀얼 쿠나이)에서 고른다');
+  await page.click('#pkList .w:has-text("호넷 SMG")');
   check(await g(page, () => window.__g.loadout.wire[0].id) === 'mp5', '주무기를 SMG 로 바꾼다');
-  await page.click('#wList .w:has-text("랜서 AR")');
-  await page.click('#skillBox .skc:has-text("대쉬")');
+  await page.click('#pkList .w:has-text("랜서 AR")');
+  await page.click('#pkSkills .skc:has-text("대쉬")');
   check(await g(page, () => window.__g.loadout.wire[0].skill) === 'dash', '자리별 스킬을 고른다 (AR → 대쉬)');
-  await page.click('[data-lt="outfit"]');
+  await page.click('#pkCancel');
+  check(!(await page.isVisible('#pick')), '취소하면 로비로 돌아온다');
+  await page.click('#nav [data-pg="locker"]');
+  check(await page.locator('#lkGrid .wc').count() === 9, '보관함: 무기 카드 9장');
+  await page.click('#lkGrid .wc[data-weapon="mp5"]');
+  check(await page.isVisible('#skinRow') && await page.isVisible('#lkBack'), '카드를 누르면 무기 상세 (스킨·스킬)');
+  await page.click('#lkTabs [data-kit="outfit"]');
   check(await page.isVisible('#outfitBox .otile') && await page.isVisible('#outfitTabs'), '외형 패널 (탭·타일: 피부·의상 색·헤어/의상/액세서리)');
+
+  await page.click('#nav [data-pg="play"]'); await page.click('#nav [data-pg="locker"]');
+  check(await page.locator('#lkGrid .wc').first().isVisible() && !(await page.isVisible('#lkBack')), '보관함은 나갔다 오면 처음(무기 목록)으로 돌아온다');
 
   console.log('[빠른 매칭 → 경기]');
   await page.click('#nav [data-pg="play"]');
-  await page.click('#modeBtn'); await page.click('#modes .mode:has-text("점령전")');
-  await page.click('#join');
+  await page.click('#modeChange');
+  await page.click('#modes .mode:has-text("점령전")');
+  check((await page.textContent('#modeName')).includes('점령전') && !(await page.isVisible('#modes')), '좌하단 모드 카드: 모드 변경 → 목록에서 고르면 카드가 바뀌고 목록이 닫힌다');
+  await page.click('#join'); await page.click('#pkGo');
   await page.waitForFunction(() => window.__g.joined && window.__g.me.alive && window.__g.remotes.size >= 5, null, { timeout: 60000 });
   check(await page.isVisible('#hud') && !(await page.isVisible('#menu')), '경기 화면 (HUD)');
   check(await page.locator('#zones .zp').count() === 3, '위쪽: 거점 A·B·C 소유 표시');

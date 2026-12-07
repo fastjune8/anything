@@ -28,7 +28,7 @@
 #menu .scards.many { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 168px; gap: 10px; }
 #menu .scard { position: relative; background: var(--hb); border: 1px solid transparent; display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
 #menu .scard.on { border-color: var(--amber); }
-#menu .scard .look { flex: 1; min-height: 60px; display: flex; } #menu .scard .swatch { flex: 1; border-radius: 0; }
+#menu .scard .look { flex: 1; min-height: 60px; display: flex; align-items: center; justify-content: center; padding: 8px 14px 0; background: radial-gradient(ellipse 60% 70% at 50% 55%, rgba(255,255,255,.09), transparent 72%); } #menu .scard .look svg { width: 86%; max-height: 100%; }
 #menu .scard > div:not(.look) { padding: 10px 12px 0; } #menu .scard b { font-size: 15px; font-weight: 800; }
 #menu .scard .sm { display: flex; gap: 8px; margin-top: 3px; font-size: 11px; color: var(--dim); } #menu .scard .sm span + span { font-weight: 700; }
 #menu .scard .buy { margin: 10px 12px 12px; height: 36px; font-size: 14px; }
@@ -101,3 +101,16 @@
 #menu .swatch.pat-sunset { background: radial-gradient(circle at 50% 66%, #ffe9a8 0 13%, var(--a) 14% 21%, transparent 22%), repeating-linear-gradient(180deg, transparent 0 7px, color-mix(in srgb, #f1c866 70%, transparent) 7px 8px), linear-gradient(180deg, var(--c) 0%, var(--b) 36%, var(--a) 70%, #ffd37a 92%); }
 #menu .swatch.pat-storm { background: linear-gradient(104deg, transparent 38%, #e8f4ff 38.4% 39.4%, transparent 40%) 0 0 / 60% 100% no-repeat, linear-gradient(76deg, transparent 52%, #cfe6ff 52.4% 53%, transparent 53.6%) 30% 0 / 70% 100% no-repeat, radial-gradient(ellipse at 28% 30%, color-mix(in srgb, var(--b) 40%, transparent), transparent 60%), radial-gradient(ellipse at 78% 62%, color-mix(in srgb, var(--a) 55%, transparent), transparent 58%), var(--c); }
 #menu .swatch.pat-banana { background: radial-gradient(circle at 50% 56%, #e8c48a 0 9%, transparent 10%), radial-gradient(circle at 50% 50%, var(--a) 0 24%, transparent 25%), radial-gradient(circle at 24% 76%, color-mix(in srgb, var(--a) 80%, #000) 0 2.5%, transparent 3.5%), radial-gradient(circle at 80% 26%, color-mix(in srgb, var(--a) 80%, #000) 0 2.5%, transparent 3.5%), repeating-linear-gradient(0deg, transparent 0 9px, color-mix(in srgb, #a07a10 55%, transparent) 9px 10px), var(--c); }
+
+/* 특별 상품: 오늘의 상품과 같은 틀 (왼쪽 크게 · 오른쪽 목록) */
+#menu .storebox { overflow: hidden; padding-right: 0; display: flex; flex-direction: column; }
+#menu .storegrid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(320px, 1.15fr) minmax(0, 1fr); gap: 30px; }
+#menu .sfeat { min-height: 0; } #menu .sfeat .shopstage { flex: 1; min-height: 140px; display: flex; align-items: center; justify-content: center; }
+#menu .sfeat .shopstage svg { width: 88%; max-height: 100%; } #menu .sfeat .shopstage .teaser { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font: 800 90px/1 var(--num); color: var(--amber); }
+#menu .sfeat .teaser.skin { background: radial-gradient(circle at 50% 55%, var(--glow), transparent 75%); } #menu .sfeat .teaser svg { opacity: 1; }
+#menu .sfeat .fk.price { order: 5; font: 700 26px/1 var(--num); color: #fff; }
+#menu .sside { min-height: 0; min-width: 0; overflow-y: auto; padding-right: 4px; }
+#menu .sside .pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#menu .sside .pcard.on { border-top-color: #fff; background: rgba(255,255,255,.08); }
+#menu .sside .pcard .look { cursor: pointer; }
+@media (max-width: 860px) { #menu .storegrid { grid-template-columns: 1fr; overflow-y: auto; } #menu .storebox { overflow-y: auto; } #menu .sside { overflow: visible; } }

@@ -69,50 +69,29 @@
       <h1>FRONT<em>IER</em></h1>
       <nav class="nav" id="nav" aria-label="로비 메뉴"><button type="button" data-pg="play" class="on">플레이</button><button type="button" data-pg="locker">보관함</button><button type="button" data-pg="shop">상점</button><button type="button" data-pg="pass">배틀패스</button></nav>
       <div class="hright">
-        <button type="button" id="meLogin" class="btn pri" hidden>로그인</button>
-        <a class="support" href="/support.html" target="_blank" rel="noopener" title="FRONTIER 후원 안내 (자발적 후원 · 혜택 없음)"><span aria-hidden="true">♥</span> 후원</a>
         <span class="coins mono" aria-label="보유 코인">◆ <b id="meCoins">…</b></span>
-        <div class="me">
-          <button type="button" id="meBtn" aria-haspopup="true" aria-expanded="false">
-            <span class="ring" id="meRing"><b id="meLv"></b></span>
-            <span class="who"><b id="meName">…</b><small id="meTag"></small><i class="mbadge" id="meBadge" hidden></i></span><span aria-hidden="true">▾</span>
-          </button>
-          <div id="meMenu" hidden>
-            <div class="sum"><small id="meXpT"></small><small id="meSum"></small></div>
-            <button type="button" id="meStats">전적</button><button type="button" id="meEdit">이름 변경</button><button type="button" id="meCopy">친구 코드 복사</button>
-          </div>
-        </div>
         <button type="button" id="meSettings" aria-label="설정" title="설정"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h3M13 6h7M4 12h10M20 12h0M4 18h2M12 18h8"/><circle cx="10" cy="6" r="2.4"/><circle cx="17" cy="12" r="2.4"/><circle cx="9" cy="18" r="2.4"/></svg></button>
       </div>
     </header>
     <div class="page playpage" id="pgPlay">
-      <p class="soon">(뭔가 들어올 예정)</p>
-      <button type="button" class="passcard" id="passCard"><span class="top"><small id="pcSeason"></small><em id="pcReady"></em></span><span class="mid"><b>배틀패스</b><strong id="pcLv"></strong><small id="pcMax"></small></span><span class="track"><i id="pcBar"></i></span></button>
-      <section class="ad-slot ad-slot-lobby" data-ad-slot-key="primary" aria-label="Advertisement">
-        <span class="ad-label">Advertisement</span>
+      <section class="pmain">
+        <p class="pcount" id="pCount"></p>
+        <div class="pbanners" id="pStage" aria-label="파티"></div>
+        <div class="pacts"><div class="pstart"><div class="mcard"><div class="mtabs" id="modes" role="menu" aria-label="모드" hidden></div><div class="minfo"><b id="modeName"></b><small id="modeMeta"></small></div><button type="button" id="modeChange" aria-haspopup="menu" aria-expanded="false">모드 변경 ▴</button></div><button id="join" type="button" class="cta"><b id="joinText">게임 시작</b><small id="joinSub"></small></button></div><div class="pmid"><button type="button" id="pLeave" hidden>파티 떠나기</button></div><span></span></div>
       </section>
-      <div class="startbox">
-        <div class="modepop" id="modePop" hidden><div id="modes"></div><button type="button" id="customOpen">커스텀 방 · 방 만들기 · 코드로 입장 ›</button></div>
-        <button type="button" id="modeBtn" aria-expanded="false" aria-controls="modePop"><span class="tx"><b id="modeName"></b><small id="modeSub"></small></span><span class="chg">모드 변경 ▴</span></button>
-        <button id="join" type="button" class="cta"><b id="joinText">게임 시작</b><small id="joinSub"></small></button>
-      </div>
-      <div class="partybar"><span id="pCount"></span><div id="pStage"></div><button type="button" id="pLeave" hidden>파티 나가기</button><button type="button" id="chatOpen"><b>채팅</b><span id="chatLast"></span></button></div>
-      <div class="loadsum" id="loadSum"></div>
-      <button type="button" id="friendTab" aria-controls="drawer"><span>친구</span><b id="frOn">0</b><i id="frNew" hidden></i></button>
-      <aside class="drawer social" id="drawer" aria-label="친구와 채팅" hidden>
-        <div class="dhead"><b>친구 · 채팅</b><button type="button" id="drawerClose" aria-label="닫기">✕</button></div>
+      <aside class="social" id="drawer" aria-label="친구와 채팅">
+        <div class="sprof"><span class="ring" id="meRing"><b id="meLv"></b></span><div class="swho"><div class="sname"><b id="meName">…</b><small id="meTag"></small><i class="mbadge" id="meBadge" hidden></i></div><small id="meXpT"></small><small id="meSum"></small></div></div>
+        <div class="sbtns3"><button type="button" id="meStats">전적</button><button type="button" id="meEdit">이름 변경</button><button type="button" id="meCopy">코드 복사</button><button type="button" id="meLogin" hidden>로그인</button></div>
         <div class="sblk" id="inviteBlk" hidden><h3>파티 초대</h3><div id="partyBox"></div></div>
-        <div class="sblk grow">
-          <h3>친구</h3>
-          <form id="frAdd"><input type="text" id="frTag" placeholder="이름#1234" autocomplete="off" spellcheck="false" aria-label="친구 코드"><button type="submit" class="btn pri">추가</button></form>
-          <div id="friendList"></div>
-        </div>
-        <div class="sblk">
-          <div class="seg" id="chatTabs"><button type="button" data-ch="lobby" class="on">로비 채팅</button><button type="button" data-ch="party">파티 채팅</button></div>
+        <div class="sblk grow"><h3>친구 <b id="frOn" class="mono">0</b></h3><div id="friendList"></div><p class="shint">친구를 우클릭하면 메뉴가 열립니다</p><form id="frAdd"><input type="text" id="frTag" placeholder="친구 코드" autocomplete="off" spellcheck="false" aria-label="친구 코드"><button type="submit" class="btn pri">추가</button></form></div>
+        <section class="ad-slot ad-slot-lobby" data-ad-slot-key="primary" aria-label="Advertisement"><span class="ad-label">Advertisement</span></section>
+        <div class="sblk chat">
+          <div class="seg" id="chatTabs"><button type="button" data-ch="lobby" class="on">로비</button><button type="button" data-ch="party">파티</button></div>
           <div id="lobbyLog"></div>
-          <form id="lobbyChat"><input type="text" id="lobbyChatIn" maxlength="120" placeholder="메시지" autocomplete="off" aria-label="채팅 메시지"></form>
+          <form id="lobbyChat"><input type="text" id="lobbyChatIn" maxlength="120" placeholder="Enter 를 눌러 채팅" autocomplete="off" aria-label="채팅 메시지"></form>
         </div>
       </aside>
+      <div class="ctx" id="frMenu" role="menu" hidden></div>
       <div class="drawer custom" id="customBox" role="dialog" aria-label="커스텀 방" hidden>
         <div class="dhead"><b>커스텀 방</b><button type="button" id="customClose" aria-label="닫기">✕</button></div>
         <div id="paneCustom">
@@ -133,40 +112,42 @@
       </div>
     </div>
     <div class="page lockerpage" id="pgLocker" hidden>
-      <aside class="lk-rail" aria-label="장비 자리">
-        <button type="button" class="kt on" data-lt="loadout" data-slot="0"><span class="tx"><small>주무기 · Q</small><b id="kt0"></b><em id="ks0"></em></span><img id="kg0" alt=""></button>
-        <button type="button" class="kt" data-lt="loadout" data-slot="1"><span class="tx"><small>보조무기 · E</small><b id="kt1"></b><em id="ks1"></em></span><img id="kg1" alt=""></button>
-        <button type="button" class="kt out" data-lt="outfit"><span class="tx"><small>캐릭터</small><b>외형</b></span><em id="koText"></em></button>
-        <p class="tip">자리를 고른 뒤 아래 목록에서 무기를 고르면 바로 장착됩니다. 고른 값은 자동으로 저장됩니다.</p>
-      </aside>
-      <section class="lk-mid">
-        <div class="ostage" id="oStage" hidden><canvas id="pCanvas" aria-hidden="true"></canvas><div class="ohost"><div class="fwrap" id="oFig" data-real></div></div><div class="otitle"><small>캐릭터</small><b>외형</b></div></div>
-        <div class="stage" id="stage">
-          <canvas id="wCanvas" role="img" aria-label="무기 3D 미리보기"></canvas>
-          <div id="wArt"></div>
-          <div class="wname"><b id="wName"></b><small id="wCls"></small></div>
-          <span class="hint">끌어서 돌려 보기 · 더블클릭으로 되돌리기</span>
+      <div class="lk-tabs" id="lkTabs" role="tablist"><button type="button" data-kit="weapons" class="on">무기</button><button type="button" data-kit="outfit">캐릭터 외형</button><button type="button" data-kit="skins">내 스킨</button></div>
+      <section class="lk-grid" id="lkGrid" aria-label="무기 목록"></section>
+      <section class="lk-detail" id="lkDetail" hidden>
+        <div class="lk-mid">
+          <button type="button" class="lk-back" id="lkBack">‹ 보관함</button>
+          <div class="stage" id="stage">
+            <canvas id="wCanvas" role="img" aria-label="무기 3D 미리보기"></canvas>
+            <div id="wArt"></div>
+            <div class="wname"><b id="wName"></b><small id="wCls"></small></div>
+            <span class="hint">끌어서 돌려 보기 · 더블클릭으로 되돌리기</span>
+          </div>
+          <div id="wStats"></div>
         </div>
-        <div id="wStats"></div>
-        <div class="lk-weapons" id="lkWeapons"><span class="lk-count" id="wCount"></span><div id="wList" role="listbox" aria-label="무기 목록"></div></div>
-      </section>
-      <section class="lk-right">
-        <div id="ltLoadout">
-          <h3>스킨</h3>
+        <section class="lk-right">
+          <h3>스킨 · 이 무기에 쓰는 기본 스킨</h3>
           <div id="skinRow"></div>
-          <h3 id="skillHead">스킬</h3>
+          <h3>스킬</h3>
           <div id="skillBox"></div>
-        </div>
-        <div id="ltOutfit" hidden><div class="otabs" id="outfitTabs" role="tablist"></div><div id="outfitBox"></div><div class="obtns"><button type="button" class="btn" id="outfitRandom">무작위</button><button type="button" class="btn" id="outfitReset">기본으로</button></div></div>
+          <p class="tip">무기와 스킬의 장착은 경기를 찾은 뒤 나오는 선택 화면에서 합니다. 여기서는 스킨만 고릅니다.</p>
+        </section>
       </section>
+      <section class="lk-detail lk-look" id="lkOutfit" hidden>
+        <div class="lk-mid"><div class="ostage" id="oStage"><canvas id="pCanvas" aria-hidden="true"></canvas><div class="ohost"><div class="fwrap" id="oFig" data-real></div></div></div></div>
+        <section class="lk-right">
+          <div class="otabs" id="outfitTabs" role="tablist"></div><div id="outfitBox"></div>
+          <div class="obtns"><button type="button" class="btn" id="outfitRandom">무작위</button><button type="button" class="btn" id="outfitReset">기본으로</button></div>
+        </section>
+      </section>
+      <section class="lk-skins" id="lkSkins" hidden aria-label="내 스킨"></section>
     </div>
     <div class="page shoppage" id="pgShop" hidden>
       <aside class="shoprail"><h2>상점</h2>
         <div class="snav" id="shopTabs">
           <button type="button" data-tab="today" class="on"><b>오늘의 상품</b><small id="shopLeft"></small></button>
-          <button type="button" data-tab="store"><b>특별 상품</b><small>상품 · 광고 보상</small></button>
+          <button type="button" data-tab="store"><b>특별 상품</b><small>출시 예정 포함</small></button>
           <button type="button" data-tab="paint"><b>무기 도색</b><small>무기별 색 바꾸기</small></button>
-          <button type="button" data-tab="mine"><b>내 스킨</b><small id="shopMine"></small></button>
           <button type="button" disabled><b>캐릭터 외형</b><small>준비 중</small></button>
           <button type="button" disabled><b>킬 이펙트</b><small>준비 중</small></button>
         </div>
@@ -184,6 +165,18 @@
       <aside class="pfeat" id="passFeat"></aside>
       <div class="pgrid" id="passGrid"></div>
     </div>
+    <div class="pick" id="pick" role="dialog" aria-label="경기 전 무기 선택" hidden>
+      <div class="pkbar"><h1>FRONT<em>IER</em></h1><b id="pkMode"></b><span id="pkTeam"></span><span class="pkhint">무기를 고르세요</span><b class="pktime mono" id="pkTime"></b><button type="button" id="pkCancel">취소</button></div>
+      <div class="pkbody">
+        <aside class="pkslots">
+          <button type="button" class="kt on" data-slot="0"><span class="tx"><small>주무기 · Q</small><b id="pk0"></b></span><img id="pg0" alt=""></button>
+          <button type="button" class="kt" data-slot="1"><span class="tx"><small>보조무기 · E</small><b id="pk1"></b></span><img id="pg1" alt=""></button>
+          <p class="tip">시간이 끝나면 지금 고른 장비로 시작합니다.</p>
+        </aside>
+        <div class="pklist" id="pkList" role="listbox" aria-label="무기 목록"></div>
+        <aside class="pkdetail"><div class="pkimg"><img id="pkImg" alt=""></div><small id="pkCls"></small><h2 id="pkName"></h2><h3 id="pkSkillHead"></h3><div id="pkSkills"></div><button type="button" class="cta" id="pkGo">준비 완료</button></aside>
+      </div>
+    </div>
     <div id="msg" role="status"></div>
     <footer class="site-footer" aria-label="사이트 안내">
       <span>FRONTIER · 웹 FPS</span>
@@ -192,6 +185,7 @@
         <a href="/privacy.html">개인정보처리방침</a>
         <a href="/terms.html">이용약관</a>
         <a href="/about.html">소개</a>
+        <a href="/support.html" target="_blank" rel="noopener">후원</a>
         <a href="/contact.html">문의</a>
       </nav>
     </footer>

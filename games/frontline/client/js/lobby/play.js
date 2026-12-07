@@ -3,45 +3,46 @@ import { MODES } from '/shared/modes.js';
 import { MAP_IDS, getMap } from '/shared/maps/index.js';
 import { lobby, net, game } from '../state.js';
 import { $, esc, MODE_CFG, setMode } from '../util.js';
-import { mapLabel, el, modeLabel, setPage } from './ui.js';
-import { openDrawer } from './social.js';
+import { mapLabel, el, modeLabel } from './ui.js';
+import { withPick } from './pick.js';
 
 const modeMeta = m => { const t = /(\d+)\s*대\s*(\d+)/.exec(m.name); return `${t ? `${t[1]} 대 ${t[2]} · ` : ''}${m.minutes}분 · ${mapLabel(m)}`; };
 export function renderModes() {
   const box = $('modes'); box.replaceChildren();
   for (const m of Object.values(MODES)) {
-    const on = m.id === MODE_CFG.id; // 고른 모드만 규칙 한 줄이 더 보인다
-    const b = el('button', `mode${on ? ' on' : ''}`, `<b>${esc(modeLabel(m))}</b><small>${esc(modeMeta(m))}</small>${on ? `<span class="md">${esc(m.desc)}</span>` : ''}`);
-    b.type = 'button'; b.onclick = () => { setMode(m.id); showModes(false); renderModes(); };
+    const on = m.id === MODE_CFG.id;
+    const b = el('button', `mode${on ? ' on' : ''}`, esc(modeLabel(m)));
+    b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(on)); b.title = `${modeMeta(m)} · ${m.desc}`;
+    b.onclick = () => { setMode(m.id); showModes(false); renderModes(); };
     box.append(b);
   }
+  const c = el('button', 'mode custom', '커스텀'); c.type = 'button'; c.id = 'customOpen'; c.onclick = () => { showModes(false); showCustom($('customBox').hidden); };
+  box.append(c);
   const cur = MODES[MODE_CFG.id];
-  $('modeName').textContent = modeLabel(cur); $('modeSub').textContent = modeMeta(cur);
+  $('modeName').textContent = modeLabel(cur); $('modeMeta').textContent = modeMeta(cur);
   const p = lobby.party, leader = !p || p.leader === (lobby.me && lobby.me.id);
   $('join').disabled = !net.open || !leader;
   $('joinText').textContent = leader ? '게임 시작' : '대기 중';
-  $('joinSub').textContent = !leader ? '파티장이 매칭을 시작합니다' : p && p.members.length > 1 ? `파티 ${p.members.length}명으로 빠른 매칭` : '빠른 매칭 · 빈자리는 봇이 채웁니다';
+  $('joinSub').textContent = !leader ? '파티장이 매칭을 시작합니다' : `${modeLabel(cur)} · ${p && p.members.length > 1 ? `파티 ${p.members.length}명` : '빈자리는 봇이 채웁니다'}`;
 }
-function showModes(on) { $('modePop').hidden = !on; $('modeBtn').setAttribute('aria-expanded', String(on)); }
-function showCustom(on) { $('customBox').hidden = !on; if (on) { showModes(false); openDrawer(false); net.send({ t: 'rooms' }); } }
+function showModes(on) { $('modes').hidden = !on; $('modeChange').setAttribute('aria-expanded', String(on)); $('modeChange').textContent = on ? '모드 변경 ▾' : '모드 변경 ▴'; }
+$('modeChange').onclick = () => showModes($('modes').hidden);
+addEventListener('pointerdown', e => { if (!$('modes').hidden && !e.target.closest('.mcard')) showModes(false); });
+function showCustom(on) { $('customBox').hidden = !on; if (on) net.send({ t: 'rooms' }); }
 export function renderRooms() {
   const box = $('roomList'); box.replaceChildren();
   $('roomEmpty').hidden = lobby.rooms.length > 0;
   for (const r of lobby.rooms) {
     const row = el('div', 'room', `<b>${esc(r.name)}${r.locked ? ' 🔒' : ''}</b><span>${esc(MODES[r.mode] ? MODES[r.mode].name : r.mode)} · ${esc(getMap(r.map).name)} · ${r.humans}/${r.max}명 · ${r.minutes}분</span><code>${r.code}</code>`);
-    row.onclick = () => { $('codeIn').value = r.code; if (r.locked) $('passIn').focus(); else net.send({ t: 'rjoin', code: r.code }); };
+    row.onclick = () => { $('codeIn').value = r.code; if (r.locked) $('passIn').focus(); else withPick(() => net.send({ t: 'rjoin', code: r.code })); };
     box.append(row);
   }
 }
 // ───── 버튼 ─────
-$('join').onclick = () => { if (!game.joined) net.send({ t: 'qm', mode: MODE_CFG.id }); };
-$('modeBtn').onclick = () => showModes($('modePop').hidden);
-$('customOpen').onclick = () => showCustom(true);
+$('join').onclick = () => { if (!game.joined) withPick(() => net.send({ t: 'qm', mode: MODE_CFG.id })); };
 $('customClose').onclick = () => showCustom(false);
-$('passCard').onclick = () => setPage('pass');
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('menu').hidden) { showModes(false); showCustom(false); openDrawer(false); } });
-$('menu').addEventListener('pointerdown', e => { if (!$('modePop').hidden && !e.target.closest('.startbox')) showModes(false); });
-$('codeJoin').onclick = () => net.send({ t: 'rjoin', code: $('codeIn').value.trim().toUpperCase(), pass: $('passIn').value });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('menu').hidden) { showCustom(false); showModes(false); } });
+$('codeJoin').onclick = () => withPick(() => net.send({ t: 'rjoin', code: $('codeIn').value.trim().toUpperCase(), pass: $('passIn').value }));
 $('roomRefresh').onclick = () => net.send({ t: 'rooms' });
 {
   const modeSel = $('cMode'), mapSel = $('cMap');
@@ -52,6 +53,6 @@ $('roomRefresh').onclick = () => net.send({ t: 'rooms' });
 }
 $('createForm').onsubmit = e => {
   e.preventDefault();
-  net.send({ t: 'rcreate', name: $('cName').value, mode: $('cMode').value, map: $('cMap').value, minutes: Number($('cMin').value), max: Number($('cMax').value), pass: $('cPass').value, bots: $('cBots').checked });
+  withPick(() => net.send({ t: 'rcreate', name: $('cName').value, mode: $('cMode').value, map: $('cMap').value, minutes: Number($('cMin').value), max: Number($('cMax').value), pass: $('cPass').value, bots: $('cBots').checked }));
 };
 for (const id of ['codeIn', 'passIn', 'cName', 'cPass']) $(id).addEventListener('keydown', e => e.stopPropagation());

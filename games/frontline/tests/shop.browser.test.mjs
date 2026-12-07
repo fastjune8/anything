@@ -43,8 +43,11 @@ try {
   await page.click(btn);
   await page.waitForFunction(([id]) => JSON.parse(localStorage.getItem('fd_gunskin') || '{}').ar === id, [cheap.id], { timeout: 5000 });
   check((await page.textContent(btn)).includes('장착 중'), '장착: 주무기에 입힌다');
-  await page.click('#shopTabs [data-tab="mine"]');
-  check(await page.locator('#shopCards .scard').count() === 1, '내 스킨: 산 것만');
+  await page.click('#nav [data-pg="locker"]'); await page.click('#lkTabs [data-kit="skins"]');
+  check(await page.locator('#lkSkins .mc').count() === 1, '내 스킨(보관함): 산 것만');
+  check(await page.locator('#lkSkins .mc .look img').count() === 1, '내 스킨 카드: 3D 모델 사진(그림 대신)');
+  if (shots) await page.screenshot({ path: `${shots}/locker-skins.png` });
+  await page.click('#nav [data-pg="shop"]');
   await sleep(800);
   if (shots) await page.screenshot({ path: `${shots}/shop-mine.png` });
   await page.click('#shopTabs [data-tab="paint"]');
@@ -57,7 +60,7 @@ try {
   check((await page.textContent('#featKind')).includes('호넷 SMG 전용'), '고른 무기의 도색을 미리 본다');
   await sleep(1200);
   if (shots) await page.screenshot({ path: `${shots}/paint-mp5.png` });
-  await page.click('#nav [data-pg="locker"]');
+  await page.click('#nav [data-pg="locker"]'); await page.click('#lkTabs [data-kit="weapons"]'); await page.click('#lkGrid .wc[data-weapon="ar"]');
   check(await page.isVisible(`#skinRow .sw.on[data-skin="${cheap.id}"]`), '보관함: 산 스킨이 고르기 목록에 있고 장착돼 있다');
   await sleep(1500);
   if (shots) await page.screenshot({ path: `${shots}/shop-locker.png` });
@@ -75,8 +78,8 @@ try {
   buyer.send({ t: 'qm', mode: 'ffa' });
   await buyer.waitFor('welcome');
   const other = await open(srv);
-  await other.click('#modeBtn'); await other.click('#modes .mode:has-text("개인전")');
-  await other.click('#join');
+  await other.click('#modeChange'); await other.click('#modes .mode:has-text("개인전")');
+  await other.click('#join'); await other.click('#pkGo');
   await other.waitForFunction(() => window.__g.joined && window.__g.remotes.size === 1, null, { timeout: 30000 });
   const painted = await other.evaluate(() => [...window.__g.remotes.values()][0].rig.guns.map(g => g.skin || null).filter(Boolean));
   check(painted.length === 1 && painted[0] === cheap.id, '다른 사람의 총에 그 스킨이 칠해진다', JSON.stringify(painted));

@@ -22,5 +22,5 @@ let showPage = () => {};
 export const onSetPage = fn => { showPage = fn; };
 export const setPage = pg => showPage(pg);
 
-// 보관함에서 보고 있는 것: slot = 0 주무기 · 1 보조무기, kit = loadout | outfit
-export const locker = { slot: 0, kit: 'loadout' };
+// 보관함에서 보고 있는 것: kit = weapons | outfit | skins, weapon = 상세로 연 무기 id (목록이면 null)
+export const locker = { weapon: null, kit: 'weapons' };

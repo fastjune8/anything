@@ -88,6 +88,7 @@ function card(id, head, pic, name, desc, price, controls) {
   return c;
 }
 
+let sel = null; // 크게 보고 있는 상품
 export function renderStore(box, rerender) {
   redraw = rerender;
   const top = box.scrollTop;
@@ -116,7 +117,20 @@ export function renderStore(box, rerender) {
   ads.append(card('ad_trial', test() ? '광고 보상' : '광고 보상 · 출시 예정', `<span class="teaser coin">${trial.hours}h</span>`, '광고 보고 스킨 체험', `상점에서 스킨을 고르면 ${trial.hours}시간 써 볼 수 있습니다 · 하루 ${trial.perDay}번`, test() ? `오늘 ${left.trial}번 남음` : '무료',
     [adAvailable() ? null : interestButton('ad_trial')]));
   const h = t => Object.assign(document.createElement('h3'), { textContent: t });
-  box.append(note, ...(live() ? [region] : []), h('특별 상품'), paid, h('무료 보상'), ads);
+  // 오늘의 상품과 같은 틀: 왼쪽에 고른 상품을 크게, 오른쪽에 상품 목록 (카드의 그림을 누르면 왼쪽에 크게 보인다)
+  const cur = PRODUCTS.get(sel) || [...PRODUCTS.values()][0];
+  for (const c of paid.children) {
+    c.classList.toggle('on', c.dataset.product === cur.id);
+    c.querySelector('.look').onclick = () => { sel = c.dataset.product; redraw(); };
+  }
+  const hero = document.createElement('div'); hero.className = 'feat sfeat';
+  const badge = cur.badge ? ` + 칭호 '${BADGES[cur.badge]}'` : '';
+  hero.innerHTML = `<small>${esc(KINDS[cur.kind])}${cur.soon || !open() ? ' · 출시 예정' : ''}</small><div class="fn"><b>${esc(cur.name)}</b></div><div class="shopstage">${art(cur)}</div><div class="fk">${esc(cur.desc)}</div><div class="fk price">${esc(won(cur.price))}${esc(badge)}</div>`;
+  const side = document.createElement('div'); side.className = 'sside';
+  side.append(note, ...(live() ? [region] : []), h('특별 상품'), paid, h('무료 보상'), ads);
+  const grid = document.createElement('div'); grid.className = 'storegrid';
+  grid.append(hero, side);
+  box.append(grid);
   box.scrollTop = top;
 }
 

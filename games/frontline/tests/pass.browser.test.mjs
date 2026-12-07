@@ -50,7 +50,7 @@ try {
   await sleep(300);
   const after = (await me()).pass.claimed;
   check(after.free.length > 1 && after.premium.length > 1 && await page.isDisabled('#passAll') && await page.textContent('#passAll') === '전체 수령', '전체 수령: 지금 단계까지 모두 받고 버튼이 꺼진다');
-  await page.click('#nav [data-pg="locker"]');
+  await page.click('#nav [data-pg="locker"]'); await page.click('#lkTabs [data-kit="weapons"]'); await page.click('#lkGrid .wc[data-weapon="ar"]');
   check(await page.isVisible('#skinRow .sw[data-skin="s1_steel"]'), '받은 시즌 스킨이 보관함에 나온다');
   await sleep(2000);
   await page.reload(); await load();

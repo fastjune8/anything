@@ -6,10 +6,20 @@ import { openPlayer } from '../menu/players.js';
 import { el } from './ui.js';
 
 let chatTab = 'lobby';
-export function openDrawer(on) {
-  $('drawer').hidden = !on; $('friendTab').setAttribute('aria-expanded', String(on));
-  if (on) { $('customBox').hidden = true; renderChat(); }
+const menu = () => $('frMenu');
+const closeMenu = () => { menu().hidden = true; };
+// 친구를 우클릭하면 메뉴가 열린다: 파티에 초대하기(접속 중일 때) · 친구 삭제
+function openMenu(f, x, y) {
+  const m = menu(); m.replaceChildren();
+  const item = (text, fn, cls = '') => { const b = el('button', cls, esc(text)); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.onclick = () => { closeMenu(); fn(); }; m.append(b); };
+  if (f.status !== 'offline') item('파티에 초대하기', () => net.send({ t: 'pinv', id: f.id }), 'pri');
+  item('친구 삭제', () => { if (confirm(`${f.name} 을(를) 친구에서 삭제할까요?`)) net.send({ t: 'fr-', id: f.id }); });
+  m.hidden = false;
+  const r = $('pgPlay').getBoundingClientRect();
+  m.style.left = `${Math.max(4, Math.min(x - r.left, r.width - m.offsetWidth - 4))}px`; m.style.top = `${Math.max(4, Math.min(y - r.top, r.height - m.offsetHeight - 4))}px`;
 }
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#frMenu')) closeMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 const statusClass = s => (s === 'offline' ? 'off' : s === 'lobby' ? 'on' : 'busy');
 const statusText = s => (s === 'offline' ? '오프라인' : s === 'lobby' ? '로비' : s === 'queue' ? '매칭 중' : s && s.startsWith('match:') ? `경기 중 (${(MODES[s.slice(6)] || {}).name || ''})` : '');
 export function renderFriends() {
@@ -22,26 +32,21 @@ export function renderFriends() {
   }
   const list = [...lobby.friends].sort((a, b) => (a.status === 'offline') - (b.status === 'offline') || a.name.localeCompare(b.name));
   for (const f of list) {
-    const row = el('div', 'fr', `<i class="st ${statusClass(f.status)}"></i><div class="tx"><b>${esc(f.name)}</b><small>#${f.tag} · Lv.${f.level} · ${esc(statusText(f.status))}</small></div>`);
-    if (f.status !== 'offline') { const inv = el('button', 'btn sm pri', '초대'); inv.type = 'button'; inv.onclick = () => net.send({ t: 'pinv', id: f.id }); row.append(inv); }
-    const del = el('button', 'btn sm', '삭제'); del.type = 'button'; del.onclick = () => { if (confirm(`${f.name} 을(를) 친구에서 삭제할까요?`)) net.send({ t: 'fr-', id: f.id }); };
-    row.append(del); box.append(row);
+    const row = el('div', 'fr', `<span class="av">${esc(f.name.slice(0, 1))}<i class="st ${statusClass(f.status)}"></i></span><div class="tx"><b>${esc(f.name)}</b><small>#${f.tag} · Lv.${f.level} · ${esc(statusText(f.status))}</small></div>`);
+    row.tabIndex = 0; row.title = '우클릭: 파티 초대 · 삭제';
+    row.addEventListener('contextmenu', e => { e.preventDefault(); openMenu(f, e.clientX, e.clientY); });
+    row.addEventListener('keydown', e => { if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) { e.preventDefault(); const r = row.getBoundingClientRect(); openMenu(f, r.right - 20, r.bottom); } });
+    box.append(row);
   }
   if (!list.length && !lobby.inc.length) box.append(el('p', 'dim small', '친구 코드(이름#숫자)로 친구를 추가하세요'));
   $('frOn').textContent = String(list.filter(f => f.status !== 'offline').length);
-  $('frNew').hidden = !lobby.inc.length;
 }
 export function renderChat() {
   for (const b of $('chatTabs').children) b.classList.toggle('on', b.dataset.ch === chatTab);
   const log = $('lobbyLog'); log.replaceChildren();
   for (const m of lobby.chat[chatTab] || []) { const d = el('div'); const b = el('b', 'who-link'); b.textContent = m.name; b.title = '음소거 · 신고'; b.onclick = () => openPlayer(m.from, String(m.name)); d.append(b, document.createTextNode(` ${m.text}`)); log.append(d); }
   log.scrollTop = log.scrollHeight;
-  const last = (lobby.chat[chatTab] || []).at(-1);
-  $('chatLast').textContent = last ? `${last.name}: ${last.text}` : '눌러서 열기';
 }
-$('friendTab').onclick = () => openDrawer($('drawer').hidden);
-$('chatOpen').onclick = () => { openDrawer(true); $('lobbyChatIn').focus(); };
-$('drawerClose').onclick = () => openDrawer(false);
 $('frAdd').onsubmit = e => { e.preventDefault(); const v = $('frTag').value.trim(); if (v) net.send({ t: 'fr+', tag: v }); $('frTag').value = ''; };
 for (const b of $('chatTabs').children) b.onclick = () => { chatTab = b.dataset.ch; renderChat(); };
 $('lobbyChat').onsubmit = e => { e.preventDefault(); const v = $('lobbyChatIn').value.trim(); if (v) net.send({ t: 'chat', ch: chatTab, text: v }); $('lobbyChatIn').value = ''; };

@@ -1,4 +1,4 @@
-// 로비의 상점 화면: 오늘의 상품(추천 1 + 목록) · 내 스킨 · 총에 입혀 보기 · 구매 · 장착.
+// 로비의 상점 화면: 오늘의 상품(추천 1 + 목록) · 총에 입혀 보기 · 구매 · 장착.
 //   "무기 도색" 탭은 무기를 골라 그 무기 전용 색을 산다 (항상 판다). 모양까지 바꾸는 신화 스킨은 "오늘의 상품" 맨 앞에 항상 있다.
 //   값·진열·소유는 서버가 정한다 (shared/shop.js, server/lobby/accounts.js). 여기서는 보여 주고 요청만 한다.
 import { WEAPONS } from '/shared/weapons.js';
@@ -7,12 +7,11 @@ import { lobby, net } from './state.js';
 import { loadout, gunSkin, setGunSkin } from './loadout.js';
 import { weaponArt, skinColors } from './lobbyart.js';
 import { createGunView } from './lobbyview.js';
-import { swatchOf } from './swatch.js';
 import { renderStore, trialButton, canUse, onTrial, hoursLeft } from './lobbystore.js';
 import { track } from './analytics.js';
 import { $, esc } from './util.js';
 
-let tab = 'today';        // today | paint | mine | store
+let tab = 'today';        // today | paint | store
 let paintGunId = null;    // 도색 탭에서 보고 있는 무기 (없으면 주무기)
 let picked = null;        // 크게 보고 있는 스킨 (없으면 오늘의 추천)
 let armed = null;         // 한 번 누른 구매 단추 (한 번 더 누르면 산다)
@@ -78,8 +77,6 @@ function renderLeft() {
   const ms = Math.max(0, sh.until - Date.now()), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60;
   $('shopLeft').textContent = `${h}시간 ${m}분 뒤 갱신`;
   $('shopLeft').title = '매일 오전 9시에 목록이 바뀝니다';
-  const mine = lobby.me ? [...lobby.me.owned, ...Object.keys(lobby.trialEnds || {}).filter(onTrial)].filter(id => SHOP_SKINS.has(id)).length : 0;
-  $('shopMine').textContent = `보유 ${mine}`;
 }
 
 // 도색 탭의 무기 고르기 줄
@@ -103,7 +100,6 @@ function shelf(sh) {
     const gun = paintGunId || primary().id, ids = paintsFor(gun).map(s => s.id);
     return { gun, ids, first: ids.includes(gunSkin.choice[gun]) ? gunSkin.choice[gun] : ids[0] };
   }
-  if (tab === 'mine') { const ids = [...lobby.me.owned, ...Object.keys(lobby.trialEnds || {}).filter(onTrial)].filter(id => SHOP_SKINS.has(id)); return { ids, first: ids[0] || sh.featured }; }
   return { ids: [...MODEL_SKINS.map(s => s.id), ...sh.list], first: sh.featured }; // 모델 스킨은 항상 맨 앞
 }
 
@@ -119,7 +115,7 @@ export function renderShop() {
   if (!sh || !lobby.me) { $('shelfHead').textContent = ''; renderGunPick(null); renderFeature(null); list.innerHTML = '<p class="dim">상점 목록을 불러오는 중…</p>'; return; }
   const { gun, ids, first } = shelf(sh);
   renderGunPick(gun);
-  $('shelfHead').textContent = `${tab === 'paint' ? `무기 도색 · ${gunOf(gun).name}` : tab === 'mine' ? '내 스킨' : '오늘의 상품'} · ${ids.length}`;
+  $('shelfHead').textContent = `${tab === 'paint' ? `무기 도색 · ${gunOf(gun).name}` : '오늘의 상품'} · ${ids.length}`;
   const shown = SHOP_SKINS.get(picked) || SHOP_SKINS.get(first) || SHOP_SKINS.get(sh.featured);
   renderFeature(shown, tab === 'today' && shown.id === sh.featured);
   for (const id of ids) {
@@ -128,13 +124,12 @@ export function renderShop() {
     const r = RARITY[s.rarity], card = document.createElement('div');
     const kind = s.paint ? (tab === 'paint' ? '도색' : `${gunOf(s.weapon).name} 도색`) : s.weapon ? `${gunOf(s.weapon).name} 전용` : '무기 스킨';
     card.className = `scard r-${s.rarity}${shown && shown.id === id ? ' on' : ''}`; card.dataset.skin = id;
-    const sw = swatchOf(s);
-    card.innerHTML = `<button type="button" class="look" aria-label="${esc(s.name)} 미리보기"><i class="${sw.cls}" style="${sw.style}"></i></button><div><b>${esc(s.name)}</b><div class="sm"><span>${owned(id) ? '보유 중' : onTrial(id) ? '체험 중' : esc(kind)}</span><span style="color:${r.color}">${r.name}</span></div></div>`;
+    const art = weaponArt(targetOf(s).id, skinColors(id));
+    card.innerHTML = `<button type="button" class="look" aria-label="${esc(s.name)} 미리보기">${art}</button><div><b>${esc(s.name)}</b><div class="sm"><span>${owned(id) ? '보유 중' : onTrial(id) ? '체험 중' : esc(kind)}</span><span style="color:${r.color}">${r.name}</span></div></div>`;
     card.querySelector('.look').onclick = () => { picked = id; disarm(); renderShop(); };
     card.append(actionButton(s, false));
     list.append(card);
   }
-  if (!list.children.length) list.innerHTML = '<p class="dim">아직 산 스킨이 없습니다. 경기를 하면 코인을 받습니다.</p>';
   list.scrollTop = top;
 }
 

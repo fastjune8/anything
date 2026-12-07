@@ -39,7 +39,7 @@ try {
   check(saved.sens === 1.8 && saved.quality === 'low' && saved.showStats, '새로고침해도 남는다');
 
   console.log('[경기 중]');
-  await page.click('#join');
+  await page.click('#join'); await page.click('#pkGo');
   await page.waitForFunction(() => window.__g.game.joined && window.__g.me.alive, null, { timeout: 60000 });
   other = await connect(srv.port, '상대편').ready(); other.send({ t: 'qm', mode: 'dom' }); await other.waitFor('welcome');
   await sleep(1500);
@@ -55,10 +55,10 @@ try {
   check(Math.abs(one.width - two.width) < 1 && Math.abs(one.height - two.height) < 1 && Math.abs(one.x - two.x) < 1, '일시정지의 설정·나가기 버튼은 같은 크기로 세로로 나란히', JSON.stringify([one, two]));
   await shot(page, 'pause');
   await page.evaluate(() => { document.getElementById('pause').style.display = 'flex'; });
-  await page.waitForSelector('#pPlayers .pchip', { timeout: 5000 });
-  await page.click('#pPlayers .pchip'); await shot(page, 'player-menu');
+  await page.waitForSelector('#pPlayers button.pchip', { timeout: 5000 });
+  await page.click('#pPlayers button.pchip'); await shot(page, 'player-menu');
   await page.click('#playerBody .btn:first-child');
-  check((await page.textContent('#pPlayers .pchip')).startsWith('🔇'), '일시정지 명단에서 음소거');
+  check((await page.textContent('#pPlayers button.pchip')).startsWith('🔇'), '일시정지 명단에서 음소거');
   await page.click('#playerBody .row .btn:first-child');
   check(await page.waitForFunction(() => document.getElementById('feed').textContent.includes('신고했습니다'), null, { timeout: 5000 }).then(() => true, () => false), '신고');
   await page.click('#pauseSettings');

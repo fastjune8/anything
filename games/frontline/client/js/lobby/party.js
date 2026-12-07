@@ -1,14 +1,9 @@
-// 로비 플레이 화면 — 파티 칸 · 초대 · 출전 장비 카드
-import { WEAPONS } from '/shared/weapons.js';
-import { skinName } from '/shared/shop.js';
+// 로비 플레이 화면 — 파티 배너 · 초대
 import { lobby, net } from '../state.js';
-import { loadout, outfit } from '../loadout.js';
 import { $, esc } from '../util.js';
-import { el, skinOf, setPage, locker } from './ui.js';
+import { el } from './ui.js';
 import { renderModes } from './play.js';
-import { openDrawer } from './social.js';
 
-let seen = 0;
 export function renderParty() {
   const box = $('partyBox'); box.replaceChildren();
   for (const inv of lobby.invites) {
@@ -18,13 +13,11 @@ export function renderParty() {
     row.append(ok, no); box.append(row);
   }
   $('inviteBlk').hidden = !lobby.invites.length;
-  if (lobby.invites.length > seen) openDrawer(true); // 새 초대는 바로 보이게
-  seen = lobby.invites.length;
   renderPartyStage();
   renderModes();
 }
 
-// 파티 칸 5개: 나 · 파티원 · 빈 자리(+). 파티 규칙은 서버(hub.js PARTY_MAX)가 정한다
+// 파티 배너 5칸: 나 · 파티원 · 빈 자리. 칸 안은 비워 두고(나중에 꾸미기), 이름만 아래에 적는다. 파티 규칙은 서버(hub.js PARTY_MAX)가 정한다
 const PARTY_SLOTS = 5;
 export function renderPartyStage() {
   const me = lobby.me, p = lobby.party;
@@ -33,30 +26,12 @@ export function renderPartyStage() {
   $('pCount').textContent = `파티 ${others.length + 1} / ${PARTY_SLOTS}`;
   $('pLeave').hidden = !p;
   const box = $('pStage'); box.replaceChildren();
-  const chip = (m, mine) => {
-    const lead = p ? m.id === p.leader : mine;
-    const d = el('div', `pslot${mine ? ' me' : ''}`, `${lead ? '<i aria-label="파티장">♛</i>' : ''}<b>${esc(m.name)}</b><small>Lv ${Number(m.level) || 1}</small>`);
-    d.title = m.name; return d;
+  const ban = (m, kind) => {
+    const lead = m && (p ? m.id === p.leader : kind === 'me');
+    const d = el('div', `pban ${kind}`, `<span class="shape" aria-hidden="true"></span><small>${m ? `${lead ? '♛ ' : ''}${esc(m.name)}${kind === 'me' ? ' · 준비 완료' : ''}` : '빈 자리'}</small>`);
+    return d;
   };
-  box.append(chip(me, true), ...others.map(m => chip(m, false)));
-  for (let i = others.length + 1; i < PARTY_SLOTS; i++) {
-    const b = el('button', 'pslot empty', '+');
-    b.type = 'button'; b.title = '친구 초대'; b.setAttribute('aria-label', '친구 초대'); b.onclick = () => openDrawer(true);
-    box.append(b);
-  }
-  renderLoadSum();
-}
-export function renderLoadSum() {
-  const box = $('loadSum'); box.replaceChildren();
-  const find = id => WEAPONS.find(x => x.id === id) || {};
-  [0, 1].forEach(slot => {
-    const id = loadout.wire[slot].id, w = find(id), label = slot ? '보조무기' : '주무기';
-    const b = el('button', 'ls gun', `<span class="pic"><small>${label} · ${esc(skinName(skinOf(id)))}</small><img src="/img/guns/${esc(id)}.png" alt=""></span><span class="strip"><span class="key">${slot + 1}</span><b>${esc(w.name || '')}</b><small>${esc(w.cls || '')}</small></span>`);
-    b.type = 'button'; b.onclick = () => { locker.slot = slot; locker.kit = 'loadout'; setPage('locker'); };
-    box.append(b);
-  });
-  const o = el('button', 'ls look', `<b>캐릭터 외형</b><small>${esc(outfit.choice.palette || '기본')} ›</small>`);
-  o.type = 'button'; o.onclick = () => { locker.kit = 'outfit'; setPage('locker'); };
-  box.append(o);
+  const seq = [others[0], others[1], me, others[2], others[3]];
+  seq.forEach((m, i) => box.append(ban(m, m === me ? 'me' : m ? 'mate' : 'empty')));
 }
 $('pLeave').onclick = () => net.send({ t: 'pleave' });

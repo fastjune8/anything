@@ -40,7 +40,7 @@ export function renderPlayerList(force = false) {
   $('pScore').innerHTML = teams ? `<span class="a">${game.teamScores[me.team] ?? 0}</span><small>점수</small><span class="e">${game.teamScores[1 - me.team] ?? 0}</span>` : '';
   const row = p => {
     const human = p.acc && p.acc !== lobby.me?.id, label = `${isMuted(p.acc) ? '🔇 ' : ''}${p.name}`;
-    const b = human ? button('', () => openPlayer(p.acc, p.name), 'pchip') : el('div', 'pchip');
+    const b = human ? button('', () => openPlayer(p.acc, p.name), 'pchip') : el('div', { class: 'pchip' });
     b.classList.toggle('me', p.id === me.id); b.classList.add(teams ? (isAlly(p.team) || p.id === me.id ? 'a' : 'e') : 'n');
     b.append(el('span', { class: 'pn', text: label }), el('b', { class: 'mono', text: String(p.k) }), el('i', { class: 'mono', text: String(p.d) }));
     return b;
