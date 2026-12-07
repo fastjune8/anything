@@ -30,4 +30,4 @@ export const RELOAD_SOUNDS = [{ t: 0.15, k: 'magout' }, { t: 0.62, k: 'magin' },
 // 맞힘 소리 (내가 쏜 총알이 상대에게 맞았을 때): 몸통은 셋 중 하나를 돌아가며, 머리는 금속성으로 따로
 export const HIT_FILES = ['sounds/hit_body_2.wav', 'sounds/hit_body_3.wav']; // (처음에 같이 있던 한 개는 꼬리가 길고 지글거려 유리 깨지는 소리처럼 들려 뺐다)
 export const FEEDBACK_FILES = { hit: HIT_FILES[0], headshot: 'sounds/hit_head.wav', skill: null };
-export const SKILL_FILES = { dash: null, phase: null, rail: null, flame: null, slash: null, backstep: null, adrenaline: null, grapple: null, stealth: null, shove: null, fanning: null, kunai: null };
+export const SKILL_FILES = { dash: null, phase: null, rail: 'sounds/skill_rail.wav', flame: null, slash: null, backstep: null, adrenaline: null, grapple: null, stealth: null, shove: null, fanning: null, kunai: null };

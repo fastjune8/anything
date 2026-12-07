@@ -5,7 +5,7 @@
   {"id":"burst","name":"점사","type":"active","effect":"burst","desc":"켜고 끄는 사격 방식. 켜면 3발씩 끊어서 쏘고, 점사하는 동안에는 반동이 없고 연사해도 탄이 더 벌어지지 않는다","cd":0.5,"shots":3,"gap":0.065,"pause":0.24},
   {"id":"overheat","name":"과열","type":"passive","effect":"overheat","desc":"연사할수록 피해가 늘어난다(최대 +40%). 총열이 과열되면 다 식을 때까지 쏠 수 없다","heat":0.03,"cool":0.55,"coolDelay":0.3,"bonus":0.4},
   {"id":"momentum","name":"모멘텀 드라이브","type":"passive","effect":"momentum","desc":"빠르게 움직일수록 연사 속도가 빨라진다 (최대 +45%: 슬라이딩·반동·낙하처럼 11m/s 로 움직일 때)","bonus":0.45,"speed":11},
-  {"id":"phase","name":"위상 질주","type":"active","effect":"phase","desc":"1.4초 동안 피해를 받지 않고 빠르게 달린다. 그동안 사격할 수 없고, 지나간 자리가 빛의 잔상으로 상대에게 보인다","cd":12,"dur":1.4,"mul":1.4},
+  {"id":"phase","name":"위상 질주","type":"active","effect":"phase","desc":"1.4초 동안 피해를 받지 않고 빠르게 달린다. 그동안 사격할 수 없고, 지나간 자리가 빛의 잔상으로 상대에게 보인다","cd":12,"dur":1.4,"mul":1.6},
   {"id":"binary","name":"바이너리 트리거","type":"active","effect":"binary","desc":"켜고 끄는 사격 방식. 켜면 한 번 쏠 때마다 두 발이 함께 나간다. 대신 탄이 크게 퍼진다","cd":0.5,"shots":2,"spread":4},
   {"id":"charge","name":"차지 샷","type":"passive","effect":"charge","desc":"7초 동안 쏘지 않았다면 다음 사격의 피해가 50% 늘어난다","wait":7,"bonus":0.5},
   {"id":"shove","name":"넉백","type":"active","effect":"shove","desc":"다음 사격이 맞은 적을 밀어내고 0.5초 동안 넘어뜨린다 (이동·사격 불가)","cd":9,"dur":6,"force":12,"stun":0.5},
