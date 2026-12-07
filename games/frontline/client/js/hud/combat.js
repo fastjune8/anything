@@ -15,7 +15,7 @@ const crossParts = { l: crossEl.querySelector('.l'), r: crossEl.querySelector('.
 
 // ───── 맞힘 / 맞음 ─────
 let hitT = 0, vigT = 0, dirT = 0, dirFrom = null, killT = 0;
-export function showHit(head, kill = false) { hitT = 0.22; pulse(hitEl, 'hit-pulse'); setClass(hitEl, 'head', head); setClass(hitEl, 'kill', kill); if (kill) killT = 0.4; sfx.hitmarker(head); }
+export function showHit(head, kill = false) { hitT = kill ? 0.45 : 0.3; pulse(hitEl, 'hit-pulse'); setClass(hitEl, 'head', head); setClass(hitEl, 'kill', kill); if (kill) killT = 0.4; sfx.hitmarker(head, kill); }
 export function hurt(dmg, from) { vigT = Math.min(1, 0.4 + dmg / 90); dirT = 1.4; dirFrom = from; }
 const dmgNums = $('dmgnums');
 const numberPool = Array.from({ length: 16 }, () => {

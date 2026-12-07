@@ -4,10 +4,13 @@
 #skill-speed { background: repeating-conic-gradient(from 5deg, transparent 0deg 9deg, rgba(190,240,255,.65) 9.2deg 9.5deg, transparent 10deg 16deg); mask-image: radial-gradient(ellipse, transparent 38%, #000 95%); }
 #skill-flash.cast { animation: skill-cast 180ms ease-out; }
 #skill-speed.speed { animation: skill-speed 420ms ease-out; }
-#hitm.hit-pulse { animation: hit-pulse 180ms ease-out; }
+#hitm.hit-pulse { animation: hit-pulse 240ms cubic-bezier(.2,.8,.3,1); filter: drop-shadow(0 0 3px rgba(255,255,255,.9)); }
+#hitm.head.hit-pulse { animation-name: hit-pulse-big; filter: drop-shadow(0 0 5px rgba(255,70,50,.95)); }
+#hitm.kill.hit-pulse { animation: hit-pulse-big 340ms cubic-bezier(.2,.8,.3,1); filter: drop-shadow(0 0 7px rgba(255,50,40,1)); }
 @keyframes skill-cast { from { opacity: .65; } to { opacity: 0; } }
 @keyframes skill-speed { from { opacity: .75; transform: scale(.96); } to { opacity: 0; transform: scale(1.08); } }
-@keyframes hit-pulse { from { scale: 1.45; } to { scale: 1; } }
+@keyframes hit-pulse { from { scale: 2; } to { scale: 1; } }
+@keyframes hit-pulse-big { from { scale: 2.6; rotate: 12deg; } to { scale: 1; rotate: 0deg; } }
 @media (prefers-reduced-motion: reduce) {
   #skill-speed.speed { animation: none; }
   #skill-flash.cast { animation-duration: 100ms; }

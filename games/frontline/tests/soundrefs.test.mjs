@@ -4,13 +4,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { check, failed, ROOT } from './helpers.mjs';
 import { WEAPONS } from '../shared/weapons.js';
-import { MECH_FILES, WEAPON_MECH_FILES, FEEDBACK_FILES, SKILL_FILES } from '../client/js/audioAssets.js';
+import { MECH_FILES, WEAPON_MECH_FILES, FEEDBACK_FILES, SKILL_FILES, HIT_FILES } from '../client/js/audioAssets.js';
 
 const refs = new Map();
 const add = (file, why) => { if (file) refs.set(file, why); };
 for (const w of WEAPONS) if (w.snd && w.snd.file) for (let i = 1; i <= (w.snd.file.includes('{n}') ? w.snd.vars || 1 : 1); i++) add(w.snd.file.replace('{n}', i), `${w.id} 총성`);
 for (const [id, bank] of Object.entries(WEAPON_MECH_FILES)) for (const [k, f] of Object.entries(bank)) add(f, `${id} ${k}`);
 for (const [k, f] of Object.entries({ ...MECH_FILES, ...FEEDBACK_FILES, ...SKILL_FILES })) add(f, `공용 ${k}`);
+
+for (const f of HIT_FILES) add(f, '맞힘 소리');
 
 const bad = [];
 for (const [file, why] of refs) {

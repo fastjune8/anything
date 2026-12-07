@@ -1,13 +1,13 @@
 // Web Audio 효과음: 총성·총기별 단계음은 arsenal_v3, 파일이 없으면 즉시 합성.
 // 제작: tools/synth_weapon_bank.py. 단계 타이밍: weapons.json snd.reload / GLB reloadSounds.
 import { AudioManager } from './audioManager.js';
-import { MECH_FILES, WEAPON_MECH_FILES, FEEDBACK_FILES, SKILL_FILES } from './audioAssets.js';
+import { MECH_FILES, WEAPON_MECH_FILES, FEEDBACK_FILES, SKILL_FILES, HIT_FILES } from './audioAssets.js';
 export { MECH_FILES, RELOAD_SOUNDS } from './audioAssets.js';
 
 export class Sfx extends AudioManager {
   // 녹음 소리 한 번 재생. file 에 {n} 이 있으면 1..vars 중 하나를 고른다. 반환: 재생했는가 (아직 못 불러왔으면 false → 합성 소리)
   //   rate: 높낮이 (1 ± 흔들림), lp: 먹먹하게 할 차단 주파수 (멀거나 소음기)
-  play(file, vol, pan = 0, { when = 0, vars = 1, rate = 1, jitter = 0.05, lp = 0 } = {}) {
+  play(file, vol, pan = 0, { when = 0, vars = 1, rate = 1, jitter = 0.05, lp = 0, cut = 0 } = {}) {
     if (this.ctx?.state !== 'running' || !file || vol <= 0.001) return false;
     const buf = this.sample(file.includes('{n}') ? file.replace('{n}', 1 + Math.floor(Math.random() * vars)) : file);
     if (!buf) return false;
@@ -17,7 +17,9 @@ export class Sfx extends AudioManager {
     let node = src; const nodes = [src, g];
     if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; node = node.connect(f); nodes.push(f); }
     node.connect(g); nodes.push(this._out(g, pan)); this._track(src, nodes);
-    src.start(ctx.currentTime + when);
+    const t0 = ctx.currentTime + when;
+    src.start(t0);
+    if (cut) { g.gain.setValueAtTime(vol, t0 + cut * 0.6); g.gain.linearRampToValueAtTime(0, t0 + cut); src.stop(t0 + cut + 0.02); } // 긴 꼬리는 잘라서 연사 때 뭉치지 않게
     return true;
   }
   _burst({ dur, type = 'lowpass', f, f2, q = 0.8, vol, pan = 0, when = 0, rate = 1 }) {
@@ -101,10 +103,15 @@ export class Sfx extends AudioManager {
     }
     this._burst({dur:.22,type:'highpass',f:3700,vol:v*.16,pan,when:.27});
   }
-  hitmarker(head) {
-    if (this.play(head ? FEEDBACK_FILES.headshot : FEEDBACK_FILES.hit, .5)) return;
-    this._tone({ f: head ? 2500 : 1700, dur: 0.07, vol: 0.22, type: 'triangle' });
-    if (head) this._tone({ f: 3300, dur: 0.12, vol: 0.16, type: 'triangle', when: 0.04 });
+  // 내가 맞혔을 때: 녹음된 피격음 + 묵직한 저음 '퍽' (처치면 더 깊게, 머리는 금속성 + 높은 '띵')
+  hitmarker(head, kill = false) {
+    const rate = 0.94 + Math.random() * 0.12;
+    const file = head ? FEEDBACK_FILES.headshot : HIT_FILES[Math.floor(Math.random() * HIT_FILES.length)];
+    const rec = this.play(file, head ? 0.8 : 0.9, 0, { rate, jitter: 0, cut: head ? 0.32 : 0.22, lp: head ? 3600 : 2800 }); // 높은 지글거림을 깎고 짧게 끊어 '퍽/탁'으로
+    this._tone({ f: kill ? 150 : 190, f2: 55, dur: kill ? 0.16 : 0.1, vol: kill ? 0.5 : 0.32 });
+    this._burst({ dur: 0.04, type: 'bandpass', f: 1800, q: 1.2, vol: 0.22 });
+    if (head) { this._tone({ f: 2500, dur: 0.07, vol: 0.2, type: 'triangle' }); this._tone({ f: 3300, dur: 0.12, vol: 0.16, type: 'triangle', when: 0.04 }); }
+    else if (!rec) this._tone({ f: 1700, dur: 0.07, vol: 0.22, type: 'triangle' });
   }
   kill() {
     this._tone({ f: 880, dur: 0.12, vol: 0.2, type: 'triangle' });

@@ -1,6 +1,6 @@
 // 소리: 효과음 재생기와 "위치 기준 소리 크기/좌우" 계산
 import { Sfx } from './audio.js';
-import { MECH_FILES, WEAPON_MECH_FILES, RELOAD_SOUNDS, FEEDBACK_FILES, SKILL_FILES } from './audioAssets.js';
+import { MECH_FILES, WEAPON_MECH_FILES, RELOAD_SOUNDS, FEEDBACK_FILES, SKILL_FILES, HIT_FILES } from './audioAssets.js';
 import { me } from './state.js';
 import { clamp } from './util.js';
 import { settings } from './settings.js';
@@ -14,6 +14,7 @@ sfx.init = () => {
   _init();
   for (const w of WEAPONS) if (w.snd && w.snd.file) sfx.preload(w.snd.file, w.snd.vars || 1);
   for (const bank of Object.values(WEAPON_MECH_FILES)) for (const f of Object.values(bank)) sfx.preload(f);
+  for (const f of HIT_FILES) sfx.preload(f);
   for (const f of [...Object.values(MECH_FILES), ...Object.values(FEEDBACK_FILES), ...Object.values(SKILL_FILES)]) sfx.preload(f);
 };
 sfx.bindUnlock(document);
