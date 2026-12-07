@@ -52,7 +52,7 @@ function explode(room, g, cs) {
 }
 
 // ───── 단검 투척 ─────
-const KNIFE_REACH = 0.55, PULL_MIN_GAP = 1.7;
+const KNIFE_REACH = 1.2, PULL_MIN_GAP = 1.7;
 export function throwKnife(room, P, k, sk, wi) {
   const knife = { id: nextId++, by: P, wi, sk, slot: k.slot, p: { ...k.o }, d: { ...k.d }, flown: 0, done: false };
   room.knives.push(knife); room.noise(P, 'skill');

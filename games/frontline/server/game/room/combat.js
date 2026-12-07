@@ -10,6 +10,7 @@ import { ASSIST_WINDOW } from '../../../shared/sim/config.js';
 import { poseAt } from '../lagcomp.js';
 import { r2 } from './common.js';
 import { noteKill } from '../cheatwatch.js';
+import { resetOnKill } from '../../../shared/sim/abilities.js';
 
 const RAIL_KILL = 9999; // 레일건 피해: 체력보다 늘 크다 (부활 보호·위상 질주 무적은 그대로 막는다)
 export const combatMethods = {
@@ -147,7 +148,7 @@ export const combatMethods = {
     vic.alive = false; vic.ps.alive = false; vic.hp = 0; vic.deaths++;
     vic.respawnAt = this.time + this.respawnS; vic.meDirty = true; vic.bleed = null; vic.burn = null;
     const self = !att || att === vic;
-    if (!self) { att.kills++; noteKill(att, this.tickN); }
+    if (!self) { att.kills++; noteKill(att, this.tickN); if (att.alive && resetOnKill(att.ps, att.lo)) att.meDirty = true; }
     // 어시스트 (기획 6.2: 표시는 나중, 기록은 지금부터): 최근 피해를 준 다른 적
     const assists = [];
     for (const [id, c] of vic.contrib) if (id !== (att && att.id) && this.time - c.t <= ASSIST_WINDOW) { const A = this.players.get(id); if (A) { A.assists++; assists.push(id); } }

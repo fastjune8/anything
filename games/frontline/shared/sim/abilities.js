@@ -20,6 +20,13 @@ const MOBILITY = new Set(['dash', 'backstep', 'grapple', 'slash', 'phase', 'kuna
 
 export const aimDir = (yaw, pitch) => ({ x: -Math.sin(yaw) * Math.cos(pitch), y: Math.sin(pitch), z: -Math.cos(yaw) * Math.cos(pitch) });
 
+// 처치하면 쿨타임이 초기화되는 스킬: 단검 투척 · 슬래시(단검 돌진). 서버가 처치를 확정할 때 부른다 (예측 보정으로 브라우저에도 전해진다)
+export const KILL_RESET = new Set(['hookknife', 'slash']);
+export function resetOnKill(ps, lo) {
+  let any = false;
+  lo.forEach((l, slot) => { if (l.skill && KILL_RESET.has(l.skill.effect) && ps.sk[slot] && ps.sk[slot].cd > 0) { ps.sk[slot].cd = 0; any = true; } });
+  return any;
+}
 // 자리별 스킬 상태 처음으로
 export function resetSkillState(ps, lo) { ps.sk = lo.map(() => ({ cd: 0 })); }
 // 쿨타임 진행
