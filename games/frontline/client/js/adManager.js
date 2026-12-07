@@ -114,8 +114,8 @@ export function mountBannerAds(root = document) {
     ad.style.display = 'block';
     ad.dataset.adClient = ADS_CONFIG.publisherId;
     ad.dataset.adSlot = slot;
-    ad.dataset.adFormat = 'auto';
-    ad.dataset.fullWidthResponsive = 'true';
+    ad.dataset.adFormat = container.dataset.adFormat || 'auto'; // 로비처럼 높이가 정해진 자리는 가로형(horizontal)으로 요청해 광고가 자리를 키우지 못하게 한다
+    ad.dataset.fullWidthResponsive = container.dataset.fullWidth || 'true';
     container.append(ad);
     try { adQueue.push({}); } catch (error) { console.error('[FRONTIER banner ad]', error); }
   }

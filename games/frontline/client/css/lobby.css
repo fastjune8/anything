@@ -15,7 +15,8 @@
 #menu .ad-slot { position: relative; min-height: 112px; margin: 24px 0; padding: 28px 18px 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 2px; background: rgba(11,12,13,.28); text-align: center; overflow: hidden; }
 /* 로비 가운데 위쪽의 가로 배너(표준 728×90). 파티 배너 위에 가운데 정렬 — 친구창이 접혀 있어도 항상 보인다 */
 #menu .ad-slot-lobby { position: relative; width: min(728px, 100%); height: 96px; min-height: 0; max-height: 120px; margin: 0; padding: 18px 8px 4px; flex: 0 1 auto; background: rgba(10,12,15,.5); border-color: rgba(255,255,255,.08); }
-#menu .ad-slot-lobby .adsbygoogle { max-height: 100px; }
+#menu .ad-slot-lobby { contain: size layout paint; } /* 광고 스크립트가 안쪽 크기를 바꿔도 로비 배치는 움직이지 않는다 */
+#menu .ad-slot-lobby .adsbygoogle { display: block; max-width: 100%; height: 72px; max-height: 72px; overflow: hidden; }
 #menu .ad-slot .ad-label { position: absolute; top: 8px; left: 12px; color: rgba(233,236,239,.46); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
 #menu .ad-slot .ad-slot-placeholder { display: block; color: rgba(233,236,239,.4); font-size: 11px; }
 
