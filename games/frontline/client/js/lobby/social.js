@@ -39,7 +39,7 @@ export function renderFriends() {
     box.append(row);
   }
   if (!list.length && !lobby.inc.length) box.append(el('p', 'dim small', '친구 코드(이름#숫자)로 친구를 추가하세요'));
-  $('frOn').textContent = String(list.filter(f => f.status !== 'offline').length);
+  $('frOn').textContent = $('sbarOn').textContent = String(list.filter(f => f.status !== 'offline').length);
 }
 export function renderChat() {
   for (const b of $('chatTabs').children) b.classList.toggle('on', b.dataset.ch === chatTab);
@@ -52,3 +52,12 @@ for (const b of $('chatTabs').children) b.onclick = () => { chatTab = b.dataset.
 $('lobbyChat').onsubmit = e => { e.preventDefault(); const v = $('lobbyChatIn').value.trim(); if (v) net.send({ t: 'chat', ch: chatTab, text: v }); $('lobbyChatIn').value = ''; };
 $('lobbyChatIn').addEventListener('keydown', e => e.stopPropagation());
 $('frTag').addEventListener('keydown', e => e.stopPropagation());
+
+// 친구창: 평소엔 얇게 접혀 있고 띠를 누르면 펼쳐진다 (펼친 상태는 기억한다)
+{
+  const page = $('pgPlay'), bar = $('sbar'), KEY = 'frontier.social.open';
+  const set = on => { page.classList.toggle('sopen', on); bar.setAttribute('aria-expanded', String(on)); try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* 저장 못 해도 동작에는 지장 없다 */ } };
+  let saved = false; try { saved = localStorage.getItem(KEY) === '1'; } catch { /* 무시 */ }
+  set(saved);
+  bar.addEventListener('click', () => set(!page.classList.contains('sopen')));
+}
