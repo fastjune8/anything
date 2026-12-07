@@ -26,7 +26,8 @@
 #menu .mtabs { position: absolute; left: -3px; right: 0; bottom: 100%; margin-bottom: 4px; display: flex; flex-direction: column; background: #1a1f2b; border-top: 2px solid var(--amber); box-shadow: 0 10px 30px rgba(0,0,0,.5); z-index: 7; }
 #menu .mtabs[hidden] { display: none; }
 #menu .mtabs .mode { padding: 0 16px; height: 38px; text-align: left; font-size: 13px; font-weight: 700; color: #e6e9ed; } #menu .mtabs .mode:hover { background: rgba(255,180,58,.14); } #menu .mtabs .mode.on { color: var(--amber); }
-#menu .pcount { margin: 10px 0 0; padding: 5px 16px; font-size: 12px; font-weight: 700; color: var(--dim); background: var(--hb); flex: none; }
+#menu .ptop { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex: none; }
+#menu .pcount { margin: 0; padding: 5px 16px; font-size: 12px; font-weight: 700; color: var(--dim); background: var(--hb); flex: none; }
 #menu .pbanners { width: min(62vw, 1180px, 100%); flex: 1 1 0; max-height: 640px; min-height: 0; display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
 #menu .pban { flex: 1 1 0; max-width: 12vw; min-width: 0; display: flex; flex-direction: column; padding: 20px 0 0; }
 #menu .pban.me { flex: 1.17 1 0; max-width: 14vw; padding-top: 0; }
@@ -37,11 +38,11 @@
 #menu .pban small { flex: none; height: 24px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #menu .pban.me small { color: var(--amber); } #menu .pban.mate small { color: #d5dae0; }
 #menu .pacts { width: 100%; flex: none; display: grid; grid-template-columns: clamp(260px, 21vw, 400px) 1fr clamp(260px, 21vw, 400px); align-items: end; gap: 12px; margin-top: 14px; }
-#menu .pstart { display: flex; flex-direction: column; gap: 4px; } #menu .pmid { display: flex; justify-content: center; }
+#menu .pstart { display: flex; flex-direction: column; gap: 4px; } #menu .pmid { min-width: 0; display: flex; justify-content: center; align-items: flex-end; }
 #menu .pacts .cta { width: 100%; height: 64px; padding: 0 22px 0 12px; border-radius: 0; box-shadow: none; background: var(--amber); color: #17130a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; letter-spacing: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); }
 #menu .pacts .cta b { font-size: 26px; font-weight: 800; line-height: 1.1; } #menu .pacts .cta small { font-size: 11px; font-weight: 700; opacity: .75; }
 #menu .pacts .cta:active { transform: translateY(2px); }
-#menu #pLeave { height: 48px; min-width: 160px; padding: 0 22px; border: 1px solid rgba(255,75,58,.5); color: #ff6b5b; font-size: 14px; font-weight: 700; text-align: center; }
+#menu #pLeave { height: 28px; padding: 0 14px; border: 1px solid rgba(255,75,58,.5); color: #ff6b5b; font-size: 12px; font-weight: 700; text-align: center; }
 #menu #pLeave:hover { background: rgba(255,75,58,.12); }
 
 /* 오른쪽: 친구창 (내 정보 · 친구 · 채팅). 친구를 우클릭하면 메뉴가 열린다 */
