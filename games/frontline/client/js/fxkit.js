@@ -223,3 +223,89 @@ export function beamPool(scene, capacity) {
   }
   return { emit, update, clear() { pool.reset(); for (const s of pool.slots) s.mesh.visible = false; }, dispose() { for (const s of pool.slots) { scene.remove(s.mesh); s.mesh.material.dispose(); } geometry.dispose(); }, count: pool.count };
 }
+
+// ───── 문양: 노이즈로 깎이는 평면 기호 (충격파 고리·화살표·초승달 칼날·앵커 마름모·육각 홀로그램·별 섬광·실린더·회오리·갈라짐·할퀸 자국) ─────
+//   발로란트 스킬처럼 "한눈에 읽히는 모양"을 만드는 부품. 카메라를 보거나(face 없음), 바닥(UP)·벽·조준 방향(normal)에 붙는다.
+//   cover 를 주면 뒤를 덮고(밝은 하늘에서도 읽히게), 아니면 빛이다. 모두 나이가 들면 노이즈로 갉아먹히며 사라진다.
+export const GLYPH = { ring: 0, chevron: 1, crescent: 2, diamond: 3, hex: 4, star: 5, cylinder: 6, spiral: 7, fracture: 8, claw: 10 };
+export function glyphPool(scene, capacity) {
+  const material = new THREE.ShaderMaterial({
+    ...PREMULTIPLIED, side: THREE.DoubleSide,
+    vertexShader: `attribute vec3 iPos; attribute vec3 iU; attribute vec3 iV; attribute vec4 iInfo; attribute vec3 iColor; attribute float iCover;
+      varying vec2 vP; varying vec4 vInfo; varying vec3 vColor; varying float vCover;
+      void main(){vP=position.xy;vInfo=iInfo;vColor=iColor;vCover=iCover;vec3 w=iPos+iU*position.x+iV*position.y;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+    fragmentShader: `varying vec2 vP; varying vec4 vInfo; varying vec3 vColor; varying float vCover; ${NOISE}
+      float seg(vec2 p,vec2 a,vec2 b,out float h){vec2 pa=p-a,ba=b-a;h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}
+      float stroke(float d,float w){return 1.-smoothstep(w*.3,w,d);}
+      void main(){vec2 p=vP;float shape=vInfo.x,age=vInfo.y,seed=vInfo.z,op=vInfo.w,r=length(p),an=atan(p.y,p.x),a=0.,hot=0.,cover=vCover,h;
+        if(r>1.02)discard;
+        if(shape<.5){ // 충격파: 앞 가장자리가 날카롭고 안쪽은 흐린 아지랑이, 각도마다 끊긴다
+          float br=noise(vec2(an*2.5+seed,seed))*.6+noise(vec2(an*9.+seed*2.,r*4.))*.4;
+          a=smoothstep(.62,.97,r)*(1.-smoothstep(.97,1.,r))*smoothstep(.22+age*.55,.5+age*.42,br)+smoothstep(.25,1.,r)*(1.-smoothstep(.92,1.,r))*.16*(1.-age);
+          hot=smoothstep(.86,.97,r)*(1.-age);
+        }else if(shape<1.5){ // 화살표(^): +y 쪽을 가리킨다
+          float d=seg(vec2(abs(p.x),p.y),vec2(0.,.55),vec2(.78,-.28),h);a=stroke(d,.17)+exp(-d*7.)*.3;hot=stroke(d,.07);
+        }else if(shape<2.5){ // 초승달 칼날: +y 쪽으로 불룩하고, 왼쪽에서 오른쪽으로 휘둘러진다
+          float body=(1.-smoothstep(.95,1.,r))*smoothstep(.86,.92,length(p-vec2(0.,-.2)))*step(-.55,p.y);
+          float sweep=(p.x+1.)*.5,head=min(1.25,age*4.2);a=body*(1.-smoothstep(head-.06,head+.04,sweep))*(.3+.7*smoothstep(head-.75,head,sweep));
+          hot=body*smoothstep(.9,.985,r);
+        }else if(shape<3.5){ // 앵커 마름모: 테두리 + 속 + 바깥 점선
+          float m=abs(p.x)+abs(p.y),d=abs(m-.78);a=stroke(d,.07)+exp(-d*10.)*.25+(1.-smoothstep(.17,.21,m))*.9;
+          a+=step(.5,fract(an/6.2832*16.+age*1.5))*stroke(abs(r-.97),.025)*.8;hot=stroke(d,.025)+(1.-smoothstep(.1,.16,m));
+        }else if(shape<4.5){ // 육각 홀로그램: 끊기는 테두리, 속의 가로줄
+          float hx=max(abs(p.x)*.866+abs(p.y)*.5,abs(p.y)),d=abs(hx-.84);
+          a=(stroke(d,.055)+exp(-d*12.)*.3)*smoothstep(.15,.42,noise(vec2(an*3.+seed,age*5.)))+(1.-smoothstep(.8,.84,hx))*.12*step(.75,fract(p.y*9.+age*4.));
+          hot=stroke(d,.02);
+        }else if(shape<5.5){ // 별 섬광: 긴 십자 가시 넷 + 짧은 대각선 넷
+          float s4=pow(abs(cos(an*2.)),70.),s8=pow(abs(sin(an*2.)),70.),len=max(.16+.84*s4,.16+.38*s8);
+          a=1.-smoothstep(len*.15,len,r);hot=1.-smoothstep(0.,.22,r)+s4*(1.-smoothstep(.1,.7,r))*.6;
+        }else if(shape<6.5){ // 리볼버 실린더: 바깥 고리 + 여섯 약실
+          a=stroke(abs(r-.95),.035)+(1.-smoothstep(.1,.13,r));
+          for(int i=0;i<6;i++){float t=float(i)*1.0472;a+=stroke(abs(length(p-vec2(cos(t),sin(t))*.58)-.2),.05);}
+          hot=stroke(abs(r-.95),.012);
+        }else if(shape<7.5){ // 회오리: 안으로 감기는 바람 팔 셋
+          float s=fract(an/6.2832*3.+r*1.5-age*1.6);a=smoothstep(.0,.12,s)*(1.-smoothstep(.12,.42,s))*smoothstep(.12,.4,r)*(1.-smoothstep(.75,1.,r));hot=a*.35;
+        }else if(shape<8.5){ // 갈라짐: 가운데서 바깥으로 뻗는 빛나는 금 (처음 0.2 동안 자란다)
+          float bend=(fbm(vec2(r*4.,seed))-.5)*1.3,t=(an+bend)/6.2832*9.+seed,arm=abs(fract(t)-.5)*r*.7,len=.45+.55*hash(vec2(floor(t),seed));
+          a=stroke(arm,.045*(1.-r/len)+.008)*step(r,min(len,age*5.))+(1.-smoothstep(.1,.25,r+(noise(p*12.+seed)-.5)*.15))*.8;hot=a*(1.-age*1.4);
+        }else{ // 할퀸 자국: 비스듬한 세 줄, 가운데가 굵다
+          vec2 q=mat2(.88,.47,-.47,.88)*p;
+          for(int i=-1;i<2;i++){float x=float(i)*.36,d=seg(q,vec2(x-.12,.85-abs(float(i))*.2),vec2(x+.12,-.85+abs(float(i))*.2),h);a+=stroke(d,.11*(1.-pow(h*2.-1.,2.))+.006);hot+=stroke(d,.025*(1.-pow(h*2.-1.,2.)));}
+        }
+        a*=smoothstep(age*1.2-.22,age*1.2,fbm(p*2.6+seed)+.22)*op;a=min(a,1.4);if(a<.004)discard;
+        vec3 col=mix(vColor,vec3(1.),clamp(hot,0.,1.)*.8);
+        gl_FragColor=vec4(col*a,min(1.,a)*cover);}`,
+  });
+  const g = instanced(scene, capacity, new THREE.PlaneGeometry(2, 2), { iPos: 3, iU: 3, iV: 3, iInfo: 4, iColor: 3, iCover: 1 }, material, 6);
+  const pool = ring(capacity, () => ({ life: 0, max: 1, delay: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), off: new THREE.Vector3(), n: new THREE.Vector3(), up: new THREE.Vector3(), face: false, camUp: false, s0: 1, s1: 1, sx: 1, sy: 1, rot: 0, spin: 0, drag: 0, shape: 0, seed: 0, op: 1, cover: 0, follow: null, color: new THREE.Color() }));
+  const U = new THREE.Vector3(), Vv = new THREE.Vector3(), N = new THREE.Vector3(), T = new THREE.Vector3(), camN = new THREE.Vector3(), camU = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  // o = { shape, color, size, grow, life, normal(없으면 카메라를 본다), up(모양의 +y 가 향할 방향), stretch:[x,y], rot, spin, vel, drag, opacity, cover, delay, follow(out → 위치 | null) }
+  function emit(p, o) {
+    const s = pool.take();
+    s.p.copy(p); s.off.set(0, 0, 0); s.v.copy(o.vel || T.set(0, 0, 0)); s.drag = o.drag ?? 0; s.face = !o.normal; if (o.normal) s.n.copy(o.normal).normalize();
+    s.camUp = !o.normal && !o.up; s.up.copy(o.up || Y); s.shape = o.shape; rgb(s.color, o.color); s.s0 = o.size; s.s1 = o.grow ?? o.size; s.sx = o.stretch ? o.stretch[0] : 1; s.sy = o.stretch ? o.stretch[1] : 1;
+    s.rot = o.rot ?? 0; s.spin = o.spin ?? 0; s.op = o.opacity ?? 1; s.cover = o.cover ?? 0; s.delay = o.delay || 0; s.seed = rand(0, 40);
+    s.life = s.max = o.life; s.follow = o.follow || null; if (s.follow) s.off.copy(o.offset || T.set(0, 0, 0));
+  }
+  function update(dt, camera) {
+    const { iPos, iU, iV, iInfo, iColor, iCover } = g.arrays; let n = 0;
+    if (camera) { camN.set(0, 0, 1).applyQuaternion(camera.quaternion); camU.set(0, 1, 0).applyQuaternion(camera.quaternion); }
+    for (const s of pool.slots) {
+      if (s.life <= 0) continue;
+      if (s.delay > 0) { s.delay -= dt; continue; }
+      s.life -= dt; if (s.life <= 0) continue;
+      if (s.follow) { if (!s.follow(s.p)) { s.life = 0; continue; } s.p.add(s.off); }
+      else { const d = Math.exp(-s.drag * dt); s.v.multiplyScalar(d); s.p.addScaledVector(s.v, dt); }
+      const k = 1 - s.life / s.max, size = s.s0 + (s.s1 - s.s0) * (1 - (1 - k) * (1 - k) * (1 - k));
+      s.rot += s.spin * dt;
+      N.copy(s.face ? camN : s.n); T.copy(s.camUp ? camU : s.up); T.addScaledVector(N, -T.dot(N));
+      if (T.lengthSq() < 1e-6) { T.copy(Math.abs(N.y) > .9 ? U.set(0, 0, -1) : Y); T.addScaledVector(N, -T.dot(N)); }
+      Vv.copy(T).normalize(); U.crossVectors(Vv, N).normalize();
+      const c = Math.cos(s.rot), sn = Math.sin(s.rot), ux = U.x * c + Vv.x * sn, uy = U.y * c + Vv.y * sn, uz = U.z * c + Vv.z * sn, vx = Vv.x * c - U.x * sn, vy = Vv.y * c - U.y * sn, vz = Vv.z * c - U.z * sn;
+      set3(iPos, n, s.p.x, s.p.y, s.p.z); set3(iU, n, ux * size * s.sx, uy * size * s.sx, uz * size * s.sx); set3(iV, n, vx * size * s.sy, vy * size * s.sy, vz * size * s.sy);
+      iInfo[n * 4] = s.shape; iInfo[n * 4 + 1] = k; iInfo[n * 4 + 2] = s.seed; iInfo[n * 4 + 3] = s.op; set3(iColor, n, s.color.r, s.color.g, s.color.b); iCover[n] = s.cover; n++;
+    }
+    g.commit(n);
+  }
+  return { emit, update, clear() { pool.reset(); g.commit(0); }, dispose: g.dispose, count: pool.count };
+}

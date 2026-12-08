@@ -277,6 +277,31 @@ export function createPowerVfx(scene) {
     }
     trails.set(id, t);
   }
+  const PHASE = 0x7a6aff, PHASE_PALE = 0xcfc6ff;
+  const back = V();
+  // 지나온 쪽으로 눕는 빛줄기 (back = 움직임 반대 방향, 수평)
+  function wake(p, back, color, count, high) {
+    for (let i = 0; i < count; i++) {
+      const v = rand(1.5, 3.2);
+      sparks.emit(p.x + rand(-.3, .3), p.y + (high ? rand(.15, 1.7) : rand(.05, .35)), p.z + rand(-.3, .3), back.x * v, rand(.05, .35), back.z * v, { color, width: rand(.01, .018), tail: .14, life: rand(.25, .4), grav: 0, drag: 2.5 });
+    }
+  }
+  // 위상 질주 시작: 몸이 빠져나가는 밝은 잔상 한 벌 + 발밑에서 뒤로 밀려나는 보랏빛 바람. dir = 달려 나가는 방향
+  function phaseStart(id, p, dir, ally, source = null) {
+    const c = colors(ally), accent = ally ? ACCENT.ally : ACCENT.enemy;
+    back.set(-dir.x, 0, -dir.z); if (back.lengthSq() < 1e-4) back.set(0, 0, 1); back.normalize();
+    if (source && source.visible) stampGhost(source, c.main, accent);
+    trails.set(id, GHOST_GAP); // 첫 잔상을 방금 찍었으니 한 간격 뒤부터
+    wake(p, back, PHASE_PALE, source ? 14 : 8, !!source); wake(p, back, c.main, source ? 8 : 4, !!source);
+    for (let i = 0; i < 4; i++) { const th = rand(-1.1, 1.1), cs = Math.cos(th), sn = Math.sin(th), bx = back.x * cs - back.z * sn, bz = back.x * sn + back.z * cs; puffs.emit(p.x, p.y + rand(.03, .15), p.z, bx * rand(2, 3.5), rand(0, .2), bz * rand(2, 3.5), { color: 0xb8b2d8, size: .08, grow: rand(.3, .45), life: rand(.3, .45), drag: 4.5, rise: .2, opacity: .14 }); } // 발밑 먼지만 살짝
+    light(a.copy(p).setY(p.y + 1), PHASE, 26, .3);
+  }
+  // 위상 질주 끝: 마지막 잔상이 옅게 남고, 몸에 붙어 있던 빛이 가루처럼 떨어진다
+  function phaseEnd(id, p, ally, source = null) {
+    const c = colors(ally), accent = ally ? ACCENT.ally : ACCENT.enemy; trails.delete(id);
+    if (source && source.visible) stampGhost(source, c.main, accent);
+    for (let i = 0; i < (source ? 14 : 6); i++) sparks.emit(p.x + rand(-.3, .3), p.y + (source ? rand(.3, 1.7) : rand(.1, .4)), p.z + rand(-.3, .3), rand(-.4, .4), rand(-.2, .3), rand(-.4, .4), { color: Math.random() < .5 ? PHASE_PALE : c.main, width: .012, tail: .05, life: rand(.35, .6), grav: 2.5, drag: 2 });
+  }
 
   // ───── 던진 단검과 사슬 ─────
   const outline = new THREE.Shape();
@@ -368,5 +393,5 @@ export function createPowerVfx(scene) {
     for (const s of lights) { scene.remove(s.l); s.l.dispose(); }
   }
   const stats = () => ({ puffs: puffs.count(), sparks: sparks.count(), chips: chips.count(), decals: decals.count(), beams: beams.count(), ghosts: [...ghosts].filter(s => s.life > 0).length, burns: burns.size, daggers: daggers.filter(s => s.id !== null).length });
-  return { rail, slug, lucky, flame, burn, stopBurn, barrage, blast, charge, brace, phaseTrail, braceAura, dagger, daggerEnd, update, clear, dispose, stats };
+  return { light, rail, slug, lucky, flame, burn, stopBurn, barrage, blast, charge, brace, phaseTrail, phaseStart, phaseEnd, braceAura, dagger, daggerEnd, update, clear, dispose, stats };
 }

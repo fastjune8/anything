@@ -3,7 +3,7 @@
 import { renderer, scene, camera, vm, vmScene, vmCam, colliders, currentMap, world, precompile } from './scene.js';
 import { updateTracers, updateParts, updateGrenades } from './fx.js';
 import { updateKunai } from './kunai.js';
-import { skillVfx, vfx, powerVfx } from './vfx.js';
+import { skillVfx, vfx, powerVfx, sigVfx } from './vfx.js';
 import { updatePowers } from './powers.js';
 import { updateMuzzleFx } from './muzzlefx.js';
 import { updateDashFx } from './dashfx.js';
@@ -66,7 +66,7 @@ function frame(now) {
   updateTracers(dt); updateParts(dt); updateGrenades(dt); updateKunai(dt);
   vfx.update(dt, camera); skillVfx.update(dt);
   if (game.joined) updatePowers(dt);
-  powerVfx.update(dt);
+  powerVfx.update(dt); sigVfx.update(dt, cam);
   cam.getWorldDirection(audioForward); audioUp.set(0, 1, 0).applyQuaternion(cam.quaternion);
   sfx.updateListener(cam.position, audioForward, audioUp);
   updateMuzzleFx(0); // Follow updated sockets without aging a newly emitted flash.

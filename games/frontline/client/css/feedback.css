@@ -26,8 +26,9 @@
 #fx-state .b { background: radial-gradient(ellipse 85% 75% at 50% 42%, transparent 68%, rgba(6,9,14,.38)); }
 #fx-state .f { background: radial-gradient(ellipse 34% 40% at 0 106%, rgba(255,110,10,.8), transparent 70%), radial-gradient(ellipse 28% 52% at 103% 100%, rgba(255,80,0,.7), transparent 70%), radial-gradient(ellipse 18% 20% at 31% 108%, rgba(255,170,40,.65), transparent 70%), radial-gradient(ellipse at center, transparent 58%, rgba(150,30,0,.38)); animation: fx-flicker .31s steps(3) infinite; }
 #fx-state .a { background: linear-gradient(90deg, transparent 22%, var(--armed, transparent) 50%, transparent 78%) bottom / 100% 3px no-repeat, radial-gradient(ellipse 46% 9% at 50% 101%, var(--armed, transparent), transparent 100%); }
-#fx-state.phase .p { opacity: 1; } #fx-state.brace .b { opacity: 1; } #fx-state.burn .f { opacity: .62; } #fx-state.armed .a { opacity: .6; }
+#fx-state.phase .p { opacity: 1; animation: fx-phase 1.1s ease-in-out infinite alternate; } #fx-state.brace .b { opacity: 1; } #fx-state.burn .f { opacity: .62; } #fx-state.armed .a { opacity: .6; }
 #fx-state.yank { animation: fx-yank .35s ease-out; }
+@keyframes fx-phase { from { transform: scale(1); filter: hue-rotate(0deg); } to { transform: scale(1.035); filter: hue-rotate(28deg); } }
 @keyframes fx-flicker { 33% { filter: brightness(1.25); transform: scale(1.012) skewX(.4deg); } 66% { filter: brightness(.85); transform: scale(1.02) skewX(-.5deg); } }
 @keyframes fx-yank { from { box-shadow: inset 0 0 90px 18px rgba(160,30,20,.7); } to { box-shadow: inset 0 0 0 0 transparent; } }
 /* 러시안 룰렛의 탄창 */
@@ -40,4 +41,44 @@
 #cyl b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; color: #ffd678; text-shadow: 0 0 8px rgba(255,150,20,.9); }
 #cyl.spin b { visibility: hidden; }
 @keyframes cyl-spin { to { rotate: 360deg; } }
-@media (prefers-reduced-motion: reduce) { #fx-state .f, #fx-state.yank, #fx-state.phase .p, #cyl.spin { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #fx-state.phase .p, #fx-state .f, #fx-state.yank, #cyl.spin { animation: none; } }
+
+/* 시그니처 스킬의 1인칭 화면 (sigfx.js 와 짝, feedback.js 의 setSigScreen). 조준 중앙은 비우고 가장자리만 쓴다.
+   ad 아드레날린(붉은 심장 박동) · st 스텔스(푸른 그늘과 주사선) · ht 과열(아래에서 오르는 열기, --heat) · mo 모멘텀(양옆 속도선, --mom)
+   sp 질주(가장자리 번개) · ch 차지 샷 준비(조준선 둘레 금빛 모서리) · bl 출혈(위에서 번지는 피) · x 한 번 재생하는 것 */
+#fx-sig, #fx-sig i, #fx-sig b { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+#fx-sig i { opacity: 0; transition: opacity .2s ease; }
+#fx-sig .ad { background: radial-gradient(ellipse at center, transparent 50%, rgba(255,30,70,.22) 78%, rgba(150,0,30,.55)), radial-gradient(ellipse 60% 18% at 50% 104%, rgba(255,45,85,.5), transparent 70%); }
+#fx-sig.adren .ad { opacity: 1; animation: sig-beat .66s ease-out infinite; }
+#fx-sig .st { background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(140,180,255,.06) 3px 4px), radial-gradient(ellipse at center, transparent 45%, rgba(20,40,110,.35) 75%, rgba(6,12,40,.7)); mask-image: radial-gradient(ellipse, transparent 28%, #000 80%); }
+#fx-sig.stealth .st { opacity: 1; animation: sig-scan 1.8s linear infinite; }
+#fx-sig .ht { opacity: calc(var(--heat, 0) * .85); background: radial-gradient(ellipse 70% 30% at 50% 108%, rgba(255,120,20,.75), transparent 70%), radial-gradient(ellipse 30% 14% at 62% 104%, rgba(255,220,140,.6), transparent 70%); animation: sig-shimmer .4s steps(4) infinite; }
+#fx-sig.over .ht { opacity: 1; filter: saturate(1.6) hue-rotate(-12deg); animation: sig-shimmer .18s steps(3) infinite; }
+#fx-sig .mo { opacity: calc(var(--mom, 0) * .8); background: repeating-linear-gradient(90deg, transparent 0 14px, rgba(205,190,255,.8) 14px 16px, transparent 16px 31px); mask-image: linear-gradient(90deg, #000, transparent 18%, transparent 82%, #000); animation: sig-lines .25s linear infinite; }
+#fx-sig .sp { background: linear-gradient(90deg, rgba(63,228,255,.55), transparent 3%), linear-gradient(270deg, rgba(63,228,255,.55), transparent 3%), linear-gradient(90deg, transparent 1.2%, rgba(244,255,106,.7) 1.3%, transparent 1.5%), linear-gradient(270deg, transparent 2.1%, rgba(244,255,106,.6) 2.2%, transparent 2.4%); }
+#fx-sig.sprint .sp { opacity: .7; animation: sig-zap .23s steps(2) infinite; }
+#fx-sig .ch { inset: calc(50% - 38px); width: 76px; height: 76px; --g: #ffc83a;
+  background: linear-gradient(var(--g), var(--g)) 0 0 / 14px 2px, linear-gradient(var(--g), var(--g)) 0 0 / 2px 14px, linear-gradient(var(--g), var(--g)) 100% 0 / 14px 2px, linear-gradient(var(--g), var(--g)) 100% 0 / 2px 14px,
+    linear-gradient(var(--g), var(--g)) 0 100% / 14px 2px, linear-gradient(var(--g), var(--g)) 0 100% / 2px 14px, linear-gradient(var(--g), var(--g)) 100% 100% / 14px 2px, linear-gradient(var(--g), var(--g)) 100% 100% / 2px 14px;
+  background-repeat: no-repeat; filter: drop-shadow(0 0 4px rgba(255,170,30,.9)); }
+#fx-sig.charge .ch { opacity: 1; animation: sig-lock .35s ease-out; }
+#fx-sig .bl { background: radial-gradient(ellipse 70% 22% at 50% -4%, rgba(170,0,20,.6), transparent 70%), repeating-linear-gradient(90deg, transparent 0 7%, rgba(140,0,18,.55) 7% 7.6%, transparent 7.6% 13%); mask-image: linear-gradient(180deg, #000, transparent 30%); }
+#fx-sig.bleed .bl { opacity: 1; animation: sig-drip 2s ease-in forwards; }
+#fx-sig .x { opacity: 0; }
+#fx-sig.vent .x { background: radial-gradient(ellipse 55% 40% at 60% 100%, rgba(235,238,242,.55), transparent 70%); animation: sig-fade .7s ease-out; }
+#fx-sig.bang .x { inset: calc(50% - 60px); width: 120px; height: 120px; background: repeating-conic-gradient(from 0deg, rgba(255,60,70,.95) 0 1.5deg, transparent 1.5deg 45deg); mask-image: radial-gradient(circle, transparent 18%, #000 30%, transparent 70%); animation: sig-bang .28s ease-out; }
+#fx-sig.unveil .x { background: radial-gradient(ellipse at center, transparent 55%, rgba(111,168,255,.45)); animation: sig-fade .3s ease-out; }
+#fx-sig.snap .x { background: linear-gradient(135deg, transparent 70%, rgba(143,232,255,.35) 85%, transparent 95%); animation: sig-fade .22s ease-out; }
+#fx-sig.slash .x { background: radial-gradient(ellipse 70% 10% at 50% 60%, rgba(207,243,255,.55), transparent 70%); transform: rotate(-12deg); animation: sig-fade .25s ease-out; }
+@keyframes sig-beat { 0% { opacity: .35; } 12% { opacity: 1; } 24% { opacity: .5; } 36% { opacity: .9; } 70%, 100% { opacity: .35; } }
+@keyframes sig-scan { to { background-position: 0 40px, 0 0; } }
+@keyframes sig-shimmer { 50% { transform: translateY(-3px) scaleX(1.01); } }
+@keyframes sig-lines { to { background-position: 31px 0; } }
+@keyframes sig-zap { 50% { filter: brightness(1.8); transform: translateX(1px); } }
+@keyframes sig-lock { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes sig-drip { from { background-position: 0 0, 0 -60px; } to { background-position: 0 0, 0 0; } }
+@keyframes sig-fade { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sig-bang { from { opacity: 1; transform: scale(.55) rotate(0deg); } to { opacity: 0; transform: scale(1.35) rotate(12deg); } }
+@media (prefers-reduced-motion: reduce) {
+  #fx-sig.adren .ad, #fx-sig.stealth .st, #fx-sig .ht, #fx-sig .mo, #fx-sig.sprint .sp, #fx-sig.over .ht { animation: none; }
+}
