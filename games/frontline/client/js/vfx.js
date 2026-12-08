@@ -4,6 +4,7 @@ import list from '/content/effects.json' with { type: 'json' };
 import { createEffects } from './effects.js';
 import { createSkillVfx } from './skillVfx.js';
 import { createPowerVfx } from './powerfx.js';
+import { createSigVfx } from './sigfx.js';
 import { isAlly } from './state.js';
 import { scene } from './scene.js';
 
@@ -20,4 +21,11 @@ const OWN_LOOK = new Set(['barrage', 'hookknife', 'brace', 'phase', 'slug', 'rai
 export function playSkillFx(effect, pos, dir, team, self = false, scale = 1, length = 3) {
   if (OWN_LOOK.has(effect)) return false;
   return skillVfx.play(effect, pos, dir, self || isAlly(team), scale, length);
+}
+// 스킬마다 다른 시그니처 연출 (sigfx.js — 발로란트 요원 스킬 참고). 전용 연출이 없는 스킬(쿠나이)은 공용 연출로.
+export const sigVfx = createSigVfx(scene, powerVfx);
+// o = { pos(가슴), dir, team, self, id, on, dur, dist, at(out) → 발 위치 }
+export function castSkillFx(effect, o) {
+  if (sigVfx.cast(effect, o)) return true;
+  return playSkillFx(effect, o.pos, o.dir, o.team, o.self);
 }

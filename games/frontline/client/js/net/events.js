@@ -6,8 +6,9 @@ import { HEALTH } from '/shared/sim/config.js';
 import { me, game, roster, isAlly } from '../state.js';
 import { impact, addTracer, spawnGrenade, explode } from '../fx.js';
 import { onKunaiEvent } from '../kunai.js';
-import { playSkillFx, powerVfx } from '../vfx.js';
-import { onPowerEvent, railShot } from '../powers.js';
+import { castSkillFx, powerVfx, sigVfx } from '../vfx.js';
+import { onPowerEvent, railShot, flameShot, remoteSkill, remoteHeat, feetFn, bleedSelf } from '../powers.js';
+import { sigPulse } from '../feedback.js';
 import { nameOf, killFeed, feedNote, hurt, showHit, damageNumber, rosterSet, applyKD, showDeath, banner } from '../hud.js';
 import { remotes, addRemote, removeRemote, remoteFired, remoteMuzzle, remoteReload, remoteSpawn, remoteDied, remoteHook } from '../remotes.js';
 import { onSound } from '../minimap.js';
@@ -19,7 +20,8 @@ import { V3, START_AT, esc } from '../util.js';
 
 const _v = new V3(), _w = new V3();
 const CAST = { burst: 0x8dffb0, binary: 0xff62e0, slug: 0xffd27a, incendiary: 0xff7a1a, railgun: 0xff4a6a, roulette: 0xffc22e, launcher: 0x8dff5a, barrage: 0xff9a30, phase: 0x7a6aff };
-const SHOT_SKILLS = new Set(['overheat', 'bang', 'kickback']);
+const SIG_CAST = new Set(['adrenaline', 'burst', 'binary', 'slug', 'incendiary', 'railgun', 'roulette', 'launcher']); // 시전 연출은 sigfx.js 몫
+const _m = new V3();
 
 export function onEvent(e) {
   switch (e.e) {
@@ -51,12 +53,18 @@ export function onEvent(e) {
       });
       sfx.stopGroup(`reload:${e.id}`);
       const r = remotes.get(e.id);
-      const sk = getSkill(r?.lo?.find(l => l.id === w.id)?.skill);
-      if (e.l[0] && SHOT_SKILLS.has(sk?.effect)) playSkillFx(sk.effect, _v, _w.fromArray(e.l[0]).sub(_v).normalize(), r.team);
-      if (e.c && e.l[0]) playSkillFx('charge', _v, _w.fromArray(e.l[0]).sub(_v).normalize(), r?.team);
+      // 스킬별 사격 연출 (sigfx.js). 남의 총구는 눈 앞 0.6m 로 본다
+      const sk = getSkill(r?.lo?.find(l => l.id === w.id)?.skill), eff = sk?.effect;
+      if (e.l[0] || e.d) {
+        _w.fromArray(e.l[0] || e.d); if (e.l[0]) _w.sub(_v); _w.normalize(); _m.copy(_v).addScaledVector(_w, .6);
+        if (e.c && e.l[0]) { if (eff === 'backstep') sigVfx.empoweredShot(_m, new V3(e.l[0][0], e.l[0][1], e.l[0][2])); else sigVfx.chargedShot(_m, _w); }
+        if (eff === 'overheat' && r) { if (remoteHeat(r, sk)) sigVfx.overheatVent(_m, _w); sigVfx.overheatShot(_m, _w, r.heat); }
+        else if (eff === 'kickback' && r) sigVfx.kickbackShot(_m, _w, r.pos);
+        else if (eff === 'momentum' && r && Math.hypot(r.vel.x, r.vel.z) > 6) sigVfx.momentumShot(_m, _w);
+      }
       if (r) { remoteMuzzle(r, e); remoteFired(r); }
       const ally = isAlly(r?.team);
-      if (e.k === 'flame') powerVfx.flame(_v, _w.fromArray(e.d), e.r, e.a);
+      if (e.k === 'flame') flameShot(_v, _w.fromArray(e.d), e.r, e.a);
       for (const l of e.l) {
         _w.set(l[0], l[1], l[2]);
         if (e.k === 'rail') railShot(_v, _w.clone(), ally);
@@ -68,18 +76,20 @@ export function onEvent(e) {
       break;
     }
     case 'mel': { const r = remotes.get(e.id); if (r) { r.meleeCut = e.cut === 1 ? 1 : 0; remoteFired(r); const a = otherAt(r.pos); swingSound(WEAPONS[r.weapon], a.att, a.pan, a.k); } break; }
-    case 'rl': { const r = remotes.get(e.id); const w = WEAPONS[e.w]; if (r && w) { const a = otherAt(r.pos), total = e.t > 0 ? e.t : w.reload; reloadSoundAll(reloadSoundSpec(r.rig.guns[e.w],w), total, a.k, 0, `reload:${e.id}`, r.pos); remoteReload(r, e.w, total); } break; }
+    case 'rl': { const r = remotes.get(e.id); const w = WEAPONS[e.w]; if (r && w) { const a = otherAt(r.pos), total = e.t > 0 ? e.t : w.reload; reloadSoundAll(reloadSoundSpec(r.rig.guns[e.w],w), total, a.k, 0, `reload:${e.id}`, r.pos); remoteReload(r, e.w, total); if (getSkill(r.lo?.find(l => l?.id === w.id)?.skill)?.effect === 'fastreload') sigVfx.reloadSnap(_v.copy(r.pos).setY(r.pos.y + 1.15)); } break; }
     case 'rc': { sfx.stopGroup(`reload:${e.id}`); const r = remotes.get(e.id); if (r) r.reload = null; break; }
     case 'sk': {
       const r = remotes.get(e.id); if (!r && !e.p) break;
       if (e.p) _v.fromArray(e.p); else _v.copy(r.pos).setY(r.pos.y + 1);
       if (e.d) _w.fromArray(e.d); else _w.set(-Math.sin(r.yaw), 0, -Math.cos(r.yaw));
-      playSkillFx(e.k, _v, _w, e.team ?? r?.team);
-      if (CAST[e.k] && e.on !== 0 && e.k !== 'brace') powerVfx.charge(_v, CAST[e.k]);
+      const sk = r && remoteSkill(r)?.effect === e.k ? remoteSkill(r) : null;
+      castSkillFx(e.k, { pos: _v, dir: _w, team: e.team ?? r?.team, id: e.id, on: e.on === 0 ? false : e.on === 1 ? true : undefined, dur: sk?.dur, dist: sk?.dist, at: feetFn(e.id) });
+      if (CAST[e.k] && e.on !== 0 && e.k !== 'brace' && !SIG_CAST.has(e.k)) powerVfx.charge(_v, CAST[e.k]);
+      if (e.k === 'phase' && r) powerVfx.phaseStart(e.id, r.pos, _w, isAlly(e.team ?? r.team), r.rig.soldier.root);
       const a = otherAt(_v); sfx.withVoice(null, _v, () => (e.on === 0 ? sfx.power(e.k === 'brace' ? 'unbrace' : 'off', 0, a.k) : sfx.skill(e.k, 0, a.k))); break;
     }
     case 'sw': { sfx.stopGroup(`reload:${e.id}`); const r = remotes.get(e.id); if (r) { r.weapon = e.w; r.reload = null; } break; }
-    case 'hook': { remoteHook(e.id, e.p); const r = remotes.get(e.id); if (r) { _v.copy(r.pos).setY(r.pos.y + 1.3); _w.fromArray(e.p).sub(_v); const len = _w.length(); playSkillFx('grapple', _v, _w.normalize(), r.team, false, 1, len); } break; }
+    case 'hook': { remoteHook(e.id, e.p); const r = remotes.get(e.id); if (r) sigVfx.grappleHook(_v.copy(r.pos).setY(r.pos.y + 1.3), _w.fromArray(e.p)); break; }
     case 'gl': spawnGrenade(e.id, e.o, e.v, e.team ?? remotes.get(e.by)?.team, e.by === me.id); if (e.by !== me.id) { const a = otherAt(_v.fromArray(e.o)); sfx.mech('pump', a.att, a.pan); } break;
     case 'boom': { explode(e.id, e.p, e.r, e.team, e.by === me.id); const a = audioAt(_v.fromArray(e.p)); sfx.boom(a.dist, a.pan); break; }
     case 'dmg': {
@@ -92,6 +102,11 @@ export function onEvent(e) {
         if (r) { r.hp = e.hp; if (e.k !== 'bleed' && e.k !== 'burn') { _v.copy(r.pos); _v.y += 1.1; impact(_v, 6); } }
       }
       // 맞힘 표시는 서버가 피해를 확정했을 때만 낸다 (화면에서 먼저 내면 서버 판정과 어긋날 때 "맞았는데 피해가 없다"가 된다). 출혈의 지속 피해는 처치 때만
+      // 뱅!: 이 스킬로 들어간 헤드샷은 머리에 붉은 별 섬광
+      if (e.h && e.to !== me.id) {
+        const bang = e.from === me.id ? me.lo[me.ps?.cur]?.skill?.effect === 'bang' : remoteSkill(remotes.get(e.from))?.effect === 'bang', v = remotes.get(e.to);
+        if (bang && v) { sigVfx.bangHit(_v.copy(v.pos).setY(v.pos.y + 1.62)); if (e.from === me.id) sigPulse('bang'); }
+      }
       if (e.from === me.id && e.to !== me.id) { damageNumber(e.d, !!e.h); if ((e.k !== 'bleed' && e.k !== 'burn') || e.hp <= 0) showHit(!!e.h, e.hp <= 0); }
       break;
     }
@@ -109,9 +124,9 @@ export function onEvent(e) {
     }
     case 'shove':
       if (e.id === me.id) { sfx.hurt(); flinch(0.06); }
-      else { const r = remotes.get(e.id); if (r) { const a = otherAt(r.pos); sfx.land(a.k / (1 + a.dist / 10), a.pan); playSkillFx('shove', _v.copy(r.pos).setY(r.pos.y + 1.2), _w.set(0, 1, 0), roster.get(e.by)?.team, e.by === me.id); } }
+      else { const r = remotes.get(e.id); if (r) { const a = otherAt(r.pos), by = e.by === me.id ? me.pos : remotes.get(e.by)?.pos; sfx.land(a.k / (1 + a.dist / 10), a.pan); sigVfx.shoveHit(_v.copy(r.pos).setY(r.pos.y + 1.2), by || null); } }
       break;
-    case 'bleed': { if (e.id === me.id) banner('출혈!', 'e'); else { const r = remotes.get(e.id); if (r) playSkillFx('bleed', _v.copy(r.pos).setY(r.pos.y + 1), _w.set(0, 1, 0), e.team ?? r.team, e.by === me.id); } break; }
+    case 'bleed': { if (e.id === me.id) { banner('출혈!', 'e'); bleedSelf(2); } else if (remotes.get(e.id)) sigVfx.bleedStart(e.id, feetFn(e.id), 2); break; }
     case 'brg': case 'burn': case 'kt': case 'kte': onPowerEvent(e); break; // 난사 · 화상 · 던진 단검 (powers.js)
     case 'dom': game.dom = { pts: e.pts }; game.teamScores = e.sc; break;
     case 'cap': {

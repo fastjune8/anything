@@ -207,9 +207,12 @@ export function createPowerVfx(scene) {
   }
 
   // ───── 위상 질주: 지나간 자리에 실제 몸 모양의 잔상이 남아 가로로 어긋나며 흩어진다 ─────
+  //   잔상의 테두리는 팀 색, 속은 위상의 보라로 물든다. 처음 한 벌(몸이 빠져나가는 순간)은 더 밝고, 오래된 잔상일수록 부드럽게 옅어지며
+  //   바깥으로 살짝 부풀고, 마지막에만 줄 단위로 어긋나 흩어진다. 잔상은 움직인 거리마다 찍어 제자리에서 겹쳐 쌓이지 않는다.
+  const PHASE = 0x7a6aff, PHASE_PALE = 0xcfc6ff;
   const ghostMaterial = () => new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    uniforms: { tint: { value: new THREE.Color() }, age: { value: 0 }, seed: { value: 0 } },
+    uniforms: { tint: { value: new THREE.Color() }, core: { value: new THREE.Color() }, age: { value: 0 }, seed: { value: 0 }, boost: { value: 1 } },
     vertexShader: `#include <skinning_pars_vertex>
       uniform float age,seed; varying vec3 vN,vV; varying float vY;
       void main(){
@@ -218,11 +221,13 @@ export function createPowerVfx(scene) {
         #include <skinnormal_vertex>
         #include <begin_vertex>
         #include <skinning_vertex>
-        vec4 w=modelMatrix*vec4(transformed,1.);vY=w.y;float row=floor(w.y*13.);float shift=(fract(sin(row*91.7+seed)*437.5)-.5)*smoothstep(.15,1.,age)*.5;
+        transformed+=objectNormal*age*.045; // 흩어지며 살짝 부푼다
+        vec4 w=modelMatrix*vec4(transformed,1.);vY=w.y;float row=floor(w.y*13.);float shift=(fract(sin(row*91.7+seed)*437.5)-.5)*smoothstep(.45,1.,age)*.35;
         vec4 p=viewMatrix*w;p.x+=shift;vN=normalize(normalMatrix*objectNormal);vV=-p.xyz;gl_Position=projectionMatrix*p;}`,
-    fragmentShader: `uniform vec3 tint; uniform float age,seed; varying vec3 vN,vV; varying float vY;
-      void main(){float rim=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.5);float row=fract(sin(floor(vY*38.)*57.3+seed)*951.1);
-      if(row<age*1.15-.35)discard;float line=.8+.2*step(.5,fract(vY*38.));float a=(.45+.55*rim)*line*(1.-age*.7);vec3 col=mix(tint,vec3(1.),rim*.45*(1.-age));gl_FragColor=vec4(col*a,a*.72);}`,
+    fragmentShader: `uniform vec3 tint,core; uniform float age,seed,boost; varying vec3 vN,vV; varying float vY;
+      void main(){float rim=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.6);float row=fract(sin(floor(vY*38.)*57.3+seed)*951.1);
+      if(row<smoothstep(.4,1.,age)*1.1)discard;float line=.85+.15*step(.5,fract(vY*38.-age*6.));float fade=pow(1.-age,1.6);
+      float a=(.22+.78*rim)*line*fade*boost;vec3 col=mix(core,tint,smoothstep(.15,.75,rim));col=mix(col,vec3(1.),rim*rim*.5*(1.-age));gl_FragColor=vec4(col*a,min(1.,a)*.7);}`,
   });
   const casts = new WeakMap(), ghosts = new Set(); // 몸(root)마다 잔상 몇 벌
   function makeGhost(source) {
@@ -235,14 +240,14 @@ export function createPowerVfx(scene) {
     g.visible = false; scene.add(g);
     return { g, material, from, to, life: 0, age: 0 };
   }
-  function stampGhost(source, color) {
+  function stampGhost(source, color, boost = 1, life = .7) {
     let set = casts.get(source);
     if (!set) { set = { slots: [], next: 0 }; casts.set(source, set); }
     if (set.slots.length <= set.next) { set.slots.push(makeGhost(source)); ghosts.add(set.slots[set.next]); }
-    const s = set.slots[set.next]; set.next = (set.next + 1) % 9;
+    const s = set.slots[set.next]; set.next = (set.next + 1) % 10;
     for (let i = 0; i < s.from.length; i++) { const f = s.from[i], t = s.to[i]; if (!t) continue; t.position.copy(f.position); t.quaternion.copy(f.quaternion); t.scale.copy(f.scale); t.visible = f.visible; }
-    s.life = .75; s.age = 0; s.g.visible = true;
-    const u = s.material.uniforms; rgb(u.tint.value, color); u.age.value = 0; u.seed.value = rand(0, 50);
+    s.life = life; s.age = 0; s.g.visible = true;
+    const u = s.material.uniforms; rgb(u.tint.value, color); rgb(u.core.value, PHASE); u.age.value = 0; u.seed.value = rand(0, 50); u.boost.value = boost;
   }
   function updateGhosts(dt) {
     for (const s of ghosts) {
@@ -252,17 +257,43 @@ export function createPowerVfx(scene) {
       s.material.uniforms.age.value = k;
     }
   }
-  const trails = new Map(); // id → 다음 잔상까지
+  // 지나온 쪽으로 눕는 빛줄기 (back = 움직임 반대 방향, 수평)
+  function wake(p, back, color, count, high) {
+    for (let i = 0; i < count; i++) {
+      const v = rand(1.5, 3.2);
+      sparks.emit(p.x + rand(-.3, .3), p.y + (high ? rand(.15, 1.7) : rand(.05, .35)), p.z + rand(-.3, .3), back.x * v, rand(.05, .35), back.z * v, { color, width: rand(.01, .018), tail: .14, life: rand(.25, .4), grav: 0, drag: 2.5 });
+    }
+  }
+  const trails = new Map(); // id → { x, z(마지막 잔상 자리), t(지난 시간) }
+  const back = V();
   // source = 그 사람의 몸 (내 화면의 나는 없음 → 발밑을 스치는 줄기만)
   function phaseTrail(id, p, ally, dt, source = null) {
     const c = colors(ally);
-    let t = (trails.get(id) || 0) - dt;
-    if (t <= 0) {
-      t = .085;
-      if (source && source.visible) stampGhost(source, c.main);
-      for (let i = 0; i < (source ? 4 : 2); i++) sparks.emit(p.x + rand(-.4, .4), p.y + (source ? rand(.15, 1.7) : rand(.05, .35)), p.z + rand(-.4, .4), rand(-.3, .3), 0, rand(-.3, .3), { color: c.main, width: .014, tail: .5, life: .3, grav: -3, drag: 1 });
-    }
-    trails.set(id, t);
+    let s = trails.get(id);
+    if (!s) { s = { x: p.x, z: p.z, t: 0 }; trails.set(id, s); }
+    s.t += dt;
+    const dx = p.x - s.x, dz = p.z - s.z, moved = Math.hypot(dx, dz);
+    if (moved < .45 && !(s.t > .16 && moved > .08)) return;
+    back.set(-dx / moved, 0, -dz / moved);
+    if (source && source.visible) stampGhost(source, c.main);
+    wake(p, back, Math.random() < .5 ? c.main : PHASE_PALE, source ? 4 : 2, !!source);
+    s.x = p.x; s.z = p.z; s.t = 0;
+  }
+  // 위상 질주 시작: 몸이 빠져나가는 밝은 잔상 한 벌 + 발밑에서 뒤로 밀려나는 보랏빛 바람. dir = 달려 나가는 방향
+  function phaseStart(id, p, dir, ally, source = null) {
+    const c = colors(ally);
+    back.set(-dir.x, 0, -dir.z); if (back.lengthSq() < 1e-4) back.set(0, 0, 1); back.normalize();
+    if (source && source.visible) stampGhost(source, c.main, 1.7, .9);
+    trails.set(id, { x: p.x, z: p.z, t: 0 }); // 잔상은 여기서부터 거리를 잰다
+    wake(p, back, PHASE_PALE, source ? 14 : 8, !!source); wake(p, back, c.main, source ? 8 : 4, !!source);
+    for (let i = 0; i < 4; i++) { const th = rand(-1.1, 1.1), cs = Math.cos(th), sn = Math.sin(th), bx = back.x * cs - back.z * sn, bz = back.x * sn + back.z * cs; puffs.emit(p.x, p.y + rand(.03, .15), p.z, bx * rand(2, 3.5), rand(0, .2), bz * rand(2, 3.5), { color: 0xb8b2d8, size: .08, grow: rand(.3, .45), life: rand(.3, .45), drag: 4.5, rise: .2, opacity: .14 }); } // 발밑 먼지만 살짝
+    light(a.copy(p).setY(p.y + 1), PHASE, 26, .3);
+  }
+  // 위상 질주 끝: 마지막 잔상이 옅게 남고, 몸에 붙어 있던 빛이 가루처럼 떨어진다
+  function phaseEnd(id, p, ally, source = null) {
+    const c = colors(ally); trails.delete(id);
+    if (source && source.visible) stampGhost(source, c.main, .8, .5);
+    for (let i = 0; i < (source ? 14 : 6); i++) sparks.emit(p.x + rand(-.3, .3), p.y + (source ? rand(.3, 1.7) : rand(.1, .4)), p.z + rand(-.3, .3), rand(-.4, .4), rand(-.2, .3), rand(-.4, .4), { color: Math.random() < .5 ? PHASE_PALE : c.main, width: .012, tail: .05, life: rand(.35, .6), grav: 2.5, drag: 2 });
   }
 
   // ───── 던진 단검과 사슬 ─────
@@ -355,5 +386,5 @@ export function createPowerVfx(scene) {
     for (const s of lights) { scene.remove(s.l); s.l.dispose(); }
   }
   const stats = () => ({ puffs: puffs.count(), sparks: sparks.count(), chips: chips.count(), decals: decals.count(), beams: beams.count(), ghosts: [...ghosts].filter(s => s.life > 0).length, burns: burns.size, daggers: daggers.filter(s => s.id !== null).length });
-  return { rail, slug, lucky, flame, burn, stopBurn, barrage, blast, charge, brace, phaseTrail, braceAura, dagger, daggerEnd, update, clear, dispose, stats };
+  return { light, rail, slug, lucky, flame, burn, stopBurn, barrage, blast, charge, brace, phaseTrail, phaseStart, phaseEnd, braceAura, dagger, daggerEnd, update, clear, dispose, stats };
 }
