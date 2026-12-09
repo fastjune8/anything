@@ -2,6 +2,7 @@
 // 제작: tools/synth_weapon_bank.py. 단계 타이밍: weapons.json snd.reload / GLB reloadSounds.
 import { AudioManager } from './audioManager.js';
 import { MECH_FILES, WEAPON_MECH_FILES, FEEDBACK_FILES, SKILL_FILES, HIT_FILES } from './audioAssets.js';
+const OWN_SOUND = new Set(['adrenaline', 'dash', 'backstep', 'slash', 'shove', 'stealth', 'fanning', 'grapple', 'sprint', 'fastreload', 'kunai']); // power() 에 전용 합성음이 있는 스킬
 export { MECH_FILES, RELOAD_SOUNDS } from './audioAssets.js';
 
 export class Sfx extends AudioManager {
@@ -149,11 +150,24 @@ export class Sfx extends AudioManager {
       case 'brace': t(80, 40, .35, .7); n(700, 130, .25, .55, 'lowpass'); t(400, 800, .25, .12, 'sawtooth', .08); break;
       case 'unbrace': t(800, 300, .2, .12, 'sawtooth'); n(1100, 300, .14, .35, 'lowpass'); break;
       case 'barrage': t(180, 900, .35, .3, 'sawtooth'); n(900, 5000, .4, .35, 'bandpass', 2); break;
+      // 스킬마다 다른 시전음 (시각 시그니처와 짝: sigfx.js). 모두 합성이라 녹음 파일이 SKILL_FILES 에 생기면 그쪽이 먼저다
+      case 'adrenaline': t(70, 42, .14, .75); t(62, 38, .16, .65, 'sine', .17); t(260, 980, .45, .14, 'sawtooth', .06); n(900, 3800, .4, .2, 'bandpass', 2, .06); break; // 두근두근 + 치솟는 소리
+      case 'dash': n(700, 5200, .14, .45, 'bandpass', 2); n(3200, 600, .22, .25, 'bandpass', 1.5, .05); t(150, 55, .12, .35); break; // 확 터지는 바람
+      case 'backstep': n(4200, 700, .18, .4, 'bandpass', 2); t(520, 190, .14, .18, 'triangle'); t(110, 48, .1, .32, 'sine', .13); n(1200, 300, .08, .25, 'lowpass', 1, .13); break; // 뒤로 빠지고 착지
+      case 'slash': n(1400, 6800, .11, .5, 'bandpass', 3); t(3300, 2500, .22, .12, 'triangle', .05); n(5200, 1800, .1, .3, 'highpass', 1, .12); t(180, 70, .08, .3); break; // 칼바람 + 쇳소리
+      case 'shove': t(95, 34, .3, .85); n(750, 110, .26, .65, 'lowpass'); n(2600, 600, .07, .45); t(240, 90, .12, .25, 'square'); break; // 묵직한 충격
+      case 'stealth': t(950, 190, .55, .17, 'sine'); n(5200, 700, .55, .22, 'bandpass', 4); t(1900, 420, .4, .08, 'triangle', .1); break; // 모습이 흐려진다
+      case 'fanning': for (let i = 0; i < 6; i++) { n(2500, 1700, .025, .3, 'bandpass', 6, i * .07); t(190, 90, .05, .2, 'square', i * .07); } break; // 약실을 쓸어 넘기는 딸깍
+      case 'grapple': t(1300, 380, .1, .3, 'square'); n(2600, 1100, .16, .35, 'bandpass', 2); t(105, 48, .12, .4, 'sine', .1); n(3400, 1400, .05, .3, 'bandpass', 6, .1); break; // 발사 + 박히는 소리
+      case 'sprint': t(320, 760, .2, .14, 'triangle'); n(1500, 4200, .2, .25, 'bandpass', 2); for (let i = 0; i < 3; i++) n(4200, 2600, .015, .22, 'bandpass', 9, .05 + i * .05); break; // 지직 하는 가속
+      case 'fastreload': n(4600, 2400, .04, .32, 'bandpass', 8); t(2300, 3300, .06, .14, 'square'); t(140, 70, .05, .2, 'sine', .03); break; // 철컥 하고 끼워 넣는 소리
+      case 'kunai': n(1600, 4600, .1, .3, 'bandpass', 2); t(1900, 950, .08, .15, 'triangle'); break;
       default: t(850, 1500, .14, .14, 'triangle');
     }
   }
   skill(effect, pan = 0, vol = 1) {
-    const big = { phase: 'phase', barrage: 'barrage', roulette: 'spin', slug: 'arm', incendiary: 'arm', railgun: 'arm', launcher: 'arm', brace: 'brace', burst: 'on', binary: 'on' }[effect];
+    const big = { phase: 'phase', barrage: 'barrage', roulette: 'spin', slug: 'arm', incendiary: 'arm', railgun: 'arm', launcher: 'arm', brace: 'brace', burst: 'on', binary: 'on' }[effect]
+      || (OWN_SOUND.has(effect) ? effect : null);
     if (big) { this.power(big, pan, vol); return; }
     if (effect === 'hookknife') return; // 던지는 소리는 단검 사건이 낸다
     if (this.play(SKILL_FILES[effect] || FEEDBACK_FILES.skill, .5 * vol, pan)) return;

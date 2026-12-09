@@ -88,6 +88,8 @@
 
 barrage·brace·hookknife 와 레일건·슬러그·소이탄의 사격 자체는 `powerfx.js` 그대로다. 연결: 내 시전·사격 `playerfx.js`, 남의 시전·사격·피격 `net/events.js`, 매 프레임 상태(질주·모멘텀·과열·차지·스텔스·위상 잔상·슬래시) `powers.js`. 남의 과열은 발사 사건으로 서버와 같은 식을 따라 추정한다(`remoteHeat`).
 
+스킬 시전음도 스킬마다 다르다. `audio.js`의 `power()`에 합성음이 있고(adrenaline 심장 박동 · dash 바람 · backstep 후진+착지 · slash 칼바람 · shove 충격 · stealth 흐려짐 · fanning 딸깍 연타 · grapple 발사+박힘 · sprint 가속 · fastreload 철컥 · kunai), `OWN_SOUND`에 이름이 있으면 `sfx.skill()`이 그쪽을 쓴다. `SKILL_FILES`에 녹음 파일을 넣으면 그것이 먼저다.
+
 ## 실제 음원 교체
 
 모든 경로는 `games/frontline/content/` 기준이다. `.wav`, `.ogg`, `.mp3`를 지원한다. 브라우저가 지원하지 않는 코덱은 합성 폴백으로 처리된다.
