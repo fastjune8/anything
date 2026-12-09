@@ -8,11 +8,12 @@ import { loadout, gunSkin, setGunSkin } from './loadout.js';
 import { weaponArt, skinColors } from './lobbyart.js';
 import { swatchOf } from './swatch.js';
 import { createGunView } from './lobbyview.js';
+import { renderBannerShop, resetBannerShop } from './lobbybanner.js';
 import { renderStore, trialButton, canUse, onTrial, hoursLeft } from './lobbystore.js';
 import { track } from './analytics.js';
 import { $, esc } from './util.js';
 
-let tab = 'today';        // today | paint | store
+let tab = 'today';        // today | paint | store | banner
 let paintGunId = null;    // 도색 탭에서 보고 있는 무기 (없으면 주무기)
 let picked = null;        // 크게 보고 있는 스킨 (없으면 오늘의 추천)
 let armed = null;         // 한 번 누른 구매 단추 (한 번 더 누르면 산다)
@@ -108,9 +109,10 @@ export function renderShop() {
   const sh = lobby.shop;
   for (const b of $('shopTabs').querySelectorAll('[data-tab]')) b.classList.toggle('on', b.dataset.tab === tab);
   renderLeft();
-  const store = tab === 'store';
-  $('shopBody').hidden = store; $('storeBox').hidden = !store;
+  const store = tab === 'store', banner = tab === 'banner';
+  $('shopBody').hidden = store || banner; $('storeBox').hidden = !store; $('bannerBox').hidden = !banner;
   if (store) { renderStore($('storeBox'), renderShop); return; }
+  if (banner) { renderBannerShop($('bannerBox')); return; }
   const list = $('shopCards'), top = list.scrollTop; list.replaceChildren();
   list.classList.toggle('many', tab === 'paint');
   if (!sh || !lobby.me) { $('shelfHead').textContent = ''; renderGunPick(null); renderFeature(null); list.innerHTML = '<p class="dim">상점 목록을 불러오는 중…</p>'; return; }
@@ -140,5 +142,5 @@ export function openShop() {
   disarm(); renderShop();
 }
 
-for (const b of $('shopTabs').querySelectorAll('[data-tab]')) b.onclick = () => { tab = b.dataset.tab; picked = null; disarm(); if (tab === 'store') track('store_opened'); renderShop(); };
+for (const b of $('shopTabs').querySelectorAll('[data-tab]')) b.onclick = () => { tab = b.dataset.tab; picked = null; disarm(); resetBannerShop(); if (tab === 'store') track('store_opened'); renderShop(); };
 setInterval(() => { if ($('pgShop').hidden || !$('pgShop').offsetParent) return; if (lobby.shop && Date.now() >= lobby.shop.until) { picked = null; net.send({ t: 'shop' }); } renderLeft(); }, 15000);

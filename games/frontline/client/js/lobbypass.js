@@ -5,6 +5,7 @@ import { SHOP_SKINS } from '/shared/shop.js';
 import { lobby, net } from './state.js';
 import { $ } from './util.js';
 import { swatchOf } from './swatch.js';
+import { bannerEl } from './lobbybanner.js';
 
 let armed = false, armTimer = null;
 const disarm = () => { armed = false; clearTimeout(armTimer); };
@@ -13,6 +14,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const ICON = { coins: '#ffd24a', boost: '#6b79a3', voucher: '#ff5a4d' };
 // 보상 칸의 그림: 스킨은 상점과 같은 견본(무늬까지), 나머지는 단색
 function iconOf(r) {
+  if (r.type === 'banner') return bannerEl(r.id, 'pticon'); // 배너는 작은 깃발 그림
   const i = el('i');
   if (r.type !== 'skin') { i.style.background = ICON[r.type]; return i; }
   const sw = swatchOf(SHOP_SKINS.get(r.id));

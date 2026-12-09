@@ -2,13 +2,14 @@
 //   지갑·상점·배틀패스 = economy.js, 레벨·전적 = progress.js (아래에서 함께 내보낸다)
 import crypto from 'node:crypto';
 import { accountForToken, createAccount, issueToken, touch, loginOf, hasGoogle } from '../store/repo.js';
-import { ensureWallet, passOf, passWire } from './economy.js';
+import { ensureWallet, passOf, passWire, bannersOf } from './economy.js';
+import { equippedBanner } from '../../shared/banners.js';
 import { newStats, xpToNext } from './progress.js';
 import { entitlements, ownedForever, trialsOf } from './billing.js';
 import { cleanText } from '../text.js';
 
 export { getAccount, accountByTag as byTag, touch, close as closeAccounts } from '../store/repo.js';
-export { buySkin, buyPremium, claimReward, claimAllRewards, redeemVoucher, passOf } from './economy.js';
+export { buySkin, buyBanner, equipBanner, buyPremium, claimReward, claimAllRewards, redeemVoucher, passOf } from './economy.js';
 export { addXp, matchXp, recordMatch, xpToNext } from './progress.js';
 
 export const NAME_MAX = 14;
@@ -36,5 +37,7 @@ export const linkOf = a => ({ login: loginOf(a.id)?.login ?? null, google: hasGo
 // 체험 중인 스킨 { id: 남은 ms }
 const trialLeft = (a, now = Date.now()) => Object.fromEntries(Object.entries(trialsOf(a, now)).map(([id, until]) => [id, until - now]));
 // 브라우저에 보내는 내 정보 (토큰은 hello 응답에만)
-export const profile = a => ({ id: a.id, name: a.name, tag: a.tag, level: a.level, xp: a.xp, next: xpToNext(a.level), stats: a.stats, coins: a.coins, owned: ownedForever(a), trials: trialLeft(a), badge: [...entitlements(a).badges][0] || null, pass: passWire(a), vouchers: a.vouchers?.mythic || 0, link: linkOf(a) });
+export const profile = a => ({ id: a.id, name: a.name, tag: a.tag, level: a.level, xp: a.xp, next: xpToNext(a.level), stats: a.stats, coins: a.coins, owned: ownedForever(a), trials: trialLeft(a), badge: [...entitlements(a).badges][0] || null, pass: passWire(a), banners: [...bannersOf(a)], banner: bannerOf(a), vouchers: a.vouchers?.mythic || 0, link: linkOf(a) });
+// 지금 단 배너 (가진 것이 아니면 기본)
+export const bannerOf = a => equippedBanner(bannersOf(a), a.banner);
 export const publicCard = a => ({ id: a.id, name: a.name, tag: a.tag, level: a.level });

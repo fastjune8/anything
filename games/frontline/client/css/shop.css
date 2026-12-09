@@ -11,7 +11,7 @@
 #menu .snav button:disabled { opacity: .45; cursor: default; }
 #menu .shopmain { min-width: 0; min-height: 0; padding: 24px; display: flex; flex-direction: column; }
 #menu .shopbody { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(320px, 1.15fr) minmax(0, 1fr); gap: 30px; }
-#menu .shopbody[hidden], #menu .storebox[hidden], #menu .feat[hidden] { display: none; }
+#menu .shopbody[hidden], #menu .storebox[hidden], #menu .bnbox[hidden], #menu .feat[hidden] { display: none; }
 #menu .feat { display: flex; flex-direction: column; gap: 10px; padding: 18px 24px 24px; background: var(--hb); border-top: 2px solid var(--amber); min-height: 0; }
 #menu .feat small { order: 1; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--amber); }
 #menu .fn { order: 2; display: flex; align-items: center; gap: 12px; } #menu .fn b { flex: 1; font-size: clamp(40px, 8vh, 66px); font-weight: 800; line-height: 1.05; } #menu .fn span { font-size: 12px; font-weight: 800; padding: 5px 14px; background: rgba(255,255,255,.1); }

@@ -1,0 +1,369 @@
+{
+ "banners": [
+  {
+   "id": "bn_plain",
+   "name": "기본",
+   "rarity": "rare",
+   "art": {
+    "bg": [
+     "#1a2030",
+     "#10131b"
+    ],
+    "pattern": "bars",
+    "ink": "#232b3d",
+    "glow": "#8a94a8",
+    "emblem": null
+   },
+   "desc": "처음부터 쓰는 어두운 배너",
+   "free": true
+  },
+  {
+   "id": "bn_slate",
+   "name": "슬레이트",
+   "rarity": "rare",
+   "art": {
+    "bg": [
+     "#2b3340",
+     "#171b22"
+    ],
+    "pattern": "stripes",
+    "ink": "#3d4757",
+    "glow": "#8fb8ff",
+    "emblem": "chevrons"
+   },
+   "desc": "차가운 회색 사선 줄무늬",
+   "price": 400
+  },
+  {
+   "id": "bn_olive",
+   "name": "올리브 드랩",
+   "rarity": "rare",
+   "art": {
+    "bg": [
+     "#4a5a32",
+     "#252d18"
+    ],
+    "pattern": "chevrons",
+    "ink": "#647a42",
+    "glow": "#c9d98a",
+    "emblem": "star"
+   },
+   "desc": "야전복 빛깔의 지그재그",
+   "price": 400
+  },
+  {
+   "id": "bn_cobalt",
+   "name": "코발트",
+   "rarity": "rare",
+   "art": {
+    "bg": [
+     "#1f4f9a",
+     "#0f2a55"
+    ],
+    "pattern": "grid",
+    "ink": "#3a72c6",
+    "glow": "#9ad0ff",
+    "emblem": "crosshair"
+   },
+   "desc": "푸른 격자 위의 조준선",
+   "price": 450
+  },
+  {
+   "id": "bn_dune",
+   "name": "사막 폭풍",
+   "rarity": "rare",
+   "art": {
+    "bg": [
+     "#c9a064",
+     "#6b4d26"
+    ],
+    "pattern": "waves",
+    "ink": "#e0bd85",
+    "glow": "#fff0cf",
+    "emblem": "sun"
+   },
+   "desc": "모래 언덕에 내리쬐는 해",
+   "price": 450
+  },
+  {
+   "id": "bn_rose",
+   "name": "로즈",
+   "rarity": "rare",
+   "art": {
+    "bg": [
+     "#b5476a",
+     "#5a1f33"
+    ],
+    "pattern": "dots",
+    "ink": "#d9809d",
+    "glow": "#ffd0de",
+    "emblem": "diamond"
+   },
+   "desc": "분홍빛 물방울 무늬",
+   "price": 500
+  },
+  {
+   "id": "bn_violet",
+   "name": "바이올렛 가드",
+   "rarity": "epic",
+   "art": {
+    "bg": [
+     "#5b3aa8",
+     "#251550"
+    ],
+    "pattern": "diamonds",
+    "ink": "#8a66e0",
+    "glow": "#d4c0ff",
+    "emblem": "shield"
+   },
+   "desc": "보랏빛 마름모 방패",
+   "price": 900
+  },
+  {
+   "id": "bn_deep",
+   "name": "심해",
+   "rarity": "epic",
+   "art": {
+    "bg": [
+     "#0f7a78",
+     "#06312f"
+    ],
+    "pattern": "rings",
+    "ink": "#25b3ac",
+    "glow": "#b2fff6",
+    "emblem": "wave"
+   },
+   "desc": "깊은 바다로 번지는 물결",
+   "price": 900
+  },
+  {
+   "id": "bn_crimson_edge",
+   "name": "크림슨 에지",
+   "rarity": "epic",
+   "art": {
+    "bg": [
+     "#8e1f2c",
+     "#2a0a10"
+    ],
+    "pattern": "rays",
+    "ink": "#d1404e",
+    "glow": "#ffb3ae",
+    "emblem": "blade"
+   },
+   "desc": "붉은 빛이 뻗는 칼날",
+   "price": 1000
+  },
+  {
+   "id": "bn_neon_city",
+   "name": "네온 시티",
+   "rarity": "epic",
+   "art": {
+    "bg": [
+     "#101826",
+     "#1a0f33"
+    ],
+    "pattern": "grid",
+    "ink": "#ff3fd0",
+    "glow": "#3fe4ff",
+    "emblem": "bolt"
+   },
+   "desc": "자홍 격자와 푸른 번개",
+   "price": 1200
+  },
+  {
+   "id": "bn_gold_rush",
+   "name": "골드 러시",
+   "rarity": "legendary",
+   "art": {
+    "bg": [
+     "#e0b53a",
+     "#7a5410"
+    ],
+    "pattern": "diamonds",
+    "ink": "#ffe08a",
+    "glow": "#fff6d0",
+    "emblem": "crown",
+    "fx": "shimmer"
+   },
+   "desc": "번쩍이는 황금 왕관",
+   "price": 2000
+  },
+  {
+   "id": "bn_inferno",
+   "name": "인페르노",
+   "rarity": "legendary",
+   "art": {
+    "bg": [
+     "#ff6a1a",
+     "#4a0d05"
+    ],
+    "pattern": "rays",
+    "ink": "#ffb347",
+    "glow": "#fff0b3",
+    "emblem": "flame",
+    "fx": "pulse"
+   },
+   "desc": "타오르며 일렁이는 불꽃",
+   "price": 2200
+  },
+  {
+   "id": "bn_glacier",
+   "name": "빙하의 별",
+   "rarity": "legendary",
+   "art": {
+    "bg": [
+     "#bfe7ff",
+     "#2e6a9a"
+    ],
+    "pattern": "diamonds",
+    "ink": "#eaf8ff",
+    "glow": "#ffffff",
+    "emblem": "star",
+    "fx": "shimmer"
+   },
+   "desc": "얼음 결정 위에서 반짝이는 별",
+   "price": 2200
+  },
+  {
+   "id": "bn_void",
+   "name": "공허",
+   "rarity": "mythic",
+   "art": {
+    "bg": [
+     "#08040f",
+     "#2a0a4a"
+    ],
+    "pattern": "rings",
+    "ink": "#7a4aff",
+    "glow": "#c9a8ff",
+    "emblem": "eye",
+    "fx": "pulse"
+   },
+   "desc": "어둠 속에서 깜빡이는 눈",
+   "price": 4000
+  },
+  {
+   "id": "bn_aurora",
+   "name": "오로라",
+   "rarity": "mythic",
+   "art": {
+    "bg": [
+     "#0b3d4a",
+     "#4a2a8a"
+    ],
+    "pattern": "waves",
+    "ink": "#6dffcf",
+    "glow": "#e0fff6",
+    "emblem": "star",
+    "fx": "shimmer"
+   },
+   "desc": "밤하늘을 흐르는 빛의 띠",
+   "price": 4500
+  },
+  {
+   "id": "bn_s1_cadet",
+   "name": "시즌 1 · 훈련병",
+   "rarity": "rare",
+   "art": {
+    "bg": [
+     "#3b4a66",
+     "#1a2233"
+    ],
+    "pattern": "stripes",
+    "ink": "#51638a",
+    "glow": "#cfe0ff",
+    "emblem": "chevrons"
+   },
+   "desc": "시즌 1 무료 보상",
+   "season": "s1"
+  },
+  {
+   "id": "bn_s1_ranger",
+   "name": "시즌 1 · 레인저",
+   "rarity": "epic",
+   "art": {
+    "bg": [
+     "#2f6b4a",
+     "#10281c"
+    ],
+    "pattern": "chevrons",
+    "ink": "#43936a",
+    "glow": "#c8ffdf",
+    "emblem": "crosshair"
+   },
+   "desc": "시즌 1 무료 보상",
+   "season": "s1"
+  },
+  {
+   "id": "bn_s1_vanguard",
+   "name": "시즌 1 · 선봉대",
+   "rarity": "epic",
+   "art": {
+    "bg": [
+     "#a8442a",
+     "#3a150b"
+    ],
+    "pattern": "rays",
+    "ink": "#e06a45",
+    "glow": "#ffd3c2",
+    "emblem": "blade"
+   },
+   "desc": "시즌 1 프리미엄 보상",
+   "season": "s1"
+  },
+  {
+   "id": "bn_s1_phantom",
+   "name": "시즌 1 · 팬텀",
+   "rarity": "epic",
+   "art": {
+    "bg": [
+     "#3b2a6b",
+     "#120b26"
+    ],
+    "pattern": "diamonds",
+    "ink": "#6a4fc2",
+    "glow": "#e2d6ff",
+    "emblem": "eye",
+    "fx": "pulse"
+   },
+   "desc": "시즌 1 프리미엄 보상",
+   "season": "s1"
+  },
+  {
+   "id": "bn_s1_emperor",
+   "name": "시즌 1 · 황제",
+   "rarity": "legendary",
+   "art": {
+    "bg": [
+     "#7a1f3a",
+     "#220810"
+    ],
+    "pattern": "diamonds",
+    "ink": "#e04a7a",
+    "glow": "#ffe0ea",
+    "emblem": "crown",
+    "fx": "shimmer"
+   },
+   "desc": "시즌 1 프리미엄 보상",
+   "season": "s1"
+  },
+  {
+   "id": "bn_s1_champion",
+   "name": "시즌 1 · 챔피언",
+   "rarity": "legendary",
+   "art": {
+    "bg": [
+     "#f0c24a",
+     "#5a3a08"
+    ],
+    "pattern": "rays",
+    "ink": "#fff0a8",
+    "glow": "#ffffff",
+    "emblem": "star",
+    "fx": "shimmer"
+   },
+   "desc": "시즌 1 최상위 프리미엄 보상",
+   "season": "s1"
+  }
+ ]
+}

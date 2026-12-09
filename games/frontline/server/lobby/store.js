@@ -1,12 +1,14 @@
 // 상점 · 배틀패스 · 유료 상품 · 보상 광고 메시지 (규칙은 economy.js · billing.js)
 import { shopDay, shopEndsIn, dailyOffer } from '../../shared/shop.js';
-import { profile, buySkin, buyPremium, claimReward, claimAllRewards, redeemVoucher, passOf } from './accounts.js';
+import { profile, buySkin, buyBanner, equipBanner, buyPremium, claimReward, claimAllRewards, redeemVoucher, passOf } from './accounts.js';
 import { grantPremium, passEnded } from './economy.js';
 import { send, note } from './sessions.js';
+import { refreshParty } from './social.js';
 import { purchase, wantProduct, startAd, finishAd, storeState, setRegion, checkoutOf, MODE } from './billing.js';
 import { PRODUCTS } from '../../shared/store.js';
 
 const BUY_FAIL = { not_offered: '오늘의 상점에 없는 상품입니다', owned: '이미 가진 스킨입니다', coins: '코인이 부족합니다' };
+const BANNER_FAIL = { not_offered: '살 수 없는 배너입니다 (배틀패스 보상 전용일 수 있습니다)', owned: '이미 가진 배너입니다', coins: '코인이 부족합니다', notowned: '아직 갖지 않은 배너입니다' };
 const PASS_FAIL = { ended: '시즌이 끝났습니다', owned: '이미 프리미엄입니다', coins: '코인이 부족합니다', cash: '배틀패스 프리미엄은 결제로만 살 수 있습니다', locked: '아직 그 단계에 이르지 못했습니다', premium: '프리미엄을 해금해야 받을 수 있습니다', claimed: '이미 받은 보상입니다', novoucher: '신화 스킨 교환권이 없습니다', unknown: '바꿀 수 없는 스킨입니다', none: '받을 보상이 없습니다' };
 
 const sendShop = s => { const now = Date.now(); send(s, { t: 'shop', ...dailyOffer(shopDay(now)), endsIn: shopEndsIn(now) }); };
@@ -48,6 +50,19 @@ export const STORE = {
     if (fail) { note(s, BUY_FAIL[fail]); sendShop(s); return; }
     sendProfile(s);
     send(s, { t: 'bought', id: m.id });
+  },
+  // 프로필 배너 (shared/banners.js). 산 것은 바로 달아 준다
+  bbuy(s, m) {
+    const fail = buyBanner(s.acc, m.id);
+    if (fail) { note(s, BANNER_FAIL[fail]); sendProfile(s); return; }
+    equipBanner(s.acc, m.id);
+    sendProfile(s); refreshParty(s.party);
+    send(s, { t: 'bannerbought', id: m.id });
+  },
+  bequip(s, m) {
+    const fail = equipBanner(s.acc, m.id);
+    if (fail) note(s, BANNER_FAIL[fail]);
+    sendProfile(s); refreshParty(s.party);
   },
   // 배틀패스 (shared/pass.js). 결과는 항상 profile 로 알린다
   passbuy(s) {

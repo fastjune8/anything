@@ -1,0 +1,34 @@
+/* 프로필 배너 (shared/banners.js 의 art). .bn = 배너 한 장: 위아래 색(--b1 --b2) 위에 무늬(--ink)와 가운데 문양(--glow).
+   파티 무대에서는 .shape 안을 채우고, 상점에서는 .pennant(깃발 모양) 로 보인다. 모션은 prefers-reduced-motion 이면 끈다 */
+.bn { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--b1), var(--b2)); }
+.bn::before { content: ""; position: absolute; inset: 0; opacity: .55; }
+.bn-stripes::before { background: repeating-linear-gradient(115deg, transparent 0 10px, var(--ink) 10px 14px); }
+.bn-chevrons::before { background: linear-gradient(135deg, var(--ink) 25%, transparent 25%) -10px 0 / 20px 20px, linear-gradient(225deg, var(--ink) 25%, transparent 25%) -10px 0 / 20px 20px, linear-gradient(315deg, var(--ink) 25%, transparent 25%) 0 0 / 20px 20px, linear-gradient(45deg, var(--ink) 25%, transparent 25%) 0 0 / 20px 20px; }
+.bn-rings::before { background: repeating-radial-gradient(circle at 50% 38%, transparent 0 12px, var(--ink) 12px 14px); }
+.bn-grid::before { background: linear-gradient(var(--ink) 1px, transparent 1px) 0 0 / 18px 18px, linear-gradient(90deg, var(--ink) 1px, transparent 1px) 0 0 / 18px 18px; }
+.bn-diamonds::before { background: repeating-linear-gradient(45deg, var(--ink) 0 1px, transparent 1px 16px), repeating-linear-gradient(-45deg, var(--ink) 0 1px, transparent 1px 16px); }
+.bn-rays::before { background: repeating-conic-gradient(from 0deg at 50% 38%, var(--ink) 0 6deg, transparent 6deg 18deg); }
+.bn-waves::before { background: repeating-radial-gradient(circle at 50% 120%, transparent 0 10px, var(--ink) 10px 12px); }
+.bn-dots::before { background: radial-gradient(var(--ink) 2px, transparent 2.5px) 0 0 / 14px 14px; }
+.bn-bars::before { background: repeating-linear-gradient(90deg, transparent 0 12px, var(--ink) 12px 16px); }
+.bn .em { position: absolute; left: 50%; top: 38%; width: 46%; max-width: 96px; transform: translate(-50%, -50%); fill: var(--glow); fill-rule: evenodd; filter: drop-shadow(0 0 6px var(--glow)); }
+.bn.fx-shimmer::after { content: ""; position: absolute; inset: -50%; background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.34) 50%, transparent 58%); animation: bn-shine 3.4s ease-in-out infinite; }
+.bn.fx-pulse .em { animation: bn-pulse 2s ease-in-out infinite; }
+@keyframes bn-shine { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+@keyframes bn-pulse { 50% { transform: translate(-50%, -50%) scale(1.1); filter: drop-shadow(0 0 12px var(--glow)); } }
+@media (prefers-reduced-motion: reduce) { .bn.fx-shimmer::after { animation: none; display: none; } .bn.fx-pulse .em { animation: none; } }
+
+/* 파티 무대: 칸 모양(.shape)의 속을 채운다 (::before 의 안쪽 모양과 같다) */
+#menu .pban .shape > .bn { position: absolute; inset: 2px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 45px), 50% calc(100% - 3px), 0 calc(100% - 45px)); }
+
+/* 상점: 배너 탭 */
+#menu .bnbox { gap: 12px; }
+#menu .bngrid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); grid-auto-rows: max-content; gap: 14px; padding: 2px 4px 8px 0; align-content: start; }
+#menu .bncard { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 12px 12px; background: var(--hb); border: 1px solid transparent; }
+#menu .bncard.on { border-color: var(--amber); }
+#menu .bncard b { font-size: 14px; text-align: center; } #menu .bncard .sm { display: flex; gap: 8px; font-size: 11px; color: var(--dim); }
+#menu .bncard .buy { width: 100%; height: 34px; font-size: 13px; margin-top: 4px; }
+.bn.pennant { width: 96px; height: 140px; flex: none; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 30px), 50% 100%, 0 calc(100% - 30px)); }
+.bn.pennant .em { width: 50%; }
+/* 배틀패스 보상 칸 안의 배너 */
+#menu .pt .pticon { flex: 1; min-height: 40px; } #menu .pt .pticon .em { top: 50%; width: 34%; }

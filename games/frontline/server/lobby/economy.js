@@ -2,11 +2,15 @@
 import { PASS_ENDS } from '../config.js';
 import { SEASON, voucherSkins, PREMIUM_PRICE, BOOST_RATE, TIERS, MAX_LEVEL, TOTAL_XP, newPass, migratePass, passLevel, rewardState, readyList } from '../../shared/pass.js';
 import { START_COINS, SHOP_SKINS, shopDay, dailyOffer } from '../../shared/shop.js';
+import { BANNERS, ownsBanner, DEFAULT_BANNER } from '../../shared/banners.js';
 import { touch } from '../store/repo.js';
 import { ownedForever } from './billing.js';
 
 // 지갑이 없는 계정(새 계정, 상점이 생기기 전의 계정)에는 시작 코인을 준다
+// 가진 배너 목록 (없던 계정에는 만든다)
+export function bannersOf(a) { if (!Array.isArray(a.banners)) a.banners = []; return a.banners; }
 export function ensureWallet(a) {
+  bannersOf(a);
   if (Number.isInteger(a.coins) && Array.isArray(a.owned)) return;
   a.coins = START_COINS; a.owned = []; a.skins = {}; touch(a);
 }
@@ -20,6 +24,24 @@ export function buySkin(a, id, now = Date.now()) {
   if (ownedForever(a).includes(id)) return 'owned';
   if (a.coins < item.price) return 'coins';
   a.coins -= item.price; a.owned.push(id); touch(a);
+  return null;
+}
+
+// ───── 프로필 배너 (shared/banners.js) ─────
+// 코인으로 산다 (값이 있는 배너는 항상 판다. 배틀패스 전용은 값이 없어 못 산다). 반환: null = 샀음, 아니면 못 산 이유
+export function buyBanner(a, id) {
+  const b = typeof id === 'string' ? BANNERS.get(id) : null;
+  if (!b || !b.price) return 'not_offered';
+  const have = bannersOf(a);
+  if (have.includes(id)) return 'owned';
+  if (a.coins < b.price) return 'coins';
+  a.coins -= b.price; have.push(id); touch(a);
+  return null;
+}
+// 배너를 단다. 가진 것만 (기본 배너는 누구나). 반환: null = 달았음, 아니면 이유
+export function equipBanner(a, id) {
+  if (typeof id !== 'string' || !ownsBanner(bannersOf(a), id)) return 'notowned';
+  a.banner = id === DEFAULT_BANNER ? null : id; touch(a);
   return null;
 }
 
@@ -53,6 +75,7 @@ export function claimReward(a, level, track, now = Date.now()) {
   if (r.type === 'coins') a.coins += r.amount;
   else if (r.type === 'boost') p.boost += r.matches;
   else if (r.type === 'voucher') a.vouchers = { ...a.vouchers, mythic: (a.vouchers?.mythic || 0) + 1 };
+  else if (r.type === 'banner') { const have = bannersOf(a); if (!have.includes(r.id)) have.push(r.id); }
   else if (!a.owned.includes(r.id)) a.owned.push(r.id);
   p.claimed[track].push(level); touch(a);
   return null;

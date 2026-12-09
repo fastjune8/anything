@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/css/match.css">
 <link rel="stylesheet" href="/css/lobby.css">
 <link rel="stylesheet" href="/css/shop.css">
+<link rel="stylesheet" href="/css/banner.css">
 <link rel="stylesheet" href="/css/windows.css">
 <link rel="stylesheet" href="/css/combat-hud.css">
 <link rel="stylesheet" href="/css/lobby-play.css">
@@ -150,12 +151,14 @@
           <button type="button" data-tab="today" class="on"><b>오늘의 상품</b><small id="shopLeft"></small></button>
           <button type="button" data-tab="store"><b>특별 상품</b><small>출시 예정 포함</small></button>
           <button type="button" data-tab="paint"><b>무기 도색</b><small>무기별 색 바꾸기</small></button>
+          <button type="button" data-tab="banner"><b>프로필 배너</b><small>파티 자리 꾸미기</small></button>
           <button type="button" disabled><b>캐릭터 외형</b><small>준비 중</small></button>
           <button type="button" disabled><b>킬 이펙트</b><small>준비 중</small></button>
         </div>
       </aside>
       <div class="shopmain">
         <div class="storebox" id="storeBox" hidden></div>
+        <div class="storebox bnbox" id="bannerBox" hidden></div>
         <div class="shopbody" id="shopBody">
           <div class="feat" id="shopFeat" hidden><small id="featTag"></small><div class="fn"><b id="featName"></b><span id="featRar"></span></div><div class="shopstage" id="shopStage"><canvas id="shopCanvas" role="img" aria-label="스킨 3D 미리보기"></canvas><div id="shopArt"></div></div><div class="fk" id="featKind"></div><div id="featBuy"></div></div>
           <div class="shopright"><div class="shelfhead" id="shelfHead"></div><div id="shopGuns" role="tablist" aria-label="도색할 무기" hidden></div><div class="scards" id="shopCards"></div></div>

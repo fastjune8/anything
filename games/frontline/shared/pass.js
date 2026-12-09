@@ -2,10 +2,11 @@
 //  - 경기 경험치(계정 레벨과 같은 값)가 패스에도 쌓인다. 1분이 안 된 참여는 없음
 //  - 단계로 올라가는 데 필요한 경험치는 구간마다 다르다 (content/pass.json 의 xpBands: to 단계까지는 xp. 예: 30단계까지 2000, 31~50단계 3000, 이후 20단계마다 1000 씩 늘어남)
 //  - 단계마다 무료 보상 + 프리미엄 보상(코인으로 해금, 해금 전에 지난 단계도 받을 수 있다)
-//  - 보상: coins(코인) · skin(시즌 전용 총기 스킨) · boost(다음 N 경기의 패스 경험치 +boostRate) · voucher(신화 스킨 교환권: 받으면 고른 신화 스킨 하나와 바꾼다)
+//  - 보상: coins(코인) · skin(시즌 전용 총기 스킨) · banner(시즌 전용 프로필 배너, shared/banners.js) · boost(다음 N 경기의 패스 경험치 +boostRate) · voucher(신화 스킨 교환권: 받으면 고른 신화 스킨 하나와 바꾼다)
 //  - 시즌이 바뀌면 패스 진행은 처음부터, 받은 코인·스킨은 계정에 남는다
 import data from '../content/pass.json' with { type: 'json' };
 import { SHOP_SKINS } from './shop.js';
+import { BANNERS } from './banners.js';
 
 export const SEASON = { id: data.season, name: data.name, ends: Date.parse(data.ends) };
 export const TIERS = data.tiers;
@@ -33,8 +34,8 @@ export const TRACKS = ['free', 'premium'];
       const r = t[track];
       if (r === null) continue;
       const ok = r && ((r.type === 'coins' && Number.isInteger(r.amount) && r.amount > 0) || (r.type === 'boost' && Number.isInteger(r.matches) && r.matches > 0) || (r.type === 'voucher' && r.kind === 'mythic')
-        || (r.type === 'skin' && SHOP_SKINS.get(r.id)?.season === SEASON.id));
-      if (!ok) errors.push(`단계 ${i + 1} ${track}: 보상 확인 (skin 은 이 시즌 전용 스킨)`);
+        || (r.type === 'skin' && SHOP_SKINS.get(r.id)?.season === SEASON.id) || (r.type === 'banner' && BANNERS.get(r.id)?.season === SEASON.id));
+      if (!ok) errors.push(`단계 ${i + 1} ${track}: 보상 확인 (skin · banner 는 이 시즌 전용)`);
     }
   });
   if (errors.length) throw new Error('배틀패스 데이터 오류 (content/pass.json):\n  ' + errors.join('\n  '));
@@ -76,12 +77,13 @@ export function rewardName(r) {
   if (r.type === 'coins') return `코인 ${r.amount}`;
   if (r.type === 'boost') return `경험치 부스트 ${r.matches}경기`;
   if (r.type === 'voucher') return '신화 스킨 교환권';
+  if (r.type === 'banner') return `${BANNERS.get(r.id).name} 배너`;
   return `${SHOP_SKINS.get(r.id).name} 스킨`;
 }
 // 여러 보상을 한 줄로: 코인·부스트는 더하고 스킨은 이름을 늘어놓는다
 export function rewardSummary(list) {
   let coins = 0, matches = 0, vouchers = 0;
-  const skins = [];
+  const skins = []; // 스킨·배너 이름
   for (const { level, track } of list) {
     const r = TIERS[level - 1][track];
     if (r.type === 'coins') coins += r.amount;
