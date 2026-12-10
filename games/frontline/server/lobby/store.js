@@ -1,6 +1,6 @@
 // 상점 · 배틀패스 · 유료 상품 · 보상 광고 메시지 (규칙은 economy.js · billing.js)
 import { shopDay, shopEndsIn, dailyOffer } from '../../shared/shop.js';
-import { profile, buySkin, buyBanner, equipBanner, buyPremium, claimReward, claimAllRewards, redeemVoucher, passOf } from './accounts.js';
+import { profile, buySkin, buyBanner, equipBanner, buyPremium, claimReward, claimAllRewards, redeemVoucher, passOf, equipTitle } from './accounts.js';
 import { grantPremium, passEnded } from './economy.js';
 import { send, note } from './sessions.js';
 import { refreshParty } from './social.js';
@@ -62,6 +62,10 @@ export const STORE = {
   bequip(s, m) {
     const fail = equipBanner(s.acc, m.id);
     if (fail) note(s, BANNER_FAIL[fail]);
+    sendProfile(s); refreshParty(s.party);
+  },
+  tequip(s, m) {
+    if (equipTitle(s.acc, typeof m.id === 'string' ? m.id : null)) note(s, '아직 달 수 없는 칭호입니다');
     sendProfile(s); refreshParty(s.party);
   },
   // 배틀패스 (shared/pass.js). 결과는 항상 profile 로 알린다

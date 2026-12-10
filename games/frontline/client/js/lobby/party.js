@@ -5,6 +5,7 @@ import { el } from './ui.js';
 import { renderModes } from './play.js';
 import { bannerEl } from '../lobbybanner.js';
 import { DEFAULT_BANNER, equippedBanner } from '/shared/banners.js';
+import { titleText } from '/shared/titles.js';
 
 export function renderParty() {
   const box = $('partyBox'); box.replaceChildren();
@@ -34,6 +35,8 @@ export function renderPartyStage() {
     // 단 배너(없으면 기본)로 칸 안을 채운다. 내 것은 내 정보에서, 파티원은 서버가 준 값에서
     const id = kind === 'empty' ? null : kind === 'me' ? equippedBanner(me.banners, me.banner) : equippedBanner([m.banner], m.banner);
     if (id && id !== DEFAULT_BANNER) d.querySelector('.shape').append(bannerEl(id));
+    const title = m && titleText(m.title);
+    if (title) d.append(el('em', 'ptitle-tag', esc(title)));
     return d;
   };
   const seq = [others[0], others[1], me, others[2], others[3]];

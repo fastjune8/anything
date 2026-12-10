@@ -3,7 +3,8 @@ import { matchCoins } from '../../shared/shop.js';
 import { touch } from '../store/repo.js';
 import { addPassXp } from './economy.js';
 
-export const newStats = () => ({ playSec: 0, matches: 0, wins: 0, losses: 0, draws: 0, kills: 0, deaths: 0, assists: 0, caps: 0, weapons: {} });
+export const newStats = () => ({ playSec: 0, matches: 0, wins: 0, losses: 0, draws: 0, kills: 0, deaths: 0, assists: 0, caps: 0, weapons: {}, streak: 0, bestStreak: 0, bestKills: 0, recent: [] });
+export const RECENT_MAX = 10;
 
 // 레벨 (기획 13.2: 경험치 양·레벨 곡선 미확정 → 임시)
 export const xpToNext = level => 600 + 200 * (level - 1);
@@ -26,6 +27,11 @@ export function recordMatch(a, r, now = Date.now()) {
     const t = s.weapons[id] || (s.weapons[id] = { uses: 0, kills: 0, deaths: 0, dmg: 0, shots: 0, hits: 0, heads: 0 });
     t.uses++; for (const k of ['kills', 'deaths', 'dmg', 'shots', 'hits', 'heads']) t[k] += Math.round(w[k] || 0);
   }
+  // 연승은 지거나 비기면 끊긴다. 예전 계정에는 아래 칸들이 없다
+  s.streak = r.result === 'win' ? (s.streak || 0) + 1 : 0;
+  s.bestStreak = Math.max(s.bestStreak || 0, s.streak);
+  s.bestKills = Math.max(s.bestKills || 0, r.kills);
+  s.recent = [{ at: now, result: r.result, kills: r.kills, deaths: r.deaths, assists: r.assists }, ...(s.recent || [])].slice(0, RECENT_MAX);
   const xp = matchXp(r), ups = addXp(a, xp), coins = matchCoins(r);
   a.coins += coins;
   const pass = addPassXp(a, xp, r.sec, now);

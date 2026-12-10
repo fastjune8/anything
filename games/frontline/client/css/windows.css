@@ -123,3 +123,14 @@ button.pchip:hover { background: rgba(255,255,255,.1); filter: none; }
 .ntag { flex: none; min-width: 46px; padding: 1px 6px; text-align: center; font-size: 11px; font-weight: 800; color: #17130a; background: var(--amber); }
 .ntag.fix { background: #5fe0a8; } .ntag.balance { background: #8fb8ff; }
 .nempty { color: var(--dim); }
+/* 프로필: 칭호 · 세부 지표 · 최근 경기 · 업적 */
+.sprofile { overflow-y: auto; } .sprofile .bn.pennant { width: 72px; height: 100px; } .sprofile .ring { flex: none; }
+.ptitle-tag { font-style: normal; font-size: 12px; font-weight: 700; color: var(--amber); }
+.sright .sgrid.small b { font-size: 24px; }
+.recent { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; } .recent li { min-width: 70px; padding: 8px 10px; background: #0e1016; display: flex; flex-direction: column; align-items: center; border-top: 2px solid var(--dim); font-size: 12px; }
+.recent li.win { border-color: var(--amber); } .recent li.win b { color: var(--amber); } .recent li.loss { border-color: #ff4b3a; } .recent li.loss b { color: #ff6b5b; }
+.achs { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 6px; }
+.ach { display: flex; flex-direction: column; gap: 4px; padding: 12px; background: #0e1016; border: 1px solid transparent; opacity: .65; } .ach.ok { opacity: 1; } .ach.on { border-color: var(--amber); }
+.ach b { font-size: 15px; } .ach span, .ach small { font-size: 11px; color: var(--dim); } .ach .mb { width: 100%; }
+.ach .buy { margin-top: auto; height: 30px; font-size: 12px; }
+#menu .sprofile .ring { width: 130px; height: 130px; } #menu .sprofile .ring b { width: 112px; height: 112px; font: inherit; }

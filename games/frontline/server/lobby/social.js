@@ -1,6 +1,6 @@
 // 친구 · 파티 · 채팅 · 신고 (기획 12.2~12.5)
 import { sanitizeChat, allowChat } from '../chat.js';
-import { getAccount, byTag, publicCard, touch, bannerOf } from './accounts.js';
+import { getAccount, byTag, publicCard, touch, bannerOf, titleOf } from './accounts.js';
 import { addReport } from '../store/repo.js';
 import { sessions, send, sessionOf, note, statusOf } from './sessions.js';
 
@@ -38,7 +38,7 @@ export function leaveParty(s) {
 }
 export function refreshParty(p) {
   if (!p) return;
-  const members = [...p.members].map(id => { const o = sessionOf(id); return o ? { ...publicCard(o.acc), status: statusOf(o), outfit: o.outfit, loadout: o.loadout, skins: o.skins, banner: bannerOf(o.acc) } : null; }).filter(Boolean); // outfit·loadout: 로비 파티 무대가 파티원의 모습·주무기를 보여 준다
+  const members = [...p.members].map(id => { const o = sessionOf(id); return o ? { ...publicCard(o.acc), status: statusOf(o), outfit: o.outfit, loadout: o.loadout, skins: o.skins, banner: bannerOf(o.acc), title: titleOf(o.acc) } : null; }).filter(Boolean); // outfit·loadout: 로비 파티 무대가 파티원의 모습·주무기를 보여 준다
   for (const id of p.members) send(sessionOf(id), { t: 'party', party: { id: p.id, leader: p.leader, members } });
 }
 
