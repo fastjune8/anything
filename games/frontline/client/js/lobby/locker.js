@@ -1,7 +1,7 @@
 // 로비 화면 — 보관함: 출전 무기 · 스킬 · 총기 스킨 · 외형 (매치 시작 전에 고른다)
 import { WEAPONS } from '/shared/weapons.js';
 import { ITEMS, PALETTES, SKINS } from '/shared/cosmetics.js';
-import { lobby } from '../state.js';
+import { lobby, net } from '../state.js';
 import { loadout, gunSkin, outfit, equipOutfit, setOutfitChoice, setGunSkin } from '../loadout.js';
 import { weaponArt, skinColors } from '../lobbyart.js';
 import { createGunView } from '../lobbyview.js';
@@ -10,6 +10,8 @@ import { skillsFor } from '/shared/skills.js';
 import { $, esc } from '../util.js';
 import { el, skinOf, setPage, locker } from './ui.js';
 import { renderOutfitStage } from './outfitstage.js';
+import { bannerEl } from '../lobbybanner.js';
+import { BANNERS, ownsBanner, equippedBanner } from '/shared/banners.js';
 
 // 이 무기에 고를 수 있는 스킨: 기본 프리셋 + 산 것 (도색은 그 무기 것만)
 const mySkins = weaponId => [...FREE_SKINS, ...[...SHOP_SKINS.keys()].filter(id => (ownsSkin(lobby.me && lobby.me.owned, id) || (lobby.trialEnds?.[id] || 0) > Date.now()) && fitsWeapon(id, weaponId))];
@@ -56,10 +58,26 @@ export function renderLoadout() {
   for (const b of $('lkTabs').children) { const on = b.dataset.kit === locker.kit; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
   const detail = locker.kit === 'weapons' && !!locker.weapon;
   $('lkGrid').hidden = !(locker.kit === 'weapons' && !detail); $('lkDetail').hidden = !detail;
-  $('lkOutfit').hidden = locker.kit !== 'outfit'; $('lkSkins').hidden = locker.kit !== 'skins';
+  $('lkOutfit').hidden = locker.kit !== 'outfit'; $('lkSkins').hidden = locker.kit !== 'skins'; $('lkBanners').hidden = locker.kit !== 'banners';
   renderOutfitStage();
   if (locker.kit === 'weapons') { if (detail) { renderStage(); renderSkills(); } else renderWeaponGrid(); }
   else if (locker.kit === 'skins') renderMySkins();
+  else if (locker.kit === 'banners') renderMyBanners();
+}
+
+// 내 배너: 가진 것(기본 포함)만 보여 주고 여기서 바로 단다. 사는 곳은 상점
+function renderMyBanners() {
+  const box = $('lkBanners'); box.replaceChildren();
+  const have = (lobby.me && lobby.me.banners) || [], cur = equippedBanner(have, lobby.me && lobby.me.banner);
+  for (const b of BANNERS.values()) {
+    if (!ownsBanner(have, b.id)) continue;
+    const r = RARITY[b.rarity], on = cur === b.id;
+    const card = el('div', `bncard${on ? ' on' : ''}`, `<b>${esc(b.name)}</b><div class="sm"><span style="color:${r.color}">${r.name}</span></div>`);
+    const btn = el('button', 'buy equip', on ? '장착 중' : '장착'); btn.type = 'button'; btn.dataset.banner = b.id; btn.disabled = on;
+    btn.onclick = () => { btn.disabled = true; net.send({ t: 'bequip', id: b.id }); };
+    card.title = b.desc || b.name; card.prepend(bannerEl(b.id, 'pennant')); card.append(btn); box.append(card);
+  }
+  const more = el('button', 'btn', '+ 상점에서 배너 더 보기'); more.type = 'button'; more.onclick = () => setPage('shop'); box.append(more);
 }
 
 // 무기 목록 (카드). 여기서 장착하지 않는다 — 장착은 경기 전 선택 화면에서

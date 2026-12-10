@@ -8,6 +8,6 @@
 - 계정: `banners`(가진 목록)와 `banner`(단 것, 없으면 기본). 코인으로 산 스킨(`owned`)과 따로 둔다
 - 서버(`server/lobby/economy.js` · `store.js`): `bbuy`(코인으로 사고 바로 달기) · `bequip`(가진 것만 달기, 기본은 누구나). 파티원에게는 `party` 메시지의 `members[].banner` 로 전해진다
 - 배틀패스: `content/pass.json` 보상 `{ "type": "banner", "id": "bn_s1_…" }` (이 시즌 전용 배너만 — 아니면 서버가 뜰 때 오류)
-- 화면: 상점 "프로필 배너" 탭 `client/js/lobbybanner.js` · 파티 무대 `client/js/lobby/party.js` · 패스 칸 `client/js/lobbypass.js`
+- 화면: 상점 "프로필 배너" 탭 `client/js/lobbybanner.js` · 보관함 "내 배너" 탭 `client/js/lobby/locker.js` (가진 것만 보여 주고 바로 장착) · 파티 무대 `client/js/lobby/party.js` · 패스 칸 `client/js/lobbypass.js`
 - 새 시즌: 시즌 배너(`season`)를 새 id 로 추가하고 `pass.json` 에 넣는다. 지난 시즌 배너는 받은 사람 계정에 남는다 (시즌이 지나면 받을 길은 없다)
 - 시험: `node tests/run.mjs banners`

@@ -32,3 +32,4 @@
 .bn.pennant .em { width: 50%; }
 /* 배틀패스 보상 칸 안의 배너 */
 #menu .pt .pticon { flex: 1; min-height: 40px; } #menu .pt .pticon .em { top: 50%; width: 34%; }
+#menu .lk-banners[hidden] { display: none; }
