@@ -14,6 +14,7 @@ import { renderLoadout, renderOutfit } from './lobby/locker.js';
 import { renderParty, renderPartyStage } from './lobby/party.js';
 import './lobby/pick.js';
 import './lobby/notes.js';
+import { renderMail } from './lobby/mail.js';
 import { renderFriends, renderChat } from './lobby/social.js';
 
 export { lobbyNote };
@@ -34,6 +35,7 @@ export function lobbyUpdate(what) {
   else if (what === 'party') renderParty();
   else if (what === 'chat') renderChat();
   else if (what === 'rooms') renderRooms();
+  else if (what === 'mail') renderMail();
 }
 onOutfitChange(() => { renderOutfit(); renderLoadout(); });
 onLoadoutChange(() => { renderLoadout(); renderPartyStage(); renderShop(); });

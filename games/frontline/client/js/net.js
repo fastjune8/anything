@@ -112,6 +112,7 @@ function onMessage(m) {
     case 'banned': bannedText = `이용이 정지된 계정입니다 (${new Date(m.until).toLocaleString('ko-KR')} 까지) · 사유: ${m.reason}`; lobbyNote(bannedText); break;
     case 'queue': lobbyNote('매치를 찾는 중…'); break;
     case 'rooms': lobby.rooms = m.list; lobbyUpdate('rooms'); break;
+    case 'mails': lobby.mails = m.list; lobbyUpdate('mail'); break;
     case 'denied': lobbyNote(DENIED[m.reason] || '들어갈 수 없습니다.'); break;
     case 'lo': if (m.skins) setServerGunSkins(m.skins); break;
     case 'shop': lobby.shop = { ...m, until: Date.now() + m.endsIn }; lobbyUpdate('shop'); break;

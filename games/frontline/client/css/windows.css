@@ -134,3 +134,13 @@ button.pchip:hover { background: rgba(255,255,255,.1); filter: none; }
 .ach b { font-size: 15px; } .ach span, .ach small { font-size: 11px; color: var(--dim); } .ach .mb { width: 100%; }
 .ach .buy { margin-top: auto; height: 30px; font-size: 12px; }
 #menu .sprofile .ring { width: 130px; height: 130px; } #menu .sprofile .ring b { width: 112px; height: 112px; font: inherit; }
+/* 우편함 */
+#mail .mbox.notes { width: min(640px, 94vw); height: min(620px, 88vh); max-height: none; display: flex; flex-direction: column; gap: 0; }
+#mail .nhead { margin: 0 0 14px; font-size: 22px; font-weight: 800; color: var(--ui); }
+#mailBody { flex: 1; min-height: 0; overflow-y: auto; padding-right: 10px; }
+.mitem { background: #0e1016; margin-bottom: 6px; border-left: 3px solid transparent; } .mitem.unread { border-left-color: var(--amber); }
+#mail .mhead { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: none; color: #fff; text-align: left; }
+.mhead b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mhead time, .mdetail small { font-size: 11px; color: var(--dim); }
+.mdetail { padding: 0 14px 12px; } .mtext { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.6; }
+.mrew { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; margin-bottom: 8px; background: rgba(255,180,58,.1); font-weight: 700; } .mrew .buy { flex: none; width: 88px; height: 32px; }
+#mailAll { margin-top: 10px; }

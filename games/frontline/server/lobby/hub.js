@@ -17,6 +17,7 @@ import { sessions, send, sessionOf, note } from './sessions.js';
 import { SOCIAL, pushFriends, notifyFriends, refreshParty, leaveParty, forgetFriend, forgetChat } from './social.js';
 import { MATCH, rooms } from './matchmaking.js';
 import { STORE } from './store.js';
+import { MAIL, sendMails } from './mailwire.js';
 import { SIM } from '../diag.js';
 
 export { sessions, rooms };
@@ -42,7 +43,7 @@ export function hello(ws, m, ip) {
   s.skins = gunSkinsOf(acc, acc.skins);
   sessions.set(acc.id, s);
   send(s, { t: 'hi', build: BUILD, sim: SIM, token, me: profile(acc), loadout: s.loadout, outfit: s.outfit, skins: s.skins, modes: Object.keys(MODES), maps: MAP_IDS, auth: { enabled: AUTH_ENABLED, google: GOOGLE_CLIENT_ID || null, nonce: s.nonce } });
-  pushFriends(s); notifyFriends(acc.id);
+  pushFriends(s); notifyFriends(acc.id); sendMails(s);
   return s;
 }
 export function dropSession(s) {
@@ -63,7 +64,7 @@ function evict(accountId, reason) {
 setInterval(() => {
   for (const s of [...sessions.values()]) {
     const ban = banOf(s.id);
-    if (ban) { dropSession(s); refuseBanned(s.ws, ban); } else dropLostSkins(s);
+    if (ban) { dropSession(s); refuseBanned(s.ws, ban); } else { dropLostSkins(s); sendMails(s, false); }
   }
 }, BAN_CHECK_MS).unref();
 // 체험이 끝났거나 환불로 회수한 스킨은 벗긴다 (진행 중인 경기에는 다음 경기부터)
@@ -92,7 +93,7 @@ async function auth(s, m) {
 
 // ───── 메시지 ─────
 const LOBBY = {
-  ...SOCIAL, ...MATCH, ...STORE,
+  ...SOCIAL, ...MATCH, ...STORE, ...MAIL,
   name(s, m) { rename(s.acc, m.name); send(s, { t: 'profile', me: profile(s.acc) }); notifyFriends(s.id); refreshParty(s.party); },
   lo(s, m) { // 출전 무기·스킬, 외형 (매치 시작 전에 고른다, 기획 3.3)
     if (m.loadout) { const lo = makeLoadout(m.loadout); s.loadout = loadoutWire(lo); s.acc.loadout = s.loadout; }

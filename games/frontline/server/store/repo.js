@@ -38,6 +38,7 @@ const q = {
   setOrderStatus: db.prepare('UPDATE orders SET status = ?, refunded = ? WHERE id = ?'),
   addInterest: db.prepare('INSERT OR IGNORE INTO interest (account, product, created) VALUES (?, ?, ?)'),
   interests: db.prepare('SELECT product FROM interest WHERE account = ?'),
+  mails: db.prepare('SELECT * FROM mails WHERE (account = ? OR (account IS NULL AND (newcomers = 1 OR created >= ?))) AND expires > ? ORDER BY id DESC LIMIT 50'),
 };
 
 // ───── 계정 ─────
@@ -141,4 +142,7 @@ export const addPaidOrder = (accountId, product, amount, provider, ref, granted,
   if (fresh && currency) db.prepare('UPDATE orders SET currency = ? WHERE provider = ? AND ref = ?').run(currency, provider, ref);
   return fresh;
 };
+// ───── 우편함 (보내는 곳은 server/admin.js, 규칙은 lobby/mail.js) ─────
+// 모두에게 보낸 우편은 보낼 때 이미 있던 계정에게만 (newcomers 면 나중에 만든 계정에게도)
+export const mailRows = (accountId, accountCreated, now) => q.mails.all(accountId, accountCreated, now).map(r => ({ id: r.id, title: r.title, body: r.body, rewards: JSON.parse(r.rewards), created: r.created, expires: r.expires }));
 export const withTransaction = fn => transaction(db, fn);

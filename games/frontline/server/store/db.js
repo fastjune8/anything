@@ -40,10 +40,15 @@ export function transaction(db, fn) {
   catch (e) { db.exec('ROLLBACK'); throw e; }
 }
 
+// 우편함. MIGRATIONS 에 넣지 않는다: 판이 올라가면 배포 실패로 예전 코드에 되돌릴 때 서버가 켜지지 않는다. 예전 코드는 이 표를 그냥 모른다.
+//   account 가 비면 모두에게. id 는 다시 쓰지 않는다 (계정은 받은 우편을 id 로 기억한다)
+const ADDITIVE = `CREATE TABLE IF NOT EXISTS mails (id INTEGER PRIMARY KEY AUTOINCREMENT, account INTEGER REFERENCES accounts (id) ON DELETE CASCADE, title TEXT NOT NULL, body TEXT NOT NULL, rewards TEXT NOT NULL, newcomers INTEGER NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL);`;
+
 function migrate(db) {
   const from = db.prepare('PRAGMA user_version').get().user_version;
   if (from > MIGRATIONS.length) throw new Error(`DB 가 이 서버보다 새 버전입니다 (DB ${from}, 서버 ${MIGRATIONS.length}). 예전 코드로 되돌렸다면 백업 DB 를 쓰세요`);
   for (let v = from; v < MIGRATIONS.length; v++) transaction(db, () => { db.exec(MIGRATIONS[v]); db.exec(`PRAGMA user_version = ${v + 1}`); });
+  db.exec(ADDITIVE);
 }
 
 // 예전 저장 방식(data/accounts.json)의 계정을 한 번 가져온다. 원본 파일은 그대로 둔다 (이전 버전으로 되돌릴 때 필요)

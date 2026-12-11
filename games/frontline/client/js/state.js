@@ -44,7 +44,7 @@ export const game = {
   dom: null, zones: [], respawn: 5, respawnAt: 0, death: null, end: null, rematch: null, tick: 0,
 };
 export const roster = new Map(); // id → { id, name, bot, team, k, d, a, lvl }
-export const lobby = { me: null, friends: [], inc: [], party: null, rooms: [], chat: { lobby: [], party: [] }, invites: [], shop: null, passUntil: 0, store: null, trialEnds: {} };
+export const lobby = { me: null, friends: [], inc: [], party: null, rooms: [], chat: { lobby: [], party: [] }, invites: [], shop: null, passUntil: 0, store: null, trialEnds: {}, mails: [] };
 // 서버가 보낸 내 정보. 체험 중인 스킨의 남은 시간(trials)은 받은 때를 기준으로 끝나는 시각으로 바꿔 둔다
 export function takeMe(m) {
   lobby.me = m;

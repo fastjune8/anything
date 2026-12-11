@@ -59,7 +59,13 @@ node server/admin.js unban <계정 번호>
 node server/admin.js interest              # 상품별 '관심 있어요' 수
 node server/admin.js orders 30             # 구매 기록
 node server/admin.js refund <구매 번호>     # 지급 회수 (돈은 결제사에서 따로)
+# 우편함: 모두에게 또는 한 계정에게. 접속 중이면 30초 안에 도착
+node server/admin.js mail all "점검 안내" "내용…\n다음 줄" coins=500 days=14
+node server/admin.js mail 12 "보상" "불편을 드려 죄송합니다" banner=bn_slate
+node server/admin.js mails
+node server/admin.js unmail <우편 번호>    # 거두기 (이미 받은 보상은 그대로)
 ```
+- 우편 보상은 `coins=`(최대 100000) · `banner=` · `skin=`. `all` 우편은 보낼 때 이미 있던 계정만 받는다. 새 계정에게도 주려면 `newcomers=1`.
 
 ## 유료 상품 · 보상 광고 (아직 실제 결제·광고 없음)
 - 목록과 값: `content/store.json`. 규칙: `server/lobby/billing.js`.
