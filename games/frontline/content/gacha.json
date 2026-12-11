@@ -1,0 +1,15 @@
+{
+  "price": 300,
+  "price10": 2900,
+  "tiers": [
+    { "id": "miss", "name": "꽝", "symbol": "✕", "rate": 50 },
+    { "id": "coin", "name": "코인", "symbol": "◆", "rate": 12, "coins": 150 },
+    { "id": "paint", "name": "무기 도색", "symbol": "●", "rate": 27, "refund": 50 },
+    { "id": "rare", "name": "희귀 스킨", "symbol": "■", "rate": 7.4, "refund": 80 },
+    { "id": "epic", "name": "영웅 스킨", "symbol": "▲", "rate": 2.6, "refund": 200 },
+    { "id": "legendary", "name": "전설 스킨", "symbol": "★", "rate": 0.8, "refund": 600 },
+    { "id": "mythic", "name": "신화 스킨", "symbol": "7", "rate": 0.2, "refund": 5000 }
+  ],
+  "pity": { "epic": 30, "legendary": 120 },
+  "fever": 3
+}

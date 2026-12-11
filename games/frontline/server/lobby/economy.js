@@ -1,6 +1,8 @@
 // 코인 · 상점 · 배틀패스: 계정의 지갑을 바꾸는 규칙. 값과 보상은 서버의 목록에서만 읽는다 (브라우저가 보낸 가격은 없다)
 import { PASS_ENDS } from '../config.js';
 import { SEASON, voucherSkins, PREMIUM_PRICE, BOOST_RATE, TIERS, MAX_LEVEL, TOTAL_XP, newPass, migratePass, passLevel, rewardState, readyList } from '../../shared/pass.js';
+import { randomInt } from 'node:crypto';
+import { GACHA, rollGacha } from '../../shared/gacha.js';
 import { START_COINS, SHOP_SKINS, shopDay, dailyOffer } from '../../shared/shop.js';
 import { BANNERS, ownsBanner, DEFAULT_BANNER } from '../../shared/banners.js';
 import { touch } from '../store/repo.js';
@@ -25,6 +27,29 @@ export function buySkin(a, id, now = Date.now()) {
   if (a.coins < item.price) return 'coins';
   a.coins -= item.price; a.owned.push(id); touch(a);
   return null;
+}
+
+// ───── 뽑기 (shared/gacha.js) ─────
+const random = () => randomInt(2 ** 47) / 2 ** 47;
+export const gachaOf = a => ({ epic: a.gacha?.epic || 0, legendary: a.gacha?.legendary || 0, fever: a.gacha?.fever || 0 });
+// n = 1 | 10. 반환: { list: [{ tier, id?, dup?, refund?, coins?, inFever, fever }] } 또는 { fail }. 값·지급·환급을 한 번에 한다
+export function pullGacha(a, n, rand = random) {
+  if (n !== 1 && n !== 10) return { fail: 'bad' };
+  const price = n === 10 ? GACHA.price10 : GACHA.price;
+  if (a.coins < price) return { fail: 'coins' };
+  a.coins -= price;
+  const state = gachaOf(a), have = new Set(ownedForever(a)), list = [];
+  for (let i = 0; i < n; i++) {
+    const r = rollGacha(state, rand);
+    if (r.coins) a.coins += r.coins;
+    if (r.id) {
+      r.dup = have.has(r.id);
+      if (r.dup) a.coins += r.refund; else { have.add(r.id); a.owned.push(r.id); r.refund = 0; }
+    }
+    list.push(r);
+  }
+  a.gacha = state; touch(a);
+  return { list };
 }
 
 // ───── 프로필 배너 (shared/banners.js) ─────

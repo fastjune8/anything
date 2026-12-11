@@ -1,7 +1,7 @@
 // 상점 · 배틀패스 · 유료 상품 · 보상 광고 메시지 (규칙은 economy.js · billing.js)
 import { shopDay, shopEndsIn, dailyOffer } from '../../shared/shop.js';
 import { profile, buySkin, buyBanner, equipBanner, buyPremium, claimReward, claimAllRewards, redeemVoucher, passOf, equipTitle } from './accounts.js';
-import { grantPremium, passEnded } from './economy.js';
+import { grantPremium, passEnded, pullGacha } from './economy.js';
 import { send, note } from './sessions.js';
 import { refreshParty } from './social.js';
 import { purchase, wantProduct, startAd, finishAd, storeState, setRegion, checkoutOf, MODE } from './billing.js';
@@ -50,6 +50,12 @@ export const STORE = {
     if (fail) { note(s, BUY_FAIL[fail]); sendShop(s); return; }
     sendProfile(s);
     send(s, { t: 'bought', id: m.id });
+  },
+  gacha(s, m) {
+    const { list, fail } = pullGacha(s.acc, m.n);
+    if (fail === 'coins') note(s, '코인이 부족합니다');
+    sendProfile(s);
+    if (list) send(s, { t: 'gachares', list });
   },
   // 프로필 배너 (shared/banners.js). 산 것은 바로 달아 준다
   bbuy(s, m) {
