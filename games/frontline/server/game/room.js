@@ -128,8 +128,9 @@ export class Room {
     return h0 <= h1 ? 0 : 1;
   }
   // 파티(또는 혼자)를 한 팀으로 넣는다
-  joinGroup(group) {
-    const team = this.pickTeamFor(group.length);
+  joinGroup(group, prefer = -1) {
+    const roomFor = t => this.cfg.teams && t >= 0 && this.teamHumans(t) + group.length <= Math.ceil(this.maxPlayers / 2);
+    const team = roomFor(prefer) ? prefer : this.pickTeamFor(group.length);
     for (const s of group) {
       while (this.players.size >= this.maxPlayers && this.bots().length) this.removeBot(team);
       const id = this.freeId();

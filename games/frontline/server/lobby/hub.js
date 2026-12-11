@@ -18,6 +18,7 @@ import { SOCIAL, pushFriends, notifyFriends, refreshParty, leaveParty, forgetFri
 import { MATCH, rooms } from './matchmaking.js';
 import { STORE } from './store.js';
 import { MAIL, sendMails } from './mailwire.js';
+import { INVITE } from './invite.js';
 import { SIM } from '../diag.js';
 
 export { sessions, rooms };
@@ -93,7 +94,7 @@ async function auth(s, m) {
 
 // ───── 메시지 ─────
 const LOBBY = {
-  ...SOCIAL, ...MATCH, ...STORE, ...MAIL,
+  ...SOCIAL, ...MATCH, ...STORE, ...MAIL, ...INVITE,
   name(s, m) { rename(s.acc, m.name); send(s, { t: 'profile', me: profile(s.acc) }); notifyFriends(s.id); refreshParty(s.party); },
   lo(s, m) { // 출전 무기·스킬, 외형 (매치 시작 전에 고른다, 기획 3.3)
     if (m.loadout) { const lo = makeLoadout(m.loadout); s.loadout = loadoutWire(lo); s.acc.loadout = s.loadout; }

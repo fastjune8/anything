@@ -27,6 +27,16 @@ function createParty(s) {
   refreshParty(p);
   return p;
 }
+// 초대 링크로 들어오기: 상대의 파티(없으면 만든다)에 들어간다. 반환: null = 들어감, 아니면 이유
+export function inviteJoin(s, host) {
+  if (s.party && s.party === host.party) return null;
+  if (host.party && host.party.members.size >= PARTY_MAX) return '그 파티는 가득 찼습니다';
+  const p = host.party || createParty(host);
+  leaveParty(s);
+  p.members.add(s.id); p.invites.delete(s.id); s.party = p;
+  refreshParty(p);
+  return null;
+}
 export function leaveParty(s) {
   const p = s.party;
   if (!p) return;

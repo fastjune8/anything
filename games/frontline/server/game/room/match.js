@@ -41,7 +41,7 @@ export const matchMethods = {
       const result = this.cfg.teams ? (winTeam < 0 ? 'draw' : winTeam === P.team ? 'win' : 'loss') : (top < 0 ? 'draw' : top === P.id ? 'win' : 'loss');
       const acc = this.hub.account(P.sess);
       let xp = { xp: 0, ups: 0 };
-      if (acc) xp = this.hub.record(P.sess, { sec: this.time - P.joinedAt, result, kills: P.kills, deaths: P.deaths, assists: P.assists, caps: P.caps, weapons: P.m.weapons });
+      if (acc) xp = this.hub.record(P.sess, { sec: this.time - P.joinedAt, result, kills: P.kills, deaths: P.deaths, assists: P.assists, caps: P.caps, weapons: P.m.weapons, mode: this.mode, custom: !!this.custom });
       this.send(P, { t: 'end', wt: winTeam, top, sc: this.scores, dur: Math.round(dur), board, me: { result, ...xp, profile: acc ? this.hub.profileOf(P.sess) : null }, victory: VICTORY_MS, results: RESULTS_MS });
     }
   },

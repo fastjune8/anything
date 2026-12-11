@@ -5,6 +5,7 @@ import { lobby, net, game } from '../state.js';
 import { $, esc, MODE_CFG, setMode } from '../util.js';
 import { mapLabel, el, modeLabel } from './ui.js';
 import { withPick } from './pick.js';
+import { FEATURED_MODE } from '/shared/events.js';
 
 const modeMeta = m => { const t = /(\d+)\s*대\s*(\d+)/.exec(m.name); return `${t ? `${t[1]} 대 ${t[2]} · ` : ''}${m.minutes}분 · ${mapLabel(m)}`; };
 export function renderModes() {
@@ -12,6 +13,7 @@ export function renderModes() {
   for (const m of Object.values(MODES)) {
     const on = m.id === MODE_CFG.id;
     const b = el('button', `mode${on ? ' on' : ''}`, esc(modeLabel(m)));
+    if (m.id === FEATURED_MODE) b.append(el('i', 'rec', '추천'));
     b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(on)); b.title = `${modeMeta(m)} · ${m.desc}`;
     b.onclick = () => { setMode(m.id); showModes(false); renderModes(); };
     box.append(b);
@@ -19,7 +21,8 @@ export function renderModes() {
   const c = el('button', 'mode custom', '커스텀'); c.type = 'button'; c.id = 'customOpen'; c.onclick = () => { showModes(false); showCustom($('customBox').hidden); };
   box.append(c);
   const cur = MODES[MODE_CFG.id];
-  $('modeName').textContent = modeLabel(cur); $('modeMeta').textContent = modeMeta(cur);
+  $('modeName').textContent = modeLabel(cur);
+  if (cur.id === FEATURED_MODE) $('modeName').append(el('i', 'rec', '추천')); $('modeMeta').textContent = modeMeta(cur);
   const p = lobby.party, leader = !p || p.leader === (lobby.me && lobby.me.id);
   $('join').disabled = !net.open || !leader;
   $('joinText').textContent = leader ? '게임 시작' : '대기 중';

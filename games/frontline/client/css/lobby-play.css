@@ -120,3 +120,9 @@
   #menu .pbanners { margin-top: 6px; } #menu .pban { padding-top: 12px; } #menu .pban .shape { min-height: 70px; }
   #menu .pacts { margin-top: 8px; } #menu .pacts .cta { height: 52px; } #menu .pacts .cta b { font-size: 22px; } #menu .mcard { padding: 6px 12px; }
 }
+/* 친구 부르기 · 대전 타임 · 추천 모드 */
+#menu #inviteLink { height: 28px; padding: 0 14px; background: var(--amber); color: #17130a; font-size: 12px; font-weight: 700; text-align: center; flex: none; }
+#menu .btime { margin: 0 0 0 auto; padding: 5px 14px; font-size: 12px; font-weight: 700; color: var(--dim); background: var(--hb); font-variant-numeric: tabular-nums; }
+#menu .btime.on { color: #17130a; background: var(--gold); }
+#menu .rec { display: inline-block; margin-left: 6px; padding: 0 6px; font-style: normal; font-size: 10px; font-weight: 800; line-height: 16px; color: #17130a; background: var(--amber); border-radius: 2px; vertical-align: middle; }
+@media (max-width: 900px) { #menu .ptop { flex-wrap: wrap; } #menu .btime { margin-left: 0; } }

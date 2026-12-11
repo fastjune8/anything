@@ -1,0 +1,4 @@
+{
+  "featuredMode": "dom",
+  "battleTime": { "start": "21:00", "end": "23:00", "utcOffset": 9, "modes": ["dom"], "mult": 2 }
+}

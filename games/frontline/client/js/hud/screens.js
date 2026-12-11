@@ -50,7 +50,7 @@ export function showEnd(m) {
   const head = `<tr><th>이름</th><th>킬</th><th>데스</th><th>어시</th>${MODE_CFG.rules === 'domination' ? '<th>점령</th>' : ''}<th>무기</th></tr>`;
   const tables = MODE_CFG.teams ? [me.team, 1 - me.team].map(t => `<div class="rt ${t === me.team ? 'a' : 'e'}"><h4>${t === me.team ? '우리 팀' : '상대 팀'} <b>${m.sc[t]}</b></h4><table>${head}${rows(team(t))}</table></div>`).join('')
     : `<div class="rt"><table>${head}${rows([...m.board].sort((a, b) => b.k - a.k))}</table></div>`;
-  const rew = [m.me && m.me.xp ? ['경험치', `+ ${m.me.xp}${m.me.ups ? ` · 레벨 업 Lv.${m.me.profile.level}` : ''}`] : null, m.me && m.me.coins ? ['코인', `+ ${m.me.coins}`] : null,
+  const rew = [m.me && m.me.xp ? ['경험치', `+ ${m.me.xp}${m.me.ups ? ` · 레벨 업 Lv.${m.me.profile.level}` : ''}`] : null, m.me && m.me.coins ? ['코인', `+ ${m.me.coins}`] : null, m.me && m.me.mult ? ['대전 타임', `${m.me.mult}배 적용`] : null,
     m.me && m.me.passXp ? ['배틀패스', `+ ${m.me.passXp} XP${m.me.boosted ? ' (부스트)' : ''}${m.me.passUps ? ' · 단계 상승' : ''}`] : null].filter(Boolean);
   const reward = `<div class="rrew"><h4>획득 보상</h4>${rew.map(([k, v]) => `<div class="rw"><span>${k}</span><b class="mono">${v}</b></div>`).join('') || '<p class="dim">이번 경기의 보상이 없습니다</p>'}
     <p class="mine">내 기록 · 킬 <b>${mine.k}</b> · 데스 <b>${mine.d}</b> · 어시 <b>${mine.a}</b></p>

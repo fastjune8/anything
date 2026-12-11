@@ -28,6 +28,7 @@ import { track } from './analytics.js';
 import { showAd, closeAd } from './lobbystore.js';
 import { openCheckout } from './paddle.js';
 import { warmAssets } from './mapassets.js';
+import { joinInvite, onInviteLink, onFollow } from './lobby/invite.js';
 let warmed = false;
 import { setText, startMatchState } from './net/match.js';
 import { onEvent } from './net/events.js';
@@ -96,7 +97,7 @@ function onMessage(m) {
       checkSim(m.sim); installDiagUi(); // 서버 메모리의 규칙 값과 이 화면의 값이 같은지 (다르면 콘솔·?diag 에 알린다)
       localStorage.setItem('fd_token', m.token);
       takeMe(m.me); lobby.passUntil = Date.now() + m.me.pass.endsIn; me.name = m.me.name; fromServer(m.loadout, m.skins); net.send({ t: 'shop' });
-      lobby.auth = m.auth; lobbyUpdate('me'); lobbyNote(''); accountChanged(); moveOnHi();
+      lobby.auth = m.auth; lobbyUpdate('me'); lobbyNote(''); accountChanged(); moveOnHi(); joinInvite();
       if (!entered) { entered = true; track('lobby_entered', { load_seconds: Math.round(performance.now() / 1000) }); } // 다시 접속은 세지 않는다
       break;
     case 'store': lobby.store = m; lobbyUpdate('shop'); break;
@@ -113,6 +114,8 @@ function onMessage(m) {
     case 'queue': lobbyNote('매치를 찾는 중…'); break;
     case 'rooms': lobby.rooms = m.list; lobbyUpdate('rooms'); break;
     case 'mails': lobby.mails = m.list; lobbyUpdate('mail'); break;
+    case 'ilink': onInviteLink(m.code); break;
+    case 'ifollow': onFollow(m.name); break;
     case 'denied': lobbyNote(DENIED[m.reason] || '들어갈 수 없습니다.'); break;
     case 'lo': if (m.skins) setServerGunSkins(m.skins); break;
     case 'shop': lobby.shop = { ...m, until: Date.now() + m.endsIn }; lobbyUpdate('shop'); break;

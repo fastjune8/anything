@@ -1,5 +1,6 @@
 // 계정 레벨 · 전적 (기획 13장): 경기 결과를 계정에 반영한다
 import { matchCoins } from '../../shared/shop.js';
+import { rewardMult } from '../../shared/events.js';
 import { touch } from '../store/repo.js';
 import { addPassXp } from './economy.js';
 
@@ -32,9 +33,10 @@ export function recordMatch(a, r, now = Date.now()) {
   s.bestStreak = Math.max(s.bestStreak || 0, s.streak);
   s.bestKills = Math.max(s.bestKills || 0, r.kills);
   s.recent = [{ at: now, result: r.result, kills: r.kills, deaths: r.deaths, assists: r.assists }, ...(s.recent || [])].slice(0, RECENT_MAX);
-  const xp = matchXp(r), ups = addXp(a, xp), coins = matchCoins(r);
+  const mult = rewardMult(r, now); // 대전 타임: 경험치(계정·패스)와 코인
+  const xp = matchXp(r) * mult, ups = addXp(a, xp), coins = matchCoins(r) * mult;
   a.coins += coins;
   const pass = addPassXp(a, xp, r.sec, now);
   touch(a);
-  return { xp, ups, coins, ...pass };
+  return { xp, ups, coins, ...pass, ...(mult > 1 ? { mult } : {}) };
 }
