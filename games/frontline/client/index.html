@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FRONTIER</title>
+<title>FRONTIER | 브라우저에서 즐기는 5 대 5 점령전 FPS</title>
+<meta name="description" content="설치 없이 FRONTIER 점령전, 팀 데스매치, 개인전을 즐기세요. 첫 경기 조작법과 화면 읽기, 체력 회복, 계정 저장 방법과 최근 업데이트를 안내합니다.">
+<link rel="canonical" href="https://frontiers.run/">
+<meta name="google-adsense-account" content="ca-pub-5183588205392470">
 <link rel="icon" href="data:,">
 <script type="importmap">
 { "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/", "three.quarks": "/vendor/three.quarks/dist/three.quarks.esm.js", "quarks.core": "/vendor/quarks.core/dist/quarks.core.esm.js" } }
@@ -18,6 +21,7 @@
 <link rel="stylesheet" href="/css/combat-hud.css">
 <link rel="stylesheet" href="/css/lobby-play.css">
 <link rel="stylesheet" href="/css/feedback.css">
+<link rel="stylesheet" href="/css/portal.css">
 <script type="module" src="/js/adManager.js"></script>
 </head>
 <body>
@@ -66,7 +70,7 @@
 
 <!-- 로비 -->
 <div class="overlay" id="menu">
-  <div class="lobby">
+  <div class="lobby" id="lobby">
     <header>
       <h1>FRONT<em>IER</em></h1>
       <nav class="nav" id="nav" aria-label="로비 메뉴"><button type="button" data-pg="play" class="on">플레이</button><button type="button" data-pg="locker">보관함</button><button type="button" data-pg="shop">상점</button><button type="button" data-pg="pass">배틀패스</button></nav>
@@ -175,7 +179,7 @@
       <div class="pgrid" id="passGrid"></div>
     </div>
     <div class="pick" id="pick" role="dialog" aria-label="경기 전 무기 선택" hidden>
-      <div class="pkbar"><h1>FRONT<em>IER</em></h1><b id="pkMode"></b><span id="pkTeam"></span><span class="pkhint">무기를 고르세요</span><b class="pktime mono" id="pkTime"></b><button type="button" id="pkCancel">취소</button></div>
+      <div class="pkbar"><span class="pk-logo">FRONT<em>IER</em></span><b id="pkMode"></b><span id="pkTeam"></span><span class="pkhint">무기를 고르세요</span><b class="pktime mono" id="pkTime"></b><button type="button" id="pkCancel">취소</button></div>
       <div class="pkbody">
         <aside class="pkslots">
           <button type="button" class="kt on" data-slot="0"><span class="tx"><small>주무기 · Q</small><b id="pk0"></b></span><img id="pg0" alt=""></button>
@@ -188,7 +192,7 @@
     </div>
     <div id="msg" role="status"></div>
     <footer class="site-footer" aria-label="사이트 안내">
-      <span>FRONTIER · 웹 FPS</span>
+      <a href="#handbook" aria-label="FRONTIER 게임 안내로 이동">FRONTIER · 웹 FPS</a>
       <nav aria-label="정책 및 문의">
         <a href="/guide.html">게임 가이드</a>
         <a href="/privacy.html">개인정보처리방침</a>
@@ -199,6 +203,62 @@
       </nav>
     </footer>
   </div>
+  <main class="handbook" id="handbook">
+    <nav class="portal-nav" aria-label="게임 정보"><a href="#lobby" aria-current="page">홈</a><a href="/guide.html">공략 가이드</a><a href="/items.html">도감/시스템</a><a href="/maps.html">전장 지도</a><a href="/devlog.html">개발 일지</a></nav>
+    <article aria-label="FRONTIER 게임 안내">
+      <p class="eyebrow">FRONTIER &nbsp; / &nbsp; 게임 안내</p>
+      <section id="overview">
+        <h2>세 거점으로 읽는 FRONTIER의 세계</h2>
+        <p>FRONTIER는 브라우저에서 바로 시작하는 실시간 3D FPS입니다. 골목극장에서는 양쪽 극장 지구를 잇는 길에서 중앙으로 내려서고, 아스테르 항만에서는 컨테이너 사이를 지나 대각선으로 늘어선 거점을 만납니다. 천장이 덮인 교차 동력실에 들어서면 양 팀은 지도 중앙을 사이에 두고 서로 반대 방향으로 갈라집니다. 세 전장에서 공통으로 찾아볼 표식은 A, B, C입니다. 지도 한가운데에 있는 큰 원이 언제나 C입니다.</p>
+        <p>대표 모드인 5 대 5 점령전의 목표는 거점을 보유해 먼저 100점을 얻는 것입니다. 아군이 원 밖으로 나간 뒤에도 소유권은 남습니다. 그래서 한 명이 뒤에 남아 거점을 지킬지, 둘이 함께 다음 원을 채울지에 따라 같은 다섯 명으로도 다른 경기를 만들 수 있습니다. 친구와 파티를 꾸리거나 혼자 매칭을 시작해 보세요. 인원이 모자라면 봇이 빈자리를 채웁니다. 처치 수로 승부를 가리고 싶다면 팀 데스매치나 개인전을 고를 수 있습니다.</p>
+        <a href="/maps.html">세 전장의 거점 배치 비교하기 →</a>
+      </section>
+      <section id="controls">
+        <h2>기본 조작과 화면 읽는 순서</h2>
+        <p><kbd>W A S D</kbd>로 이동하고 마우스로 시선을 돌립니다. 왼쪽 Shift를 누르고 달리다가 C 또는 왼쪽 Ctrl을 누르면 슬라이딩하고, 느리게 움직일 때는 앉습니다. 점프는 Space입니다. 기본 사격은 왼쪽 클릭, 정조준은 오른쪽 클릭 또는 T, 재장전은 R입니다. 숫자 1과 2로 두 장비를 직접 선택하거나 휠로 서로 바꿉니다. Q는 주무기 칸, E는 보조무기 칸의 스킬입니다. 패시브를 골랐다면 조건이 맞을 때 자동으로 적용됩니다.</p>
+        <p>팀전에서는 화면 위 왼쪽이 우리 점수, 오른쪽이 상대 점수입니다. 가운데 남은 시간과 목표 점수를 보고 거점 안으로 들어가면 거점 이름과 진행 막대가 나타납니다. 왼쪽 아래에는 체력, 오른쪽 아래에는 현재 장비와 남은 수량이 보입니다. 스킬 아이콘의 큰 숫자는 다시 쓸 수 있을 때까지 남은 초입니다. <kbd>M</kbd>으로 전술 지도를 열고 닫으며 Tab을 누르는 동안 점수판을 볼 수 있습니다. Enter로 채팅을 열어 입력한 뒤 다시 Enter로 보내거나 Esc로 취소하세요.</p>
+      </section>
+      <section id="first-round">
+        <h2>첫 경기에서 오래 살아남는 세 가지 습관</h2>
+        <p>처음에는 설정의 화면 탭에서 화질을 자동으로 두고, 조작 탭에서 감도와 정조준 감도 배율을 각각 기본값 1로 시작해 보세요. 시점을 돌릴 때마다 원하던 위치를 지나친다면 일반 감도부터 조금씩 낮춰 보세요. 확대할 때만 흔들린다면 정조준 감도 배율만 바꿔야 어느 설정이 도움이 됐는지 알 수 있습니다.</p>
+        <p>첫 점령은 가까운 원에 동료와 함께 들어가 보세요. 두 명이면 혼자보다 점령 속도가 1.5배 빨라집니다. 막대가 도중에 멈췄다면 화면에서 ‘경합 중’을 찾으세요. 양 팀이 원 안에 있는 동안에는 인원을 더 모아도 막대가 움직이지 않습니다. 빈 거점에 혼자 남았을 때는 원을 떠나도 지금까지 채운 진행도가 그대로 남는다는 점을 기억하세요.</p>
+        <p>체력이 낮을 때는 회복 시간도 계산에 넣으세요. 마지막 피해로부터 5초가 지나면 초당 30씩 최대 150까지 회복됩니다. 체력 60에서 다시 가득 차려면 피해 없이 약 8초가 필요합니다. 그동안 전술 지도에서 다음에 합류할 동료를 찾아보세요.</p>
+        <a href="/guide.html">점수 차에 따라 다음 거점 고르기 →</a>
+      </section>
+      <section id="updates">
+        <h2>업데이트 히스토리</h2>
+        <p><strong>v2.0.0 · 2026년 11월</strong>에 5 대 5 점령전이 추가됐습니다. 서버가 이동 결과를 확정하는 방식으로 바뀌었고, 주무기와 보조무기 스킬을 Q와 E로 나누어 쓰게 됐습니다.</p>
+        <p><strong>v3.0.0 · 12월 6일과 7일</strong>에는 서버가 플레이어 위치를 전송하는 방식을 바꾸고, 접속할 때 3D 모델과 게임 코드를 동시에 받도록 했습니다. 새 로비는 플레이, 보관함, 상점, 배틀패스 네 탭으로 나뉩니다. 오른쪽 위의 소식 버튼에서 게임을 떠나지 않고 변경 사항을 읽을 수 있습니다.</p>
+        <p><strong>12월 7일 두 번째 패치</strong>에서 위상 질주의 이동 속도 배율이 1.4배에서 1.6배로 올랐습니다. 단검 투척의 피격 범위는 0.55m에서 1.2m로 넓어졌고, 상대를 처치하면 단검 투척과 슬래시의 재사용 대기시간이 초기화됩니다. 이제 처치 직후 스킬 칸에서 숫자가 사라지는 것을 확인할 수 있습니다.</p>
+        <p><strong>12월 9일부터 11일까지</strong> 스킬마다 다른 소리와 시각 효과가 추가되고, 파티 자리에 프로필 배너를 표시할 수 있게 됐습니다. 최근 경기와 칭호를 확인할 수 있는 프로필, 우편함, 친구 초대 링크도 추가됐습니다. 매일 한국 시간 21시부터 23시까지는 빠른 매칭 점령전의 코인과 경험치가 두 배입니다.</p>
+        <a href="/devlog.html">버전별 개발 일지와 패치 기록 보기 →</a>
+      </section>
+      <section id="faq">
+        <h2>자주 묻는 질문</h2>
+        <h3>어떤 환경에서 플레이할 수 있나요?</h3>
+        <p>키보드와 마우스를 연결한 PC에서 JavaScript와 WebGL 2를 사용할 수 있는 최신 브라우저를 권장합니다. 실시간 경기를 위해 인터넷 연결이 필요합니다. 별도의 게임 설치 과정은 없습니다.</p>
+        <h3>로비가 비어 있거나 게임이 시작되지 않으면 어떻게 하나요?</h3>
+        <p>처음에는 3D 모델을 받는 시간이 필요합니다. 계속 비어 있으면 인터넷 연결과 브라우저의 그래픽 가속 설정을 확인하고 브라우저를 다시 시작해 보세요. 반복되면 브라우저 이름과 버전, 발생 시각, 마지막으로 보인 화면을 <a href="/contact.html">문의처</a>에 알려 주세요.</p>
+        <h3>마우스를 움직여도 시점이 고정돼 있어요.</h3>
+        <p>채팅 입력을 마친 뒤 게임 화면을 클릭하세요. 일시정지 창이 보이면 ‘전투로 돌아가기’를 클릭해 마우스를 다시 연결하세요. 이 창이 열려 있는 동안에도 온라인 경기는 계속됩니다.</p>
+        <h3>화면이 끊길 때 어떤 설정을 바꾸나요?</h3>
+        <p>설정 → 화면 → 화질에서 ‘낮음’을 선택하면 그림자가 꺼집니다. 자동 설정과 비교해 보고 다른 탭에서 재생 중인 영상도 잠시 멈춰 보세요.</p>
+        <h3>손님 계정의 기록은 어디에 저장되나요?</h3>
+        <p>전적과 코인, 스킨은 서버의 계정에 연결되고 손님 계정의 접속 열쇠는 현재 브라우저에 저장됩니다. 사이트 데이터를 지우면 접속 열쇠도 사라져 기록을 되찾기 어려울 수 있습니다.</p>
+        <h3>다른 컴퓨터에서도 이어서 할 수 있나요?</h3>
+        <p>원래 플레이하던 브라우저에서 설정 → 계정으로 들어가 아이디를 만들고 복구 코드를 따로 보관하세요. 다른 기기에서 그 아이디로 로그인할 수 있습니다. 감도와 화질, 키 설정은 브라우저별로 저장됩니다.</p>
+      </section>
+    </article>
+    <a href="#lobby">↑ 게임 로비로 돌아가기</a>
+    <footer class="portal-footer">
+    <span>FRONTIER · minjune.park@kaist.ac.kr</span>
+    <a href="/privacy.html">개인정보처리방침</a>
+    <a href="/terms.html">이용약관</a>
+    <a href="/about.html">소개</a>
+    <a href="/contact.html">문의</a>
+    <a href="/support.html">후원</a>
+  </footer>
+  </main>
   <div id="stats" class="modal" hidden><div class="mbox wide" role="dialog" aria-label="전적"><button type="button" id="statsClose" class="mclose" aria-label="닫기"><kbd>ESC</kbd> 닫기</button><div id="statsBody"></div></div></div>
 </div>
 

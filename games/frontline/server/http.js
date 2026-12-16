@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { protect } from './headers.js';
 import { sendMovePage } from './move/page.js';
 import { createRate } from './iplimit.js';
-import { APP_ENV, PORT, MOVE_TO, HTTP_RATE, HTTP_BURST, IP_LIMIT_LOCAL, POSTHOG_HOST, POSTHOG_KEY, CLIENT_DIR, CONTENT_DIR, QUARKS_CORE_DIR, QUARKS_DIR, STUDIO_DIR, SHARED_DIR, STARTED_AT, THREE_DIR, VERSION } from './config.js';
+import { APP_ENV, PORT, MOVE_TO, HTTP_RATE, HTTP_BURST, IP_LIMIT_LOCAL, POSTHOG_HOST, POSTHOG_KEY, ROOT, CLIENT_DIR, CONTENT_DIR, QUARKS_CORE_DIR, QUARKS_DIR, STUDIO_DIR, SHARED_DIR, STARTED_AT, THREE_DIR, VERSION } from './config.js';
 import { hubStats } from './lobby/hub.js';
 import { customRooms } from './lobby/matchmaking.js';
 import { DEV_TOOLS, handleDevApi } from './devtools.js';
@@ -18,6 +18,7 @@ import { handleWebhook } from './payments/paddle.js';
 import { earlyAssetUrls, preloadTags } from './preload.js';
 
 const MIME = {
+  '.xml': 'application/xml; charset=utf-8',
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg',
   '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.glb': 'model/gltf-binary', '.txt': 'text/plain; charset=utf-8',
@@ -115,7 +116,10 @@ async function handle(req, res) {
   // 공개 친선전 방 목록 (로비)
   if (url === '/rooms') { json(res, { rooms: customRooms() }); return; }
 
-  const mount = MOUNTS.find(m => url.startsWith(m.prefix));
+  // 검색엔진이 요청하는 루트 경로 두 개만 public/에 연결한다.
+  const mount = url === '/robots.txt' || url === '/sitemap.xml'
+    ? { prefix: '/', dir: path.join(ROOT, 'public'), cache: 'no-cache' }
+    : MOUNTS.find(m => url.startsWith(m.prefix));
   let rel = url === '/' ? '/index.html' : url.slice(mount.prefix.length - 1);
   if (rel.endsWith('/')) rel += 'index.html';
   const file = path.join(mount.dir, rel);

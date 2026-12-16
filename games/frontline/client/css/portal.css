@@ -1,0 +1,62 @@
+/* 게임 CSS와 분리된 안내 페이지 및 로비 아래 본문 */
+body.portal { margin: 0; background: #10131b; color-scheme: dark; }
+.handbook {
+  box-sizing: border-box;
+  width: min(840px, 100%);
+  margin: 0 auto;
+  padding: 0 clamp(18px, 4vw, 36px) 64px;
+  flex: none;
+  color: #cbd3df;
+  font: 16px/1.85 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+#handbook { padding-top: 22px; }
+.portal-nav, .portal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 22px;
+  font: 600 14px/1.7 -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+.portal-nav { padding: 18px 0; margin-bottom: 36px; border-bottom: 1px solid #3a4559; }
+.portal-footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid #3a4559; color: #aab6c9; font-size: 13px; }
+.portal-footer span { flex-basis: 100%; font-weight: 400; }
+.handbook a { color: #ffbf55; text-underline-offset: 4px; }
+.portal-nav a, .portal-footer a { color: #dde4ee; text-decoration: none; }
+.portal-nav a[aria-current], .portal-nav a:hover, .portal-footer a:hover { color: #ffbf55; text-decoration: underline; text-underline-offset: 6px; }
+.handbook article { counter-reset: chapter; }
+.handbook .eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: #ffb43a; }
+.handbook h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.25; color: white; letter-spacing: -.045em; margin: 12px 0; }
+.handbook .intro { font-size: 18px; color: #b4c1d4; }
+.handbook section { padding: 32px 0; scroll-margin-top: 12px; }
+.handbook section + section { border-top: 1px solid #2d3545; }
+.handbook h2 { display: flex; align-items: baseline; gap: 12px; font-size: clamp(21px, 3vw, 26px); line-height: 1.45; letter-spacing: -.035em; margin: 0 0 16px; color: #fff; }
+.handbook h2::before { counter-increment: chapter; content: counter(chapter, decimal-leading-zero); font: bold 16px monospace; color: #ffb43a; }
+.handbook h2:has(time) { display: block; }
+.handbook h2:has(time)::before { content: none; }
+.handbook time { display: block; margin-bottom: 6px; color: #ffbf55; font-size: 15px; letter-spacing: 0; }
+.handbook h3, #handbook h3 { color: #fff; font-weight: 700; margin: 26px 0 4px; font-size: 18px; letter-spacing: -.02em; }
+.handbook p { margin: 8px 0 16px; }
+.handbook strong { color: #fff; }
+.handbook kbd { font: 600 .88em monospace; padding: 2px 6px; background: #263248; border-bottom: 2px solid #56647e; border-radius: 4px; }
+.handbook table { width: 100%; margin: 24px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
+.handbook th, .handbook td { text-align: left; padding: 12px; border-bottom: 1px solid #364257; }
+.handbook thead { color: #ffcc76; background: #242d3b; }
+.handbook tbody th { color: #edf2fa; }
+.handbook figure { margin: 22px auto; max-width: 600px; }
+.handbook img { display: block; width: 100%; height: auto; box-sizing: border-box; border: 1px solid #344255; }
+.handbook caption, .handbook figcaption { color: #84e6db; font-size: 14px; text-align: left; padding: 8px 0; }
+@media (max-width: 560px) {
+  .portal-nav, .portal-footer { gap: 10px 14px; font-size: 13px; }
+  .handbook th, .handbook td { padding: 9px 5px; font-size: 13px; line-height: 1.6; }
+  .handbook th { min-width: 3.3em; }
+  .handbook td:nth-child(2), .handbook td:nth-child(3) { min-width: 3em; }
+}
+/* 기존 로비 푸터의 줄바꿈과 높이를 유지한다. */
+.site-footer a[href="#handbook"]::after { content: "↓"; position: absolute; margin-left: 3px; }
+/* 한 화면에 맞춘 데스크톱 로비는 스크롤바가 폭을 차지하는 환경에서도 원래 너비로 유지한다. */
+@media (min-width: 861px) and (min-height: 560px) {
+  #menu { scrollbar-width: none; }
+}

@@ -81,7 +81,7 @@
 /* 경기 전 무기 선택 (픽창) */
 #menu .pick { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; background: linear-gradient(#151a25, #0d0f15); }
 #menu .pkbar { height: 64px; flex: none; display: flex; align-items: center; gap: 22px; padding: 0 32px; background: #0e1016; }
-#menu .pkbar h1 { margin: 0; font: italic 700 30px/1 var(--num); letter-spacing: .08em; } #menu .pkbar h1 em { color: var(--amber); }
+#menu .pkbar .pk-logo { margin: 0; font: italic 700 30px/1 var(--num); letter-spacing: .08em; } #menu .pkbar .pk-logo em { color: var(--amber); }
 #menu .pkbar > b:not(.pktime) { font-size: 14px; } #menu .pkbar #pkTeam { font-size: 12px; color: var(--dim); } #menu .pkbar .pkhint { margin-left: auto; font-size: 13px; color: var(--dim); }
 #menu .pktime { font: 700 34px/1 var(--num); color: var(--amber); min-width: 56px; text-align: right; }
 #menu #pkCancel { padding: 8px 16px; font-size: 13px; font-weight: 700; background: rgba(255,255,255,.08); } #menu #pkCancel:hover { background: rgba(255,255,255,.16); }

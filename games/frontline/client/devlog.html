@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개발 일지와 패치 노트 | FRONTIER</title>
+<meta name="description" content="FRONTIER v2.0.0부터 v3.0.0까지의 개발 기록입니다. 친구 초대, 대전 타임, 프로필과 스킬 밸런스가 어떻게 바뀌었는지 날짜순으로 살펴보세요.">
+<link rel="canonical" href="https://frontiers.run/devlog.html">
+<meta name="google-adsense-account" content="ca-pub-5183588205392470">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/portal.css">
+<script type="module" src="/js/adManager.js"></script>
+</head>
+<body class="portal">
+<main class="handbook">
+  <nav class="portal-nav" aria-label="게임 정보"><a href="/">홈</a><a href="/guide.html">공략 가이드</a><a href="/items.html">도감/시스템</a><a href="/maps.html">전장 지도</a><a href="/devlog.html" aria-current="page">개발 일지</a></nav>
+  <article>
+    <p class="eyebrow">FRONTIER &nbsp; / &nbsp; 2026</p>
+    <h1>개발 일지와 패치 노트</h1>
+    <p class="intro">FRONTIER v2.0.0부터 v3.0.0까지의 개발 기록입니다. 친구 초대, 대전 타임, 프로필과 스킬 밸런스가 어떻게 바뀌었는지 날짜순으로 살펴보세요.</p>
+    <p class="eyebrow">v3.0.0 · 12월</p>
+    <section>
+      <h2><time datetime="2026-12-11">12월 11일</time> 친구 초대와 대전 타임</h2>
+      <p>플레이 탭의 ‘친구 부르기’에서 초대 링크를 복사할 수 있습니다. 친구가 링크를 열면 같은 파티로 연결되고, 파티원이 이미 경기 중이면 장비를 고른 뒤 따라 들어갈 수 있습니다. 링크의 유효 시간은 최대 6시간입니다. 서버가 재시작되면 기존 링크가 만료되므로 새로 복사해 주세요.</p>
+      <p>매일 한국 시간 21시부터 23시까지 빠른 매칭 점령전의 경기 코인과 경험치가 2배가 됩니다. 보상을 계산하는 시점이 기준이며 커스텀 방은 제외됩니다. 이 배율은 승패를 결정하는 거점 점수에는 영향을 주지 않습니다.</p>
+      <p>로비에 공지와 보상을 확인하는 우편함이 추가됐습니다. 스킨 뽑기에는 세 개의 릴과 FEVER가 도입됐고, 설정 창에서는 스크롤바와 닫기 버튼이 내용을 가리던 문제를 수정했습니다.</p>
+    </section>
+    <section>
+      <h2><time datetime="2026-12-10">12월 10일</time> 경기 기록과 칭호</h2>
+      <p>프로필에 업적과 칭호 12종, 세부 지표, 최근 경기 기록과 배너 표시가 추가됐습니다. 최근 경기 목록은 새 결과부터 최대 10개까지 보관합니다. 한 경기의 승패와 처치, 사망, 어시스트를 나란히 보면서 여러 판의 변화를 확인할 수 있습니다. 보관함의 ‘내 배너’ 탭에서 이미 가진 배너를 바로 장착할 수도 있습니다.</p>
+    </section>
+    <section id="2026-12-09">
+      <h2><time datetime="2026-12-09">12월 9일</time> 파티 배너와 스킬 효과</h2>
+      <p>파티 자리에 표시되는 프로필 배너가 생겼습니다. 상점에는 코인으로 고를 수 있는 14종이 추가됐습니다. 시즌 1 배틀패스에도 무료 2종과 프리미엄 4종이 들어갔습니다.</p>
+      <p>스킬을 사용할 때마다 모양과 색이 다른 효과가 나타납니다. 대쉬, 백스텝, 스텔스 등에는 서로 다른 시전음도 붙었습니다. 화면 아래의 재사용 대기시간과 함께 발동 순간을 구분할 수 있습니다.</p>
+    </section>
+    <section id="2026-12-07b">
+      <h2><time datetime="2026-12-07">12월 7일</time> 두 번째 패치 · 스킬 밸런스</h2>
+      <table>
+        <caption>이동과 판정의 변경 전후</caption>
+        <thead><tr><th scope="col">항목</th><th scope="col">이전</th><th scope="col">변경 후</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">위상 질주 속도</th><td>1.4배</td><td>1.6배</td></tr>
+          <tr><th scope="row">단검 투척 피격 범위</th><td>0.55m</td><td>1.2m</td></tr>
+        </tbody>
+      </table>
+      <p>슬래시와 단검 투척에는 처치 시 재사용 대기시간을 초기화하는 효과가 추가됐습니다. 적중 표시가 커지고 타격음이 추가됐으며, 머리에 맞으면 금속성 소리와 붉은 표시가 나옵니다. 레일건의 소리도 바뀌었습니다.</p>
+      <p>첫 접속 때는 서버가 HTML에 모델 미리 읽기 목록을 함께 보냅니다. 브라우저가 게임 코드를 읽는 동안 필요한 3D 모델도 받기 시작해 처음 화면이 뜨기까지의 대기 시간을 줄였습니다.</p>
+    </section>
+    <section id="2026-12-07a">
+      <h2><time datetime="2026-12-07">12월 7일</time> 첫 번째 패치 · 새 로비</h2>
+      <p>플레이, 보관함, 상점, 배틀패스가 상단 탭으로 나뉘었습니다. 오른쪽의 접힌 친구창을 누르면 친구 목록과 채팅을 볼 수 있습니다. 경기 입장 직후 일시정지 창부터 열리던 문제도 수정했습니다.</p>
+    </section>
+    <section id="2026-12-06">
+      <h2><time datetime="2026-12-06">12월 6일</time> 위치 동기화와 헌정 스킨</h2>
+      <p>여러 사람이 동시에 접속했을 때 서버가 플레이어 위치를 보내는 데 드는 전송량을 줄였습니다. 같은 날 지급 전용 헌정 스킨 ‘몽키 바나나’가 추가됐습니다. 이 스킨에는 상점 판매 가격과 등급이 없습니다.</p>
+    </section>
+    <p class="eyebrow">v2.0.0 · 11월</p>
+    <section id="v2">
+      <h2><time datetime="2026-11-17">11월 17일</time> 두 칸에 나누어 쓰는 스킬</h2>
+      <p>주무기 스킬은 Q, 보조무기 스킬은 E로 나뉘었습니다. 아드레날린, 질주, 과열, 대쉬 등이 이때 도입됐습니다. 예전 기울이기 조작은 빠졌습니다. 현재 각 칸의 효과와 대기시간은 <a href="/items.html#skills">스킬 비교표</a>에서 볼 수 있습니다.</p>
+    </section>
+    <section>
+      <h2><time datetime="2026-11-16">11월 16일</time> FRONTIER로 이름 변경과 점령전 도입</h2>
+      <p>게임 이름이 FRONTLINE DUEL에서 FRONTIER로 바뀌었습니다. 두 장비를 골라 출전하는 방식과 장애물 넘기가 추가되고, 모드별 규칙을 분리하면서 5 대 5 점령전이 들어왔습니다. 이동은 브라우저가 입력을 보내면 서버가 결과를 확정하는 방식으로 바뀌었습니다.</p>
+    </section>
+  </article>
+  <footer class="portal-footer">
+    <span>FRONTIER · minjune.park@kaist.ac.kr</span>
+    <a href="/privacy.html">개인정보처리방침</a>
+    <a href="/terms.html">이용약관</a>
+    <a href="/about.html">소개</a>
+    <a href="/contact.html">문의</a>
+    <a href="/support.html">후원</a>
+  </footer>
+</main>
+</body>
+</html>

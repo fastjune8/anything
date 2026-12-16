@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장비와 스킬 도감 | FRONTIER</title>
+<meta name="description" content="FRONTIER 장비 9종의 이동 배율, 교체 시간과 스킬을 한눈에 비교하세요. 주무기와 보조무기의 효과 차이, 슬라이딩 조건과 모드별 부활 시간도 확인할 수 있습니다.">
+<link rel="canonical" href="https://frontiers.run/items.html">
+<meta name="google-adsense-account" content="ca-pub-5183588205392470">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/portal.css">
+<script type="module" src="/js/adManager.js"></script>
+</head>
+<body class="portal">
+<main class="handbook">
+  <nav class="portal-nav" aria-label="게임 정보"><a href="/">홈</a><a href="/guide.html">공략 가이드</a><a href="/items.html" aria-current="page">도감/시스템</a><a href="/maps.html">전장 지도</a><a href="/devlog.html">개발 일지</a></nav>
+  <article>
+    <p class="eyebrow">FRONTIER &nbsp; / &nbsp; 도감/시스템</p>
+    <h1>장비와 스킬 도감</h1>
+    <p class="intro">FRONTIER 장비 9종의 이동 배율, 교체 시간과 스킬을 한눈에 비교하세요. 주무기와 보조무기의 효과 차이, 슬라이딩 조건과 모드별 부활 시간도 확인할 수 있습니다.</p>
+    <section id="equipment">
+      <h2>장비 9종과 선택 가능한 스킬</h2>
+      <p>각 행의 스킬 중 하나를 고를 수 있습니다. 이동 배율은 장비를 들었을 때 기본 이동 속도에 곱하는 값입니다. 예를 들어 걷기 속도 4.8m/s에 1.1을 곱하면 5.28m/s입니다. 정조준이나 스킬 등 다른 효과가 더해지면 실제 속도는 달라집니다. 꺼내는 시간은 장비를 교체한 뒤 해당 장비가 준비될 때까지의 기본값입니다.</p>
+      <table>
+        <caption>기본 상태 기준 · 이동 배율과 교체 시간</caption>
+        <thead><tr><th scope="col">장비</th><th scope="col">이동</th><th scope="col">꺼내기</th><th scope="col">스킬 목록</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">랜서 AR</th><td>1배</td><td>0.5초</td><td>아드레날린 · 질주 · 대쉬 · 점사</td></tr>
+          <tr><th scope="row">호넷 SMG</th><td>1.1배</td><td>0.3초</td><td>과열 · 모멘텀 드라이브 · 위상 질주 · 바이너리 트리거</td></tr>
+          <tr><th scope="row">램 산탄총</th><td>1.05배</td><td>0.42초</td><td>차지 샷 · 넉백 · 반동 이동 · 슬러그 · 소이탄</td></tr>
+          <tr><th scope="row">롱보우 저격소총</th><td>0.9배</td><td>0.75초</td><td>백스텝 · 그래플 · 레일건</td></tr>
+          <tr><th scope="row">팡 나이프</th><td>1.15배</td><td>0.2초</td><td>스텔스 · 슬래시 · 단검 투척</td></tr>
+          <tr><th scope="row">바이퍼 리볼버</th><td>1.05배</td><td>0.35초</td><td>패닝 · 뱅! · 러시안 룰렛</td></tr>
+          <tr><th scope="row">트윈 아킴보 권총</th><td>1.08배</td><td>0.32초</td><td>빠른 재장전 · 출혈 · 난사</td></tr>
+          <tr><th scope="row">버팔로 LMG</th><td>0.85배</td><td>0.85초</td><td>자세고정 · 유탄</td></tr>
+          <tr><th scope="row">듀얼 쿠나이</th><td>1.1배</td><td>0.3초</td><td>실 조종</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="skills">
+      <h2>주무기와 보조무기에 따라 달라지는 수치</h2>
+      <p>게임 시작 전에 랜서 AR을 두 칸에 번갈아 놓아 보면 대쉬와 아드레날린의 차이를 확인할 수 있습니다. 대쉬의 이동 거리는 벽이나 지형에 막히기 전의 설정값입니다. 아래 표에서 지속 시간은 효과가 유지되는 시간이고, 대기시간은 다시 쓸 수 있을 때까지의 간격입니다.</p>
+      <table>
+        <caption>랜서 AR의 칸별 효과</caption>
+        <thead><tr><th scope="col">스킬</th><th scope="col">주무기 Q</th><th scope="col">보조무기 E</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">대쉬</th><td>6m 이동 · 대기 6초</td><td>5m 이동 · 대기 5초</td></tr>
+          <tr><th scope="row">아드레날린</th><td>3초 지속 · 대기 12초</td><td>2.5초 지속 · 대기 12초</td></tr>
+        </tbody>
+      </table>
+      <h3>스킬 칸에 ‘꺼내는 중’이 뜨는 이유</h3>
+      <p>슬래시나 실 조종처럼 해당 장비를 들어야 하는 스킬은 다른 장비를 든 상태에서 누르면 먼저 장비가 바뀝니다. 화면에 ‘꺼내는 중’이 보이면 전환을 기다리세요. 점사, 바이너리 트리거, 자세고정은 한 번 누르면 켜지고 다시 누르면 꺼집니다. 자세고정은 지면에서만 켤 수 있고 켜져 있는 동안 이동 스킬이 제한됩니다.</p>
+      <h3>이동 스킬의 시간과 제약</h3>
+      <p>호넷 SMG의 위상 질주는 1.4초간 이동 속도에 1.6배를 적용하며 대기시간이 12초입니다. 지속 중에는 다른 스킬을 쓸 수 없습니다. 롱보우 저격소총의 그래플은 최대 32m의 지점으로 이동하며 점프로 연결을 놓을 수 있습니다. 다시 쓰려면 8초가 필요합니다.</p>
+    </section>
+    <section id="movement">
+      <h2>슬라이딩이 앉기로 바뀌는 순간</h2>
+      <p>기본 걷기는 초당 4.8m, 달리기는 7m, 앉아서 이동할 때는 2.4m입니다. 지상에서 달리다 슬라이딩을 시작하려면 초당 5.2m 이상으로 움직여야 합니다. 정지 상태에서 달리기와 앉기를 한꺼번에 눌러 자꾸 앉게 된다면 먼저 속도를 올려 보세요.</p>
+      <p>슬라이딩의 기본 지속 시간은 최대 0.9초입니다. 시작할 때 받는 추가 속도는 초당 2.6m이며 슬라이딩이 끝난 뒤 이 가속을 다시 받기까지 1.6초가 걸립니다. 착지 직후에는 별도 판정이 있어 지상에서 달리다가 시작할 때와 느낌이 다릅니다.</p>
+    </section>
+    <section id="modes">
+      <h2>세 모드의 기본 경기 설정</h2>
+      <table>
+        <caption>기본 매칭 기준 · 커스텀 방 설정에 따라 달라질 수 있습니다</caption>
+        <thead><tr><th scope="col">모드</th><th scope="col">목표</th><th scope="col">제한 시간</th><th scope="col">부활 대기</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">점령전</th><td>100점</td><td>10분</td><td>5초</td></tr>
+          <tr><th scope="row">팀 데스매치</th><td>팀 50킬</td><td>8분</td><td>4초</td></tr>
+          <tr><th scope="row">개인전</th><td>개인 20킬</td><td>8분</td><td>2.5초</td></tr>
+        </tbody>
+      </table>
+      <p>점령전에서 한 거점은 초당 0.25점입니다. 큰 원도 작은 원도 같습니다. 부활을 기다리는 동안 보유한 거점 수에 따라 점수가 얼마나 달라지는지 <a href="/guide.html#finish">종료 직전 계산 예시</a>에서 확인해 보세요.</p>
+    </section>
+  </article>
+  <footer class="portal-footer">
+    <span>FRONTIER · minjune.park@kaist.ac.kr</span>
+    <a href="/privacy.html">개인정보처리방침</a>
+    <a href="/terms.html">이용약관</a>
+    <a href="/about.html">소개</a>
+    <a href="/contact.html">문의</a>
+    <a href="/support.html">후원</a>
+  </footer>
+</main>
+</body>
+</html>
